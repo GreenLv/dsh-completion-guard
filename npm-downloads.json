@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "renderer_version": 4,
-  "generated_at": "2026-12-02T14:03:06.650Z",
-  "data_through": "2026-11-29",
+  "generated_at": "2026-12-03T18:25:07.929Z",
+  "data_through": "2026-12-01",
   "period": {
     "start": "2026-08-26",
-    "end": "2026-11-29"
+    "end": "2026-12-01"
   },
   "title": "dsh-completion-guard npm download history",
   "project": "dsh-completion-guard",
@@ -19,7 +19,7 @@
       "label": "dsh-context-guard (previous name)",
       "color": "#f59e0b",
       "start": "2026-08-26",
-      "total": 1357,
+      "total": 1365,
       "downloads": [
         {
           "day": "2026-08-26",
@@ -500,6 +500,16 @@
           "day": "2026-11-29",
           "downloads": 6,
           "cumulative": 1357
+        },
+        {
+          "day": "2026-11-30",
+          "downloads": 4,
+          "cumulative": 1361
+        },
+        {
+          "day": "2026-12-01",
+          "downloads": 4,
+          "cumulative": 1365
         }
       ]
     },
@@ -508,7 +518,7 @@
       "label": "dsh-completion-guard",
       "color": "#2563eb",
       "start": "2026-08-29",
-      "total": 11659,
+      "total": 11748,
       "downloads": [
         {
           "day": "2026-08-29",
@@ -974,6 +984,16 @@
           "day": "2026-11-29",
           "downloads": 65,
           "cumulative": 11659
+        },
+        {
+          "day": "2026-11-30",
+          "downloads": 47,
+          "cumulative": 11706
+        },
+        {
+          "day": "2026-12-01",
+          "downloads": 42,
+          "cumulative": 11748
         }
       ]
     }
@@ -1458,25 +1478,35 @@
       "day": "2026-11-29",
       "downloads": 71,
       "cumulative": 13016
+    },
+    {
+      "day": "2026-11-30",
+      "downloads": 51,
+      "cumulative": 13067
+    },
+    {
+      "day": "2026-12-01",
+      "downloads": 46,
+      "cumulative": 13113
     }
   ],
   "sources": [
     {
       "package": "dsh-context-guard",
       "start": "2026-08-26",
-      "end": "2026-12-01",
-      "range": "https://api.npmjs.org/downloads/range/2026-08-26:2026-12-01/dsh-context-guard",
-      "point": "https://api.npmjs.org/downloads/point/2026-08-26:2026-12-01/dsh-context-guard"
+      "end": "2026-12-02",
+      "range": "https://api.npmjs.org/downloads/range/2026-08-26:2026-12-02/dsh-context-guard",
+      "point": "https://api.npmjs.org/downloads/point/2026-08-26:2026-12-02/dsh-context-guard"
     },
     {
       "package": "dsh-completion-guard",
       "start": "2026-08-29",
-      "end": "2026-12-01",
-      "range": "https://api.npmjs.org/downloads/range/2026-08-29:2026-12-01/dsh-completion-guard",
-      "point": "https://api.npmjs.org/downloads/point/2026-08-29:2026-12-01/dsh-completion-guard"
+      "end": "2026-12-02",
+      "range": "https://api.npmjs.org/downloads/range/2026-08-29:2026-12-02/dsh-completion-guard",
+      "point": "https://api.npmjs.org/downloads/point/2026-08-29:2026-12-02/dsh-completion-guard"
     }
   ],
-  "observation_through": "2026-12-01",
+  "observation_through": "2026-12-02",
   "settlement": {
     "mode": "observed-stable-days",
     "latest_day_status": "stable",
@@ -1486,7 +1516,7 @@
         "first_version": "0.1.0",
         "first_published_at": "2026-08-26T19:24:20.556Z",
         "first_public_day": "2026-08-26",
-        "available_through": "2026-12-01",
+        "available_through": "2026-12-02",
         "registry": "https://registry.npmjs.org/dsh-context-guard",
         "availability": "https://api.npmjs.org/downloads/point/last-day/dsh-context-guard"
       },
@@ -1495,12 +1525,12 @@
         "first_version": "0.2.1",
         "first_published_at": "2026-08-29T05:03:21.705Z",
         "first_public_day": "2026-08-29",
-        "available_through": "2026-12-01",
+        "available_through": "2026-12-02",
         "registry": "https://registry.npmjs.org/dsh-completion-guard",
         "availability": "https://api.npmjs.org/downloads/point/last-day/dsh-completion-guard"
       }
     ],
-    "stable_through": "2026-11-29",
+    "stable_through": "2026-12-01",
     "minimum_age_days": 2,
     "minimum_observation_span_hours": 12
   },
