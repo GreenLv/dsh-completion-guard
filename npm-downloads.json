@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "renderer_version": 4,
-  "generated_at": "2026-12-06T22:53:20.402Z",
-  "data_through": "2026-12-04",
+  "generated_at": "2026-12-07T16:03:10.844Z",
+  "data_through": "2026-12-05",
   "period": {
     "start": "2026-08-26",
-    "end": "2026-12-04"
+    "end": "2026-12-05"
   },
   "title": "dsh-completion-guard npm download history",
   "project": "dsh-completion-guard",
@@ -19,7 +19,7 @@
       "label": "dsh-context-guard (previous name)",
       "color": "#f59e0b",
       "start": "2026-08-26",
-      "total": 1386,
+      "total": 1389,
       "downloads": [
         {
           "day": "2026-08-26",
@@ -525,6 +525,11 @@
           "day": "2026-12-04",
           "downloads": 3,
           "cumulative": 1386
+        },
+        {
+          "day": "2026-12-05",
+          "downloads": 3,
+          "cumulative": 1389
         }
       ]
     },
@@ -533,7 +538,7 @@
       "label": "dsh-completion-guard",
       "color": "#2563eb",
       "start": "2026-08-29",
-      "total": 11933,
+      "total": 12042,
       "downloads": [
         {
           "day": "2026-08-29",
@@ -1024,6 +1029,11 @@
           "day": "2026-12-04",
           "downloads": 59,
           "cumulative": 11933
+        },
+        {
+          "day": "2026-12-05",
+          "downloads": 109,
+          "cumulative": 12042
         }
       ]
     }
@@ -1533,25 +1543,30 @@
       "day": "2026-12-04",
       "downloads": 62,
       "cumulative": 13319
+    },
+    {
+      "day": "2026-12-05",
+      "downloads": 112,
+      "cumulative": 13431
     }
   ],
   "sources": [
     {
       "package": "dsh-context-guard",
       "start": "2026-08-26",
-      "end": "2026-12-05",
-      "range": "https://api.npmjs.org/downloads/range/2026-08-26:2026-12-05/dsh-context-guard",
-      "point": "https://api.npmjs.org/downloads/point/2026-08-26:2026-12-05/dsh-context-guard"
+      "end": "2026-12-06",
+      "range": "https://api.npmjs.org/downloads/range/2026-08-26:2026-12-06/dsh-context-guard",
+      "point": "https://api.npmjs.org/downloads/point/2026-08-26:2026-12-06/dsh-context-guard"
     },
     {
       "package": "dsh-completion-guard",
       "start": "2026-08-29",
-      "end": "2026-12-05",
-      "range": "https://api.npmjs.org/downloads/range/2026-08-29:2026-12-05/dsh-completion-guard",
-      "point": "https://api.npmjs.org/downloads/point/2026-08-29:2026-12-05/dsh-completion-guard"
+      "end": "2026-12-06",
+      "range": "https://api.npmjs.org/downloads/range/2026-08-29:2026-12-06/dsh-completion-guard",
+      "point": "https://api.npmjs.org/downloads/point/2026-08-29:2026-12-06/dsh-completion-guard"
     }
   ],
-  "observation_through": "2026-12-05",
+  "observation_through": "2026-12-06",
   "settlement": {
     "mode": "observed-stable-days",
     "latest_day_status": "stable",
@@ -1561,7 +1576,7 @@
         "first_version": "0.1.0",
         "first_published_at": "2026-08-26T19:24:20.556Z",
         "first_public_day": "2026-08-26",
-        "available_through": "2026-12-05",
+        "available_through": "2026-12-06",
         "registry": "https://registry.npmjs.org/dsh-context-guard",
         "availability": "https://api.npmjs.org/downloads/point/last-day/dsh-context-guard"
       },
@@ -1570,12 +1585,12 @@
         "first_version": "0.2.1",
         "first_published_at": "2026-08-29T05:03:21.705Z",
         "first_public_day": "2026-08-29",
-        "available_through": "2026-12-05",
+        "available_through": "2026-12-06",
         "registry": "https://registry.npmjs.org/dsh-completion-guard",
         "availability": "https://api.npmjs.org/downloads/point/last-day/dsh-completion-guard"
       }
     ],
-    "stable_through": "2026-12-04",
+    "stable_through": "2026-12-05",
     "minimum_age_days": 2,
     "minimum_observation_span_hours": 12
   },
