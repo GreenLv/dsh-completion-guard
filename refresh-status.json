@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-08T05:22:03.858Z",
-  "available_through": "2026-12-06",
-  "stable_through": "2026-10-18",
+  "checked_at": "2026-12-09T02:03:18.968Z",
+  "available_through": "2026-12-07",
+  "stable_through": "2026-10-19",
   "chart_through": "2026-12-05",
   "publish_mode": "preserved",
   "waiting_for_stability": true
