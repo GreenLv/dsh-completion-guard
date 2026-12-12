@@ -1,7 +1,7 @@
 import { posix, win32 } from 'node:path'
 import { isAbsoluteWorkingDirectory } from './cwd-timeline.js'
 import { sanitizeUrl, sha256 } from './canonicalize.js'
-import { evaluateToolSurfaceCapability, type HostLockEvaluation, type HostToolSurface } from './host-lock.js'
+import { evaluateToolSurfaceStatus, type HostLockEvaluation, type HostToolSurface } from './host-lock.js'
 import { parsePwshCommand, parseShellCommand, isRunExecutable } from './shell-parse.js'
 import { SEMANTIC_ACTIONS, SUPPORTED_EVIDENCE_ADAPTERS, semanticActionFromCommand, semanticActionFromText, type SemanticAction } from './protocol-manifest.js'
 import type { DerivedProcessFacts, ProcessFactSource, ProcessOutcomeReason } from './capability-semantics.js'
@@ -643,7 +643,7 @@ function capabilityGatedSubject(
   hostLock: HostLockEvaluation | undefined,
 ): ToolSubject {
   if (!hostLock) return subject
-  const capability = evaluateToolSurfaceCapability(hostLock, surface)
+  const capability = evaluateToolSurfaceStatus(hostLock, surface)
   if (capability.status === 'supported') return subject
   const reasonCode = capability.reasonCode === 'host_capability_request_unsupported'
     ? 'host_tool_platform_mismatch'

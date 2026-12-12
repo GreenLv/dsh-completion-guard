@@ -419,18 +419,35 @@ function stableRows(rows: readonly PackageRow[]): PackageRow[] {
       || (a.integrity ?? '').localeCompare(b.integrity ?? ''))
 }
 
+// Only the formal capability result needs the digest. Inspections are private
+// and synchronous: never retain them or reuse a decision across tool results.
+type CapabilityInspection = Omit<HostCapabilityEvaluation, 'digest'> & { digest: () => string }
+
+function materializeCapability(inspection: CapabilityInspection): HostCapabilityEvaluation {
+  return { ...inspection, digest: inspection.digest() }
+}
+
 function statusForPackages(
   id: string,
   rows: readonly PackageRow[],
   requiredNames: ReadonlySet<string>,
   cohort: HostCohort,
 ): HostCapabilityEvaluation {
+  return materializeCapability(inspectPackages(id, rows, requiredNames, cohort))
+}
+
+function inspectPackages(
+  id: string,
+  rows: readonly PackageRow[],
+  requiredNames: ReadonlySet<string>,
+  cohort: HostCohort,
+): CapabilityInspection {
   const requiredPackages = [...requiredNames].sort()
   const relevant = rows.filter((row) => requiredNames.has(row.name))
   const counts = new Map<string, number>()
   for (const row of relevant) counts.set(row.name, (counts.get(row.name) ?? 0) + 1)
   const missingPackages = requiredPackages.filter((name) => !counts.has(name))
-  const digest = safeHostLockDigest(relevant, { capabilityId: id }, cohort)
+  const digest = () => safeHostLockDigest(relevant, { capabilityId: id }, cohort)
   if ([...counts.values()].some((count) => count > 1)) {
     return { id, status: 'unavailable', digest, requiredPackages, missingPackages, reasonCode: 'host_capability_duplicate_package' }
   }
@@ -735,16 +752,32 @@ export function evaluateToolSurfaceCapability(
   evaluation: HostLockEvaluation,
   surface: HostToolSurface,
 ): HostCapabilityEvaluation {
+  return materializeCapability(inspectToolSurface(evaluation, surface))
+}
+
+/** Replay needs the current verdict only. It cannot issue a capability binding. */
+export function evaluateToolSurfaceStatus(
+  evaluation: HostLockEvaluation,
+  surface: HostToolSurface,
+): Pick<HostCapabilityEvaluation, 'status' | 'reasonCode'> {
+  const { status, reasonCode } = inspectToolSurface(evaluation, surface)
+  return reasonCode ? { status, reasonCode } : { status }
+}
+
+function inspectToolSurface(
+  evaluation: HostLockEvaluation,
+  surface: HostToolSurface,
+): CapabilityInspection {
   const platform = evaluation.platform
   if (surface !== 'filesystem' && !platform) {
     return {
-      id: `tool.${surface}.unknown`, status: 'unavailable', digest: evaluation.digest,
+      id: `tool.${surface}.unknown`, status: 'unavailable', digest: () => evaluation.digest,
       requiredPackages: [], missingPackages: [], reasonCode: 'host_capability_context_missing',
     }
   }
   if ((surface === 'bash' && platform !== 'posix') || (surface === 'pwsh' && platform !== 'windows')) {
     return {
-      id: `tool.${surface}.${platform}`, status: 'unsupported', digest: evaluation.digest,
+      id: `tool.${surface}.${platform}`, status: 'unsupported', digest: () => evaluation.digest,
       requiredPackages: [], missingPackages: [], reasonCode: 'host_capability_request_unsupported',
     }
   }
@@ -754,9 +787,9 @@ export function evaluateToolSurfaceCapability(
   if (surface === 'pwsh') groups.push('terminal_windows')
   const required = new Set<string>(BASE_HOST_PACKAGES)
   for (const group of groups) for (const name of HOST_CAPABILITY_PACKAGE_GROUPS[group]) required.add(name)
-  const result = statusForPackages(`tool.${surface}.${platform ?? 'native'}`, evaluation.packages, required, cohortForEvaluation(evaluation))
+  const result = inspectPackages(`tool.${surface}.${platform ?? 'native'}`, evaluation.packages, required, cohortForEvaluation(evaluation))
   if (evaluation.status !== 'supported') {
-    return { ...result, status: evaluation.status, digest: evaluation.digest }
+    return { ...result, status: evaluation.status, digest: () => evaluation.digest }
   }
   return result
 }

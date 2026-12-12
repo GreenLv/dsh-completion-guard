@@ -2,7 +2,30 @@ import { expect, it, vi } from 'vitest'
 import * as stopPolicy from '../src/domain/stop-policy.js'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { sessionCoreSnapshot } from '../src/core-v2/session.js'
-import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
+import * as digest from '../src/domain/digest.js'
+import { extractToolSubject } from '../src/domain/evidence.js'
+import { evaluateHostLock, evaluateToolSurfaceCapability, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
+
+it('rechecks tool packages on each replay without computing unused capability digests', () => {
+  const host = evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
+  const read = () => extractToolSubject(
+    { callId: 'r', name: 'read_file', arguments: '{"file_path":"/work/a.txt"}' },
+    { seq: 3, textContent: 'ok' }, '/work', host,
+  )
+  const row = host.packages.find((entry) => entry.name === '@deepseek-ai/dsh-tool-fs')!
+  const original = row.integrity
+  const hash = vi.spyOn(digest, 'hostLockDigest')
+  try {
+    expect(read().capabilities).toEqual(['filesystem-read'])
+    row.integrity = 'drift'
+    expect(read()).toMatchObject({ capabilities: [], reasonCode: 'host_filesystem_capability_integrity_mismatch' })
+    row.integrity = original
+    expect(read().capabilities).toEqual(['filesystem-read'])
+    expect(hash).not.toHaveBeenCalled()
+    expect(evaluateToolSurfaceCapability(host, 'filesystem').digest).toMatch(/^[0-9a-f]{64}$/)
+    expect(hash).toHaveBeenCalledTimes(1)
+  } finally { hash.mockRestore() }
+})
 
 it('constructs current action bases once per snapshot, independent of item count', () => {
   const events = [

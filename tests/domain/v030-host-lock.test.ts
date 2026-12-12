@@ -69,6 +69,7 @@ import {
   evaluateExternalWaitCapability,
   evaluateHostLock,
   evaluateToolSurfaceCapability,
+  evaluateToolSurfaceStatus,
 } from '../../src/domain/host-lock.js'
 import {
   HostProfileError,
@@ -102,6 +103,30 @@ function auditedRows(...names: string[]) {
 }
 
 describe('v0.3 host graph and live capability binding', () => {
+  it('keeps replay decisions identical to bound tool evaluations without exposing a digest', () => {
+    for (const platform of ['windows', 'posix', undefined] as const) {
+      const host = evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform, profileKind: 'web' })
+      const agent = host.packages.find((row) => row.name === '@deepseek-ai/dsh-agent-loop')!
+      const rest = host.packages.filter((row) => row !== agent)
+      for (const packages of [
+        host.packages, rest, [...rest, agent, agent],
+        [...rest, { ...agent, version: '0.0.0' }], [...rest, { ...agent, integrity: 'drift' }],
+      ]) {
+        for (const surface of ['bash', 'pwsh', 'filesystem'] as const) {
+          for (const status of ['supported', 'unsupported', 'unavailable'] as const) {
+            const lock = { ...host, packages, status }
+            const bound = evaluateToolSurfaceCapability(lock, surface)
+            expect(evaluateToolSurfaceStatus(lock, surface)).toStrictEqual({
+              status: bound.status, ...(bound.reasonCode && { reasonCode: bound.reasonCode }),
+            })
+            expect(bound.digest).toMatch(/^[0-9a-f]{64}$/)
+            if (status !== 'supported') expect(bound.digest).toBe(host.digest)
+          }
+        }
+      }
+    }
+  })
+
   it('locks the real update_goal provider and treats the Goal graph as a pair', () => {
     // The active cohort row is asserted against the published 0.2.2-rc.5
     // identity module, so a cohort swap cannot leave the Goal pair unlocked.
