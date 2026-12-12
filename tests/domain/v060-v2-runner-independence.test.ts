@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  evaluateV2Case, loadV2Fixture, loadV2Schema, runV2Case, translateEvents, validateV2Fixture,
+  buildCaseEvents, evaluateV2Case, loadV2Fixture, loadV2Schema, runV2Case, translateEvents, validateV2Fixture,
   type V2Case,
 } from '../helpers/portable-conformance-v2.js'
 
@@ -99,6 +99,17 @@ describe('0.6.0 v2 fixture: the runner computes actuals, expectations only compa
     const inverse = copyOf('S03-document-update-bounded-modify')
     inverse.expect.interpreted = 'unknown'
     expect(evaluateV2Case(inverse)).toContain('interpreted: interpreted != unknown')
+  })
+
+  it('opens exactly one turn with unique sequence numbers, including real checkpoint cases', () => {
+    for (const entry of fixture.cases) {
+      const { events } = buildCaseEvents(entry)
+      expect(events.filter(row => row.type === 'turn/start'), entry.id).toHaveLength(1)
+      expect(events.map(row => row.seq), entry.id).toEqual(events.map((_, index) => index))
+      if (entry.events.every(event => event.type !== 'checkpoint' && event.type !== 'release_probe')) {
+        expect(events, entry.id).toEqual(translateEvents(entry))
+      }
+    }
   })
 
   it('detects a wrong closure expectation', () => {

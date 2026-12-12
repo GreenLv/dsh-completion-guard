@@ -121,6 +121,11 @@ export function translateEvents(fixtureCase: V2Case): DerivedEnvelope[] {
   // The host opens the turn before it claims input; the trusted delivery
   // criterion reads that pairing, so the runner synthesizes it once.
   events.push({ seq: seq++, type: 'turn/start', data: { turn: 1 } })
+  return appendCaseEvents(fixtureCase, events)
+}
+
+function appendCaseEvents(fixtureCase: V2Case, events: DerivedEnvelope[]): DerivedEnvelope[] {
+  let seq = events.length
   for (const event of fixtureCase.events) {
     switch (event.type) {
       case 'root_message':
@@ -262,21 +267,12 @@ export interface V2Result {
  * `checkpoint` stage from the production certifier over the events that precede
  * it. The builder is deterministic and reads only the case's events.
  */
-function buildCaseEvents(fixtureCase: V2Case): { events: DerivedEnvelope[]; probeIndexes: number[] } {
-  const events: DerivedEnvelope[] = []
-  let probeIndexes: number[] = []
-  let seq = 0
-  const prefix = () => {
-    if (fixtureCase.boundary === 'v5') events.push(notice(PROTOCOL_V5_NOTICE, seq++))
-    else if (fixtureCase.boundary === 'v4') events.push(notice(PROTOCOL_V4_NOTICE, seq++))
-    events.push({ seq: seq++, type: 'turn/start', data: { turn: 1 } })
-  }
-  prefix()
-  const emit = (event: Record<string, unknown>): void => {
-    const [translated] = translateOne(fixtureCase, event, () => seq)
-    for (const row of translated) events.push(row)
-    seq = Math.max(seq, ...translated.map((row) => row.seq + 1))
-  }
+export function buildCaseEvents(fixtureCase: V2Case): { events: DerivedEnvelope[]; probeIndexes: number[] } {
+  // Only the case owns a turn prefix. Emitting one per event would both
+  // repeat turn/start and reuse the previous event's sequence number.
+  const events = translateEvents({ ...fixtureCase, events: [] })
+  const probeIndexes: number[] = []
+  let seq = events.length
   for (const event of fixtureCase.events) {
     if (event.type === 'release_probe') { probeIndexes.push(events.length); continue }
     if (event.type === 'checkpoint') {
@@ -298,19 +294,10 @@ function buildCaseEvents(fixtureCase: V2Case): { events: DerivedEnvelope[]; prob
       }) }] } } })
       continue
     }
-    emit(event)
+    appendCaseEvents({ ...fixtureCase, events: [event] }, events)
+    seq = events.length
   }
   return { events, probeIndexes }
-}
-
-/** Translate exactly one case event, given the current sequence allocator. */
-function translateOne(fixtureCase: V2Case, event: Record<string, unknown>, nextSeq: () => number): [DerivedEnvelope[]] {
-  // Reuse the single-event translation by delegating to the public translator on
-  // a synthetic single-event case and rebasing its sequence numbers.
-  const translated = translateEvents({ ...fixtureCase, boundary: 'none', events: [event] } as V2Case)
-  const base = translated[0]?.seq ?? 0
-  const offset = nextSeq() - 1 - base
-  return [translated.map((row) => ({ seq: row.seq + offset, type: row.type, ...(row.data === undefined ? {} : { data: row.data }) }))]
 }
 
 /**
