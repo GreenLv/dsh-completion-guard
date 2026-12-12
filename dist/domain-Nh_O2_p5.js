@@ -41483,7 +41483,7 @@ async function inspectActivationInventory(persistence) {
 	return identities.sort((a, b) => a.id.localeCompare(b.id));
 }
 function prepareActivationMigration(inventory, prior, universeIds = inventory.map((i$1) => i$1.id)) {
-	if (!prior || prior.schema !== "dsh-activation-prior-modes/v1" || prior.previousPackage?.name !== "dsh-completion-guard" || !(/^0\.(?:[0-9]|1[012])\.\d+(?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version) || /^0\.13\.[012](?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version)) || !/^[a-f0-9]{64}$/u.test(prior.previousPackage.sha256) || !/^[a-f0-9]{64}$/u.test(prior.sourceSha256) || !Array.isArray(prior.cohorts) || !prior.cohorts.length) throw new Error("activation_prior_modes_invalid");
+	if (!prior || prior.schema !== "dsh-activation-prior-modes/v1" || prior.previousPackage?.name !== "dsh-completion-guard" || !(/^0\.(?:[0-9]|1[012])\.\d+(?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version) || /^0\.13\.[0123](?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version)) || !/^[a-f0-9]{64}$/u.test(prior.previousPackage.sha256) || !/^[a-f0-9]{64}$/u.test(prior.sourceSha256) || !Array.isArray(prior.cohorts) || !prior.cohorts.length) throw new Error("activation_prior_modes_invalid");
 	if (new Set(inventory.map((i$1) => i$1.id)).size !== inventory.length || !inventory.length) throw new Error("activation_inventory_invalid");
 	const universe = new Set(universeIds);
 	if (universe.size !== universeIds.length || inventory.some((i$1) => !universe.has(i$1.id))) throw new Error("activation_inventory_invalid");

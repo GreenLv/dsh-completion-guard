@@ -110,8 +110,8 @@
     },
     "gates": {
       "type": "array",
-      "minItems": 33,
-      "maxItems": 33,
+      "minItems": 34,
+      "maxItems": 34,
       "items": {
         "type": "object",
         "required": [
@@ -158,7 +158,8 @@
               "desktop_v070_archive043_git_chain",
               "desktop_v070_archive044_pending_followup",
               "desktop_v131_predecessor_activation_restore",
-              "desktop_v132_predecessor_activation_restore"
+              "desktop_v132_predecessor_activation_restore",
+              "desktop_v133_predecessor_activation_restore"
             ]
           },
           "required": {
@@ -668,6 +669,21 @@
             "properties": {
               "id": {
                 "const": "desktop_v132_predecessor_activation_restore"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "const": "desktop_v133_predecessor_activation_restore"
               }
             }
           },

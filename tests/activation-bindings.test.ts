@@ -149,8 +149,8 @@ describe('legacy migration inventory and receipt', () => {
     expect(prepareActivationMigration(inventory, prior)).toMatchObject({ status: 'pending', missing: ['a', 'b'] })
     expect(prepareActivationMigration(inventory, { ...prior, cohorts: [prior.cohorts[0]] })).toMatchObject({ status: 'ready', receipt: { entries: [{ mode: 'opt-in' }, { mode: 'opt-in' }] } })
     expect(prepareActivationMigration(inventory, { ...prior, cohorts: prior.cohorts.map((c, i) => ({ ...c, sessionIds: [inventory[i].id] })) }).status).toBe('ready')
-    // 0.13.2 accepts 0.0.x-0.12.x predecessors plus the explicitly reviewed
-    // 0.13.0/0.13.1 predecessors; the current (0.13.2) and future lines are never
+    // 0.13.4 accepts 0.0.x-0.12.x predecessors plus the explicitly reviewed
+    // 0.13.0 through 0.13.3 predecessors. The current (0.13.4) and future lines are never
     // priors — a later release must consciously extend the reviewed set.
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.10.0' } })).toMatchObject({ status: 'pending', missing: ['a', 'b'] })
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.11.0' } })).toMatchObject({ status: 'pending', missing: ['a', 'b'] })
@@ -162,7 +162,8 @@ describe('legacy migration inventory and receipt', () => {
     }
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.13.2-rc.1' } }).status).toBe('pending')
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.13.2' } }).status).toBe('pending')
-    expect(() => prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.13.3' } })).toThrow('activation_prior_modes_invalid')
+    expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.13.3' } }).status).toBe('pending')
+    expect(() => prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.13.4' } })).toThrow('activation_prior_modes_invalid')
     expect(() => prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '1.0.0' } })).toThrow('activation_prior_modes_invalid')
   })
   it('uses read handles for exact inherited cut, emits no bodies and detects identity/revision changes', async () => {

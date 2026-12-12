@@ -37,6 +37,12 @@ const published = {
     sdkRc: 'rc3',
     candidateId: '133',
   },
+  '0.13.3': {
+    sourceCommit: '3ec9ad3a0929cc1d62c04472bb8363d53077f826',
+    sha256: '5b66a85c9368f34081dd0d1b793607628da492d999efa0b2ee2be5f4ba3de7bc',
+    sdkRc: 'rc5',
+    candidateId: '134',
+  },
 }
 const predecessorIdentity = Object.hasOwn(published, predecessor) ? published[predecessor] : undefined
 if (predecessorIdentity) {

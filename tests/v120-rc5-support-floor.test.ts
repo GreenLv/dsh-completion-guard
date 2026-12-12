@@ -11,7 +11,7 @@ import { RC022_RC2_HOST_PACKAGES } from '../src/domain/rc022-rc2-host.js'
 import { RC022_RC3_HOST_PACKAGES } from '../src/domain/rc022-rc3-host.js'
 import { RC022_RC5_HOST_PACKAGES } from '../src/domain/rc022-rc5-host.js'
 
-describe('0.13.3 >=0.2.2-rc.3 floor and default production contract', () => {
+describe('0.13.4 >=0.2.2-rc.3 floor and default production contract', () => {
   it('admits rc.5 and rc.3 as reviewed cohorts while retaining the floor', () => {
     const manifest = JSON.parse(readFileSync('manifests/supported-host.v1.json', 'utf8'))
     // The shipped supported-host rows record the 0.13.2 rc.3 baseline: the
