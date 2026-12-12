@@ -23,11 +23,18 @@ export async function readInjectedGuardConfig(runtimeRoot, profileRoot) {
   if (guards.length !== 1) throw new DriverError(5, 'injected Guard configuration missing or ambiguous')
   return guards[0].config
 }
-export function verifyNoModelComposition(entries) {
+export function verifyNoModelComposition(entries, surface = 'web') {
+  if (!['web', 'desktop'].includes(surface)) throw new DriverError(5, 'unsupported UI surface')
   const api = entries.filter(row => row.name === '@deepseek-ai/dsh-llm-deepseek-api-key')
   if (api.length !== 1 || api[0].disabled === true || api[0].config?.baseURL !== 'http://127.0.0.1:1/anthropic' || api[0].config?.apiKeyEnv !== 'DSH_UI_FIXTURE_KEY') throw new DriverError(5, 'inert official model route not composed')
   const disabled = new Set(['@deepseek-ai/dsh-llm-pi-ai', '@deepseek-ai/dsh-llm-deepseek-account', '@deepseek-ai/dsh-deepseek-account-platform', '@deepseek-ai/dsh-api-account-controller', '@deepseek-ai/dsh-client-ui-settings-account', '@deepseek-ai/dsh-session-title-first-prompt-llm'])
   if (entries.some(row => disabled.has(row.name) && row.disabled !== true)) throw new DriverError(5, 'background model/account route remains active')
+  // rc.5 Desktop reads signed-out state at startup. Its metadata service is
+  // distinct from the account model provider, which stays disabled above.
+  const active = name => entries.filter(row => row.name === name && row.disabled !== true).length
+  if (surface === 'desktop') {
+    if (active('@deepseek-ai/dsh-deepseek-account') !== 1 || active('@deepseek-ai/dsh-credentials-local') !== 1) throw new DriverError(5, 'Desktop local account metadata unavailable')
+  } else if (active('@deepseek-ai/dsh-deepseek-account')) throw new DriverError(5, 'background model/account route remains active')
   return { officialApiKeyRoute: 'inert-loopback', otherProvidersAndTitles: 'disabled', modelExecution: 'not_requested' }
 }
 

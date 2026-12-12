@@ -45,7 +45,7 @@ export function apply(ctx, config) {
       const packageManifest = readJsonFile(join(installed, 'package.json'))
       const domain = await import(pathToFileURL(join(installed, 'dist', 'domain', 'index.js')).href)
       const require = runtimeRequire(config.runtimeRoot)
-      const clientDigests = verifyFrontend(fixture.hostVersion, name => require.resolve(name))
+      const clientDigests = verifyFrontend(fixture.hostVersion, name => require.resolve(name), fixture.surface)
       const { createUserMessage, createToolResultMessage, createAssistantMessage } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm')).href)
       const context = { platform: process.platform === 'win32' ? 'windows' : 'posix', profileKind: fixture.surface ?? 'web' }
       const host = fixture.surface === 'desktop'

@@ -143,6 +143,49 @@ it('observer-only mode validates prior identities/bindings without creating, rea
 })
 
 describe('0.2.2 UI qualification', () => {
+  it('binds rc.5 receipts to the complete client build for the selected surface', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'guard-ui-carrier-'))
+    const web = {
+      workspace: '3ff4116dc91b7dc5cc57e7672e0d7935f992b339be3444a7a72992df218765ba',
+      chat: 'eef53e82b8cd584d2f0e543a4a93395f9d90df3bba1218891bd99d07d788de5c',
+      conversation: '3d166eab312749bf8c528dd7d26d95340df75a27fec668b3510e4558fe9b343b',
+    }
+    const mac = {
+      workspace: 'fff4925f33f7db85fa0a28d51d59f5a970af02a9058d2fe11deee75a5d549af6',
+      chat: '85d2fa18e900395bf90553549bc68902732882f345d68245c4e232df0e8f65cf',
+      conversation: '2692fd6b020b73de6338aed66a1581dd3acadd60012027be3da194a4daa382ca',
+    }
+    const windows = {
+      workspace: '9695de66609c6fbe0857da1d1b4b7456a543b962bf1c19ab210ec5ef688cf9c7',
+      chat: '8f2ed1c092f54fa720424c65fbf18b838d12edc6e73f4fa1e212a1b688934105',
+      conversation: '2c3c39fddb37df9ee1168c279259aebb7cf484651a7e978ce9baaaf24d142a60',
+    }
+    try {
+      for (const surface of ['web', 'desktop']) {
+        const plan = await createFixture({ home: join(root, surface), output: join(root, surface + '.json'),
+          frontendUrl: surface === 'web' ? 'http://127.0.0.1:41234/' : 'dsh-app://app/', surface,
+          sourceCommit: 'a'.repeat(40), hostVersion: '0.2.2-rc.5', deferHostSeeding: true })
+        const sessions = plan.sessions.map((row: object) => ({ ...row, persistedReadbackVerified: true,
+          protection: { mode: 'always', bindingSource: 'fresh_creation', registeredGuardTool: true } }))
+        const verify = (clientDigests: object) => validateFixture({ ...plan, sessions,
+          protection: { schema: 'dsh-ui-protected-fixture/v1', status: 'verified', clientDigests, mode: 'always',
+            statusPath: '/api/guard-ui-fixture/' + plan.nonce, guardGitHead: plan.sourceCommit, hostLockStatus: 'supported' } }, true)
+        const desktop = process.platform === 'darwin' ? mac : process.platform === 'win32' ? windows : undefined
+        if (surface === 'desktop' && !desktop) {
+          for (const client of [web, mac, windows]) expect(() => verify(client)).toThrow('unreviewed Desktop platform')
+          continue
+        }
+        const expected = surface === 'web' ? web : desktop!
+        expect(verify(expected).surface).toBe(surface)
+        for (const client of [web, mac, windows]) {
+          if (client === expected) continue
+          expect(() => verify(client)).toThrow('unverified UI client bytes')
+          expect(() => verify({ ...expected, chat: client.chat })).toThrow('unverified UI client bytes')
+        }
+      }
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+
   it.each(['0.2.2-rc.5'])('requires the original client bytes and a bound live receipt on %s', async hostVersion => {
     const root = mkdtempSync(join(tmpdir(), 'guard-ui-clients-'))
     try {

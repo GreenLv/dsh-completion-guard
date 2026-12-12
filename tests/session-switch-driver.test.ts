@@ -139,10 +139,12 @@ describe('CDP ownership and cleanup controls (transport fixtures, not native UI)
   })
   it.each(['dsh-app://app/', 'dsh-app://foreign/', 'file:///owned/index.html'])('attaches only the actual Desktop main renderer: %s', async rendererUrl => {
     const calls: string[] = []
+    let readExpression = ''
     class Socket extends EventTarget {
       constructor() { super(); queueMicrotask(() => this.dispatchEvent(new Event('open'))) }
       send(raw: string) {
         const request = JSON.parse(raw); calls.push(request.method)
+        if (request.method === 'Runtime.evaluate') readExpression = request.params.expression
         const result = request.method === 'Target.getTargets' ? { targetInfos: [{ targetId: 'owned-main', type: 'page', url: rendererUrl }] } : request.method === 'Target.attachToTarget' ? { sessionId: 'attached-main' } : {}
         queueMicrotask(() => this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ id: request.id, result }) })))
       }
@@ -151,8 +153,17 @@ describe('CDP ownership and cleanup controls (transport fixtures, not native UI)
     vi.stubGlobal('fetch', async () => Response.json({ webSocketDebuggerUrl: 'ws://127.0.0.1:43123/devtools/browser/fixture' }))
     vi.stubGlobal('WebSocket', Socket)
     try {
-      const action = connectPage('http://127.0.0.1:43123', 'dsh-app://app/', { surface: 'desktop', desktopTargetId: 'owned-main' })
-      if (rendererUrl === 'dsh-app://app/') { await (await action).close(); expect(calls).toContain('Target.detachFromTarget') }
+      const prefix = process.platform === 'darwin' ? 'tnXGgG' : process.platform === 'win32' ? 'V4vHZW' : 'EvIC1a'
+      const action = connectPage('http://127.0.0.1:43123', 'dsh-app://app/', { surface: 'desktop', desktopTargetId: 'owned-main',
+        hostVersion: prefix === 'EvIC1a' ? '0.2.1-rc.3' : '0.2.2-rc.5' })
+      if (rendererUrl === 'dsh-app://app/') {
+        const page = await action
+        await page.read()
+        await page.close()
+        expect(readExpression).toContain(`.${prefix}_hint`)
+        expect(readExpression).toContain(`.${prefix}_openError`)
+        expect(calls).toContain('Target.detachFromTarget')
+      }
       else await expect(action).rejects.toThrow('renderer identity mismatch')
       expect(calls).not.toContain('Target.createTarget')
       expect(calls).not.toContain('Target.closeTarget')

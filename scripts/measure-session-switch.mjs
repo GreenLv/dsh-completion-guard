@@ -2,7 +2,7 @@
 /** Version-bound DOM driver. Requires a task-owned fixture and an explicit CDP browser.
  * No host REST guesses, CLI spawning, message sends or real-model requests.
  * Official DOM provenance: dsh-client-ui-workspace SessionNodeItem data-row-key /
- * aria-selected; dsh-client-ui-chat ChatView data-chat-flow and EvIC1a_hint;
+ * aria-selected; dsh-client-ui-chat ChatView data-chat-flow and its loading hint;
  * dsh-client-ui-conversation ComposerContentEditable data-composer-input.
  * See docs/UI_PERFORMANCE.md for fixture preparation and evidence boundaries.
  */
@@ -25,26 +25,45 @@ export const DOM = Object.freeze({ row: '[data-row-key][role="treeitem"]', flow:
 // code the host resolves, separately from its CLI version and the live DOM.
 const modern = ['0.2.2-rc.5']
 export const reviewedFrontends = Object.freeze(['0.2.1-rc.2', '0.2.1-rc.3', '0.2.2-rc.1', ...modern])
-const clientDigests = Object.freeze({
+const webDigests = Object.freeze({
   workspace: '3ff4116dc91b7dc5cc57e7672e0d7935f992b339be3444a7a72992df218765ba',
   chat: 'eef53e82b8cd584d2f0e543a4a93395f9d90df3bba1218891bd99d07d788de5c',
   conversation: '3d166eab312749bf8c528dd7d26d95340df75a27fec668b3510e4558fe9b343b',
 })
-function checkFrontendReceipt(version, receipt) {
-  if (modern.includes(version)) refuse(Object.entries(clientDigests).every(([name, digest]) => receipt?.[name] === digest), 3, 'unverified UI client bytes')
+// The signed rc.5 Desktop bundles the same components with different CSS
+// module prefixes. Select an entire reviewed build, never mix client files.
+const macDesktopDigests = Object.freeze({
+  workspace: 'fff4925f33f7db85fa0a28d51d59f5a970af02a9058d2fe11deee75a5d549af6',
+  chat: '85d2fa18e900395bf90553549bc68902732882f345d68245c4e232df0e8f65cf',
+  conversation: '2692fd6b020b73de6338aed66a1581dd3acadd60012027be3da194a4daa382ca',
+})
+const winDesktopDigests = Object.freeze({
+  workspace: '9695de66609c6fbe0857da1d1b4b7456a543b962bf1c19ab210ec5ef688cf9c7',
+  chat: '8f2ed1c092f54fa720424c65fbf18b838d12edc6e73f4fa1e212a1b688934105',
+  conversation: '2c3c39fddb37df9ee1168c279259aebb7cf484651a7e978ce9baaaf24d142a60',
+})
+function reviewedClient(version, surface = 'web') {
+  refuse(surface === 'web' || surface === 'desktop', 3, 'unsupported UI surface')
+  if (surface !== 'desktop' || version !== '0.2.2-rc.5') return { digests: webDigests, selectors: DOM }
+  if (process.platform === 'darwin') return { digests: macDesktopDigests, selectors: { ...DOM, loading: '.tnXGgG_hint', error: '.tnXGgG_openError' } }
+  if (process.platform === 'win32') return { digests: winDesktopDigests, selectors: { ...DOM, loading: '.V4vHZW_hint', error: '.V4vHZW_openError' } }
+  throw new DriverError(3, 'unreviewed Desktop platform')
 }
-export function verifyFrontend(version, resolveModule) {
+function checkFrontendReceipt(version, receipt, surface) {
+  if (modern.includes(version)) refuse(Object.entries(reviewedClient(version, surface).digests).every(([name, digest]) => receipt?.[name] === digest), 3, 'unverified UI client bytes')
+}
+export function verifyFrontend(version, resolveModule, surface) {
   refuse(reviewedFrontends.includes(version), 3, 'unreviewed frontend version')
   if (!modern.includes(version)) return undefined
   const receipt = {}
-  for (const component of Object.keys(clientDigests)) {
+  for (const component of Object.keys(reviewedClient(version, surface).digests)) {
     const name = '@deepseek-ai/dsh-client-ui-' + component
     const lib = dirname(resolveModule(name))
     const manifest = readJsonFile(join(lib, '..', 'package.json'))
     refuse(manifest.name === name && manifest.version === version, 3, 'UI client package identity mismatch')
     receipt[component] = createHash('sha256').update(readFileSync(join(lib, 'client.js'))).digest('hex')
   }
-  checkFrontendReceipt(version, receipt)
+  checkFrontendReceipt(version, receipt, surface)
   return receipt
 }
 export function validateFixture(fixture, requireProtection = false) {
@@ -62,7 +81,7 @@ export function validateFixture(fixture, requireProtection = false) {
   refuse(Array.isArray(fixture.sessions) && fixture.sessions.length === 2 && fixture.sessions.every(s => typeof s.id === 'string' && s.id && typeof s.marker === 'string' && s.marker.length >= 12), 2, 'two preseeded sessions with unique history markers required')
   refuse(fixture.sessions[0].id !== fixture.sessions[1].id && fixture.sessions[0].marker !== fixture.sessions[1].marker, 2, 'fixture identities and markers must differ')
   if (requireProtection) refuse(fixture.protection?.schema === 'dsh-ui-protected-fixture/v1' && fixture.protection.status === 'verified' && fixture.protection.statusPath === `/api/guard-ui-fixture/${fixture.nonce}` && fixture.protection.mode === 'always' && fixture.protection.hostLockStatus === 'supported' && fixture.protection.guardGitHead === fixture.sourceCommit && fixture.sessions.every(s => s.persistedReadbackVerified === true && s.protection?.mode === 'always' && s.protection.bindingSource === 'fresh_creation' && s.protection.registeredGuardTool === true), 3, 'loaded active Guard protection not established')
-  if (requireProtection) checkFrontendReceipt(fixture.hostVersion, fixture.protection.clientDigests)
+  if (requireProtection) checkFrontendReceipt(fixture.hostVersion, fixture.protection.clientDigests, fixture.surface)
   return fixture
 }
 export function validateDesktopOwnership(receipt, fixture, endpoint) {
@@ -205,7 +224,7 @@ export async function measureSwitches(page, fixture, { switches = 3, timeoutMs =
     refuse(typeof page.readProtection === 'function', 3, 'live Guard observer unavailable')
     const proof = await page.readProtection(fixture.protection.statusPath)
     refuse(proof?.schema === 'dsh-ui-live-protection/v1' && proof.nonce === fixture.nonce && proof.guardGitHead === fixture.sourceCommit && proof.guardVersion === fixture.protection.guardVersion, 3, 'live Guard observer identity mismatch')
-    checkFrontendReceipt(fixture.hostVersion, proof.clientDigests)
+    checkFrontendReceipt(fixture.hostVersion, proof.clientDigests, fixture.surface)
     return proof
   }
   const wait = async (target, other, previous, start, record) => {
@@ -283,7 +302,8 @@ class Cdp {
   call(method, params = {}, sessionId) { return new Promise((resolve, reject) => { const id = ++this.counter; const timer = setTimeout(() => { this.pending.delete(id); reject(new DriverError(3, 'CDP command timed out', { method })) }, 5000); this.pending.set(id, { resolve, reject, timer }); try { this.socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })) } catch (error) { clearTimeout(timer); this.pending.delete(id); reject(new DriverError(3, 'CDP send failed', { reason: error.message })) } }) }
   close() { this.socket.close() }
 }
-export async function connectPage(endpoint, frontendUrl, { surface = 'web', desktopTargetId } = {}) {
+export async function connectPage(endpoint, frontendUrl, { surface = 'web', desktopTargetId, hostVersion } = {}) {
+  const { selectors } = reviewedClient(hostVersion, surface)
   refuse(['web', 'desktop'].includes(surface), 2, 'unsupported CDP surface')
   if (surface === 'desktop') refuse(frontendUrl === 'dsh-app://app/' && typeof desktopTargetId === 'string' && desktopTargetId.length > 0, 2, 'explicit task-owned main renderer target required')
   const url = new URL(endpoint)
@@ -318,7 +338,7 @@ export async function connectPage(endpoint, frontendUrl, { surface = 'web', desk
         await cdp.call('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...point }, sessionId)
         await cdp.call('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...point }, sessionId)
       },
-      read: () => evaluate(`(${readDom.toString()})(document,${JSON.stringify(DOM)})`),
+      read: () => evaluate(`(${readDom.toString()})(document,${JSON.stringify(selectors)})`),
       readProtection: path => evaluate(`(async()=>{const r=await fetch(new URL(${JSON.stringify(path)},location.href),{redirect:'error'});if(!r.ok)throw Error('live Guard observer refused');return await r.json()})()`),
       select: async id => {
         const point = await evaluate(`(() => { const e=[...document.querySelectorAll(${JSON.stringify(DOM.row)})].find(e=>e.getAttribute('data-row-key')===${JSON.stringify('session:' + id)}); if(!e)return null; e.scrollIntoView({block:'nearest'}); const r=e.getBoundingClientRect(); const x=r.x+r.width/2,y=r.y+r.height/2; return r.width>0 && r.height>0 && e.contains(document.elementFromPoint(x,y)) ? {x,y} : null })()`)
@@ -363,7 +383,7 @@ export async function main(args = process.argv.slice(2)) {
       desktopOwnerSha256 = createHash('sha256').update(ownerBytes).digest('hex')
     }
     if (fixture.surface !== 'desktop') webLaunch = webPreparationEntry(option('--web-preparation'), fixture)
-    page = await connectPage(endpoint, webLaunch?.entryUrl ?? fixture.frontendUrl, { surface: fixture.surface ?? 'web', desktopTargetId: desktopOwner?.targetId })
+    page = await connectPage(endpoint, webLaunch?.entryUrl ?? fixture.frontendUrl, { surface: fixture.surface ?? 'web', desktopTargetId: desktopOwner?.targetId, hostVersion: fixture.hostVersion })
     frontendReadiness = await prepareFrontend(page, fixture, { signal: controller.signal })
     report = { status: 'passed', frontendReadiness, ...await measureSwitches(page, fixture, { switches: Number(option('--switches') ?? 3), signal: controller.signal }) }
   } catch (error) { code = errorExitCode(error); report = { status: 'failed', ...(frontendReadiness ? { frontendReadiness } : {}), reason: error.message, details: error.details ?? {} } }

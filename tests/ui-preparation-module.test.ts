@@ -86,6 +86,14 @@ it('verifies actual composed official model routes rather than trusting overlay 
   expect(() => verifyNoModelComposition([{ ...api, config: {} }])).toThrow()
   expect(() => verifyNoModelComposition([api, { name: '@deepseek-ai/dsh-session-title-first-prompt-llm' }])).toThrow()
   expect(() => verifyNoModelComposition([api, { name: '@deepseek-ai/dsh-llm-pi-ai' }])).toThrow()
+  const account = { name: '@deepseek-ai/dsh-deepseek-account' }
+  const local = { name: '@deepseek-ai/dsh-credentials-local' }
+  expect(() => verifyNoModelComposition([api, account])).toThrow()
+  expect(() => verifyNoModelComposition([api, account], 'desktop')).toThrow()
+  expect(() => verifyNoModelComposition([api, local], 'desktop')).toThrow()
+  expect(() => verifyNoModelComposition([api, local, account, account], 'desktop')).toThrow()
+  expect(() => verifyNoModelComposition([api, local, account, { name: '@deepseek-ai/dsh-llm-deepseek-account' }], 'desktop')).toThrow()
+  expect(verifyNoModelComposition([api, local, account], 'desktop')).toMatchObject({ modelExecution: 'not_requested' })
 })
 
 
