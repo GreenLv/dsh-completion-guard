@@ -16,7 +16,7 @@ node "$GUARD_PREP_DIR/package/bin/dsh-completion-guard-host-lock.mjs" \
 ```
 
 1. Before stopping the host or changing dependencies, run the prepared candidate tool `node /absolute/prepared-package/bin/dsh-completion-guard-host-lock.mjs inspect-patch --profile-root /absolute/profile` for each existing profile. Require exit 0 with `status: "supported"` and `inspection_scope: "profile_patch_boundary"`; `managed` and `unmanaged_entries` describe the existing block. A nonzero exit needs diagnosis. This read-only check does not establish host, dependency or loaded-plugin qualification.
-2. Stop the relevant host/session writers. For an **existing installation**, preserve the old installed package and sanitized effective-mode sources, then prepare the public persistence inventory and frozen receipt with the [prepared-candidate migration toolkit](ACTIVATION_MIGRATION.md), **before replacing DSH or Guard**. Unresolved old provenance stays pending. A **fresh installation with no old Guard sessions** skips this old-mode preparation.
+2. Stop the relevant host/session writers. For an **existing installation**, preserve the old installed package and sanitized effective-mode sources, then prepare the public persistence inventory and frozen receipt with the [prepared-candidate migration toolkit](ACTIVATION_MIGRATION.md), **before replacing DSH or Guard**. For an older host, use a separately prepared official rc.5 reader throughout the migration. Unresolved old provenance stays pending. A **fresh installation with no old Guard sessions** skips this old-mode preparation.
 3. Upgrade DSH to at least `0.2.2-rc.5` (always necessary when coming from a `0.2.2-rc.4` or older host), then install this Guard version, keeping writers stopped.
 4. Rebuild the host lock for each profile with `inspect`, `inject` and `verify-dump` from the accepted package or matching prepared source. For a POSIX shell, the entry is `node /absolute/prepared-package/bin/dsh-completion-guard-host-lock.mjs`; pass the actual runtime/profile roots. A successful rebuild reads back `supported` with `audit_provenance` stating how the graph was established.
 5. For an **existing installation**, retain valid existing mode bindings; where migration is needed, run mode `adopt` and `verify` with its frozen old receipt while writers remain stopped, **before starting any host**. Host-lock rebuilding does not perform adoption. For a fresh installation there is no old receipt to adopt.
@@ -24,7 +24,7 @@ node "$GUARD_PREP_DIR/package/bin/dsh-completion-guard-host-lock.mjs" \
 
 停宿主或更改依赖前，先用独立准备的候选工具对每个已有的目标 profile 执行 `node /absolute/prepared-package/bin/dsh-completion-guard-host-lock.mjs inspect-patch --profile-root /absolute/profile`。须退出 0 且返回 `status: "supported"`、`inspection_scope: "profile_patch_boundary"`；`managed` 和 `unmanaged_entries` 描述现有块。非零退出须先诊断。此检查只读，不证明宿主、依赖或插件加载资格。
 
-0.13.4 要求 DSH `>=0.2.2-rc.5`。如果使用 rc.4 或更早版本，请先升级 DSH，再安装 Guard。全新安装没有旧模式需要采纳；已有安装必须在替换前保留旧来源。顺序为：先停相关写者，保存旧安装包和脱敏有效模式来源，以独立准备的候选工具冻结公开库存及旧收据；再按需升级低于下限的 DSH、安装 Guard、重建宿主锁；保持写者停止，保留已有有效模式绑定，仅在需要迁移时于宿主启动前完成旧收据 `adopt` 和 `verify`；最后按需启动。全新安装跳过旧模式准备与 adoption，未知旧来源仍保持 pending，宿主锁不替代模式核验。
+0.13.4 要求 DSH `>=0.2.2-rc.5`。如果使用 rc.4 或更早版本，请先升级 DSH，再安装 Guard。全新安装没有旧模式需要采纳；已有安装必须在替换前保留旧来源。顺序为：先停相关写者，保存旧安装包和脱敏有效模式来源，以独立准备的候选工具冻结公开库存及旧收据（旧宿主低于下限时，全程用单独准备的官方 rc.5 读取器）；再按需升级低于下限的 DSH、安装 Guard、重建宿主锁；保持写者停止，保留已有有效模式绑定，仅在需要迁移时于宿主启动前完成旧收据 `adopt` 和 `verify`；最后按需启动。全新安装跳过旧模式准备与 adoption，未知旧来源仍保持 pending，宿主锁不替代模式核验。
 
 Failure readbacks distinguish these cases:
 

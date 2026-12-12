@@ -32,7 +32,7 @@ vi.mock('../../src/domain/rc022-rc2-byte-audit-manifest.js', async (original) =>
     'lib/index.js': createHash('sha256').update('export const synthetic = true\n').digest('hex'),
   } })) } }
 })
-// The active cohort is the 0.2.2-rc.3 manifest: narrow it to the same
+// Narrow the historical rc.3 and active rc.5 manifests to the same
 // synthetic module shapes so this family keeps isolating graph/config
 // mutation without depending on published DSH bytes.
 vi.mock('../../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
@@ -103,7 +103,7 @@ function auditedRows(...names: string[]) {
 
 describe('v0.3 host graph and live capability binding', () => {
   it('locks the real update_goal provider and treats the Goal graph as a pair', () => {
-    // The active cohort row is asserted against the published 0.2.2-rc.3
+    // The active cohort row is asserted against the published 0.2.2-rc.5
     // identity module, so a cohort swap cannot leave the Goal pair unlocked.
     // The retained 0.2.2-rc.2 identity stays bound through its own cohort
     // suite (v051-rc2-host.test.ts).

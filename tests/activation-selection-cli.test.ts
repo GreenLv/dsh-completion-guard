@@ -165,11 +165,7 @@ it('accepts byte-identical reviewed backend with a newer version and rejects cha
   const manifestPath = join(backend, 'package.json'), manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const storage = f.logs
   const run = (name: string) => spawnSync(process.execPath, [entry, 'inventory', '--runtime-anchor', join(runtime, 'package.json'), '--persistence-root', storage, '--output', output(root, name)], { encoding: 'utf8', timeout: CHILD_TIMEOUT_MS, killSignal: 'SIGTERM' })
-  // The rc.3 backend bytes are one reviewed published state: its own version
-  // and a future version (which falls back to the reviewed baseline bytes) are
-  // accepted. A relabel to 0.2.2-rc.2 is now below the raised 0.13.2 floor,
-  // and a relabel to 0.2.2-rc.1 also mismatches the rc.1 row's own
-  // lib/worker.cjs bytes — both refuse closed.
+  // rc.5 and a newer label must match the reviewed executable bytes.
   for (const [index, version] of ['0.2.2-rc.5', '9.0.0'].entries()) {
     manifest.version = version; writeFileSync(manifestPath, JSON.stringify(manifest))
     const accepted = run(`accepted-${index}`); expect(accepted.status, accepted.stderr).toBe(0)
@@ -179,9 +175,9 @@ it('accepts byte-identical reviewed backend with a newer version and rejects cha
   expect(run('relabel-rc2').stderr).toContain('activation_backend_unreviewed')
   manifest.version = '0.2.2-rc.1'; writeFileSync(manifestPath, JSON.stringify(manifest))
   expect(run('relabel-rc1').stderr).toContain('activation_backend_unreviewed')
-  // The whole 0.2.1 line is below the raised 0.2.2-rc.3 floor and refuses
-  // even with byte-identical reviewed executable files.
-  for (const [index, version] of ['0.2.1-rc.2', '0.2.1-rc.4', '0.2.1-rc.5'].entries()) {
+  // Below-floor backends must refuse even if a historical audit row exists,
+  // including rc.3 with byte-identical reviewed executable files.
+  for (const [index, version] of ['0.2.1-rc.2', '0.2.1-rc.4', '0.2.1-rc.5', '0.2.2-rc.3', '0.2.2-rc.4'].entries()) {
     manifest.version = version; writeFileSync(manifestPath, JSON.stringify(manifest))
     expect(run(`below-floor-${index}`).stderr).toContain('activation_backend_unreviewed')
   }

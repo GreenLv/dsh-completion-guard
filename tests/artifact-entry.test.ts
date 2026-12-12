@@ -99,7 +99,13 @@ describe('shipped artifact entries', () => {
       cohortId: 'dsh-0.2.2-rc.5-core-v1',
       auditProvenance: 'registry-derived-pending-native-audit',
     })
-    // The rc.5/rc.3/rc.2 graphs are historical evidence below the raised
+    const retired = JSON.parse(readFileSync(new URL('../manifests/rc022-rc3-byte-audit.json', import.meta.url), 'utf8'))
+    expect(retired.hostVersion).toBe('0.2.2-rc.3')
+    for (const profileKind of ['web', 'headless', 'desktop']) {
+      expect(domain.evaluateHostLock(retired.packages, { platform: 'posix', profileKind }).status).toBe('unsupported')
+      expect(domain.selectHostCohort(retired.packages, 'posix')).toMatchObject({ consistent: false })
+    }
+    // The 0.2.1 rc.5/rc.3/rc.2 graphs are historical evidence below the raised
     // floor: the shipped bytes refuse them closed, not supported.
     expect(domain.evaluateHostLock(domain.RC021_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }))
       .toMatchObject({ status: 'unsupported', reasonCode: 'host_lock_version_mismatch' })

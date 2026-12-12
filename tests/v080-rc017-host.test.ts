@@ -12,8 +12,8 @@ import { evaluateHostLock } from '../src/domain/host-lock.js'
 
 describe('rc.2 (0.2.1) published identity and executable-byte audit', () => {
   it('keeps the public registry exactly equal to its single audited input source', () => {
-    // Since Guard 0.13.2 the active cohort is the 0.2.2-rc.3 core only; the
-    // retired 0.2.2-rc.2 upgrade source and the rc.1/rc.5/0.2.1 rows moved to
+    // Since Guard 0.13.4 the active cohort is the 0.2.2-rc.5 core only. The
+    // earlier 0.2.2 and 0.2.1 rows moved to
     // the historical evidence list below the raised floor, and each entry
     // keeps its exact audited identities.
     expect(manifest.cohorts).toHaveLength(1)

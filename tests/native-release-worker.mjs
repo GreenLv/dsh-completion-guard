@@ -8,7 +8,7 @@ const started = performance.now()
 const phase = name => process.stdout.write(`${name} ${Math.round(performance.now() - started)}ms\n`)
 phase('worker_start')
 try {
-  const audit = JSON.parse(readFileSync(join(repository, 'manifests', 'rc022-rc3-byte-audit.json'), 'utf8'))
+  const audit = JSON.parse(readFileSync(join(repository, 'manifests', 'rc022-rc5-byte-audit.json'), 'utf8'))
   const hostPackages = audit.packages.map(({ name, version, integrity }) => ({ name, version, integrity }))
   const result = await runNativeReleaseFixture({ runtimeRoot: join(root, 'runtime'), profileRoot: join(root, 'profile'),
     workRoot: join(root, 'work'), nonce: 'owning-release', profile: 'web', hostPackages, onPhase: phase })

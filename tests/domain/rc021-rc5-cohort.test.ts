@@ -16,7 +16,7 @@ import rc5Manifest from '../../src/domain/rc5-byte-audit-manifest.js'
 
 describe('rc.5 cohort qualification', () => {
   it('keeps the rc.5/rc.3 rows as historical evidence below the current floor', () => {
-    // Since Guard 0.13.2 the ACTIVE cohort is the 0.2.2-rc.5 graph only; the
+    // Since Guard 0.13.4 the ACTIVE cohort is the 0.2.2-rc.5 graph only; the
     // reviewed rc.5/rc.3 cohorts stay in the historical evidence set and no
     // longer admit (their exact graphs refuse at the version gate).
     expect(HOST_COHORTS.map((cohort) => cohort.id)).toEqual(['dsh-0.2.2-rc.5-core-v1'])

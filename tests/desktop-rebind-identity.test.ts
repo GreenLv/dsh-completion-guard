@@ -34,7 +34,7 @@ function archive(manifest: object): Buffer {
 }
 function fixture(mode: 'ok' | 'metadata' | 'archive' | 'missing' | 'nested' | 'scope' = 'ok') {
   const root = mkdtempSync(join(tmpdir(), 'guard-desktop-rebind-')); roots.push(root)
-  const version = '0.2.2-rc.3', aux = '@example/probe-helper'
+  const version = '0.2.2-rc.5', aux = '@example/probe-helper'
   const manifests = [
     { name: '@deepseek-ai/dsh', version },
     { name: '@deepseek-ai/cordis', version: '4.1.0', dependencies: { [aux]: '1.0.0' } },
