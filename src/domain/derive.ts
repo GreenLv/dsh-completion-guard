@@ -1,3 +1,4 @@
+import { readRootText, rootLocatorDigest } from './root-text.js'
 import { maskLocatorObjects } from './locator-classification.js'
 import { ownedJobLifecycle } from './job-lifecycle.js'
 import { sha256 } from './canonicalize.js'
@@ -1603,12 +1604,11 @@ function refreshRootLocatorContext(
     const flavor = rootLocatorFlavor(base)
     if (!flavor) continue
     const content = asRecord(source.data)?.content
-    const text = Array.isArray(content) ? content.filter((part) => asRecord(part)?.type === 'text')
-      .map((part) => String(asRecord(part)?.text ?? '')) : []
-    const locator = (raw: string) => sha256(`dsh.root-locator.v1\0${JSON.stringify([projection.sessionRefDigest, ref.seq, sha256(raw), base])}`)
-    const digest = locator(text.join('\n'))
+    const root = readRootText(Array.isArray(content) ? content : [])
+    const digest = rootLocatorDigest(root, projection.sessionRefDigest, ref.seq, base)
     projection.rootLocatorContexts.set(ref.seq, { base, flavor, sha256: digest })
-    if (legacy?.roots.has(ref.seq)) legacy.hashes.set(ref.seq, text.length < 2 ? digest : locator(text.join('')))
+    if (legacy?.roots.has(ref.seq)) legacy.hashes.set(ref.seq, root.parts.length < 2 ? digest
+      : rootLocatorDigest(root, projection.sessionRefDigest, ref.seq, base, true))
   }
   const identity = (entries: [number, string][]) => sha256(`dsh.root-locator-set.v1\0${JSON.stringify(entries.sort((a, b) => a[0] - b[0]))}`)
   if (projection.rootLocatorContexts.size) {
@@ -1952,7 +1952,7 @@ export function deriveProjection(
         const source = asRecord(data?.source)
         if (source?.kind !== 'user') break
         const content = (data?.content as unknown[] | undefined) ?? []
-        const text = extractTextContent(content)
+        const text = projection.boundaryProtocol === 6 ? readRootText(content).text : extractTextContent(content)
         // Activation fact: any real root input counts, including image- or
         // attachment-only messages that carry no captureable text.
         if (text.trim() || content.some((part) => part && typeof part === 'object' && (part as Record<string, unknown>).type !== 'text')) {

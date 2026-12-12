@@ -1,4 +1,4 @@
-import { $ as PROTOCOL_V3_NOTICE, $a as STOP_PROTOCOL_VERSION, $i as hasDesktopImporterState, $n as confirmRebind, $o as sha256, $r as isInformationalFragment, $t as CLEANUP_CONDITION_RULE_SHORT, A as executeRevalidatedGitEffect, Aa as evaluateExternalWaitCapability, Ai as evaluateConfiguredHostLock, An as decisionBoundaryKey, Ao as appendPrivateLedger, Ar as isInformationalMessage, At as PROOF_MANIFEST_DOMAIN_V2, B as previewFirstStepInjection, Ba as SUPPORTED_HOST_RANGE, Bi as prepareDesktopHostTrust, Bn as hasCurrentCertificate, Bo as contractById, Br as clauseAsksOwnQuestion, Bt as proofDigestV2, C as RC020_RC2_HOST_PACKAGES, Ca as DEFAULT_HOST_LOCK, Ci as activeRendererModule, Cn as NO_PROGRESS_TURNS_BEFORE_STOP, Co as validateActivationMigrationReceipt, Cr as captureClause, Ct as authorityCaptureCounts, D as commitIndexSnapshotDigest, Da as HOST_COHORTS, Di as auditedHostImplementation, Dn as currentActionBases, Do as activationJson, Dr as extractArtifactPaths, Dt as PROOF_CAPABILITY_MATRIX, E as GIT_COMMAND_TEMPLATES, Ea as HOST_CAPABILITY_PACKAGE_GROUPS, Ei as auditedForegroundRenderers, En as classifyCompletionClaim, Eo as activationDigest, Er as environmentDefaultRepositoryTarget, Et as certifyCheckpoint, F as FIRST_STEP_GUIDANCE, Fa as hostVersionFromPackages, Fi as inspectProfileHostLockPatch, Fn as observeAssistantOutcome, Fo as privateLedgerTargetDigest, Fr as classifyUserInteraction, Ft as canonicalProjection, G as sourcedNamedTestRoot, Ga as satisfiesSupportedHostRange, Gi as resolveDesktopProfileHostLock, Gn as unitDescendantIds, Go as releaseCoverage, Gr as hasOrderedCoordination, Gt as requiredSubjectsOf, H as sessionCoreSnapshot, Ha as compareHostVersions, Hi as probeDependencyResolver, Hn as certifiableOpenItems, Ho as normalizeReleaseContract, Hr as clauseIsProtected, Ht as proofHostSurfacesOf, I as claimedBatchHasRealRootInput, Ia as selectHostCohort, Ii as inspectTargetHostGraph, In as progressFingerprint, Io as readPrivateLedger, Ir as GRANTED_QUALIFICATION, It as createProofManifest, J as SessionApiError, Ja as BOUNDED_ARTIFACT_TYPES, Ji as verifyComposedHostLockDump, Jn as effectuateBoundary, Jo as canonicalizePath, Jr as interpretClause, Jt as sessionQueryV2, K as SESSION_API_UNSUPPORTED, Ka as ACTION_MANIFEST, Ki as resolveInstalledHostLock, Kn as BOUNDARY_RECORD_PREFIX, Ko as releasePreEffectDecision, Kr as hasQuestionScope, Kt as scopeCoverageDigest, L as firstStepGuidance, La as HOST_VALIDATED_VERSIONS, Li as packageRowsFromActiveGraph, Ln as testOutcomePredicate, Lo as resolvePrivateLedgerRoot, Lr as LEGACY_QUALIFICATION, Lt as createProofManifestV2, M as parseGitCommandManifest, Ma as evaluateHostCapability, Mi as hostLockRowsFromComposedDump, Mn as isWholeTaskCompletionClaim, Mo as hasPrivateRestartIntent, Mr as canonicalRegistryBase, Mt as PROOF_PROTOCOL_VERSION_V2, N as revalidateGitPrestate, Na as evaluateHostLock, Ni as injectActiveProfileHostLock, Nn as latestAssistantText, No as initializePrivateLedger, Nr as npmEscapedPackageName, Nt as bindProofToProjection, O as commitTreeSnapshotDigest, Oa as bindExecutableIdentity, Oi as combineHostPolicy, On as decideTurnBoundary, Oo as sessionBirthIdentity, Or as extractMethod, Ot as PROOF_KINDS, P as verifiedLinearCommitReadback, Pa as evaluateToolSurfaceCapability, Pi as inspectDesktopTargetGraph, Pn as latestRootInstruction, Po as privateLedgerContractDigest, Pr as classifyTaskIntent, Pt as bindProofV2ToProjection, Q as DEFAULT_DELEGATION_TOOL_NAMES, Qa as STATEFUL_ACTIONS, Qi as auditDesktopInstalledImplementation, Qn as createProjection, Qo as sanitizeUrl, Qr as isExplanationScope, Qt as CLEANUP_CONDITION_RULE_COMPACT, R as firstStepGuidanceV6, Ra as LATEST_TESTED_HOST_VERSION, Ri as packageRowsFromPnpmLock, Rn as v6TestPredicate, Ro as RELEASE_OPERATIONS, Rr as actionVerbMatches, Rt as proofCapabilityReport, S as RC021_RC2_HOST_PACKAGES, Sa as BASE_HOST_PACKAGES, Si as HostProfileError, Sn as NO_PROGRESS_RECORD_PREFIX, So as resolveSessionActivation, Sr as removalIsPartiallyKnown, St as effectiveCwdAt, T as GIT_COMMAND_MANIFEST_IDS, Ta as GOAL_HOST_PACKAGES, Ti as auditedDefaultWorkdirProvider, Tn as assessmentOutcomePredicate, To as activationCanonical, Tr as classifyClause, Tt as bindingIndividuallyAccepted, U as HOST_WORKDIR_PREFIX, Ua as evaluateMinimumHostVersion, Ui as readActiveHostGraph, Un as certificateClosure, Uo as readbackSettlesContract, Ur as explanationHasActionResidue, Ut as proofOperationMatches, V as projectSessionCoreV2, Va as SUPPORTED_HOST_VERSIONS, Vi as prepareTargetHostTrust, Vn as ancestorConstraintForBinding, Vo as inFlightReservation, Vr as clauseIsGoverned, Vt as proofEvidenceConstraints, W as captureHostWorkdir, Wa as parseHostVersion, Wi as resolveActiveProfileHostLock, Wn as needsReviewObligations, Wo as releaseContractFor, Wr as governedClauseRestrictsExecution, Wt as proofV2Rejection, X as projectCoreV2, Xa as CERTIFICATE_VERSION_V2, Xi as DESKTOP_PROFILE_PACKAGE_NAME, Xn as qualifyBoundary, Xo as normalizeClause, Xr as introducesActionClause, Xt as validateProofManifestV2, Y as snapshotSessionEvents, Ya as CERTIFICATE_VERSION, Yi as DESKTOP_IDENTITY_FACTS, Yn as isCurrentAcceptedBoundary, Yo as digestStrings, Yr as interpretMessage, Yt as validateProofManifest, Z as CAPTURE_V042_NOTICE, Za as SEMANTIC_ACTIONS, Zi as DESKTOP_RUNTIME_PACKAGE_NAME, Zn as currentContractDigest, Zo as sanitizeClauseText, Zr as isExecutableItem, Zt as CLEANUP_CONDITION_RULE, _ as validateActivationSelection, _a as registryArchiveFiles, _i as splitTextFragments, _n as bindingSatisfies, _o as adoptActivationReceipt, _r as admissibleForRemoval, _t as canonicalArgvFromCommand, a as captureActivationPhysicalInventory, aa as readDesktopDependency, ai as legacyQuestionReadingIsInformational, an as carriesCleanupCondition, ao as requestedIdentityKey, ar as replayRebindResult, at as legacyRecordsNeedingReview, b as prepareActivationMigration, ba as ACTIVE_HOST_COHORT_IDS, bi as COMMAND_SURFACE_MANIFEST, bn as isVerifyingCapability, bo as readActivationMigrationReceipt, br as partialFailureOf, bt as parseShellCommand, c as verifyActivationPhysicalInventory, ca as HOST_TRUST_DURATION_MS, ci as namedActions, cn as openItems, co as semanticActionFromCommand, cr as parseConfirmationMessage, ct as NATIVE_GIT_ROOT_PARENT_OID, d as createActivationSelection, da as awaitSignal, di as presentExplanationHead, dn as renderRecoveryPacket, do as validateActionTarget, dr as evidenceAvailabilityReason, dt as extractToolSubject, ea as memoizedAsarFile, ei as isOpenObligation, en as DEFAULT_RECOVERY_CHAR_BUDGET, eo as STOP_PROTOCOL_VERSION_V2, er as proposeRebind, es as stripUrlCredentials, et as PROTOCOL_V4_NOTICE, f as isSelectedActivationReceipt, fa as hostTrustDigest, fi as qualificationOfClause, fn as v6CurrentRootBoundaries, fo as RC021_RC5_HOST_PACKAGES, fr as itemDiagnosis, ft as isDeterministicCheck, g as validateActivationInventorySnapshot, ga as readBoundedResponse, gi as semanticActionOfScope, gn as sourceItemForCoreRequirement, go as activationBindingPath, gr as actionHasCertificationPath, gt as withDurability, h as selectedActivationInventory, ha as qualifyHostTrust, hi as restatedContentOf, hn as isV6PendingRootWait, ho as __activationBindingInternals, hr as DEPENDENCY_FREE_ONLY_CONDITION, ht as shellReadbackOutcome, i as assertActivationPhysicalRows, ia as readDesktopAppRuntime, ii as kindOfScope, in as V6_ORDINARY_COMPLETION_RULE_SHORT, io as isStatefulAction, ir as rebindResponse, it as deriveProjection, j as gitCommandMatchesTarget, ja as evaluateGraphDerivedHostLock, ji as hostLockContextFromComposedDump, jn as isRootPauseRequest, jo as applyPrivateLedger, jr as segmentClauses, jt as PROOF_PROTOCOL_VERSION, k as createGitPrestateEnvelope, ka as bindLiveGoalCapability, ki as evaluateActiveHostLock, kn as decideTurnStopping, ko as validateActivationBinding, kr as extractOperation, kt as PROOF_KINDS_V2, l as activationSelectionPending, la as HostTrustError, li as opensConditionLead, ln as recoveryDigest, lo as semanticActionFromText, lr as capabilityRemedyPhrase, lt as evidenceFromPersistedToolResult, m as scanActivationInventory, ma as parseRegistryMetadata, mi as reportingHeadGoverns, mn as currentV6Feedback, mo as createHostAuditSession, mr as relevantEvidence, mt as persistedToolResultStatus, n as verifyActivationGenerations, na as readAsarFile, ni as isRestatement, nn as V6_ORDINARY_COMPLETION_RULE, no as actionCompatible, nr as proposeRebindV042, ns as ownedJobLifecycle, nt as PROTOCOL_V6_NOTICE, o as guardActivationInventory, oa as readDesktopTargetGraph, oi as maskCodeSpans, on as cleanupConditionFor, oo as requestedTargetAuthorizesMutation, or as CONFIRM_LINE_PATTERN, ot as rootLocatorFlavor, p as prepareSelectedActivationMigration, pa as parseHostTrust, pi as questionHeadsClause, pn as confirmedV6CoreDiagnostic, po as RC021_RC3_HOST_PACKAGES, pr as nativeFileTwoRole, pt as nativeGitParentOidVerified, q as SESSION_EVENT_ENVELOPE_INVALID, qa as ACTION_MANIFEST_VERSION, qi as revalidateDesktopCoreLock, qn as availableBoundaryQualifications, qo as reservationFor, qr as hasWorkPredicate, qt as sessionQuery, r as assertActivationBackendIdentity, ra as readAsarIndex, ri as itemHoldsExecutionAuthority, rn as V6_ORDINARY_COMPLETION_RULE_COMPACT, ro as boundedArtifactChoiceMatches, rr as rebindAttemptKey, rt as applyUpgradeEligibility, s as resolveActivationPersistencePlugin, sa as writeDesktopRuntimeReceipt, si as maskQuotedSpans, sn as closingHint, so as requestedTargetMatchesResolved, sr as isFrozenV042RebindResponse, st as supersedeItem, t as assertActivationCatalogQualification, ta as memoizedAsarIndex, ti as isQuestionScopeNeedingReview, tn as MIN_RECOVERY_CHAR_BUDGET, to as SUPPORTED_EVIDENCE_ADAPTERS, tr as proposeRebindOutcome, ts as privateStorageToolDenial, tt as PROTOCOL_V5_NOTICE, u as bindActivationInventoryPhysical, ua as acquireHostTrust, ui as opensWithDirective, un as recoveryTitle, uo as validateActionManifest, ur as deriveItemDiagnosis, ut as extractTextContent, v as verifySelectedMigrationInventory, va as registryArchiveModules, vi as statefulActionsOfScope, vn as evidenceCoverage, vo as createActivationMigrationReceipt, vr as capabilityConsequence, vt as isRunExecutable, w as RC020_RC1_HOST_PACKAGES, wa as EXPECTED_HOST_PACKAGES, wi as auditedDefaultWorkdirHost, wn as assessmentAction, wo as writeActivationBinding, wr as captureItem, wt as segmentAuthorityBlocks, x as verifyMigrationInventory, xa as ACTIVE_HOST_LAUNCHER_VERSION, xi as validateManifest, xn as CONTROL_RECORD_PREFIX, xo as resolveActivationBindingsRoot, xr as removalIsComplete, xt as cwdEpochsFromEvents, y as inspectActivationInventory, ya as ACTIVE_HOST_COHORT_ID, yi as verbIsNegated, yn as evidenceMatchesItem, yo as readActivationBinding, yr as capabilityFactOf, yt as parsePwshCommand, z as lifecyclePhase, za as MIN_SUPPORTED_HOST_VERSION, zi as prepareActiveHostTrust, zn as goalCompletionDenial, zo as RELEASE_OPERATION_SURFACES, zr as clarifiedSpanOf, zt as proofDigest } from "./domain-BQ05DXgR.js";
+import { $ as PROTOCOL_V3_NOTICE, $a as STOP_PROTOCOL_VERSION, $i as hasDesktopImporterState, $n as confirmRebind, $o as sha256, $r as isInformationalFragment, $t as CLEANUP_CONDITION_RULE_SHORT, A as executeRevalidatedGitEffect, Aa as evaluateExternalWaitCapability, Ai as evaluateConfiguredHostLock, An as decisionBoundaryKey, Ao as appendPrivateLedger, Ar as isInformationalMessage, At as PROOF_MANIFEST_DOMAIN_V2, B as previewFirstStepInjection, Ba as SUPPORTED_HOST_RANGE, Bi as prepareDesktopHostTrust, Bn as hasCurrentCertificate, Bo as contractById, Br as clauseAsksOwnQuestion, Bt as proofDigestV2, C as RC020_RC2_HOST_PACKAGES, Ca as DEFAULT_HOST_LOCK, Ci as activeRendererModule, Cn as NO_PROGRESS_TURNS_BEFORE_STOP, Co as validateActivationMigrationReceipt, Cr as captureClause, Ct as authorityCaptureCounts, D as commitIndexSnapshotDigest, Da as HOST_COHORTS, Di as auditedHostImplementation, Dn as currentActionBases, Do as activationJson, Dr as extractArtifactPaths, Dt as PROOF_CAPABILITY_MATRIX, E as GIT_COMMAND_TEMPLATES, Ea as HOST_CAPABILITY_PACKAGE_GROUPS, Ei as auditedForegroundRenderers, En as classifyCompletionClaim, Eo as activationDigest, Er as environmentDefaultRepositoryTarget, Et as certifyCheckpoint, F as FIRST_STEP_GUIDANCE, Fa as hostVersionFromPackages, Fi as inspectProfileHostLockPatch, Fn as observeAssistantOutcome, Fo as privateLedgerTargetDigest, Fr as classifyUserInteraction, Ft as canonicalProjection, G as sourcedNamedTestRoot, Ga as satisfiesSupportedHostRange, Gi as resolveDesktopProfileHostLock, Gn as unitDescendantIds, Go as releaseCoverage, Gr as hasOrderedCoordination, Gt as requiredSubjectsOf, H as sessionCoreSnapshot, Ha as compareHostVersions, Hi as probeDependencyResolver, Hn as certifiableOpenItems, Ho as normalizeReleaseContract, Hr as clauseIsProtected, Ht as proofHostSurfacesOf, I as claimedBatchHasRealRootInput, Ia as selectHostCohort, Ii as inspectTargetHostGraph, In as progressFingerprint, Io as readPrivateLedger, Ir as GRANTED_QUALIFICATION, It as createProofManifest, J as SessionApiError, Ja as BOUNDED_ARTIFACT_TYPES, Ji as verifyComposedHostLockDump, Jn as effectuateBoundary, Jo as canonicalizePath, Jr as interpretClause, Jt as sessionQueryV2, K as SESSION_API_UNSUPPORTED, Ka as ACTION_MANIFEST, Ki as resolveInstalledHostLock, Kn as BOUNDARY_RECORD_PREFIX, Ko as releasePreEffectDecision, Kr as hasQuestionScope, Kt as scopeCoverageDigest, L as firstStepGuidance, La as HOST_VALIDATED_VERSIONS, Li as packageRowsFromActiveGraph, Ln as testOutcomePredicate, Lo as resolvePrivateLedgerRoot, Lr as LEGACY_QUALIFICATION, Lt as createProofManifestV2, M as parseGitCommandManifest, Ma as evaluateHostCapability, Mi as hostLockRowsFromComposedDump, Mn as isWholeTaskCompletionClaim, Mo as hasPrivateRestartIntent, Mr as canonicalRegistryBase, Mt as PROOF_PROTOCOL_VERSION_V2, N as revalidateGitPrestate, Na as evaluateHostLock, Ni as injectActiveProfileHostLock, Nn as latestAssistantText, No as initializePrivateLedger, Nr as npmEscapedPackageName, Nt as bindProofToProjection, O as commitTreeSnapshotDigest, Oa as bindExecutableIdentity, Oi as combineHostPolicy, On as decideTurnBoundary, Oo as sessionBirthIdentity, Or as extractMethod, Ot as PROOF_KINDS, P as verifiedLinearCommitReadback, Pa as evaluateToolSurfaceCapability, Pi as inspectDesktopTargetGraph, Pn as latestRootInstruction, Po as privateLedgerContractDigest, Pr as classifyTaskIntent, Pt as bindProofV2ToProjection, Q as DEFAULT_DELEGATION_TOOL_NAMES, Qa as STATEFUL_ACTIONS, Qi as auditDesktopInstalledImplementation, Qn as createProjection, Qo as sanitizeUrl, Qr as isExplanationScope, Qt as CLEANUP_CONDITION_RULE_COMPACT, R as firstStepGuidanceV6, Ra as LATEST_TESTED_HOST_VERSION, Ri as packageRowsFromPnpmLock, Rn as v6TestPredicate, Ro as RELEASE_OPERATIONS, Rr as actionVerbMatches, Rt as proofCapabilityReport, S as RC021_RC2_HOST_PACKAGES, Sa as BASE_HOST_PACKAGES, Si as HostProfileError, Sn as NO_PROGRESS_RECORD_PREFIX, So as resolveSessionActivation, Sr as removalIsPartiallyKnown, St as effectiveCwdAt, T as GIT_COMMAND_MANIFEST_IDS, Ta as GOAL_HOST_PACKAGES, Ti as auditedDefaultWorkdirProvider, Tn as assessmentOutcomePredicate, To as activationCanonical, Tr as classifyClause, Tt as bindingIndividuallyAccepted, U as HOST_WORKDIR_PREFIX, Ua as evaluateMinimumHostVersion, Ui as readActiveHostGraph, Un as certificateClosure, Uo as readbackSettlesContract, Ur as explanationHasActionResidue, Ut as proofOperationMatches, V as projectSessionCoreV2, Va as SUPPORTED_HOST_VERSIONS, Vi as prepareTargetHostTrust, Vn as ancestorConstraintForBinding, Vo as inFlightReservation, Vr as clauseIsGoverned, Vt as proofEvidenceConstraints, W as captureHostWorkdir, Wa as parseHostVersion, Wi as resolveActiveProfileHostLock, Wn as needsReviewObligations, Wo as releaseContractFor, Wr as governedClauseRestrictsExecution, Wt as proofV2Rejection, X as projectCoreV2, Xa as CERTIFICATE_VERSION_V2, Xi as DESKTOP_PROFILE_PACKAGE_NAME, Xn as qualifyBoundary, Xo as normalizeClause, Xr as introducesActionClause, Xt as validateProofManifestV2, Y as snapshotSessionEvents, Ya as CERTIFICATE_VERSION, Yi as DESKTOP_IDENTITY_FACTS, Yn as isCurrentAcceptedBoundary, Yo as digestStrings, Yr as interpretMessage, Yt as validateProofManifest, Z as CAPTURE_V042_NOTICE, Za as SEMANTIC_ACTIONS, Zi as DESKTOP_RUNTIME_PACKAGE_NAME, Zn as currentContractDigest, Zo as sanitizeClauseText, Zr as isExecutableItem, Zt as CLEANUP_CONDITION_RULE, _ as validateActivationSelection, _a as registryArchiveFiles, _i as splitTextFragments, _n as bindingSatisfies, _o as adoptActivationReceipt, _r as admissibleForRemoval, _t as canonicalArgvFromCommand, a as captureActivationPhysicalInventory, aa as readDesktopDependency, ai as legacyQuestionReadingIsInformational, an as carriesCleanupCondition, ao as requestedIdentityKey, ar as replayRebindResult, at as legacyRecordsNeedingReview, b as prepareActivationMigration, ba as ACTIVE_HOST_COHORT_IDS, bi as COMMAND_SURFACE_MANIFEST, bn as isVerifyingCapability, bo as readActivationMigrationReceipt, br as partialFailureOf, bt as parseShellCommand, c as verifyActivationPhysicalInventory, ca as HOST_TRUST_DURATION_MS, ci as namedActions, cn as openItems, co as semanticActionFromCommand, cr as parseConfirmationMessage, ct as NATIVE_GIT_ROOT_PARENT_OID, d as createActivationSelection, da as awaitSignal, di as presentExplanationHead, dn as renderRecoveryPacket, do as validateActionTarget, dr as evidenceAvailabilityReason, dt as extractToolSubject, ea as memoizedAsarFile, ei as isOpenObligation, en as DEFAULT_RECOVERY_CHAR_BUDGET, eo as STOP_PROTOCOL_VERSION_V2, er as proposeRebind, es as stripUrlCredentials, et as PROTOCOL_V4_NOTICE, f as isSelectedActivationReceipt, fa as hostTrustDigest, fi as qualificationOfClause, fn as v6CurrentRootBoundaries, fo as RC021_RC5_HOST_PACKAGES, fr as itemDiagnosis, ft as isDeterministicCheck, g as validateActivationInventorySnapshot, ga as readBoundedResponse, gi as semanticActionOfScope, gn as sourceItemForCoreRequirement, go as activationBindingPath, gr as actionHasCertificationPath, gt as withDurability, h as selectedActivationInventory, ha as qualifyHostTrust, hi as restatedContentOf, hn as isV6PendingRootWait, ho as __activationBindingInternals, hr as DEPENDENCY_FREE_ONLY_CONDITION, ht as shellReadbackOutcome, i as assertActivationPhysicalRows, ia as readDesktopAppRuntime, ii as kindOfScope, in as V6_ORDINARY_COMPLETION_RULE_SHORT, io as isStatefulAction, ir as rebindResponse, it as deriveProjection, j as gitCommandMatchesTarget, ja as evaluateGraphDerivedHostLock, ji as hostLockContextFromComposedDump, jn as isRootPauseRequest, jo as applyPrivateLedger, jr as segmentClauses, jt as PROOF_PROTOCOL_VERSION, k as createGitPrestateEnvelope, ka as bindLiveGoalCapability, ki as evaluateActiveHostLock, kn as decideTurnStopping, ko as validateActivationBinding, kr as extractOperation, kt as PROOF_KINDS_V2, l as activationSelectionPending, la as HostTrustError, li as opensConditionLead, ln as recoveryDigest, lo as semanticActionFromText, lr as capabilityRemedyPhrase, lt as evidenceFromPersistedToolResult, m as scanActivationInventory, ma as parseRegistryMetadata, mi as reportingHeadGoverns, mn as currentV6Feedback, mo as createHostAuditSession, mr as relevantEvidence, mt as persistedToolResultStatus, n as verifyActivationGenerations, na as readAsarFile, ni as isRestatement, nn as V6_ORDINARY_COMPLETION_RULE, no as actionCompatible, nr as proposeRebindV042, ns as ownedJobLifecycle, nt as PROTOCOL_V6_NOTICE, o as guardActivationInventory, oa as readDesktopTargetGraph, oi as maskCodeSpans, on as cleanupConditionFor, oo as requestedTargetAuthorizesMutation, or as CONFIRM_LINE_PATTERN, ot as rootLocatorFlavor, p as prepareSelectedActivationMigration, pa as parseHostTrust, pi as questionHeadsClause, pn as confirmedV6CoreDiagnostic, po as RC021_RC3_HOST_PACKAGES, pr as nativeFileTwoRole, pt as nativeGitParentOidVerified, q as SESSION_EVENT_ENVELOPE_INVALID, qa as ACTION_MANIFEST_VERSION, qi as revalidateDesktopCoreLock, qn as availableBoundaryQualifications, qo as reservationFor, qr as hasWorkPredicate, qt as sessionQuery, r as assertActivationBackendIdentity, ra as readAsarIndex, ri as itemHoldsExecutionAuthority, rn as V6_ORDINARY_COMPLETION_RULE_COMPACT, ro as boundedArtifactChoiceMatches, rr as rebindAttemptKey, rt as applyUpgradeEligibility, s as resolveActivationPersistencePlugin, sa as writeDesktopRuntimeReceipt, si as maskQuotedSpans, sn as closingHint, so as requestedTargetMatchesResolved, sr as isFrozenV042RebindResponse, st as supersedeItem, t as assertActivationCatalogQualification, ta as memoizedAsarIndex, ti as isQuestionScopeNeedingReview, tn as MIN_RECOVERY_CHAR_BUDGET, to as SUPPORTED_EVIDENCE_ADAPTERS, tr as proposeRebindOutcome, ts as privateStorageToolDenial, tt as PROTOCOL_V5_NOTICE, u as bindActivationInventoryPhysical, ua as acquireHostTrust, ui as opensWithDirective, un as recoveryTitle, uo as validateActionManifest, ur as deriveItemDiagnosis, ut as extractTextContent, v as verifySelectedMigrationInventory, va as registryArchiveModules, vi as statefulActionsOfScope, vn as evidenceCoverage, vo as createActivationMigrationReceipt, vr as capabilityConsequence, vt as isRunExecutable, w as RC020_RC1_HOST_PACKAGES, wa as EXPECTED_HOST_PACKAGES, wi as auditedDefaultWorkdirHost, wn as assessmentAction, wo as writeActivationBinding, wr as captureItem, wt as segmentAuthorityBlocks, x as verifyMigrationInventory, xa as ACTIVE_HOST_LAUNCHER_VERSION, xi as validateManifest, xn as CONTROL_RECORD_PREFIX, xo as resolveActivationBindingsRoot, xr as removalIsComplete, xt as cwdEpochsFromEvents, y as inspectActivationInventory, ya as ACTIVE_HOST_COHORT_ID, yi as verbIsNegated, yn as evidenceMatchesItem, yo as readActivationBinding, yr as capabilityFactOf, yt as parsePwshCommand, z as lifecyclePhase, za as MIN_SUPPORTED_HOST_VERSION, zi as prepareActiveHostTrust, zn as goalCompletionDenial, zo as RELEASE_OPERATION_SURFACES, zr as clarifiedSpanOf, zt as proofDigest } from "./domain--O2Oqauu.js";
 import { boundContextSummary, createUserMessage } from "@deepseek-ai/dsh-llm";
 import { constants, existsSync, readFileSync } from "node:fs";
 import { basename, delimiter, dirname, isAbsolute, join, posix, resolve, win32 } from "node:path";
@@ -4778,6 +4778,19 @@ function migrationReport(projection) {
 
 //#endregion
 //#region src/commands/context-guard.ts
+function contractTerms(contract) {
+	return JSON.stringify([
+		contract.candidate,
+		contract.operations,
+		contract.readinessRefs,
+		contract.closureCertRef,
+		contract.expiresAtEpochMs
+	]);
+}
+function inFlight(projection, contractId) {
+	const closed = new Set(projection.releaseSettlements.filter((row) => row.outcome === "settled" || row.outcome === "not_effected").map((row) => row.callId));
+	return projection.releaseReservations.filter((row) => (contractId === void 0 || row.contractId === contractId) && !closed.has(row.callId));
+}
 function pendingCount(projection) {
 	return [...projection.items.values()].filter((item) => item.status === "pending").length;
 }
@@ -4789,6 +4802,14 @@ function pendingCount(projection) {
 * to grant authority itself.
 */
 function releaseResponse(projection, rawInput) {
+	if (projection.releaseStateDamaged) return {
+		kind: "error",
+		text: JSON.stringify({
+			state_damaged: true,
+			diagnostics: projection.releaseDiagnostics,
+			message: "Context Guard cannot verify the release ledger. Release operations remain unavailable."
+		})
+	};
 	const rest = rawInput.trim().slice(7).trim();
 	const [verb] = rest.split(/\s+/, 1);
 	if (verb === "adopt") {
@@ -4811,7 +4832,11 @@ function releaseResponse(projection, rawInput) {
 			text: `Context Guard release adopt rejected: ${normalized.errors.join(", ")}`
 		};
 		const contract = normalized.contract;
-		const adopted = projection.releaseContracts.some((entry) => entry.contractId === contract.contractId) ? projection.releaseContracts.find((entry) => entry.contractId === contract.contractId) : contract;
+		const adopted = projection.releaseContracts.find((entry) => entry.contractId === contract.contractId);
+		if (!adopted || adopted.revokedAtSeq !== void 0 || contractTerms(adopted) !== contractTerms(contract)) return {
+			kind: "error",
+			text: "No active contract matches this request. Check /context-guard release status for a conflicting or revoked ID."
+		};
 		return {
 			kind: "success",
 			text: JSON.stringify({
@@ -4837,13 +4862,17 @@ function releaseResponse(projection, rawInput) {
 			kind: "error",
 			text: `Context Guard release revoke: unknown contract ${contractId}`
 		};
+		if (contract.revokedAtSeq === void 0) return {
+			kind: "error",
+			text: "Context Guard could not confirm revocation."
+		};
 		return {
 			kind: "success",
 			text: JSON.stringify({
-				status: contract.revokedAtSeq === void 0 ? "revoking" : "revoked",
+				status: "revoked",
 				contract_id: contractId,
 				revoked_at_seq: contract.revokedAtSeq ?? null,
-				in_flight: projection.releaseReservations.filter((reservation) => reservation.contractId === contractId && !projection.releaseSettlements.some((settlement) => settlement.callId === reservation.callId && (settlement.outcome === "settled" || settlement.outcome === "not_effected"))).map(({ operation, callId }) => ({
+				in_flight: inFlight(projection, contractId).map(({ operation, callId }) => ({
 					operation,
 					call_id: callId
 				})),
@@ -4865,7 +4894,7 @@ function releaseResponse(projection, rawInput) {
 		operations: releaseCoverage(contract),
 		expires_at_epoch_ms: contract.expiresAtEpochMs ?? null,
 		consumed_operations: projection.releaseSettlements.filter((settlement) => settlement.contractId === contract.contractId && settlement.outcome === "settled").map((settlement) => settlement.operation),
-		in_flight: projection.releaseReservations.filter((reservation) => reservation.contractId === contract.contractId && !projection.releaseSettlements.some((settlement) => settlement.callId === reservation.callId && (settlement.outcome === "settled" || settlement.outcome === "not_effected"))).map(({ operation, callId, startedAtSeq, ledgerPosition }) => ({
+		in_flight: inFlight(projection, contract.contractId).map(({ operation, callId, startedAtSeq, ledgerPosition }) => ({
 			operation,
 			call_id: callId,
 			...ledgerPosition === void 0 ? { started_at_seq: startedAtSeq } : { record_position: {
@@ -4900,112 +4929,121 @@ function releaseResponse(projection, rawInput) {
 		})
 	};
 }
-function createContextGuardCommand(projectionFor, setEnabled, clearContract, lifecycleFor) {
+function createContextGuardCommand(projectionFor, setEnabled, clearContract, lifecycleFor, readCurrent) {
+	const reply = ({ agent, rawInput }, seq) => {
+		const projection = projectionFor(agent);
+		const [subcommand] = rawInput.trim().split(/\s+/, 1);
+		const resolved = subcommand || "status";
+		if (resolved === "on" || resolved === "off") {
+			const enabled = resolved === "on";
+			if (seq === void 0) setEnabled(agent, enabled);
+			else if (projection.enabled !== enabled) return {
+				kind: "error",
+				text: "Context Guard could not verify the new mode."
+			};
+			return {
+				kind: "success",
+				text: enabled ? "Context Guard enabled." : "Context Guard disabled; history retained."
+			};
+		}
+		if (resolved === "clear") {
+			const before = pendingCount(projection);
+			if (seq === void 0) clearContract(agent);
+			const after = seq === void 0 ? pendingCount(projectionFor(agent)) : before;
+			const cleared = seq === void 0 ? before - after : projection.clearReceipts?.get(seq)?.itemIds.size;
+			if (cleared === void 0) return {
+				kind: "error",
+				text: "Context Guard could not verify the cleared requirements."
+			};
+			return {
+				kind: "success",
+				text: `Context Guard contract cleared: ${cleared} requirement/acceptance item(s) superseded; ${after} pending remain (prohibitions retained).`
+			};
+		}
+		if (resolved === "release") return releaseResponse(projection, rawInput);
+		if (resolved === "migration") return {
+			kind: "success",
+			text: JSON.stringify(migrationReport(projection))
+		};
+		if (resolved !== "status" && resolved !== "diagnose") return {
+			kind: "error",
+			text: "Usage: /context-guard on|off|clear|status|diagnose|migration|release status|release adopt <json>|release revoke <id>"
+		};
+		const passed = [...projection.items.values()].filter((item) => item.status === "passed").length;
+		let certifiable_missing_evidence = 0;
+		let unsupported = 0;
+		let input_required = 0;
+		let capability_limited = 0;
+		const reason_classes = {};
+		const feedback = projection.enabled && projection.currentUnitId ? currentV6Feedback(projection) : void 0;
+		const pending = feedback && feedback.status !== "unknown" ? feedback.openIds.map((id) => sourceItemForCoreRequirement(projection, id)?.item) : [...projection.items.values()].filter((item) => item.status === "pending");
+		for (const item of pending) {
+			if (!item) {
+				unsupported += 1;
+				continue;
+			}
+			const diagnosis = deriveItemDiagnosis(projection, item);
+			reason_classes[diagnosis.reason_class] = (reason_classes[diagnosis.reason_class] ?? 0) + 1;
+			switch (diagnosis.capability.remedy) {
+				case "collect_evidence":
+					certifiable_missing_evidence += 1;
+					break;
+				case "supply_target":
+				case "await_root_input":
+					input_required += 1;
+					break;
+				case "fresh_root_instruction":
+				case "restore_host":
+					capability_limited += 1;
+					break;
+				default: unsupported += 1;
+			}
+		}
+		const migration = migrationReport(projection);
+		const response = {
+			enabled: projection.enabled,
+			lifecycle: lifecycleFor?.(agent) ?? (projection.enabled ? "active" : "disabled"),
+			policy: projection.policy,
+			epoch: projection.epoch,
+			contract_revision: projection.contractRevision,
+			pending: pending.length,
+			passed,
+			diagnosis: {
+				certified: passed,
+				certifiable_missing_evidence,
+				input_required,
+				capability_limited,
+				unsupported,
+				reason_classes
+			},
+			evidence: projection.evidence.size,
+			integrity: projection.integrity,
+			last_source_seq: projection.lastObservedSourceSeq,
+			migration: {
+				rule_mode: migration.ruleMode,
+				certificate_version: migration.certificateVersion,
+				unit_closure: migration.unitClosure,
+				legacy_open_items: migration.legacyItemIds.length
+			},
+			release: {
+				policy: projection.policy,
+				state_damaged: projection.releaseStateDamaged,
+				adopted_contracts: projection.releaseContracts.length,
+				in_flight: inFlight(projection).length,
+				applicable: projection.policy === "release" || projection.releaseContracts.length > 0
+			}
+		};
+		return {
+			kind: "success",
+			text: JSON.stringify(response)
+		};
+	};
 	return {
 		name: "context-guard",
 		description: "Enable, disable, clear, inspect, diagnose, or manage the explicit release contract for this session.",
 		recordInput: true,
 		input: { hint: "on|off|clear|status|diagnose|migration|release status|release adopt <json>|release revoke <id>" },
-		handler: ({ agent, rawInput }) => {
-			const projection = projectionFor(agent);
-			const [subcommand] = rawInput.trim().split(/\s+/, 1);
-			const resolved = subcommand || "status";
-			if (resolved === "on") {
-				setEnabled(agent, true);
-				return {
-					kind: "success",
-					text: "Context Guard enabled."
-				};
-			}
-			if (resolved === "off") {
-				setEnabled(agent, false);
-				return {
-					kind: "success",
-					text: "Context Guard disabled; history retained."
-				};
-			}
-			if (resolved === "clear") {
-				const before = pendingCount(projection);
-				clearContract(agent);
-				const after = pendingCount(projectionFor(agent));
-				return {
-					kind: "success",
-					text: `Context Guard contract cleared: ${before - after} requirement/acceptance item(s) superseded; ${after} pending remain (prohibitions retained).`
-				};
-			}
-			if (resolved === "release") return releaseResponse(projection, rawInput);
-			if (resolved === "migration") return {
-				kind: "success",
-				text: JSON.stringify(migrationReport(projection))
-			};
-			if (resolved !== "status" && resolved !== "diagnose") return {
-				kind: "error",
-				text: "Usage: /context-guard on|off|clear|status|diagnose|migration|release status|release adopt <json>|release revoke <id>"
-			};
-			const passed = [...projection.items.values()].filter((item) => item.status === "passed").length;
-			let certifiable_missing_evidence = 0;
-			let unsupported = 0;
-			let input_required = 0;
-			let capability_limited = 0;
-			const reason_classes = {};
-			for (const item of projection.items.values()) {
-				if (item.status !== "pending") continue;
-				const diagnosis = deriveItemDiagnosis(projection, item);
-				reason_classes[diagnosis.reason_class] = (reason_classes[diagnosis.reason_class] ?? 0) + 1;
-				switch (diagnosis.capability.remedy) {
-					case "collect_evidence":
-						certifiable_missing_evidence += 1;
-						break;
-					case "supply_target":
-					case "await_root_input":
-						input_required += 1;
-						break;
-					case "fresh_root_instruction":
-					case "restore_host":
-						capability_limited += 1;
-						break;
-					default: unsupported += 1;
-				}
-			}
-			const migration = migrationReport(projection);
-			const response = {
-				enabled: projection.enabled,
-				lifecycle: lifecycleFor?.(agent) ?? (projection.enabled ? "active" : "disabled"),
-				policy: projection.policy,
-				epoch: projection.epoch,
-				contract_revision: projection.contractRevision,
-				pending: pendingCount(projection),
-				passed,
-				diagnosis: {
-					certified: passed,
-					certifiable_missing_evidence,
-					input_required,
-					capability_limited,
-					unsupported,
-					reason_classes
-				},
-				evidence: projection.evidence.size,
-				integrity: projection.integrity,
-				last_source_seq: projection.lastObservedSourceSeq,
-				migration: {
-					rule_mode: migration.ruleMode,
-					certificate_version: migration.certificateVersion,
-					unit_closure: migration.unitClosure,
-					legacy_open_items: migration.legacyItemIds.length
-				},
-				release: {
-					policy: projection.policy,
-					state_damaged: projection.releaseStateDamaged,
-					adopted_contracts: projection.releaseContracts.length,
-					in_flight: projection.releaseReservations.filter((reservation) => !projection.releaseSettlements.some((settlement) => settlement.callId === reservation.callId && settlement.outcome === "settled")).length,
-					applicable: projection.policy === "release" || projection.releaseContracts.length > 0
-				}
-			};
-			return {
-				kind: "success",
-				text: JSON.stringify(response)
-			};
-		}
+		handler: (invocation) => readCurrent ? readCurrent(invocation, (seq) => reply(invocation, seq)) : reply(invocation)
 	};
 }
 
@@ -6160,8 +6198,99 @@ async function effectuateOwnBoundary(runtime, boundary, access$1) {
 	}
 	return effect.reasonCode;
 }
+const PAUSE_UNCONFIRMED = "Context Guard could not confirm the pause. The Goal may continue. Check the current Goal and use Pause in DSH.";
+const pauseAttempts = /* @__PURE__ */ new WeakMap();
+function replayEvents(runtime, agent) {
+	if (runtime.replayedEvents) return runtime.replayedEvents;
+	try {
+		return snapshotSessionEvents(agent.session);
+	} catch {
+		return [];
+	}
+}
+function pauseTarget(events, seq, session) {
+	if (isDelegatedSession(session) || seq < session.inheritedEventCount) return;
+	if (events[seq]?.seq !== seq || events.length !== session.seq) return;
+	const message = events[seq]?.data;
+	if (!isRootPauseRequest(latestRootInstruction([events[seq]])?.text ?? "") || message?.content?.length !== 1 || message.content[0].type !== "text") return;
+	for (let i = events.length - 1; i > seq; i--) {
+		const event = events[i];
+		if ([
+			"goal/change",
+			"turn/start",
+			"turn/end"
+		].includes(event.type)) return;
+		const data = event.data;
+		if (event.type === "user/message" && (data.source?.kind === "user" || data.source?.kind === "context-guard" && data.source.plugin === "context-guard" && data.content?.[0]?.text === PAUSE_UNCONFIRMED)) return;
+		if (event.type === "command/run" && data.source?.kind === "user" && data.name === "context-guard" && /^(?:on|off|clear)(?:\s|$)/.test(data.args?.trim() ?? "")) return;
+	}
+	for (let i = seq - 1; i >= session.inheritedEventCount; i--) {
+		if (events[i].type !== "goal/change") continue;
+		const change = events[i].data;
+		const goal = change.goal;
+		if (change.operation !== "clear" && goal?.id && Number.isSafeInteger(goal.revision) && goal.revision > 0 && (goal.phase === "active" || goal.phase === "paused")) return {
+			id: goal.id,
+			revision: goal.revision,
+			phase: goal.phase
+		};
+		return;
+	}
+}
+async function routeRootPause(agent, runtime, access$1, seq, target, durable) {
+	const session = agent.session;
+	if ((pauseAttempts.get(session) ?? -1) >= seq) return "root_pause_already_attempted";
+	pauseAttempts.set(session, seq);
+	const { id, revision } = target;
+	const matches = (rev, phase) => {
+		const projection = runtime.projection;
+		return access$1.hostSupported && session === agent.session && agent.id === session.id && (!runtime.session || runtime.session === session) && projection.enabled && projection.integrity === "valid" && projection.hostStatus === "supported" && projection.currentGoalRef?.id === id && projection.currentGoalRef.revision === rev && projection.currentGoalPhase === phase;
+	};
+	const api = access$1.pauseAccess;
+	if (!durable || !api || !matches(revision, target.phase)) return "root_pause_unavailable";
+	const initialSeq = session.seq;
+	try {
+		const current = await api.get();
+		runtime.sync({ revalidateHostLock: true });
+		const verified = pauseTarget(replayEvents(runtime, agent), seq, session);
+		if (session.seq !== initialSeq || verified?.id !== id || verified.revision !== revision || !matches(revision, target.phase) || current?.id !== id || current.revision !== revision || current.phase !== target.phase) return "root_pause_target_changed";
+		const alreadyPaused = current.phase === "paused";
+		const paused = alreadyPaused ? current : await api.pause({
+			id,
+			revision
+		});
+		const expected = alreadyPaused ? revision : revision + 1;
+		const confirmed = (view) => view?.id === id && view.revision === expected && view.phase === "paused" && view.activation === "disarmed";
+		const committedSeq = session.seq;
+		if (!confirmed(paused) || !await access$1.flush()) return "root_pause_commit_failed";
+		const readback$1 = await api.get();
+		runtime.sync({ revalidateHostLock: true });
+		if (session.seq !== committedSeq || !confirmed(readback$1) || !matches(expected, "paused")) return "root_pause_readback_failed";
+		const after = replayEvents(runtime, agent);
+		if (after.length !== committedSeq) return "root_pause_transition_missing";
+		if (!alreadyPaused) {
+			const changes = after.slice(initialSeq).filter((event) => event.type === "goal/change");
+			const change = changes[0]?.data;
+			if (changes.length !== 1 || change?.operation !== "pause" || change.goal?.id !== id || change.goal.revision !== expected || change.goal.phase !== "paused") return "root_pause_transition_missing";
+		}
+		session.append("user/message", pluginNoticeMessage(CONTROL_RECORD_PREFIX + JSON.stringify({
+			kind: "root_pause",
+			rootSeq: seq,
+			goalId: id,
+			revision,
+			pausedRevision: expected
+		}), "DSH paused the requested Goal"), { surfaceOp: "append" });
+		const markerSeq = session.seq;
+		if (!await access$1.flush() || markerSeq !== session.seq) return "root_pause_record_failed";
+		runtime.sync({ revalidateHostLock: true });
+		if (!matches(expected, "paused") || !runtime.projection.handledControlSeqs.has(seq)) return "root_pause_record_failed";
+		return "root_pause_routed";
+	} catch {
+		return "root_pause_host_failed";
+	}
+}
 /** Production Stop boundary: durable replay first, then immutable/live checks. */
 async function handleGuardTurnStopping(agent, runtime, access$1) {
+	const beforeFlush = agent.session?.seq;
 	let durable = false;
 	try {
 		durable = await access$1.flush();
@@ -6170,37 +6299,16 @@ async function handleGuardTurnStopping(agent, runtime, access$1) {
 	}
 	runtime.setDurability(durable);
 	runtime.sync({ revalidateHostLock: true });
+	const events = replayEvents(runtime, agent);
+	const rootInstruction = latestRootInstruction(events);
+	if (runtime.projection.enabled && rootInstruction && isRootPauseRequest(rootInstruction.text) && !runtime.projection.handledControlSeqs.has(rootInstruction.seq)) {
+		const target = pauseTarget(events, rootInstruction.seq, agent.session);
+		if (target) return routeRootPause(agent, runtime, access$1, rootInstruction.seq, target, durable && beforeFlush === agent.session.seq);
+	}
 	if (!durable) return "boundary_flush_failed";
 	const modeFailure = runtime.projection.integrityViolations.find((code) => code.startsWith("activation_"));
 	if (modeFailure) return modeFailure;
 	const hostSupported = access$1.hostSupported && runtime.projection.hostStatus === "supported";
-	const rootInstruction = latestRootInstruction(agent.session?.snapshotEvents?.() ?? []);
-	if (rootInstruction !== void 0 && isRootPauseRequest(rootInstruction.text) && !runtime.projection.handledControlSeqs.has(rootInstruction.seq) && access$1.pauseAccess) {
-		agent.session.append("user/message", createUserMessage({
-			content: [{
-				type: "text",
-				text: `${CONTROL_RECORD_PREFIX}${JSON.stringify({
-					kind: "root_pause",
-					rootSeq: rootInstruction.seq
-				})}`
-			}],
-			source: {
-				kind: "context-guard",
-				plugin: "context-guard",
-				form: "notice",
-				summary: boundContextSummary("carrying the root pause request to the host")
-			}
-		}), { surfaceOp: "append" });
-		const current = await access$1.pauseAccess.get();
-		const paused = current?.phase === "paused" && current.activation === "disarmed" ? current : await access$1.pauseAccess.pause();
-		const readback$1 = await access$1.pauseAccess.get();
-		if (!paused || paused.activation !== "disarmed" || readback$1?.activation !== "disarmed") {
-			runtime.projection.integrity = "unknown";
-			runtime.projection.integrityViolations.push("root_pause_readback_failed");
-			return "root_pause_readback_failed";
-		}
-		return "root_pause_routed";
-	}
 	const decision = decideTurnBoundary(runtime.projection, rootInstruction?.text);
 	if (decision.noProgressClaim) {
 		const record$2 = `${NO_PROGRESS_RECORD_PREFIX}${JSON.stringify(decision.noProgressClaim)}`;
@@ -6601,6 +6709,9 @@ function createRuntime(agent, config, hostLock = DEFAULT_HOST_LOCK, readGoalStat
 	return {
 		projection,
 		session,
+		get replayedEvents() {
+			return lastFullSync?.events ?? [];
+		},
 		get initialActivation() {
 			return readActivation ? activationRead?.status === "bound" ? activationRead.mode : void 0 : config.activation;
 		},
@@ -6896,7 +7007,29 @@ function apply(ctx, rawConfig = {}, seams = {}) {
 			created
 		};
 	};
-	ctx.commands.register(createContextGuardCommand((agent) => ensure(agent).runtime.projection, (agent, enabled) => ensure(agent).runtime.setEnabled(enabled), (agent) => ensure(agent).runtime.sync(), (agent) => ensure(agent).runtime.lifecycle));
+	ctx.commands.register(createContextGuardCommand((agent) => ensure(agent).runtime.projection, (agent, enabled) => ensure(agent).runtime.setEnabled(enabled), (agent) => ensure(agent).runtime.sync(), (agent) => ensure(agent).runtime.lifecycle, async ({ agent, commandId, rawInput, signal }, reply) => {
+		const { runtime } = ensure(agent);
+		const session = agent.session;
+		const watermark = session.seq;
+		const unavailable$1 = () => {
+			runtime.setDurability(false);
+			return {
+				kind: "error",
+				text: "Context Guard could not confirm this command. Check the current session with /context-guard status."
+			};
+		};
+		try {
+			if (!await ctx.sessions.flush(session) || agent.session !== session || session.seq !== watermark || signal.aborted) return unavailable$1();
+			runtime.setDurability(true);
+			runtime.sync({ revalidateHostLock: /^\s*(?:on|off|release)(?:\s|$)/.test(rawInput) });
+			const event = runtime.replayedEvents?.at(-1);
+			const data = event?.data;
+			if (session.seq !== watermark || runtime.session !== session || agent.id !== session.id || runtime.projection.integrity !== "valid" || event?.type !== "command/run" || event.seq !== watermark - 1 || runtime.projection.lastObservedSourceSeq !== event.seq || data?.name !== "context-guard" || data.commandId !== commandId || data.args !== rawInput || data.source?.kind !== "user") return unavailable$1();
+			return reply(event.seq);
+		} catch {
+			return unavailable$1();
+		}
+	}));
 	const attach = (agent, source) => {
 		if (registrations.has(agent)) {
 			if (source === "resume" || source === "compact") {
@@ -7210,7 +7343,8 @@ function apply(ctx, rawConfig = {}, seams = {}) {
 	ctx.on("agent/turn-stopping", async ({ agent }) => {
 		const { runtime } = ensure(agent);
 		const goals = qualifiedGoalService(agent);
-		await handleGuardTurnStopping(agent, runtime, {
+		const session = agent.session;
+		const result = await handleGuardTurnStopping(agent, runtime, {
 			flush: () => ctx.sessions.flush(agent.session),
 			hostSupported: runtime.projection.hostStatus === "supported",
 			externalWaitCapability: evaluateExternalWaitCapability(hostLocks.get(agent) ?? installedHostLock),
@@ -7219,8 +7353,22 @@ function apply(ctx, rawConfig = {}, seams = {}) {
 				get: async () => normalizeGoalState(await goals.get(agent)),
 				disarm: async () => normalizeGoalState(await goals.disarm(agent))
 			} } : {},
+			...goals?.pause ? { pauseAccess: {
+				get: async () => normalizeGoalState(await qualifiedGoalService(agent)?.get(agent)),
+				pause: async (ref) => {
+					if (qualifiedGoalService(agent) !== goals || !hostLocks.get(agent)?.goalAvailable || !hasPinnedUpdateGoalTool(agent)) return;
+					return normalizeGoalState(await goals.pause?.(agent, ref));
+				}
+			} } : {},
 			readExternalOperation: (id) => readExternalOperation(ctx, agent, id, runtime.projection)
 		});
+		if (result.startsWith("root_pause_") && result !== "root_pause_routed" && result !== "root_pause_already_attempted" && session === agent.session) {
+			runtime.setDurability(false);
+			session.append("user/message", pluginNoticeMessage(PAUSE_UNCONFIRMED, PAUSE_UNCONFIRMED), { surfaceOp: "append" });
+			try {
+				await ctx.sessions.flush(session);
+			} catch {}
+		}
 	});
 }
 function readExternalOperation(ctx, agent, id, projection) {

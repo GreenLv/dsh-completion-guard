@@ -28529,6 +28529,7 @@ function createProjection() {
 		persistenceCorrectionAttempts: /* @__PURE__ */ new Map(),
 		noProgressClaims: /* @__PURE__ */ new Map(),
 		handledControlSeqs: /* @__PURE__ */ new Set(),
+		clearReceipts: void 0,
 		rebindRejections: /* @__PURE__ */ new Map(),
 		durabilityWatermark: "unknown",
 		integrity: "valid"
@@ -29470,7 +29471,7 @@ function decideTurnStopping(projection, _assistantText, _turn, _maxAttempts) {
 * result, a plugin notice or a model message is not a `user/message` with
 * `source.kind === 'user'`, so none of them can reach this function at all, and
 * neither can the model's own summary of one. A negated pause ("不要暂停") is not
-* a pause request, and the check is anchored to a clause head so a pause word
+* a pause request, and the check is anchored to the full message so a pause word
 * mentioned inside a longer instruction is not a control request.
 */
 function latestRootInstruction(events) {
@@ -29478,7 +29479,7 @@ function latestRootInstruction(events) {
 		const event = events[index$1];
 		if (event.type !== "user/message") continue;
 		const data$1 = event.data;
-		if (data$1.source?.kind !== "user") continue;
+		if (data$1?.source?.kind !== "user") continue;
 		const text = (data$1.content ?? []).filter((part) => part?.type === "text").map((part) => part.text ?? "").join("\n");
 		if (text.trim()) return {
 			text,
@@ -29488,11 +29489,9 @@ function latestRootInstruction(events) {
 }
 /** Marks a root control request Guard has already carried to the host. */
 const CONTROL_RECORD_PREFIX = "Context Guard control record: ";
-const PAUSE_REQUEST = /(?:^|[。！？；;，,、\s])(?:请|麻烦)?\s*(?:先)?\s*(?:暂停|停一下|停一停|先停|暂时停止)(?:一下|下|吧)?\s*(?:[。！？；;，,、]|$)|\b(?:please\s+)?(?:pause|hold\s+on|stop\s+for\s+now)\b/i;
-const NEGATED_PAUSE = /(?:不要|不用|别|无需|不必)\s*(?:先)?\s*(?:暂停|停)|\b(?:do\s+not|don't|never)\s+(?:pause|stop)\b/i;
+const PAUSE_REQUEST = /^(?:(?:请|麻烦)?[ \t]*(?:先)?[ \t]*(?:暂停(?:一下|下)?|停一下|停一停|先停|暂时停止)(?:吧)?|(?:please[ \t]+)?(?:pause|hold[ \t]+on|stop[ \t]+for[ \t]+now))[。.!！]*$/iu;
 function isRootPauseRequest(text) {
-	if (NEGATED_PAUSE.test(text)) return false;
-	return PAUSE_REQUEST.test(text);
+	return PAUSE_REQUEST.test(text.trim());
 }
 function latestAssistantText(events) {
 	for (let index$1 = events.length - 1; index$1 >= 0; index$1--) {
@@ -29502,6 +29501,42 @@ function latestAssistantText(events) {
 		if (text.trim()) return text;
 	}
 	return "";
+}
+
+//#endregion
+//#region src/domain/root-text.ts
+function readRootText(content) {
+	const parts = [];
+	const texts = [];
+	let offset = 0;
+	for (const [index$1, value] of content.entries()) {
+		const part = value;
+		if (part?.type !== "text" || typeof part.text !== "string") continue;
+		if (texts.length) offset++;
+		texts.push(part.text);
+		const end = offset + Buffer.byteLength(part.text, "utf8");
+		parts.push({
+			index: index$1,
+			start: offset,
+			end
+		});
+		offset = end;
+	}
+	return {
+		parts,
+		text: texts.join("\n"),
+		legacy: texts.join("")
+	};
+}
+function rootLocatorDigest(root, session, seq$1, base, legacy = false) {
+	const fields = [
+		session,
+		seq$1,
+		sha256(legacy ? root.legacy : root.text),
+		base
+	];
+	if (!legacy && root.parts.length > 1) fields.push(root.parts);
+	return sha256(`dsh.root-locator.v1\0${JSON.stringify(fields)}`);
 }
 
 //#endregion
@@ -29797,8 +29832,9 @@ function sourceItemForCoreRequirement(projection, id) {
 }
 /** The default ordinary feedback scope, before inspecting current core facts. */
 function defaultV6OrdinaryFeedbackScope(projection) {
+	const units = new Set(projection.currentUnitId ? [projection.currentUnitId, ...unitDescendantIds(projection, projection.currentUnitId)] : []);
 	const currentReleaseWork = [...projection.items.values()].some((item) => {
-		if (item.semanticAction !== "publish" || item.unitId !== projection.currentUnitId || item.status !== "pending") return false;
+		if (item.semanticAction !== "publish" || (item.unitId ? !units.has(item.unitId) : projection.currentUnitId !== void 0) || item.status !== "pending") return false;
 		const target = item.requestedTarget;
 		return projection.releaseContracts.some((record) => {
 			const contract = releaseContractFor(projection, "npm_publish", record.contractId);
@@ -29866,7 +29902,7 @@ function isV6PendingRootWait(projection, item) {
 	if (item.waitAuthorization === void 0 && item.authorityDisposition !== "conditional_wait") return false;
 	const current = projection.currentUnitId;
 	if (item.unitId === void 0 || current === void 0) return false;
-	if (item.unitId !== current && !unitAncestorIds(projection, current).includes(item.unitId)) return false;
+	if (item.unitId !== current && !unitAncestorIds(projection, current).includes(item.unitId) && !unitDescendantIds(projection, current).includes(item.unitId)) return false;
 	return (v6VerifiedCoreConditions(projection) ?? {})[`condition:${item.id}`] !== "released";
 }
 /** A display-only view of the confirmed shared-core closure. Historical item
@@ -30041,12 +30077,16 @@ function v6CompletionRuleFor(budget) {
 * verification chain: an unverified core's release fields never discharge a
 * root boundary (review R2F3). */
 /** Pending durable items inside the current unit's lineage (the current unit
-* plus applicable ancestors). This is the v6 scope every current-guidance
+* plus required descendants and applicable ancestors). This is the v6 scope every current-guidance
 * surface draws from — boundaries, the cleanup condition, and the digest. */
 function currentLineagePendingItems(projection) {
 	const current = projection.currentUnitId;
 	if (current === void 0) return [];
-	const lineage = new Set([current, ...unitAncestorIds(projection, current)]);
+	const lineage = new Set([
+		current,
+		...unitAncestorIds(projection, current),
+		...unitDescendantIds(projection, current)
+	]);
 	return [...projection.items.values()].filter((item) => item.status === "pending" && item.unitId !== void 0 && lineage.has(item.unitId));
 }
 /**
@@ -33688,7 +33728,7 @@ function deriveTrustedDeliveries(events) {
 		let facts = turns.get(turn);
 		if (!facts) {
 			facts = {
-				started: false,
+				starts: [],
 				steps: /* @__PURE__ */ new Set(),
 				assistants: [],
 				ends: []
@@ -33700,7 +33740,7 @@ function deriveTrustedDeliveries(events) {
 	for (const event of events) switch (event.type) {
 		case "turn/start": {
 			const turn = integerField(event.data, "turn");
-			if (turn !== void 0) factsFor(turn).started = true;
+			if (turn !== void 0) factsFor(turn).starts.push(event.seq);
 			break;
 		}
 		case "step/start":
@@ -33738,13 +33778,13 @@ function deriveTrustedDeliveries(events) {
 	}
 	const deliveries = [];
 	for (const [turn, facts] of turns) {
-		if (!facts.started) continue;
+		if (facts.starts.length !== 1) continue;
 		if (facts.ends.length !== 1) continue;
 		const end = facts.ends[0];
 		if (end.kind !== "completed") continue;
 		if (facts.steps.size === 0) continue;
 		const finalStep = Math.max(...facts.steps);
-		const inFinalStep = facts.assistants.filter((row$3) => row$3.step === finalStep && row$3.seq < end.seq && !row$3.interrupted && row$3.text.trim().length > 0);
+		const inFinalStep = facts.assistants.filter((row$3) => row$3.step === finalStep && row$3.seq > facts.starts[0] && row$3.seq < end.seq && !row$3.interrupted && row$3.text.trim().length > 0);
 		if (inFinalStep.length === 0) continue;
 		const final = inFinalStep.reduce((left, right) => right.seq > left.seq ? right : left);
 		if (facts.assistants.some((row$3) => row$3.seq > final.seq && row$3.seq < end.seq)) continue;
@@ -33784,14 +33824,14 @@ function informationItemIdsForDelivery(items, delivery, turnRootInputSeqs, eligi
 		const informationSlot = item.taskKind === "inquiry" || item.authorityDisposition === "informational" && item.kind === "requirement";
 		item.asset !== void 0 && item.asset;
 		if (isAssetObligation) {
-			if (!(interpretationFacts ?? []).some((fact) => fact.itemId === itemId && fact.turn === delivery.turn && fact.resultSeq <= delivery.turnEndSeq)) continue;
+			if (!(interpretationFacts ?? []).some((fact) => fact.itemId === itemId && fact.turn === delivery.turn && fact.resultSeq < delivery.responseSeq)) continue;
 			closed.push(itemId);
 			continue;
 		}
 		if (informationSlot) {
-			const interpretedThisTurn = (interpretationFacts ?? []).some((fact) => fact.itemId === itemId && fact.turn === delivery.turn && fact.resultSeq <= delivery.turnEndSeq);
+			const interpretedThisTurn = (interpretationFacts ?? []).some((fact) => fact.itemId === itemId && fact.turn === delivery.turn && fact.resultSeq < delivery.responseSeq);
 			const sourceSeq$1 = /^m(\d+)(?::|$)/.exec(item.sourceMessageId);
-			if (!interpretedThisTurn && (!sourceSeq$1 || !turnRootInputSeqs.has(Number(sourceSeq$1[1])))) continue;
+			if (!interpretedThisTurn && (!sourceSeq$1 || Number(sourceSeq$1[1]) >= delivery.responseSeq || !turnRootInputSeqs.has(Number(sourceSeq$1[1])))) continue;
 			closed.push(itemId);
 			continue;
 		}
@@ -35407,11 +35447,16 @@ function rootLocatorFlavor(cwd) {
 function buildEventsBySeq(sourceEvents) {
 	return new Map(sourceEvents.map((event) => [event.seq, event]));
 }
-function refreshRootLocatorContext(projection, bySeq, scope, asOf, cwdEpochs) {
+function refreshRootLocatorContext(projection, bySeq, scope, asOf, cwdEpochs, historicalIdentity) {
 	projection.rootLocatorContexts.clear();
 	projection.rootLocatorIdentity = void 0;
 	if (projection.boundaryProtocol !== 6 || !scope.sessionHeader || typeof scope.cwd !== "string") return;
-	const refs = projection.currentUnitId ? projection.units.get(projection.currentUnitId)?.rootInputRefs ?? [] : [];
+	const parent = projection.currentUnitId ? projection.units.get(projection.currentUnitId) : void 0;
+	const legacy = typeof historicalIdentity === "string" && parent ? {
+		roots: new Set(parent.rootInputRefs.map((ref$1) => ref$1.seq)),
+		hashes: /* @__PURE__ */ new Map()
+	} : void 0;
+	const refs = projection.currentUnitId ? [projection.currentUnitId, ...unitDescendantIds(projection, projection.currentUnitId)].flatMap((id) => projection.units.get(id)?.rootInputRefs ?? []) : [];
 	for (const ref$1 of refs) {
 		if (ref$1.seq > asOf) continue;
 		const source = bySeq.get(ref$1.seq);
@@ -35421,19 +35466,23 @@ function refreshRootLocatorContext(projection, bySeq, scope, asOf, cwdEpochs) {
 		const flavor = rootLocatorFlavor(base);
 		if (!flavor) continue;
 		const content = asRecord(source.data)?.content;
-		const raw = Array.isArray(content) ? content.filter((part) => asRecord(part)?.type === "text").map((part) => String(asRecord(part)?.text ?? "")).join("") : "";
+		const root = readRootText(Array.isArray(content) ? content : []);
+		const digest$1 = rootLocatorDigest(root, projection.sessionRefDigest, ref$1.seq, base);
 		projection.rootLocatorContexts.set(ref$1.seq, {
 			base,
 			flavor,
-			sha256: sha256(`dsh.root-locator.v1\0${JSON.stringify([
-				projection.sessionRefDigest,
-				ref$1.seq,
-				sha256(raw),
-				base
-			])}`)
+			sha256: digest$1
 		});
+		if (legacy?.roots.has(ref$1.seq)) legacy.hashes.set(ref$1.seq, root.parts.length < 2 ? digest$1 : rootLocatorDigest(root, projection.sessionRefDigest, ref$1.seq, base, true));
 	}
-	if (projection.rootLocatorContexts.size) projection.rootLocatorIdentity = sha256(`dsh.root-locator-set.v1\0${JSON.stringify([...projection.rootLocatorContexts].sort((a, b) => a[0] - b[0]).map(([seq$1, context]) => [seq$1, context.sha256]))}`);
+	const identity = (entries) => sha256(`dsh.root-locator-set.v1\0${JSON.stringify(entries.sort((a, b) => a[0] - b[0]))}`);
+	if (projection.rootLocatorContexts.size) {
+		projection.rootLocatorIdentity = identity([...projection.rootLocatorContexts].map(([seq$1, context]) => [seq$1, context.sha256]));
+		if (legacy?.hashes.size && projection.rootLocatorIdentity !== historicalIdentity && identity([...legacy.hashes]) === historicalIdentity) {
+			projection.rootLocatorIdentity = historicalIdentity;
+			for (const key of projection.rootLocatorContexts.keys()) if (!legacy.roots.has(key)) projection.rootLocatorContexts.delete(key);
+		}
+	}
 }
 function deriveProjection(sourceEvents, config, scope, durableConfirmed, hostLock = DEFAULT_HOST_LOCK) {
 	const projection = createProjection();
@@ -35518,9 +35567,16 @@ function deriveProjection(sourceEvents, config, scope, durableConfirmed, hostLoc
 				} else if (subcommand === "off") enabled = false;
 				else if (subcommand === "clear") {
 					const revision = projection.contractRevision + 1;
+					const itemIds = /* @__PURE__ */ new Set();
+					projection.clearReceipts ??= /* @__PURE__ */ new Map();
+					projection.clearReceipts.set(event.seq, {
+						revision,
+						itemIds
+					});
 					for (const item of projection.items.values()) {
 						if (item.kind === "prohibition" || item.status !== "pending") continue;
 						item.status = "superseded";
+						itemIds.add(item.id);
 						item.supersededBy = `CLEAR:${revision}`;
 					}
 					projection.contractRevision = revision;
@@ -35661,7 +35717,7 @@ function deriveProjection(sourceEvents, config, scope, durableConfirmed, hostLoc
 				const data$1 = asRecord(event.data);
 				if (asRecord(data$1?.source)?.kind !== "user") break;
 				const content = data$1?.content ?? [];
-				const text = extractTextContent(content);
+				const text = projection.boundaryProtocol === 6 ? readRootText(content).text : extractTextContent(content);
 				if (text.trim() || content.some((part) => part && typeof part === "object" && part.type !== "text")) {
 					realRootInputSeen = true;
 					if (activeTurn !== void 0) {
@@ -36035,7 +36091,7 @@ function deriveProjection(sourceEvents, config, scope, durableConfirmed, hostLoc
 						break;
 					}
 					const id = `C${projection.checkpoints.length + 1}`;
-					refreshRootLocatorContext(projection, eventsBySeq, scope, event.seq, cwdEpochs);
+					refreshRootLocatorContext(projection, eventsBySeq, scope, event.seq, cwdEpochs, recordedCertificate.root_locator_identity);
 					const result = certifyCheckpoint(projection, call.bindings ?? [], id, false);
 					if (result.status !== "certified" || !result.checkpoint || !recordedCertificateMatches(recorded.certificate, result.checkpoint)) {
 						projection.integrity = "corrupt";
@@ -37554,6 +37610,9 @@ function bySource(rows) {
 }
 /** Pure, host-neutral core/v2 projection. The adapter owns event trust and durability. */
 function projectCoreV2(snapshot) {
+	return projectSessionObservation(snapshot);
+}
+function projectSessionObservation(snapshot, history) {
 	validateCoreSnapshot(snapshot, observation_schema_default);
 	canonical(snapshot);
 	if (snapshot.schema !== "core-observation/v2") throw new Error("unsupported_core_schema");
@@ -37628,6 +37687,13 @@ function projectCoreV2(snapshot) {
 		if (end > watermark) continue;
 		const source = sources.get(req.supersession_source_id), successor = requirements.get(req.superseded_by_requirement_id);
 		if (!source || source.kind !== "root" || source.unit !== req.unit || source.seq !== end || !successor || successor.unit !== req.unit || successor.seq !== end || successor.source.source_id !== source.id || successor.revision <= req.revision) throw new Error("supersession_source_mismatch");
+	}
+	if (history) for (const [id, seq$1] of history.clearedAt) {
+		const req = requirements.get(id);
+		if (req && req.status === "superseded" && req.kind !== "constraint" && req.seq < seq$1 && seq$1 <= watermark && req.superseded_at_seq === void 0) requirements.set(id, {
+			...req,
+			superseded_at_seq: seq$1
+		});
 	}
 	const current = new Map([...requirements].filter(([, row$3]) => units.has(row$3.unit) && scopeOpen(row$3, watermark)));
 	if ([...current.values()].some((r) => r.parent_id !== null && !requirements.has(r.parent_id))) throw new Error("requirement_parent_missing");
@@ -37731,7 +37797,7 @@ function projectCoreV2(snapshot) {
 		let matched = [...validFacts.values()].filter((f) => f.unit === req.unit && f.revision === req.revision && f.target === req.target && f.predicate === req.predicate && f.requirement_id === key && f.kind === req.evidence_kind && f.seq >= req.seq).sort((a, b) => a.seq - b.seq);
 		matched = matched.length ? matched.slice(-1).filter((f) => f.outcome === "success") : [];
 		if (req.kind === "information") {
-			matched = matched.filter((f) => f.kind === "delivery" && sources.get(f.source_id)?.turn === snapshot.turn);
+			matched = matched.filter((f) => f.kind === "delivery" && sources.get(f.source_id)?.turn === (history?.previousTurns.get(key) ?? snapshot.turn));
 			if (matched.length) delivery.push(key);
 		} else matched = matched.filter((f) => ["action_event", "state_outcome"].includes(f.kind));
 		predicates[key] = matched.length && req.kind !== "unknown" ? "satisfied" : "insufficient";
@@ -38098,7 +38164,7 @@ const isResume = (text) => /^(?:请)?(?:继续|接着做|继续执行|go on|cont
 const row = (value) => value && typeof value === "object" ? value : {};
 const rootText = (event) => {
 	const data$1 = row(event.data);
-	return Array.isArray(data$1.content) ? data$1.content.filter((part) => row(part).type === "text").map((part) => String(row(part).text ?? "")).join("") : "";
+	return readRootText(Array.isArray(data$1.content) ? data$1.content : []).text;
 };
 const deliveryAssertionText = (value) => value.replace(/```[\s\S]*?```|“[^”\n]*”|‘[^’\n]*’|"[^"\n]*"|'[^'\n]*'/gu, " ").replace(/^\s*>.*$/gmu, " ").replace(/`([^`\n]*)`/gu, (_whole, content) => /^\s*\d+\s*$/u.test(content) ? content : " ").replace(/\*\*|__/gu, "");
 const sourceSeq = (item) => {
@@ -38274,22 +38340,111 @@ function rootControls(roots, requirements, sources, facts, unit, selectedUnitAtR
 	}
 	return controls;
 }
-/** Convert only real session sources and derived facts. Missing spans, calls, or
-* readback remain unknown/insufficient; this adapter never fabricates them. */
+function buildSessionObservation(events, projection, displayOrigins) {
+	const current = projection.currentUnitId;
+	if (projection.boundaryProtocol !== 6 || !current || projection.durabilityWatermark !== "confirmed") return;
+	const included = [current, ...unitDescendantIds(projection, current)];
+	const owners = /* @__PURE__ */ new Map();
+	for (const entry of projection.units.values()) for (const ref$1 of entry.rootInputRefs) {
+		if (owners.has(ref$1.seq) && owners.get(ref$1.seq) !== entry.unitId) return;
+		owners.set(ref$1.seq, entry.unitId);
+	}
+	const rootTurns = /* @__PURE__ */ new Map(), callOwners = /* @__PURE__ */ new Map();
+	const disabledRoots = /* @__PURE__ */ new Set(), clearedAt = /* @__PURE__ */ new Map();
+	const eventsBySeq = /* @__PURE__ */ new Map();
+	let disabled = false;
+	let turn, owner;
+	for (const event of events) {
+		eventsBySeq.set(event.seq, event);
+		if (event.type === "command/run") {
+			const command = row(event.data);
+			if (command.name === "context-guard" && row(command.source).kind === "user" && typeof command.args === "string") {
+				const verb = command.args.trim();
+				if (verb === "off" || verb === "on") disabled = verb === "off";
+				const receipt = verb === "clear" ? projection.clearReceipts?.get(event.seq) : void 0;
+				if (receipt) for (const id of receipt.itemIds) {
+					const item = projection.items.get(id);
+					if (item && item.status === "superseded" && item.kind !== "prohibition" && item.supersededBy === `CLEAR:${receipt.revision}` && (sourceSeq(item) ?? Infinity) < event.seq) clearedAt.set(id, event.seq);
+				}
+			}
+		}
+		if (disabled && event.type === "user/message" && row(row(event.data).source).kind === "user") {
+			if (owners.has(event.seq)) return;
+			disabledRoots.add(event.seq);
+		}
+		if (event.type === "turn/start") turn = Number(row(event.data).turn);
+		if (event.type === "turn/end") turn = void 0;
+		if (owners.has(event.seq)) {
+			owner = owners.get(event.seq);
+			if (turn !== void 0) rootTurns.set(event.seq, turn);
+		}
+		if (event.type === "tool/call" && owner) callOwners.set(String(row(event.data).callId), owner);
+	}
+	const hasAnswers = [...projection.items.values()].some((item) => item.answeredBy);
+	const deliveries = new Map((hasAnswers ? deriveTrustedDeliveries(events) : []).map((entry) => [entry.responseSeq, entry]));
+	const basesByItem = /* @__PURE__ */ new Map();
+	for (const base of currentActionBases(projection, false)) {
+		const bucket = basesByItem.get(base.itemId);
+		if (bucket) bucket.push(base);
+		else basesByItem.set(base.itemId, [base]);
+	}
+	const scope = {
+		basesByItem,
+		rootTurns,
+		deliveries,
+		eventsBySeq,
+		historicalAnswers: /* @__PURE__ */ new Map(),
+		owners,
+		callOwners,
+		disabledRoots,
+		clearedAt
+	};
+	const snapshot = unitSnapshot(events, projection, current, scope, displayOrigins);
+	if (!snapshot) return;
+	for (const id of included.slice(1)) {
+		const child = unitSnapshot(events, projection, id, scope, displayOrigins);
+		if (!child) return;
+		for (const field$1 of [
+			"units",
+			"sources",
+			"requirements",
+			"facts",
+			"actions",
+			"root_controls",
+			"conditions",
+			"coverage"
+		]) for (const entry of child[field$1]) snapshot[field$1].push(entry);
+	}
+	return {
+		snapshot,
+		history: {
+			previousTurns: scope.historicalAnswers,
+			clearedAt
+		}
+	};
+}
 function sessionCoreSnapshot(events, projection, displayOrigins) {
-	const unit = projection.currentUnitId;
-	if (projection.boundaryProtocol !== 6 || !unit || projection.durabilityWatermark !== "confirmed") return void 0;
+	return buildSessionObservation(events, projection, displayOrigins)?.snapshot;
+}
+function unitSnapshot(events, projection, unit, scope, displayOrigins) {
 	const roots = events.filter((event) => event.type === "user/message" && row(row(event.data).source).kind === "user");
 	const currentItems = [...projection.items.values()].filter((item) => item.unitId === unit);
 	const currentUnit = projection.units.get(unit);
 	if (!currentUnit) return void 0;
 	const refs = new Set(currentUnit.rootInputRefs.map((ref$1) => ref$1.seq));
-	const allRefs = new Set([...projection.units.values()].flatMap((entry) => entry.rootInputRefs.map((ref$1) => ref$1.seq)));
-	if (roots.some((root) => root.seq >= currentUnit.openedAtSeq && !allRefs.has(root.seq))) return void 0;
+	const allRefs = scope.owners;
+	if (roots.some((root) => root.seq >= currentUnit.openedAtSeq && !allRefs.has(root.seq) && !scope.disabledRoots.has(root.seq))) return void 0;
 	const usedRoots = roots.filter((event) => refs.has(event.seq));
-	if (!usedRoots.length) return void 0;
+	if (!usedRoots.length || refs.size !== usedRoots.length) return void 0;
+	for (const root of usedRoots) {
+		const content = row(root.data).content;
+		const context = projection.rootLocatorContexts.get(root.seq);
+		if (!Array.isArray(content)) return void 0;
+		if (context && content.length > 1 && rootLocatorDigest(readRootText(content), projection.sessionRefDigest, root.seq, context.base) !== context.sha256) return void 0;
+	}
 	const latestRoot = usedRoots.at(-1);
-	const turn = String(row(latestRoot.data).turn ?? projection.hostTurn ?? 1);
+	const turn = String(projection.hostTurn ?? row(latestRoot.data).turn ?? 1);
+	const rootTurn = (event) => String(scope.rootTurns.get(event.seq) ?? row(event.data).turn ?? turn);
 	const rootBySeq = new Map(usedRoots.map((root) => [root.seq, root]));
 	const revisionByRootSeq = new Map(usedRoots.map((root, index$1) => [root.seq, index$1 + 1]));
 	const revisionFor = (seq$1) => revisionByRootSeq.get(seq$1);
@@ -38385,7 +38540,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 			byte_length: info.byteLength,
 			text: info.text,
 			call_id: null,
-			turn: String(row(root.data).turn ?? turn),
+			turn: rootTurn(root),
 			...projection.rootLocatorContexts.get(root.seq) ? {
 				locator_base: projection.rootLocatorContexts.get(root.seq).base,
 				locator_flavor: projection.rootLocatorContexts.get(root.seq).flavor
@@ -38425,7 +38580,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 		for (const s of sortedSpans) {
 			if (s.start > cursor) coverage.push({
 				source: span(cursor, s.start),
-				kind: "unknown"
+				kind: !info.bytes.subarray(cursor, s.start).toString("utf8").trim() ? "interpreted" : "unknown"
 			});
 			if (s.end > Math.max(cursor, s.start)) coverage.push({
 				source: span(Math.max(cursor, s.start), s.end),
@@ -38499,19 +38654,16 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 			result
 		});
 	}
-	const basesByItem = /* @__PURE__ */ new Map();
-	for (const base of currentActionBases(projection, false)) {
-		const bucket = basesByItem.get(base.itemId);
-		if (bucket) bucket.push(base);
-		else basesByItem.set(base.itemId, [base]);
-	}
+	const owns = (call) => scope.callOwners.get(call) === unit;
+	const { basesByItem } = scope;
 	const attached = /* @__PURE__ */ new Set();
 	for (const item of currentItems) {
 		const root = rootBySeq.get(sourceSeq(item) ?? -1);
 		if (!root) continue;
 		const itemRevision = revisionFor(root.seq);
 		const supersession = supersessionOf(item);
-		const withinRootDuty = (resultSeq) => item.status !== "superseded" || supersession !== void 0 && resultSeq < supersession.seq;
+		const withdrawn = scope.clearedAt.get(item.id);
+		const withinRootDuty = (resultSeq) => item.status !== "superseded" || resultSeq < (supersession?.seq ?? withdrawn ?? -1);
 		const info = rootInfo(root);
 		const text = info.text, digest$1 = info.digest;
 		const span = (start, end) => ({
@@ -38536,8 +38688,9 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 				const target$1 = targetOf(related);
 				if (!target$1) continue;
 				const requirementId = `${item.id}:observer:${index$1 + 1}`;
+				if (withdrawn !== void 0) scope.clearedAt.set(requirementId, withdrawn);
 				const observed = observerMethodEvidence(projection, events, item, index$1);
-				const fact = observed && withinRootDuty(observed.toolResultSeq) ? observed : void 0;
+				const fact = observed && owns(observed.callId) && withinRootDuty(observed.toolResultSeq) ? observed : void 0;
 				const pair = fact ? sourceByCall.get(fact.callId) : void 0;
 				const subjectKind$1 = tool === "context_guard_observe_file" ? "filesystem" : "opaque";
 				const relatedSpan = related.spans?.[0];
@@ -38562,7 +38715,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 					predicate: "observer_method_completed",
 					scope_sha256: hash(text),
 					required: true,
-					status: "pending",
+					status: withdrawn === void 0 ? "pending" : "superseded",
 					parent_id: null,
 					evidence_kind: "action_event",
 					condition_ids: [],
@@ -38604,7 +38757,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 						turn: callTurn,
 						target: target$1,
 						target_kind: subjectKind$1,
-						origin_root_source_id: `root:${root.seq}`
+						...rootTurn(root) === callTurn ? { origin_root_source_id: `root:${root.seq}` } : {}
 					});
 					addSource({
 						id: resultId,
@@ -38674,7 +38827,12 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 				end: own.start + offset + Buffer.byteLength(literal$1, "utf8")
 			}];
 		}) : [];
-		const forbiddenFile = item.semanticAction === "generic_run" && referents.length === 1 ? referents[0] : void 0;
+		const forbiddenFile = item.semanticAction === "generic_run" && referents.length === 1 ? referents[0] : kind === "constraint" && ["modify", "create"].includes(item.semanticAction ?? "") && named && namedBytes && at >= 0 ? {
+			path: named,
+			literal: named,
+			start: at,
+			end: at + namedBytes.length
+		} : void 0;
 		const ambiguousForbiddenFile = item.semanticAction === "generic_run" && referents.length > 1;
 		const directoryLiteral = /(?:在\s+)?([^\s，,。.!?？]+)\s+范围内/u.exec(ownText)?.[1];
 		const directoryAt = directoryLiteral ? itemSpan.start + raw.subarray(itemSpan.start, itemSpan.end).indexOf(Buffer.from(directoryLiteral, "utf8")) : -1;
@@ -38814,7 +38972,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 				observed: kind === "constraint" ? null : target,
 				subject_kind: subjectKind,
 				constraint_kind: forbiddenFile ? "exact" : directoryLiteral ? "directory" : relativeLiteral ? "exact" : selectedScope || selectedEdit || selectedReadback ? "work_unit" : "exact",
-				...(forbiddenFile || directoryLiteral || relativeLiteral) && rootBase ? { resolved_constraint: portableResolve(rootBase, forbiddenFile?.literal ?? directoryLiteral ?? relativeLiteral) } : {},
+				...(forbiddenFile && !posixAbsolute(forbiddenFile.literal) && !windowsAbsolute(forbiddenFile.literal) || directoryLiteral || relativeLiteral) && rootBase ? { resolved_constraint: portableResolve(rootBase, forbiddenFile?.literal ?? directoryLiteral ?? relativeLiteral) } : {},
 				selection_source_id: kind === "constraint" ? null : selectedReadiness ? `call:${selectedReadiness.callId}` : selectedDirectTest ? `call:${selectedDirectTest.callId}` : selectedEdit ? `call:${selectedEdit.callId}` : selectedReadback ? `call:${selectedReadback.callId}` : relativeLiteral ? (() => {
 					const fact = (successModifyEffects ?? [...projection.evidence.values()]).find((entry) => entry.semanticAction === "modify" && entry.evidenceRole === "effect" && entry.outcome === "success" && entry.subjects.includes(target) && sourceByCall.has(entry.callId));
 					return fact ? `call:${fact.callId}` : null;
@@ -38822,9 +38980,11 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 			}
 		});
 		if (kind === "information" && item.answeredBy) {
-			const delivery = events.find((event) => event.seq === item.answeredBy?.responseSeq && event.type === "assistant/message");
-			if (delivery && item.answeredBy.turn === Number(turn)) {
-				const deliveryId = `delivery:${delivery.seq}:revision:${itemRevision}`;
+			const answer = item.answeredBy;
+			const delivery = scope.eventsBySeq.get(answer.responseSeq);
+			const trusted = scope.deliveries.get(answer.responseSeq);
+			if (delivery?.type === "assistant/message" && trusted && trusted.turn === answer.turn && trusted.responseSha256 === answer.responseSha256 && root.seq < delivery.seq && scope.rootTurns.get(root.seq) === answer.turn && item.status === "answered") {
+				const deliveryId = `delivery:${delivery.seq}:revision:${itemRevision}` + (unit === projection.currentUnitId ? "" : ":" + unit);
 				const deliveredText = Array.isArray(row(row(delivery.data).message).content) ? row(row(delivery.data).message).content.filter((part) => row(part).type === "text").map((part) => String(row(part).text ?? "")).join("\n") : "";
 				const isTestReport = /\b(?:report|summari[sz]e)\b[^。.!?？]{0,80}\b(?:result|outcome)\b|(?:报告|汇报|说明)[^。.!?？]{0,80}(?:结果|运行情况)/iu.test(item.normalizedText);
 				const rootTests = (itemsByRootSeq.get(root.seq) ?? []).filter((candidate) => candidate.semanticAction === "test");
@@ -38862,8 +39022,9 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 					byte_length: Buffer.byteLength(deliveredText, "utf8"),
 					text: null,
 					call_id: null,
-					turn
+					turn: String(answer.turn)
 				});
+				if (String(answer.turn) !== turn) scope.historicalAnswers.set(item.id, String(answer.turn));
 				facts.push({
 					id: `fact:${deliveryId}:${item.id}`,
 					seq: delivery.seq,
@@ -38884,8 +39045,9 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 		}
 		const evidenceCandidates = guarded ? [] : candidatesForSubjects([target, needsReadiness && typeof item.requestedTarget?.scope === "string" ? item.requestedTarget.scope : void 0]);
 		for (const evidence of evidenceCandidates) {
+			if (kind !== "constraint" && (!owns(evidence.callId) || evidence.causedByCallId && !owns(evidence.causedByCallId))) continue;
 			const inTestScope = needsReadiness && typeof item.requestedTarget?.scope === "string" && evidence.subjects.includes(item.requestedTarget.scope);
-			if (!withinRootDuty(evidence.toolResultSeq) || evidence.epoch !== projection.epoch || !evidence.subjects.includes(target) && !inTestScope || evidence.toolResultSeq <= root.seq || attached.has(evidence.id) && !fileReadback) continue;
+			if (!withinRootDuty(evidence.toolResultSeq) || evidence.epoch !== projection.epoch || !evidence.subjects.includes(target) && !inTestScope || evidence.toolResultSeq <= root.seq || kind !== "constraint" && attached.has(evidence.id) && !fileReadback) continue;
 			if (kind === "constraint" && (!forbiddenFile || evidence.evidenceRole !== "effect" || ![
 				"write",
 				"write_file",
@@ -38906,7 +39068,8 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 			const hostResultStatus = persistedToolResultStatus(pair.result.data, evidence.callId);
 			if (item.semanticAction === "test" && evidence.evidenceRole === "effect" && (namedTest ? !isDirectTestFact(evidence) : !selectedReadiness)) continue;
 			const outcome = hostResultStatus === "failure" || evidence.outcome === "failure" || evidence.processFacts?.outcome === "failure" ? "failure" : evidence.outcome !== "success" || evidence.processFacts?.outcome === "unknown" || hostResultStatus === "unknown" || evidence.evidenceRole === "effect" && evidence.processFacts && evidence.processFacts.operationAttribution !== "single_operation" || evidence.parseStatus !== "supported" ? "unknown" : "success";
-			const callId = `call:${evidence.callId}`, resultId = `result:${evidence.callId}`;
+			const observation = kind === "constraint" ? `:constraint:${item.id}` : "";
+			const callId = `call:${evidence.callId}${observation}`, resultId = `result:${evidence.callId}${observation}`;
 			const existingCall = sourceById.get(callId);
 			if (existingCall && existingCall.revision !== itemRevision) continue;
 			const callName = String(row(pair.call.data).name ?? "");
@@ -38929,7 +39092,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 			if (!sourceIds.has(callId)) {
 				const callTurn = String(row(pair.call.data).turn ?? turn);
 				const resultTurn = String(row(pair.result.data).turn ?? callTurn);
-				const originRoot = usedRoots.filter((candidate) => candidate.seq <= pair.call.seq && String(row(candidate.data).turn ?? turn) === callTurn).at(-1);
+				const originRoot = usedRoots.filter((candidate) => candidate.seq <= pair.call.seq && rootTurn(candidate) === callTurn).at(-1);
 				const callBytes = String(row(pair.call.data).arguments ?? "");
 				const resultBytes = Array.isArray(row(row(pair.result.data).message).content) ? row(row(pair.result.data).message).content.filter((part) => row(part).type === "text").map((part) => String(row(part).text ?? "")).join("\n") : "";
 				addSource({
@@ -38962,7 +39125,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 			}
 			const factKind = evidence.toolName === "context_guard_observe_test_readiness" ? "readiness" : evidence.evidenceRole === "state" ? "state_outcome" : "action_event";
 			facts.push({
-				id: fileReadback ? `${evidence.id}:${item.id}` : evidence.id,
+				id: fileReadback ? `${evidence.id}:${item.id}` : evidence.id + observation,
 				seq: pair.result.seq,
 				unit,
 				revision: itemRevision,
@@ -38977,7 +39140,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 				condition_id: null,
 				invalidates: []
 			});
-			if (!fileReadback) attached.add(evidence.id);
+			if (kind !== "constraint" && !fileReadback) attached.add(evidence.id);
 		}
 		for (const base of basesByItem.get(item.id) ?? []) {
 			const ready = facts.filter((fact) => fact.requirement_id === item.id && fact.kind === "readiness" && fact.outcome === "success").map((fact) => fact.id);
@@ -39002,17 +39165,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 	}
 	const latestText = rootText(latestRoot), latestDigest = hash(latestText);
 	const resume = isResume(latestText);
-	const unitIdsByRootSeq = /* @__PURE__ */ new Map();
-	for (const entry of projection.units.values()) for (const ref$1 of entry.rootInputRefs) {
-		const bucket = unitIdsByRootSeq.get(ref$1.seq);
-		if (bucket) {
-			if (!bucket.includes(entry.unitId)) bucket.push(entry.unitId);
-		} else unitIdsByRootSeq.set(ref$1.seq, [entry.unitId]);
-	}
-	const selectedUnitAtRoot = (seq$1) => {
-		const selected = unitIdsByRootSeq.get(seq$1) ?? [];
-		return selected.length === 1 ? selected[0] : void 0;
-	};
+	const selectedUnitAtRoot = (seq$1) => scope.owners.get(seq$1);
 	const controls = rootControls(usedRoots, requirements, sources, facts, unit, selectedUnitAtRoot);
 	return {
 		schema: "core-observation/v2",
@@ -39022,7 +39175,7 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 		turn,
 		units: [{
 			id: unit,
-			parent_id: null,
+			parent_id: unit === projection.currentUnitId ? null : currentUnit.parentUnitId ?? null,
 			required: true,
 			source_id: `root:${usedRoots[0].seq}`
 		}],
@@ -39054,8 +39207,8 @@ function sessionCoreSnapshot(events, projection, displayOrigins) {
 	};
 }
 function projectSessionCoreV2(events, projection, displayOrigins) {
-	const snapshot = sessionCoreSnapshot(events, projection, displayOrigins);
-	return snapshot ? projectCoreV2(snapshot) : void 0;
+	const observation = buildSessionObservation(events, projection, displayOrigins);
+	return observation ? projectSessionObservation(observation.snapshot, observation.history) : void 0;
 }
 
 //#endregion

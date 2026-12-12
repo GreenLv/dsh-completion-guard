@@ -1,3 +1,4 @@
+import { readRootText, rootLocatorDigest } from '../domain/root-text.js'
 import { deriveTrustedDeliveries, type TrustedDelivery } from '../domain/delivery.js'
 import { unitDescendantIds } from '../domain/work-unit.js'
 import { createHash } from 'node:crypto'
@@ -46,7 +47,7 @@ const isResume = (text: string): boolean => /^(?:请)?(?:继续|接着做|继续
 const row = (value: unknown): Record<string, unknown> => value && typeof value === 'object' ? value as Record<string, unknown> : {}
 const rootText = (event: DerivedEnvelope): string => {
   const data = row(event.data)
-  return Array.isArray(data.content) ? data.content.filter((part) => row(part).type === 'text').map((part) => String(row(part).text ?? '')).join('') : ''
+  return readRootText(Array.isArray(data.content) ? data.content : []).text
 }
 // Delivery assertions are read from visible prose. Markdown emphasis is only
 // presentation. A scalar wrapped in inline code remains the value of the
@@ -213,6 +214,8 @@ interface SessionScope {
   historicalAnswers: Map<string, string>
   callOwners: Map<string, string>
   owners: Map<number, string>
+  disabledRoots: Set<number>
+  clearedAt: Map<string, number>
 }
 
 function buildSessionObservation(events: DerivedEnvelope[], projection: GuardProjection,
@@ -228,10 +231,31 @@ function buildSessionObservation(events: DerivedEnvelope[], projection: GuardPro
     }
   }
   const rootTurns = new Map<number, number>(), callOwners = new Map<string, string>()
+  const disabledRoots = new Set<number>(), clearedAt = new Map<string, number>()
   const eventsBySeq = new Map<number, DerivedEnvelope>()
+  let disabled = false
   let turn: number | undefined, owner: string | undefined
   for (const event of events) {
     eventsBySeq.set(event.seq, event)
+    if (event.type === 'command/run') {
+      const command = row(event.data)
+      if (command.name === 'context-guard' && row(command.source).kind === 'user' && typeof command.args === 'string') {
+        const verb = command.args.trim()
+        if (verb === 'off' || verb === 'on') disabled = verb === 'off'
+        const receipt = verb === 'clear' ? projection.clearReceipts?.get(event.seq) : undefined
+        if (receipt) for (const id of receipt.itemIds) {
+          const item = projection.items.get(id)
+          if (item && item.status === 'superseded' && item.kind !== 'prohibition'
+            && item.supersededBy === `CLEAR:${receipt.revision}` && (sourceSeq(item) ?? Infinity) < event.seq) {
+            clearedAt.set(id, event.seq)
+          }
+        }
+      }
+    }
+    if (disabled && event.type === 'user/message' && row(row(event.data).source).kind === 'user') {
+      if (owners.has(event.seq)) return
+      disabledRoots.add(event.seq)
+    }
     if (event.type === 'turn/start') turn = Number(row(event.data).turn)
     if (event.type === 'turn/end') turn = undefined
     if (owners.has(event.seq)) {
@@ -248,7 +272,7 @@ function buildSessionObservation(events: DerivedEnvelope[], projection: GuardPro
     if (bucket) bucket.push(base)
     else basesByItem.set(base.itemId, [base])
   }
-  const scope: SessionScope = { basesByItem, rootTurns, deliveries, eventsBySeq, historicalAnswers: new Map(), owners, callOwners }
+  const scope: SessionScope = { basesByItem, rootTurns, deliveries, eventsBySeq, historicalAnswers: new Map(), owners, callOwners, disabledRoots, clearedAt }
   const snapshot = unitSnapshot(events, projection, current, scope, displayOrigins)
   if (!snapshot) return
   for (const id of included.slice(1)) {
@@ -258,7 +282,7 @@ function buildSessionObservation(events: DerivedEnvelope[], projection: GuardPro
       for (const entry of child[field]) (snapshot[field] as unknown[]).push(entry)
     }
   }
-  return { snapshot, history: scope.historicalAnswers }
+  return { snapshot, history: { previousTurns: scope.historicalAnswers, clearedAt } }
 }
 
 export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: GuardProjection,
@@ -279,9 +303,16 @@ function unitSnapshot(events: DerivedEnvelope[], projection: GuardProjection, un
   // Host root. Every later user root must remain assigned to some unit; if an
   // item and its root reference are both removed, coverage must not shrink.
   const allRefs = scope.owners
-  if (roots.some((root) => root.seq >= currentUnit.openedAtSeq && !allRefs.has(root.seq))) return undefined
+  if (roots.some((root) => root.seq >= currentUnit.openedAtSeq && !allRefs.has(root.seq) && !scope.disabledRoots.has(root.seq))) return undefined
   const usedRoots = roots.filter((event) => refs.has(event.seq))
-  if (!usedRoots.length) return undefined
+  if (!usedRoots.length || refs.size !== usedRoots.length) return undefined
+  for (const root of usedRoots) {
+    const content = row(root.data).content
+    const context = projection.rootLocatorContexts.get(root.seq)
+    if (!Array.isArray(content)) return undefined
+    if (context && content.length > 1
+      && rootLocatorDigest(readRootText(content), projection.sessionRefDigest, root.seq, context.base) !== context.sha256) return undefined
+  }
   const latestRoot = usedRoots.at(-1)!
   const turn = String(projection.hostTurn ?? row(latestRoot.data).turn ?? 1)
   const rootTurn = (event: DerivedEnvelope) => String(scope.rootTurns.get(event.seq) ?? row(event.data).turn ?? turn)
@@ -429,7 +460,8 @@ function unitSnapshot(events: DerivedEnvelope[], projection: GuardProjection, un
       .flatMap((item) => { const own = sourceSpan(item, text, rootItems); return own ? [own] : [] }).sort((a,b) => a.start-b.start || a.end-b.end)
     let cursor = 0
     for (const s of sortedSpans) {
-      if (s.start > cursor) coverage.push({ source: span(cursor, s.start), kind: 'unknown' })
+      if (s.start > cursor) coverage.push({ source: span(cursor, s.start),
+        kind: !info.bytes.subarray(cursor, s.start).toString('utf8').trim() ? 'interpreted' : 'unknown' })
       if (s.end > Math.max(cursor, s.start)) coverage.push({ source: span(Math.max(cursor,s.start), s.end), kind: 'interpreted' })
       cursor = Math.max(cursor, s.end)
     }
@@ -477,10 +509,11 @@ function unitSnapshot(events: DerivedEnvelope[], projection: GuardProjection, un
     if (!root) continue
     const itemRevision = revisionFor(root.seq)
     const supersession = supersessionOf(item)
+    const withdrawn = scope.clearedAt.get(item.id)
     // Preserve the historical row for controls, but do not let it claim a
     // Host exchange completed after its own sourced successor took over.
     const withinRootDuty = (resultSeq: number): boolean => item.status !== 'superseded'
-      || (supersession !== undefined && resultSeq < supersession.seq)
+      || resultSeq < (supersession?.seq ?? withdrawn ?? -1)
     const info = rootInfo(root)
     const text = info.text, digest = info.digest
     const span = (start: number, end: number) => ({ source_id: `root:${root.seq}`, start, end, sha256: digest })
@@ -499,6 +532,7 @@ function unitSnapshot(events: DerivedEnvelope[], projection: GuardProjection, un
         const target = targetOf(related)
         if (!target) continue
         const requirementId = `${item.id}:observer:${index + 1}`
+        if (withdrawn !== undefined) scope.clearedAt.set(requirementId, withdrawn)
         const observed = observerMethodEvidence(projection, events, item, index)
         const fact = observed && owns(observed.callId) && withinRootDuty(observed.toolResultSeq) ? observed : undefined
         const pair = fact ? sourceByCall.get(fact.callId) : undefined
@@ -514,7 +548,7 @@ function unitSnapshot(events: DerivedEnvelope[], projection: GuardProjection, un
           start: relatedSpan.start + targetAt, end: relatedSpan.start + targetAt + targetBytes.length, sha256: hash(text) } : methodSource
         requirements.push({ id: requirementId, unit, revision: itemRevision, seq: root.seq, source: methodSource,
           kind: 'execution', action: tool, target, predicate: 'observer_method_completed', scope_sha256: hash(text),
-          required: true, status: 'pending', parent_id: null, evidence_kind: 'action_event', condition_ids: [],
+          required: true, status: withdrawn === undefined ? 'pending' : 'superseded', parent_id: null, evidence_kind: 'action_event', condition_ids: [],
           target_origin: { root_constraint: literalTarget ? target : methodConstraint, root_constraint_source: targetSource,
             implementation_choice: literalTarget || fact ? target : null, host_selection: literalTarget || fact ? target : null,
             resolved: target, observed: literalTarget || fact ? target : null, constraint_kind: literalTarget ? 'exact' : 'work_unit', subject_kind: subjectKind,

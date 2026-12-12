@@ -1512,6 +1512,11 @@ interface GuardProjection {
   * the human has since resumed.
   */
   handledControlSeqs: Set<number>;
+  /** Exact user clear command and pending rows it withdrew, at that prefix. */
+  clearReceipts?: Map<number, {
+    revision: number;
+    itemIds: Set<string>;
+  }>;
   /**
   * The host turn the projection is currently in, taken from the host's own
   * durable `turn/start` event. This is the turn boundary's identity: the host
@@ -3481,13 +3486,13 @@ declare function decideTurnStopping(projection: GuardProjection, _assistantText:
 * result, a plugin notice or a model message is not a `user/message` with
 * `source.kind === 'user'`, so none of them can reach this function at all, and
 * neither can the model's own summary of one. A negated pause ("不要暂停") is not
-* a pause request, and the check is anchored to a clause head so a pause word
+* a pause request, and the check is anchored to the full message so a pause word
 * mentioned inside a longer instruction is not a control request.
 */
 declare function latestRootInstruction(events: readonly {
   type: string;
   seq?: number;
-  data: unknown;
+  data?: unknown;
 }[]): {
   text: string;
   seq: number;

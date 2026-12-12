@@ -359,7 +359,10 @@ export function projectCoreV2(snapshot: Row): Row {
 
 // Only the DSH adapter can supply a completed earlier turn. The portable
 // observation schema alone never attests a previous delivery.
-export function projectSessionObservation(snapshot: Row, previousTurns?: ReadonlyMap<string, string>): Row {
+export function projectSessionObservation(snapshot: Row, history?: {
+  previousTurns: ReadonlyMap<string, string>
+  clearedAt: ReadonlyMap<string, number>
+}): Row {
   validateCoreSnapshot(snapshot, observationSchema as Row)
   canonical(snapshot)
   if (snapshot.schema !== 'core-observation/v2') throw new Error('unsupported_core_schema')
@@ -430,6 +433,14 @@ export function projectSessionObservation(snapshot: Row, previousTurns?: Readonl
     if (!source || source.kind !== 'root' || source.unit !== req.unit || source.seq !== end
       || !successor || successor.unit !== req.unit || successor.seq !== end
       || successor.source.source_id !== source.id || successor.revision <= req.revision) throw new Error('supersession_source_mismatch')
+  }
+  // A user clear has no replacement instruction. Give it an end only in
+  // the adapter's verified prefix. Never admit a free-standing sentinel or
+  // skip any of the portable replacement/source validation above.
+  if (history) for (const [id, seq] of history.clearedAt) {
+    const req = requirements.get(id)
+    if (req && req.status === 'superseded' && req.kind !== 'constraint' && req.seq < seq && seq <= watermark
+      && req.superseded_at_seq === undefined) requirements.set(id, { ...req, superseded_at_seq: seq })
   }
   const current = new Map([...requirements].filter(([, row]) => units.has(row.unit) && scopeOpen(row, watermark)))
   if ([...current.values()].some((r) => r.parent_id !== null && !requirements.has(r.parent_id))) throw new Error('requirement_parent_missing')
@@ -541,7 +552,7 @@ export function projectSessionObservation(snapshot: Row, previousTurns?: Readonl
     }
     let matched=[...validFacts.values()].filter((f)=>f.unit===req.unit && f.revision===req.revision && f.target===req.target && f.predicate===req.predicate && f.requirement_id===key && f.kind===req.evidence_kind && f.seq>=req.seq).sort((a,b)=>a.seq-b.seq)
     matched=matched.length ? matched.slice(-1).filter((f)=>f.outcome==='success') : []
-    if (req.kind==='information') { matched=matched.filter((f)=>f.kind==='delivery' && sources.get(f.source_id)?.turn===(previousTurns?.get(key) ?? snapshot.turn)); if (matched.length) delivery.push(key) }
+    if (req.kind==='information') { matched=matched.filter((f)=>f.kind==='delivery' && sources.get(f.source_id)?.turn===(history?.previousTurns.get(key) ?? snapshot.turn)); if (matched.length) delivery.push(key) }
     else matched=matched.filter((f)=>['action_event','state_outcome'].includes(f.kind))
     predicates[key]=matched.length && req.kind!=='unknown' ? 'satisfied':'insufficient'
   }
