@@ -111,11 +111,10 @@ function defineCohort(
   }
 }
 
-/** rc.5 is the current default. The separately reviewed rc.3 graph remains
- * supported at the existing minimum; rc.2 and older graphs remain historical
- * upgrade sources below that minimum. */
+/** rc.5 is the current floor and only active reviewed cohort. Earlier
+ * graphs retain their historical identities for migration and refusal. */
 export const ACTIVE_HOST_COHORT_ID = 'dsh-0.2.2-rc.5'
-export const ACTIVE_HOST_COHORT_IDS: readonly string[] = [ACTIVE_HOST_COHORT_ID, 'dsh-0.2.2-rc.3']
+export const ACTIVE_HOST_COHORT_IDS: readonly string[] = [ACTIVE_HOST_COHORT_ID]
 
 /** Core-lock/v1 separates optional market identity from the audited critical
  * graphs. Version ordering cannot authorize an unregistered graph, and graph

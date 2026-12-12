@@ -2,9 +2,11 @@
 
 Start with the requirements for your Guard version. The host lock then checks the packages and code the profile actually loads. A version number can meet the minimum while the installation still fails these checks. Follow the [setup guide](GETTING_STARTED.md) for the current install steps.
 
-## 0.13.4 on DSH 0.2.2-rc.3 and later
+## 0.13.4 on DSH 0.2.2-rc.5 and later
 
-The minimum DSH version remains `0.2.2-rc.3`. The reviewed rc.3 and rc.5 package graphs are unchanged, with rc.5 as the default. Node.js `>=24.9.0` and qualified Cordis `>=4.1.0` are still required. Keep each profile's effective modes and check its host lock before restarting. The [migration guide](ACTIVATION_MIGRATION.md) covers verified 0.13.3 sessions and earlier supported versions. See the [dependency advisory gate](DEPENDENCY_SCAN.md) for remaining risks in DSH.
+Guard 0.13.4 requires DSH `>=0.2.2-rc.5`. Only the rc.5 package graph is prequalified. The version check rejects rc.3 and rc.4. Later versions must pass the [host checks](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions). Node.js `>=24.9.0` and qualified Cordis `>=4.1.0` are still required. Keep each profile's effective modes and check its host lock before restarting. The [migration guide](ACTIVATION_MIGRATION.md) covers verified 0.13.3 sessions and earlier supported versions. See the [dependency advisory gate](DEPENDENCY_SCAN.md) for remaining risks in DSH.
+
+Guard 0.13.4 要求 DSH `>=0.2.2-rc.5`。预先核验的宿主依赖组合仅保留 rc.5。rc.3 和 rc.4 无法通过版本检查，更高版本仍需核验。升级前请按[迁移指南](ACTIVATION_MIGRATION.md)保留旧会话的有效模式，重启前分别核对各配置的宿主锁。
 
 ## 0.13.3: DSH >=0.2.2-rc.3
 

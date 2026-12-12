@@ -2,7 +2,7 @@
 
 This is repository operator tooling. Run these scripts from the accepted source checkout; they are not commands supplied by the npm plugin. The browser and DSH host must belong to the same disposable acceptance batch. Do not point the driver at your daily browser/profile.
 
-For DSH `0.2.2-rc.3` and `0.2.2-rc.5`, preparation checks the exact versions and SHA-256 hashes of the workspace, chat and conversation client modules resolved by the host. These releases share the same three client builds. The probe repeats the check when the host starts. The driver verifies the recorded and live hashes, the selected session ID, the matching history marker, loading and error states and a typed draft readback. It clears the draft without submitting it. A missing or different client requires a new review.
+For DSH `0.2.2-rc.5`, preparation checks the exact versions and SHA-256 hashes of the workspace, chat and conversation client modules resolved by the host. The minimum supported version for Guard 0.13.4 is rc.5. The probe repeats the check when the host starts. The driver verifies the recorded and live hashes, the selected session ID, the matching history marker, loading and error states and a typed draft readback. It clears the draft without submitting it. A missing or different client requires a new review.
 
 Create a new fixture HOME and manifest before initializing its Web profile:
 

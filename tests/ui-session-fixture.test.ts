@@ -143,7 +143,7 @@ it('observer-only mode validates prior identities/bindings without creating, rea
 })
 
 describe('0.2.2 UI qualification', () => {
-  it.each(['0.2.2-rc.3', '0.2.2-rc.5'])('requires the original client bytes and a bound live receipt on %s', async hostVersion => {
+  it.each(['0.2.2-rc.5'])('requires the original client bytes and a bound live receipt on %s', async hostVersion => {
     const root = mkdtempSync(join(tmpdir(), 'guard-ui-clients-'))
     try {
       const plan = await createFixture({ home: join(root, 'home'), output: join(root, 'plan.json'),
@@ -162,6 +162,7 @@ describe('0.2.2 UI qualification', () => {
       const sessions = plan.sessions.map((row: object) => ({ ...row, persistedReadbackVerified: true,
         protection: { mode: 'always', bindingSource: 'fresh_creation', registeredGuardTool: true } }))
       expect(() => validateFixture({ ...plan, sessions, protection }, true)).toThrow('unverified UI client bytes')
+      expect(() => verifyFrontend('0.2.2-rc.3', resolveClient)).toThrow('unreviewed frontend version')
       expect(() => verifyFrontend('0.2.2-rc.4', resolveClient)).toThrow('unreviewed frontend version')
     } finally { rmSync(root, { recursive: true, force: true }) }
   })

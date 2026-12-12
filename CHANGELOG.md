@@ -22,7 +22,9 @@ Each entry describes what changed in that version and what users needed to do wh
 
 ### Upgrading
 
-The requirements remain DSH `>=0.2.2-rc.3`, Node.js `>=24.9.0` and qualified Cordis `>=4.1.0`. You can keep a qualified rc.3 or rc.5 installation. Before replacing Guard, stop writers and preserve the old package and effective session modes. Guard retains verified 0.13.3 bindings. Check each profile's host lock and session modes before restart.
+**Guard 0.13.4 raises the minimum DSH version from `0.2.2-rc.3` to `0.2.2-rc.5`.** Keep your current Guard until you can upgrade an older host. A qualified rc.5 installation needs no host update. Node.js `>=24.9.0` and qualified Cordis `>=4.1.0` are still required.
+
+Before replacing either package, stop session writers, save the previous package and record the effective modes of existing sessions. Upgrade DSH first if needed, then install Guard. Guard retains verified 0.13.3 bindings. Check the host lock and session modes in each profile before restarting.
 
 See the [setup guide](docs/GETTING_STARTED.md), [host lock steps](docs/HOST_LOCK_UPGRADE.md) and [session migration guide](docs/ACTIVATION_MIGRATION.md). The [known upstream dependency risks](docs/DEPENDENCY_SCAN.md) remain in DSH.
 

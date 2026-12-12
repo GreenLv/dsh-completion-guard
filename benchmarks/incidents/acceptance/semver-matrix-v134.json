@@ -1,0 +1,147 @@
+{
+  "range": ">=0.2.2-rc.5",
+  "semver_version": "7.8.5",
+  "note": "Guard 0.13.4 floor checked with the SemVer dependency resolved by DSH 0.2.2-rc.5 app-boot. Earlier matrices retain their original evidence.",
+  "cases": [
+    {
+      "version": "0.2.0-rc.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.0-rc.2",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.0",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.1-rc.2",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.1-rc.3",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.1-rc.5",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-alpha.3",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-beta.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-rc.0",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-rc.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-rc.2",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-rc.2+build.7",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-rc.3",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-rc.3+build.7",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-rc.4",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-rc.4+build.7",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.2-rc.5",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.2.2-rc.5+build.7",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.2.2-rc.6",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.2.2-rc.10",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.2.2",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.2.3-rc.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.2.3",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.3.0-rc.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.3.0",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "1.0.0",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "9.9.9",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    }
+  ]
+}

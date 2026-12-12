@@ -41,7 +41,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 
-import { RC022_RC3_HOST_PACKAGES } from '../src/domain/rc022-rc3-host.js'
+import { RC022_RC5_HOST_PACKAGES } from '../src/domain/rc022-rc5-host.js'
 import {
   auditDesktopInstalledImplementation,
   readAsarIndex,
@@ -111,9 +111,9 @@ function buildAsar(files: readonly AsarFileSpec[]): Buffer {
   return Buffer.concat([prefix, json, padding, body])
 }
 
-/** The current admitted Desktop graph: DSH 0.2.2-rc.3 (floor `>=0.2.2-rc.3`),
- * built from the 0.2.2-rc.3 audited cohort rows (Cordis 4.1.0). */
-const RC_VERSION = '0.2.2-rc.3'
+/** The current admitted Desktop graph: DSH 0.2.2-rc.5 (floor `>=0.2.2-rc.5`),
+ * built from the 0.2.2-rc.5 audited cohort rows (Cordis 4.1.0). */
+const RC_VERSION = '0.2.2-rc.5'
 /** Historical evidence below the raised floor: the formerly admitted rc.5 and
  * the 0.13.1-era rc.2 upgrade source, used here only to assert sub-floor
  * refusal. */
@@ -128,7 +128,7 @@ function makeDesktopMetadata(): Record<string, unknown> {
     platform: 'darwin',
     arch: 'arm64',
     sharedPackages: [],
-    files: RC022_RC3_HOST_PACKAGES.flatMap((row) => [
+    files: RC022_RC5_HOST_PACKAGES.flatMap((row) => [
       { path: `node_modules/${row.name}/package.json`, bytes: 10, sha256: createHash('sha256').update(syntheticManifestBytes(row.name, row.version as string)).digest('hex'), executable: false },
       { path: `node_modules/${row.name}/lib/index.js`, bytes: 30, sha256: SYNTHETIC_MODULES['lib/index.js'], executable: false },
     ]),
@@ -143,7 +143,7 @@ function bundleFileSpecs(options?: { hostVersion?: string; metadata?: Record<str
     private: true,
     version: hostVersion,
     type: 'module',
-    dependencies: Object.fromEntries(RC022_RC3_HOST_PACKAGES.map((row) => [row.name, row.version])),
+    dependencies: Object.fromEntries(RC022_RC5_HOST_PACKAGES.map((row) => [row.name, row.version])),
   }
   const files: AsarFileSpec[] = [
     { path: 'dsh/package.json', content: Buffer.from(JSON.stringify(manifest), 'utf8') },
@@ -152,7 +152,7 @@ function bundleFileSpecs(options?: { hostVersion?: string; metadata?: Record<str
   if (options?.carrier !== false) {
     files.push({ path: 'dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js', content: Buffer.from('export {}\n', 'utf8') })
   }
-  for (const row of RC022_RC3_HOST_PACKAGES) {
+  for (const row of RC022_RC5_HOST_PACKAGES) {
     files.push({ path: `dsh/node_modules/${row.name}/package.json`, content: syntheticManifestBytes(row.name, row.version as string) })
     files.push({ path: `dsh/node_modules/${row.name}/lib/index.js`, content: Buffer.from(SYNTHETIC_LIB_BYTES, 'utf8') })
   }
@@ -241,8 +241,8 @@ describe('desktop asar adapter', () => {
     expect(runtime.hostVersion).toBe(RC_VERSION)
     expect(runtime.runtimeVersion).toBe(RC_VERSION)
     // The fixture emits exactly package.json and lib/index.js per critical package.
-    expect(runtime.metadata.fileTableEntries).toBe(RC022_RC3_HOST_PACKAGES.length * 2)
-    expect(runtime.rows.map((row) => row.name).sort()).toEqual(RC022_RC3_HOST_PACKAGES.map((row) => row.name).sort())
+    expect(runtime.metadata.fileTableEntries).toBe(RC022_RC5_HOST_PACKAGES.length * 2)
+    expect(runtime.rows.map((row) => row.name).sort()).toEqual(RC022_RC5_HOST_PACKAGES.map((row) => row.name).sort())
     expect(runtime.rows.every((row) => row.integrity === undefined)).toBe(true)
     // The exact bundle bytes are bound, and a tampered header is a new identity.
     expect(runtime.headerSha256).toBe(readAsarIndex(asar).headerSha256)
@@ -266,12 +266,12 @@ describe('desktop asar adapter', () => {
     const stale = writeAsar(bundleFileSpecs({ hostVersion: '0.2.0-rc.1' }), root)
     expect(() => readDesktopAppRuntime(stale)).toThrowError(/admitted host version/)
     // The formerly admitted rc.5 runtime is historical evidence below the
-    // raised floor (`>=0.2.2-rc.3`): it refuses at the version gate exactly
+    // raised floor (`>=0.2.2-rc.5`): it refuses at the version gate exactly
     // like any other sub-floor host, before any cohort or byte audit runs.
     const retired = writeAsar(bundleFileSpecs({ hostVersion: RETIRED_RC5_VERSION }), root)
     expect(() => readDesktopAppRuntime(retired)).toThrowError(expect.objectContaining({ code: 'desktop_host_version_below_minimum' }))
     // The 0.13.1-era rc.2 graph is the documented upgrade source below the
-    // 0.13.2 floor (`>=0.2.2-rc.3`): its recorded historical identity never
+    // 0.13.4 floor (`>=0.2.2-rc.5`): its recorded historical identity never
     // reopens admission, so it refuses at the version gate like rc.5.
     const retiredRc2 = writeAsar(bundleFileSpecs({ hostVersion: RETIRED_RC2_VERSION }), root)
     expect(() => readDesktopAppRuntime(retiredRc2)).toThrowError(expect.objectContaining({ code: 'desktop_host_version_below_minimum' }))
@@ -316,7 +316,7 @@ describe('independently qualified Desktop-only supplements', () => {
       // Supplement sets are per distribution row since the rc.2 acquisition:
       // this synthetic row binds the eight synthetic extras directly.
       files: distributionPins.files } as typeof distributionPins.distributions[number]]
-    const expectations = RC022_RC3_HOST_PACKAGES.map(row => ({ name: row.name, version: row.version!, modules: {
+    const expectations = RC022_RC5_HOST_PACKAGES.map(row => ({ name: row.name, version: row.version!, modules: {
       'package.json': createHash('sha256').update(syntheticManifestBytes(row.name, row.version!)).digest('hex'),
       'lib/index.js': SYNTHETIC_MODULES['lib/index.js']!,
     } }))
@@ -380,9 +380,9 @@ describe('0.2.2-rc.3 desktop distribution registration', () => {
     // vendor-signed app bound byte-for-byte to the official distribution
     // archive. These exact values are the only legal desktop carrier for
     // the rc.3 darwin-arm64 release.
-    expect(distributionPins.distributions.find(row => row.version === RC_VERSION)).toMatchObject({
+    expect(distributionPins.distributions.find(row => row.version === '0.2.2-rc.3')).toMatchObject({
       id: 'desktop-0.2.2-rc.3-darwin-arm64', platform: 'darwin', arch: 'arm64',
-      version: RC_VERSION, runtimeVersion: RC_VERSION, pnpmVersion: '11.28.5',
+      version: '0.2.2-rc.3', runtimeVersion: '0.2.2-rc.3', pnpmVersion: '11.28.5',
       asarHeaderSha256: 'a7765c467a2e0a9c047609bd6522db22f20abe82c970075aaed71fd381e15406',
       desktopManifestSha256: '09a24f154710583949e37c38ed6ae6509340538133bab8320ea5dbff424dceaf',
       buildCommit: '6b729fedde0c8fd03af7afdf5a711aa64fe87c3b', buildDirty: false,
@@ -394,7 +394,7 @@ describe('0.2.2-rc.3 desktop distribution registration', () => {
   })
 
   it('binds the independently acquired win32 rc.3 tuple and rejects altered fields', () => {
-    const observed = { headerSha256: 'd814508655669477e6c435091f4104d62c7b9a1461bba4c4d1e59a08cc77cb5b', platform: 'win32', arch: 'x64', hostVersion: RC_VERSION, runtimeVersion: RC_VERSION, desktopVersion: RC_VERSION, pnpmVersion: '11.28.5', desktopManifestSha256: '09a24f154710583949e37c38ed6ae6509340538133bab8320ea5dbff424dceaf', manifest: { name: '@deepseek-ai/dsh-desktop', version: RC_VERSION, dshBuildCommit: '6b729fedde0c8fd03af7afdf5a711aa64fe87c3b', dshBuildDirty: false } }
+    const observed = { headerSha256: 'd814508655669477e6c435091f4104d62c7b9a1461bba4c4d1e59a08cc77cb5b', platform: 'win32', arch: 'x64', hostVersion: '0.2.2-rc.3', runtimeVersion: '0.2.2-rc.3', desktopVersion: '0.2.2-rc.3', pnpmVersion: '11.28.5', desktopManifestSha256: '09a24f154710583949e37c38ed6ae6509340538133bab8320ea5dbff424dceaf', manifest: { name: '@deepseek-ai/dsh-desktop', version: '0.2.2-rc.3', dshBuildCommit: '6b729fedde0c8fd03af7afdf5a711aa64fe87c3b', dshBuildDirty: false } }
     expect(hasDesktopDistributionHeader(observed.headerSha256, 'win32')).toBe(true)
     expect(desktopDistributionSupplement(observed)?.files).toEqual([])
     for (const changed of [{ arch: 'arm64' }, { platform: 'darwin' }, { hostVersion: '0.2.2-rc.2' }, { headerSha256: '0'.repeat(64) }, { manifest: { ...observed.manifest, dshBuildDirty: true } }]) {
@@ -412,7 +412,7 @@ describe('desktop installed-byte audit', () => {
     ;(metadata.files as Array<unknown>).push({ path, sha256: createHash('sha256').update(content).digest('hex') })
     const files = bundleFileSpecs({ metadata })
     files.push({ path: `dsh/${path}`, content })
-    const expectations = RC022_RC3_HOST_PACKAGES.map((row) => ({
+    const expectations = RC022_RC5_HOST_PACKAGES.map((row) => ({
       name: row.name, version: row.version, modules: {
         'package.json': createHash('sha256').update(syntheticManifestBytes(row.name, row.version as string)).digest('hex'),
         'lib/index.js': SYNTHETIC_MODULES['lib/index.js'],
@@ -423,7 +423,7 @@ describe('desktop installed-byte audit', () => {
   it('verifies the closed module inventory of every critical package', () => {
     const root = temporaryRoot()
     const asar = writeAsar(bundleFileSpecs(), root)
-    const expectations = RC022_RC3_HOST_PACKAGES.map((row) => ({
+    const expectations = RC022_RC5_HOST_PACKAGES.map((row) => ({
       name: row.name, version: row.version, modules: {
         'package.json': createHash('sha256').update(syntheticManifestBytes(row.name, row.version as string)).digest('hex'),
         'lib/index.js': SYNTHETIC_MODULES['lib/index.js'],
@@ -446,7 +446,7 @@ describe('desktop installed-byte audit', () => {
     files.push({ path: 'dsh/node_modules/@deepseek-ai/dsh-tool-jobs/node_modules/@deepseek-ai/dsh-session/package.json', content: Buffer.from('{}\n', 'utf8') })
     files.push({ path: 'dsh/node_modules/@deepseek-ai/dsh-tool-jobs/node_modules/@deepseek-ai/dsh-session/lib/index.js', content: Buffer.from('shadow\n', 'utf8') })
     const asar = writeAsar(files, root)
-    const expectations = RC022_RC3_HOST_PACKAGES.map((row) => ({
+    const expectations = RC022_RC5_HOST_PACKAGES.map((row) => ({
       name: row.name, version: row.version, modules: {
         'package.json': createHash('sha256').update(syntheticManifestBytes(row.name, row.version as string)).digest('hex'),
         'lib/index.js': SYNTHETIC_MODULES['lib/index.js'],
@@ -474,7 +474,7 @@ describe('desktop profile identity and preflight', () => {
     const profile = writeDesktopProfile(root)
     const target = inspectDesktopTargetGraph(asar, profile)
     expect(target.profileGraph.state).toBe('dependency_free_desktop')
-    expect(target.packages.map((row) => row.name).sort()).toEqual(RC022_RC3_HOST_PACKAGES.map((row) => row.name).sort())
+    expect(target.packages.map((row) => row.name).sort()).toEqual(RC022_RC5_HOST_PACKAGES.map((row) => row.name).sort())
   })
 
   it('fails closed on a foreign profile name, conflicting bundles, or declared dependencies', () => {
@@ -495,7 +495,7 @@ describe('desktop profile identity and preflight', () => {
     const market = inspectDesktopTargetGraph(asar, writeDesktopProfile(root, { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', 'dshmarket'] }))
     expect(market.profileGraph.state).toBe('dependency_free_desktop')
     expect(market.profileGraph.bundles).toContain('dshmarket')
-    expect(market.packages.map((row) => row.name).sort()).toEqual(RC022_RC3_HOST_PACKAGES.map((row) => row.name).sort())
+    expect(market.packages.map((row) => row.name).sort()).toEqual(RC022_RC5_HOST_PACKAGES.map((row) => row.name).sort())
   })
 })
 
@@ -618,7 +618,7 @@ describe('desktop runtime attach (revalidation)', () => {
   it('audits local critical bytes and rejects nested duplicates in a physical importer', () => {
     const root = temporaryRoot(), asar = writeAsar(bundleFileSpecs(), root)
     const profile = physicalImporterProfile(root)
-    const row = RC022_RC3_HOST_PACKAGES.find(row => row.name === '@deepseek-ai/dsh-session')!
+    const row = RC022_RC5_HOST_PACKAGES.find(row => row.name === '@deepseek-ai/dsh-session')!
     const local = join(profile, 'node_modules', row.name)
     mkdirSync(join(local, 'lib'), { recursive: true })
     writeFileSync(join(local, 'package.json'), syntheticManifestBytes(row.name, row.version!))
@@ -687,7 +687,7 @@ describe('desktop runtime attach (revalidation)', () => {
     const root = temporaryRoot()
     const asar = writeAsar(bundleFileSpecs(), root)
     const profile = importerProfile(root)
-    const row = RC022_RC3_HOST_PACKAGES.find(row => row.name === '@deepseek-ai/dsh-session')!
+    const row = RC022_RC5_HOST_PACKAGES.find(row => row.name === '@deepseek-ai/dsh-session')!
     const packageRoot = join(profile, 'node_modules', row.name)
     mkdirSync(join(packageRoot, 'lib'), { recursive: true })
     writeFileSync(join(packageRoot, 'package.json'), syntheticManifestBytes(row.name, row.version!))
@@ -758,21 +758,21 @@ describe('desktop runtime attach (revalidation)', () => {
 describe('desktop host-lock identity', () => {
   it('desktop is an accepted injected profile kind and is bound into the digest', () => {
     const resolved = resolveConfig({
-      hostLockPackages: RC022_RC3_HOST_PACKAGES,
+      hostLockPackages: RC022_RC5_HOST_PACKAGES,
       hostLockPlatform: 'posix',
       hostLockProfile: 'desktop',
     })
     expect(resolved.hostLockProfile).toBe('desktop')
-    const desktop = evaluateHostLock(RC022_RC3_HOST_PACKAGES, { platform: 'posix', profileKind: 'desktop' })
-    const web = evaluateHostLock(RC022_RC3_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
-    const headless = evaluateHostLock(RC022_RC3_HOST_PACKAGES, { platform: 'posix', profileKind: 'headless' })
+    const desktop = evaluateHostLock(RC022_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'desktop' })
+    const web = evaluateHostLock(RC022_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
+    const headless = evaluateHostLock(RC022_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'headless' })
     expect(new Set([desktop.digest, web.digest, headless.digest]).size).toBe(3)
     expect(desktop.status).toBe('supported')
   })
 
   it('a desktop profile never receives the web restart capability', () => {
-    const desktop = evaluateHostLock(RC022_RC3_HOST_PACKAGES, { platform: 'posix', profileKind: 'desktop' })
-    const web = evaluateHostLock(RC022_RC3_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
+    const desktop = evaluateHostLock(RC022_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'desktop' })
+    const web = evaluateHostLock(RC022_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
     expect(evaluateHostCapability(web, { action: 'restart', platform: 'posix', profileKind: 'web' }).status).toBe('supported')
     const restart = evaluateHostCapability(desktop, { action: 'restart', platform: 'posix', profileKind: 'desktop' })
     expect(restart.status).toBe('unavailable')
@@ -781,7 +781,7 @@ describe('desktop host-lock identity', () => {
 
   it('an unknown injected profile kind is still rejected by the config schema', () => {
     expect(() => resolveConfig({
-      hostLockPackages: RC022_RC3_HOST_PACKAGES, hostLockPlatform: 'posix',
+      hostLockPackages: RC022_RC5_HOST_PACKAGES, hostLockPlatform: 'posix',
       hostLockProfile: 'electron' as unknown as HostProfileKind,
     })).toThrow(/hostLockProfile/)
   })

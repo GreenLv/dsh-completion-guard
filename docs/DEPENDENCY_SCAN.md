@@ -8,9 +8,9 @@ required CI job `dependency-scan`). This page is the maintenance contract for th
 
 ## 0.13.4 / 2026-12-12
 
-Guard 0.13.4 keeps the existing DSH baseline. The DSH proxy dependency still pins `undici@8.11.2`. The maintainer accepted three known findings again for **Guard 0.13.4 only** (1243472, 1243474, 1243477). These entries expire after **2027-01-31 UTC** or cease to apply when the package or advisory identity changes. The older exception for 1243112 keeps its original scope. Guard cannot replace the copy in a signed host. Cache and redirect behavior, TLS settings and a possible process crash remain upstream risks. Recheck at the next host or Guard update. Other high or critical findings and failed scans still block release.
+Guard 0.13.4 requires DSH `>=0.2.2-rc.5`. The DSH proxy dependency still pins `undici@8.11.2`. The maintainer accepted three known findings again for **Guard 0.13.4 only** (1243472, 1243474, 1243477). These entries expire after **2027-01-31 UTC** or cease to apply when the package or advisory identity changes. The older exception for 1243112 keeps its original scope. Guard cannot replace the copy in a signed host. Cache and redirect behavior, TLS settings and a possible process crash remain upstream risks. Recheck at the next host or Guard update. Other high or critical findings and failed scans still block release.
 
-Guard 0.13.4 沿用原有 DSH 支持范围。DSH 的代理组件仍锁定 `undici@8.11.2`。本次仅为 **Guard 0.13.4** 重新接受 1243472、1243474、1243477 三项已知风险，有效期至 **2027-01-31（UTC，含当日）**。包或公告身份变化后，例外立即失效。1243112 沿用原有范围。Guard 无法替换签名宿主中的依赖，缓存与重定向、TLS 设置和进程崩溃风险仍需上游修复。下次更新宿主或 Guard 时重新核查。其他高危或严重告警以及扫描失败仍会阻止发版。
+Guard 0.13.4 要求 DSH `>=0.2.2-rc.5`。DSH 的代理组件仍锁定 `undici@8.11.2`。本次仅为 **Guard 0.13.4** 重新接受 1243472、1243474、1243477 三项已知风险，有效期至 **2027-01-31（UTC，含当日）**。包或公告身份变化后，例外立即失效。1243112 沿用原有范围。Guard 无法替换签名宿主中的依赖，缓存与重定向、TLS 设置和进程崩溃风险仍需上游修复。下次更新宿主或 Guard 时重新核查。其他高危或严重告警以及扫描失败仍会阻止发版。
 
 ## 0.13.3 candidate / 0.13.3 候选
 

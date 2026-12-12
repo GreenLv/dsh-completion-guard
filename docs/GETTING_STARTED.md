@@ -6,13 +6,13 @@
 
 Use the profile you actually run: Web, Headless or Desktop. For an existing profile, first prepare the new package separately and run its read-only [managed-block check](HOST_LOCK_UPGRADE.md) before stopping the host or changing dependencies. A fresh profile has no existing block to inspect. Then stop the relevant host/session writers. If this installation has old Guard sessions, preserve the old package and effective mode sources, then check retained bindings and prepare any needed inventory and migration receipt using [the migration guide](ACTIVATION_MIGRATION.md) **before replacing DSH or Guard**. Empty old sessions count too. The migration toolkit can run from a separately prepared package directory while the old package stays installed.
 
-With no old Guard sessions, there is no old-mode adoption step. Upgrade the host to DSH `>=0.2.2-rc.3` (retired hosts at `0.2.2-rc.2` and below are below this floor), install Guard, and complete the installation checks before startup. Requires Node.js `>=24.9.0`, pnpm `>=11` and a qualified Cordis `>=4.1.0` installation. Do not load both `dsh-context-guard` and `dsh-completion-guard` in one profile; the internal entry ID remains `context-guard`.
+With no old Guard sessions, there is no old-mode adoption step. Use DSH `>=0.2.2-rc.5`, install Guard, and complete the installation checks before startup. Requires Node.js `>=24.9.0`, pnpm `>=11` and a qualified Cordis `>=4.1.0` installation. Do not load both `dsh-context-guard` and `dsh-completion-guard` in one profile; the internal entry ID remains `context-guard`.
 
 ## 安装前
 
 先确认实际使用的 Web、Headless 或 Desktop profile。已有 profile 须先另行准备新版工具，按[宿主锁指南](HOST_LOCK_UPGRADE.md)只读检查受管块，再停止宿主或更改依赖；全新 profile 没有旧块需要检查。之后停止相应宿主与会话写者。如果已有旧 Guard 会话，替换 DSH 或 Guard **之前**，按[迁移指南](ACTIVATION_MIGRATION.md)保留旧包、核验有效模式来源，核对保留的绑定，并按需冻结会话库存、准备迁移收据。旧空会话也需要清点。迁移工具可以从另行准备的包目录运行，旧包此时仍留在原安装位置。
 
-没有旧 Guard 会话时，不需要旧模式 adoption。先将 DSH 升级到 `>=0.2.2-rc.3`（已退役的 `0.2.2-rc.2` 及更早宿主低于该下限），再安装 Guard，完成安装核验后启动。需要 Node.js `>=24.9.0`、pnpm `>=11` 及通过资格验证的 Cordis `>=4.1.0`。同一 profile 不要同时加载 `dsh-context-guard` 和 `dsh-completion-guard`，内部条目 ID 仍是 `context-guard`。
+没有旧 Guard 会话时，不需要旧模式 adoption。先确认 DSH 版本达到 `0.2.2-rc.5`，再安装 Guard，完成安装核验后启动。需要 Node.js `>=24.9.0`、pnpm `>=11` 及通过资格验证的 Cordis `>=4.1.0`。同一 profile 不要同时加载 `dsh-context-guard` 和 `dsh-completion-guard`，内部条目 ID 仍是 `context-guard`。
 
 ## Web installation / Web 安装
 
@@ -32,9 +32,9 @@ GUARD_HOST_LOCK="$DSH_PROFILE_ROOT/node_modules/.bin/dsh-completion-guard-host-l
 dsh --profile web --dump-config | "$GUARD_HOST_LOCK" verify-dump --runtime-root "$DSH_RUNTIME_ROOT" --profile-root "$DSH_PROFILE_ROOT" --dump-config -
 ```
 
-The default reviewed baseline is DSH `0.2.2-rc.5` / Cordis `4.1.0`; the reviewed `0.2.2-rc.3` cohort remains supported. The `0.2.2-rc.2` and older cohorts are historical. A later compatible host requires `--rebind-registry` on the three lock commands; it checks official archives and qualifies changed programs before rebuilding the lock. See [compatible-version rebinding](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions). Changes to DSH, Guard or the profile location require fresh checks. An ordinary market-only update does not require reinjection; installing or removing the Desktop market does.
+Guard prequalifies DSH `0.2.2-rc.5` with Cordis `4.1.0`. Upgrade rc.3, rc.4 or any earlier host before installing Guard 0.13.4. A later compatible host requires `--rebind-registry` on the three lock commands; it checks official archives and qualifies changed programs before rebuilding the lock. See [compatible-version rebinding](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions). Changes to DSH, Guard or the profile location require fresh checks. An ordinary market-only update does not require reinjection; installing or removing the Desktop market does.
 
-默认审查基线为 DSH `0.2.2-rc.5` / Cordis `4.1.0`，已审查的 `0.2.2-rc.3` 队列仍受支持；`0.2.2-rc.2` 及更早队列仅保留历史含义。更新的兼容宿主需要在三条锁命令中添加 `--rebind-registry`，核对官方归档并验证变化的程序后重建锁，见[兼容版本重绑定](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)。DSH、Guard 或 profile 路径变化后需要重新检查。仅 market 的普通更新不需重新注入，Desktop 市场的安装或移除则需要。
+Guard 已核验 DSH `0.2.2-rc.5` 与 Cordis `4.1.0` 的组合。使用 rc.3、rc.4 或更早版本时，请先升级宿主，再安装 Guard 0.13.4。更新的兼容宿主需要在三条锁命令中添加 `--rebind-registry`，核对官方归档并验证变化的程序后重建锁，见[兼容版本重绑定](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)。DSH、Guard 或 profile 路径变化后需要重新检查。仅 market 的普通更新不需重新注入，Desktop 市场的安装或移除则需要。
 
 ### Windows, Headless and Desktop / 其他入口
 

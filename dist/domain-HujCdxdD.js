@@ -10363,7 +10363,7 @@ const AUDITED_HOST_MANIFESTS = [
 /** The audited manifest whose hostVersion matches, defaulting to the
 * 0.2.2-rc.5 baseline for callers whose graph version is not one of the
 * audited releases (those fail closed downstream on the version mismatch).
-* The rc.2/0.2.1 rows below the current floor remain available as historical
+* The rows below the current floor remain available as historical
 * evidence sources; they never reopen admission. */
 function auditedManifestFor(version$1) {
 	return AUDITED_HOST_MANIFESTS.find((manifest) => manifest.hostVersion === version$1) ?? rc022_rc5_byte_audit_manifest_default;
@@ -14065,25 +14065,10 @@ function validateActionManifest() {
 
 //#endregion
 //#region src/domain/host-version.ts
-/** Version admission floor. The public DSH support range is
-* `>=0.2.2-rc.3` with NO implied upper bound: every host version at or above
-* this floor (including later RCs on any tuple, stable and future releases)
-* passes VERSION ADMISSION. The floor only rises when a future Guard release
-* actively adopts a newer DSH; the runtime never raises it from a remote
-* `latest`. Ordering is strict SemVer with prerelease comparison and build
-* metadata ignored. Version admission is one gate of several — it never
-* claims native validation of a not-yet-tested host, and the graph/byte/
-* contract audits below still run on every admission. The floor rose from
-* `0.2.1-rc.3` to `0.2.2-rc.1` in Guard 0.13.0 (batch tool execution,
-* native/PTC executor split, awaited session-projection registration), from
-* `0.2.2-rc.1` to `0.2.2-rc.2` in Guard 0.13.1 (session batch event append,
-* tool error identity, working-directory access waterfall, sandbox-policy
-* session grants, jobs error codes) and from `0.2.2-rc.2` to `0.2.2-rc.3` in
-* Guard 0.13.2 (official chat-export session import constants in
-* dsh-official-bundles, rewritten package manifests); no lower host keeps an
-* admission channel, while old session DATA migration stays a separate
-* retained path. */
-const MIN_SUPPORTED_HOST_VERSION = "0.2.2-rc.3";
+/** Guard 0.13.4 requires DSH >=0.2.2-rc.5. A version above the floor
+* still needs its own package graph, installed bytes and capability checks.
+* Historical records remain readable independently of host admission. */
+const MIN_SUPPORTED_HOST_VERSION = "0.2.2-rc.5";
 const SUPPORTED_HOST_RANGE = `>=${MIN_SUPPORTED_HOST_VERSION}`;
 /** Versions with recorded first-hand host evidence. This is an EVIDENCE
 * ledger, NOT an admission whitelist: a missing row never refuses a
@@ -14098,7 +14083,8 @@ const HOST_VALIDATED_VERSIONS = [
 	"0.2.1-rc.5",
 	"0.2.2-rc.1",
 	"0.2.2-rc.2",
-	"0.2.2-rc.3"
+	"0.2.2-rc.3",
+	"0.2.2-rc.5"
 ];
 /** Historical alias retained for evidence-list readers; the admission rule is
 * the floor above, never this list. */
@@ -14181,8 +14167,8 @@ function evaluateMinimumHostVersion(version$1, minimum = MIN_SUPPORTED_HOST_VERS
 	};
 }
 /** Version admission: at or above the floor by strict SemVer precedence
-* (prerelease-aware; build metadata ignored). `0.2.2-rc.1` and every
-* earlier version stay below the floor; `0.2.2-rc.2`, later patch/minor
+* (prerelease-aware; build metadata ignored). `0.2.2-rc.4` and every
+* earlier version stay below the floor; `0.2.2-rc.5`, later patch/minor
 * RCs and releases all admit. */
 function satisfiesSupportedHostRange(version$1) {
 	const parsed = parseHostVersion(version$1.trim());
@@ -14314,11 +14300,10 @@ function defineCohort(id, supportedGoalVersions, auditedPlatforms$7, packages$9,
 		]
 	};
 }
-/** rc.5 is the current default. The separately reviewed rc.3 graph remains
-* supported at the existing minimum; rc.2 and older graphs remain historical
-* upgrade sources below that minimum. */
+/** rc.5 is the current floor and only active reviewed cohort. Earlier
+* graphs retain their historical identities for migration and refusal. */
 const ACTIVE_HOST_COHORT_ID = "dsh-0.2.2-rc.5";
-const ACTIVE_HOST_COHORT_IDS = [ACTIVE_HOST_COHORT_ID, "dsh-0.2.2-rc.3"];
+const ACTIVE_HOST_COHORT_IDS = [ACTIVE_HOST_COHORT_ID];
 /** Core-lock/v1 separates optional market identity from the audited critical
 * graphs. Version ordering cannot authorize an unregistered graph, and graph
 * identity is separate from native acceptance of a Guard artifact.
@@ -20327,7 +20312,7 @@ function readReceipt(profileRoot, trust) {
 * grants, jobs error codes), so it is its own reference; the 0.2.2-rc.3
 * graph rewrites the package manifests and changes the
 * dsh-official-bundles bytes (chat-export session import), so it is its own
-* reference and the default for graphs acquired above the current floor; the
+* historical reference. The default for new graphs is rc.5. The
 * pre-floor rows stay as historical evidence sources and the retained rc.1
 * graph stays its own reference, never an alias. */
 function baselineFor(rows) {

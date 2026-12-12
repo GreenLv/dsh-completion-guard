@@ -25,13 +25,13 @@ class SchemaTests(unittest.TestCase):
     def test_current_package_cohort_defaults_schema_and_consumer_remain_aligned(self):
         package=json.loads((ROOT/'package.json').read_text(encoding='utf8'))
         manifest=json.loads((ROOT/'manifests'/'supported-host.v1.json').read_text(encoding='utf8'))
-        self.assertEqual([row['id'] for row in manifest['cohorts']], ['dsh-0.2.2-rc.5-core-v1', 'dsh-0.2.2-rc.3-core-v1'])
+        self.assertEqual([row['id'] for row in manifest['cohorts']], ['dsh-0.2.2-rc.5-core-v1'])
         cohort=manifest['cohorts'][0]
         versions=[row['version'] for row in cohort['packages'] if row['name']=='@deepseek-ai/dsh']
         self.assertEqual(len(versions),1)
         version=versions[0]
-        self.assertEqual(package['engines']['dsh'],'>=0.2.2-rc.3')
-        self.assertEqual(package['dsh']['engines']['dsh'],'>=0.2.2-rc.3')
+        self.assertEqual(package['engines']['dsh'],'>=0.2.2-rc.5')
+        self.assertEqual(package['dsh']['engines']['dsh'],'>=0.2.2-rc.5')
         base=['--repo-root','.', '--runtime-root','.', '--artifact','x', '--source-commit','a'*40,
               '--artifact-sha256','b'*64, '--output','x']
         for parser, args in [(preflight.argument_parser(),base), (runner.argument_parser(),base+['--driver-sha256','c'*64])]:

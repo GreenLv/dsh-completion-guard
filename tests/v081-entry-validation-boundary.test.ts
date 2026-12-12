@@ -73,9 +73,7 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
   const source = await original<{ default: { packages: Array<Record<string, unknown>> } }>()
   return { default: { ...source.default, packages: source.default.packages.map((p) => ({
     ...p, sha256: '0'.repeat(64), tarball: '',
-    // Same synthetic-byte contract as the rc.3/rc.5 mocks above; since Guard
-    // 0.13.2 this manifest is the DEFAULT baseline and the sole active cohort,
-    // so the fixture must cover it for the synthetic graph to qualify.
+    // Historical rc.3 bytes used for pre-floor checks.
     modules: {
       'package.json': createHash('sha256').update(canonicalManifest(p.name as string, p.version as string)).digest('hex'),
       'lib/index.js': auditedModuleDigest,
@@ -88,9 +86,7 @@ vi.mock('../src/domain/rc022-rc5-byte-audit-manifest.js', async (original) => {
   const source = await original<{ default: { packages: Array<Record<string, unknown>> } }>()
   return { default: { ...source.default, packages: source.default.packages.map((p) => ({
     ...p, sha256: '0'.repeat(64), tarball: '',
-    // Same synthetic-byte contract as the rc.3/rc.5 mocks above; since Guard
-    // 0.13.2 this manifest is the DEFAULT baseline and the sole active cohort,
-    // so the fixture must cover it for the synthetic graph to qualify.
+    // Guard 0.13.4 uses the rc.5 graph for current admission.
     modules: {
       'package.json': createHash('sha256').update(canonicalManifest(p.name as string, p.version as string)).digest('hex'),
       'lib/index.js': auditedModuleDigest,

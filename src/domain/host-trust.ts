@@ -86,13 +86,13 @@ function readReceipt(profileRoot: string | undefined, trust: HostRebindTrust): C
  * grants, jobs error codes), so it is its own reference; the 0.2.2-rc.3
  * graph rewrites the package manifests and changes the
  * dsh-official-bundles bytes (chat-export session import), so it is its own
- * reference and the default for graphs acquired above the current floor; the
+ * historical reference. The default for new graphs is rc.5. The
  * pre-floor rows stay as historical evidence sources and the retained rc.1
  * graph stays its own reference, never an alias. */
 function baselineFor(rows: readonly { name?: string; version?: string }[]): ByteAuditManifest {
   // Exact pre-floor graphs retain their own references; no receipt can
   // bypass the separate current floor. Everything else — including future
-  // versions above the floor — starts from the 0.2.2-rc.3 baseline and must
+  // versions above the floor — starts from the 0.2.2-rc.5 baseline and must
   // qualify against it or fail closed on the byte mismatch.
   switch (rows.find((row) => row.name === '@deepseek-ai/dsh')?.version) {
     case '0.2.1-rc.2': return rc2Baseline

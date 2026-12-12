@@ -94,9 +94,7 @@ vi.mock('../src/domain/rc022-rc5-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-// The 0.2.2-rc.3 manifest is the DEFAULT audited baseline since Guard 0.13.2
-// (the sole active cohort); the historical rows above stay mocked so the
-// retained cohorts remain selectable evidence sources for the synthetic graphs.
+// Keep the historical 0.2.2-rc.3 bytes separate from the active rc.5 fixture.
 vi.mock('../src/domain/rc5-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const { hostProgramDigest, hostManifestLoadingDigest } = await import('../src/domain/host-contract-program.js')

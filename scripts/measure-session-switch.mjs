@@ -20,10 +20,10 @@ export function errorExitCode(error, fallback = 3) {
 }
 const refuse = (ok, code, reason, details) => { if (!ok) throw new DriverError(code, reason, details) }
 export const DOM = Object.freeze({ row: '[data-row-key][role="treeitem"]', flow: '[data-chat-flow]', input: '[data-composer-input][role="textbox"]', loading: '.EvIC1a_hint', error: '.EvIC1a_openError' })
-// Both 0.2.2 cohorts ship identical client modules for row selection,
+// The reviewed 0.2.2 client modules implement row selection,
 // history/loading/error state and the contenteditable composer. Check the
 // code the host resolves, separately from its CLI version and the live DOM.
-const modern = ['0.2.2-rc.3', '0.2.2-rc.5']
+const modern = ['0.2.2-rc.5']
 export const reviewedFrontends = Object.freeze(['0.2.1-rc.2', '0.2.1-rc.3', '0.2.2-rc.1', ...modern])
 const clientDigests = Object.freeze({
   workspace: '3ff4116dc91b7dc5cc57e7672e0d7935f992b339be3444a7a72992df218765ba',

@@ -1800,25 +1800,10 @@ declare function authorityCaptureCounts(blocks: readonly AuthorityBlock[]): Reco
 declare function currentContractDigest(projection: GuardProjection): string;
 //#endregion
 //#region src/domain/host-version.d.ts
-/** Version admission floor. The public DSH support range is
-* `>=0.2.2-rc.3` with NO implied upper bound: every host version at or above
-* this floor (including later RCs on any tuple, stable and future releases)
-* passes VERSION ADMISSION. The floor only rises when a future Guard release
-* actively adopts a newer DSH; the runtime never raises it from a remote
-* `latest`. Ordering is strict SemVer with prerelease comparison and build
-* metadata ignored. Version admission is one gate of several — it never
-* claims native validation of a not-yet-tested host, and the graph/byte/
-* contract audits below still run on every admission. The floor rose from
-* `0.2.1-rc.3` to `0.2.2-rc.1` in Guard 0.13.0 (batch tool execution,
-* native/PTC executor split, awaited session-projection registration), from
-* `0.2.2-rc.1` to `0.2.2-rc.2` in Guard 0.13.1 (session batch event append,
-* tool error identity, working-directory access waterfall, sandbox-policy
-* session grants, jobs error codes) and from `0.2.2-rc.2` to `0.2.2-rc.3` in
-* Guard 0.13.2 (official chat-export session import constants in
-* dsh-official-bundles, rewritten package manifests); no lower host keeps an
-* admission channel, while old session DATA migration stays a separate
-* retained path. */
-declare const MIN_SUPPORTED_HOST_VERSION = "0.2.2-rc.3";
+/** Guard 0.13.4 requires DSH >=0.2.2-rc.5. A version above the floor
+* still needs its own package graph, installed bytes and capability checks.
+* Historical records remain readable independently of host admission. */
+declare const MIN_SUPPORTED_HOST_VERSION = "0.2.2-rc.5";
 declare const SUPPORTED_HOST_RANGE: string;
 /** Versions with recorded first-hand host evidence. This is an EVIDENCE
 * ledger, NOT an admission whitelist: a missing row never refuses a
@@ -1854,8 +1839,8 @@ interface HostVersionDecision {
 /** Decide the version-policy half of host support. Never a substitute for the graph lock. */
 declare function evaluateMinimumHostVersion(version: string, minimum?: string): HostVersionDecision;
 /** Version admission: at or above the floor by strict SemVer precedence
-* (prerelease-aware; build metadata ignored). `0.2.2-rc.1` and every
-* earlier version stay below the floor; `0.2.2-rc.2`, later patch/minor
+* (prerelease-aware; build metadata ignored). `0.2.2-rc.4` and every
+* earlier version stay below the floor; `0.2.2-rc.5`, later patch/minor
 * RCs and releases all admit. */
 declare function satisfiesSupportedHostRange(version: string): boolean;
 //#endregion
@@ -1901,9 +1886,8 @@ interface HostCohort {
   packages: PackageRow[];
   capabilities: CapabilityRow[];
 }
-/** rc.5 is the current default. The separately reviewed rc.3 graph remains
-* supported at the existing minimum; rc.2 and older graphs remain historical
-* upgrade sources below that minimum. */
+/** rc.5 is the current floor and only active reviewed cohort. Earlier
+* graphs retain their historical identities for migration and refusal. */
 declare const ACTIVE_HOST_COHORT_ID = "dsh-0.2.2-rc.5";
 declare const ACTIVE_HOST_COHORT_IDS: readonly string[];
 /** Core-lock/v1 separates optional market identity from the audited critical

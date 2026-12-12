@@ -28,7 +28,7 @@ export const AUDITED_HOST_MANIFESTS: readonly ByteAuditManifest[] = [rc2, rc3, r
 /** The audited manifest whose hostVersion matches, defaulting to the
  * 0.2.2-rc.5 baseline for callers whose graph version is not one of the
  * audited releases (those fail closed downstream on the version mismatch).
- * The rc.2/0.2.1 rows below the current floor remain available as historical
+ * The rows below the current floor remain available as historical
  * evidence sources; they never reopen admission. */
 export function auditedManifestFor(version: string | undefined | null): ByteAuditManifest {
   return AUDITED_HOST_MANIFESTS.find((manifest) => manifest.hostVersion === version) ?? rc022rc5

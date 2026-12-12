@@ -1,6 +1,6 @@
 {
   "registryVersion": 2,
-  "description": "Default reviewed baseline: DSH 0.2.2-rc.5 and Cordis 4.1.0. The independently audited 0.2.2-rc.3 cohort remains active. Admission requires DSH >=0.2.2-rc.3, with no version ceiling. Other hosts must pass registry, installed-byte, route and contract qualification. Platform and package acceptance are separately recorded.",
+  "description": "Guard 0.13.4 requires DSH >=0.2.2-rc.5 with no version ceiling. The reviewed baseline uses DSH 0.2.2-rc.5 and Cordis 4.1.0. Other hosts must pass registry, installed-byte, route and contract qualification. Earlier cohorts retain only their historical identities.",
   "packageGroups": {
     "base": [
       "@deepseek-ai/cordis",
@@ -335,7 +335,20 @@
           "integrity": "sha512-TN8imwwu4AzYQVahJh5OKs1xFD5xqia71+85tyDQiGoz7s934pxZW1nUKRk3mmWS7wxge6SwrUXyau+UODxLmA=="
         }
       ]
-    },
+    }
+  ],
+  "runtimeIdentity": {
+    "source": "active-profile-package-graph",
+    "injectionConfigKeys": [
+      "hostLockPackages",
+      "hostLockPlatform",
+      "hostLockProfile"
+    ],
+    "missingBehavior": "fail-closed",
+    "cohortDigestBinding": "host_cohort capability row in hostLockDigest v3"
+  },
+  "lockPolicy": "dsh-core/v1",
+  "historicalCohorts": [
     {
       "id": "dsh-0.2.2-rc.3-core-v1",
       "manifestVersion": 2,
@@ -608,20 +621,7 @@
           "integrity": "sha512-FVoqpQ0RtDTSQKuAMMTT3VDIw5FOF8TPvwc1DomJ9GCAofiOPANF4HgLVC75yR9cqy9yB7ZG3DvrYza7VQTm/A=="
         }
       ]
-    }
-  ],
-  "runtimeIdentity": {
-    "source": "active-profile-package-graph",
-    "injectionConfigKeys": [
-      "hostLockPackages",
-      "hostLockPlatform",
-      "hostLockProfile"
-    ],
-    "missingBehavior": "fail-closed",
-    "cohortDigestBinding": "host_cohort capability row in hostLockDigest v3"
-  },
-  "lockPolicy": "dsh-core/v1",
-  "historicalCohorts": [
+    },
     {
       "id": "dsh-0.2.2-rc.2-core-v1",
       "manifestVersion": 2,
