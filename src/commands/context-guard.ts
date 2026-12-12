@@ -203,7 +203,7 @@ export function createContextGuardCommand(
       diagnosis: { certified: passed, certifiable_missing_evidence, input_required, capability_limited, unsupported, reason_classes },
       evidence: projection.evidence.size,
       integrity: projection.integrity,
-      last_source_seq: projection.lastObservedSourceSeq,
+      last_source_seq: seq ?? projection.lastObservedSourceSeq,
       migration: {
         rule_mode: migration.ruleMode,
         certificate_version: migration.certificateVersion,

@@ -5018,7 +5018,7 @@ function createContextGuardCommand(projectionFor, setEnabled, clearContract, lif
 			},
 			evidence: projection.evidence.size,
 			integrity: projection.integrity,
-			last_source_seq: projection.lastObservedSourceSeq,
+			last_source_seq: seq ?? projection.lastObservedSourceSeq,
 			migration: {
 				rule_mode: migration.ruleMode,
 				certificate_version: migration.certificateVersion,
@@ -6440,6 +6440,32 @@ function sessionHeaderForDigest(session) {
 		delegationDepth: typeof raw.delegationDepth === "number" ? raw.delegationDepth : 0
 	};
 }
+function isStatusQuery(input) {
+	return /^(?:status|diagnose)?$/.test(input.trim());
+}
+function statusId(row) {
+	if (row?.type !== "command/run") return void 0;
+	const data = row.data;
+	return data?.name === "context-guard" && data.source?.kind === "user" && typeof data.args === "string" && isStatusQuery(data.args) && typeof data.commandId === "string" && data.commandId ? data.commandId : void 0;
+}
+/** A status reply uses no inputs from the query itself except the displayed
+* sequence number. Only accept exact pairs of prior successful queries and
+* their completions, followed by the current query. Other appends replay. */
+function onlyStatusAppended(events, previous) {
+	if (events.length <= previous.length) return false;
+	for (let i$1 = 0; i$1 < previous.length; i$1++) if (events[i$1] !== previous[i$1]) return false;
+	let i = previous.length;
+	if (events[i]?.type === "command/done") i--;
+	for (; i < events.length; i += 2) {
+		const id = statusId(events[i]);
+		if (!id) return false;
+		if (i === events.length - 1) return true;
+		const done = events[i + 1];
+		const data = done.data;
+		if (done.type !== "command/done" || data?.commandId !== id || data.kind !== "success") return false;
+	}
+	return false;
+}
 function createRuntime(agent, config, hostLock = DEFAULT_HOST_LOCK, readGoalState, refreshHostLock, readPrivateRecords, initializePrivateRecords, readActivation) {
 	const projection = createProjection();
 	const session = agent.session;
@@ -6541,6 +6567,7 @@ function createRuntime(agent, config, hostLock = DEFAULT_HOST_LOCK, readGoalStat
 	const goalKeyOf = (goal) => goal.failed ? "error" : goal.state ? `${goal.state.id}\0${goal.state.revision}\0${goal.state.phase}\0${goal.state.activation}` : "none";
 	const ledgerSnapshotKey = (snapshot$1) => `${snapshot$1.records.length}\0${snapshot$1.records.at(-1)?.record_sha256 ?? ""}\0${snapshot$1.damaged ? "d" : "-"}\0${snapshot$1.anchored ? "a" : "-"}`;
 	const rebuild = (events, goal, ledger) => {
+		const immutableAtRead = durabilityConfirmed && snapshotIsProvablyImmutable(Object.freeze([events, session.header]));
 		const previousReleaseContracts = projection.releaseContracts.length;
 		const header = session.header;
 		const priorRecoveryDigest = projection.lastRecoveryDigest;
@@ -6574,6 +6601,7 @@ function createRuntime(agent, config, hostLock = DEFAULT_HOST_LOCK, readGoalStat
 		lastFullSync = {
 			events,
 			headerRef: session.header,
+			immutableAtRead,
 			durability: durabilityConfirmed,
 			goalKey: goalKeyOf(goal),
 			ledgerKey: ledger ? ledgerSnapshotKey(ledger) : "",
@@ -6632,7 +6660,7 @@ function createRuntime(agent, config, hostLock = DEFAULT_HOST_LOCK, readGoalStat
 		}
 	};
 	const entryStorage = new AsyncLocalStorage();
-	const sync = (options) => {
+	const refresh = (options, inspect = false) => {
 		if (options?.revalidateHostLock && refreshHostLock) {
 			const cell = entryStorage.getStore();
 			if (cell && !cell.stale) hostLock = cell.lock;
@@ -6677,8 +6705,15 @@ function createRuntime(agent, config, hostLock = DEFAULT_HOST_LOCK, readGoalStat
 		}
 		const goal = readGoalOnce();
 		const ledger = readPrivateRecords ? readPrivateRecords() : void 0;
-		if (lastFullSync && lastFullSync.activationKey === (activationRead?.key ?? "explicit-runtime") && lastFullSync.refreshEpoch === refreshEpoch && Object.is(lastFullSync.headerRef, session.header) && lastFullSync.durability === durabilityConfirmed && lastFullSync.goalKey === goalKeyOf(goal) && (!readPrivateRecords || lastFullSync.ledgerKey === ledgerSnapshotKey(ledger)) && sameSnapshotIdentity(events, lastFullSync.events) && snapshotIsProvablyImmutable(events)) return;
+		if (lastFullSync && lastFullSync.activationKey === (activationRead?.key ?? "explicit-runtime") && lastFullSync.refreshEpoch === refreshEpoch && Object.is(lastFullSync.headerRef, session.header) && lastFullSync.durability === durabilityConfirmed && lastFullSync.goalKey === goalKeyOf(goal) && (!readPrivateRecords || lastFullSync.ledgerKey === ledgerSnapshotKey(ledger))) {
+			if (inspect && lastFullSync.immutableAtRead && projection.integrity === "valid" && durabilityConfirmed && snapshotIsProvablyImmutable(events) && onlyStatusAppended(events, lastFullSync.events)) return events.at(-1);
+			if (!inspect && sameSnapshotIdentity(events, lastFullSync.events) && snapshotIsProvablyImmutable(events)) return;
+		}
 		rebuild(events, goal, ledger);
+		return events.at(-1);
+	};
+	const sync = (options) => {
+		refresh(options);
 	};
 	const runHostLockEntry = async (operation) => {
 		if (!refreshHostLock) return await operation();
@@ -6709,6 +6744,7 @@ function createRuntime(agent, config, hostLock = DEFAULT_HOST_LOCK, readGoalStat
 	return {
 		projection,
 		session,
+		inspectStatus: () => refresh(void 0, true),
 		get replayedEvents() {
 			return lastFullSync?.events ?? [];
 		},
@@ -7021,10 +7057,11 @@ function apply(ctx, rawConfig = {}, seams = {}) {
 		try {
 			if (!await ctx.sessions.flush(session) || agent.session !== session || session.seq !== watermark || signal.aborted) return unavailable$1();
 			runtime.setDurability(true);
-			runtime.sync({ revalidateHostLock: /^\s*(?:on|off|release)(?:\s|$)/.test(rawInput) });
-			const event = runtime.replayedEvents?.at(-1);
+			const inspect = isStatusQuery(rawInput) ? runtime.inspectStatus : void 0;
+			if (!inspect) runtime.sync({ revalidateHostLock: /^\s*(?:on|off|release)(?:\s|$)/.test(rawInput) });
+			const event = inspect ? inspect() : runtime.replayedEvents?.at(-1);
 			const data = event?.data;
-			if (session.seq !== watermark || runtime.session !== session || agent.id !== session.id || runtime.projection.integrity !== "valid" || event?.type !== "command/run" || event.seq !== watermark - 1 || runtime.projection.lastObservedSourceSeq !== event.seq || data?.name !== "context-guard" || data.commandId !== commandId || data.args !== rawInput || data.source?.kind !== "user") return unavailable$1();
+			if (session.seq !== watermark || runtime.session !== session || agent.id !== session.id || runtime.projection.integrity !== "valid" || event?.type !== "command/run" || event.seq !== watermark - 1 || !inspect && runtime.projection.lastObservedSourceSeq !== event.seq || data?.name !== "context-guard" || data.commandId !== commandId || data.args !== rawInput || data.source?.kind !== "user") return unavailable$1();
 			return reply(event.seq);
 		} catch {
 			return unavailable$1();

@@ -103,6 +103,9 @@ export const inject = ['sessions', 'commands', 'fs'] as const
 export interface GuardRuntime {
   readonly projection: GuardProjection
   readonly replayedEvents?: readonly DerivedEnvelope[]
+  /** Inspect the flushed status invocation. A query never advances the replay
+   * watermark used for effects, certificates or stop decisions. */
+  inspectStatus?: () => DerivedEnvelope | undefined
   readonly session: Session
   /** Startup lifecycle: armed (waiting for the first real root input), active, or disabled. */
   readonly initialActivation?: 'opt-in' | 'always'
@@ -658,6 +661,37 @@ function sessionHeaderForDigest(session: Session): SessionHeader | undefined {
   }
 }
 
+function isStatusQuery(input: string): boolean {
+  return /^(?:status|diagnose)?$/.test(input.trim())
+}
+
+function statusId(row: DerivedEnvelope | undefined): string | undefined {
+  if (row?.type !== 'command/run') return undefined
+  const data = row.data as { name?: unknown; commandId?: unknown; args?: unknown; source?: { kind?: unknown } } | undefined
+  return data?.name === 'context-guard' && data.source?.kind === 'user'
+    && typeof data.args === 'string' && isStatusQuery(data.args)
+    && typeof data.commandId === 'string' && data.commandId ? data.commandId : undefined
+}
+
+/** A status reply uses no inputs from the query itself except the displayed
+ * sequence number. Only accept exact pairs of prior successful queries and
+ * their completions, followed by the current query. Other appends replay. */
+function onlyStatusAppended(events: readonly DerivedEnvelope[], previous: readonly unknown[]): boolean {
+  if (events.length <= previous.length) return false
+  for (let i = 0; i < previous.length; i++) if (events[i] !== previous[i]) return false
+  let i = previous.length
+  if (events[i]?.type === 'command/done') i--
+  for (; i < events.length; i += 2) {
+    const id = statusId(events[i])
+    if (!id) return false
+    if (i === events.length - 1) return true
+    const done = events[i + 1]!
+    const data = done.data as { commandId?: string; kind?: string } | undefined
+    if (done.type !== 'command/done' || data?.commandId !== id || data.kind !== 'success') return false
+  }
+  return false
+}
+
 export function createRuntime(
   agent: Agent,
   config: ResolvedConfig,
@@ -704,6 +738,7 @@ export function createRuntime(
   interface SyncInputs {
     events: readonly unknown[]
     headerRef: unknown
+    immutableAtRead: boolean
     durability: boolean
     goalKey: string
     ledgerKey: string
@@ -800,6 +835,9 @@ export function createRuntime(
     `${snapshot.records.length}\0${snapshot.records.at(-1)?.record_sha256 ?? ''}\0${snapshot.damaged ? 'd' : '-'}\0${snapshot.anchored ? 'a' : '-'}`
 
   const rebuild = (events: readonly unknown[], goal: GoalRead, ledger: PrivateLedgerSnapshot | undefined) => {
+    // An input mutated and then frozen after the fold cannot prove the
+    // identity of the earlier read. Require the proof at consumption time.
+    const immutableAtRead = durabilityConfirmed && snapshotIsProvablyImmutable(Object.freeze([events, session.header]))
     const previousReleaseContracts = projection.releaseContracts.length
     // Host authority is an explicit input, never an implicit rescan: rebuild
     // consumes the host-lock result this runtime was given (or that a caller's
@@ -843,6 +881,7 @@ export function createRuntime(
     lastFullSync = {
       events,
       headerRef: session.header,
+      immutableAtRead,
       durability: durabilityConfirmed,
       goalKey: goalKeyOf(goal),
       ledgerKey: ledger ? ledgerSnapshotKey(ledger) : '',
@@ -923,7 +962,7 @@ export function createRuntime(
   // resumes, so a gate that runs after an async readback always revalidates
   // instead of trusting a pre-await audit to authorize the final effect.
   const entryStorage = new AsyncLocalStorage<{ lock: HostLockEvaluation; stale: boolean }>()
-  const sync = (options?: RuntimeSyncOptions) => {
+  const refresh = (options?: RuntimeSyncOptions, inspect = false): DerivedEnvelope | undefined => {
     if (options?.revalidateHostLock && refreshHostLock) {
       const cell = entryStorage.getStore()
       if (cell && !cell.stale) {
@@ -977,15 +1016,20 @@ export function createRuntime(
       && Object.is(lastFullSync.headerRef, session.header)
       && lastFullSync.durability === durabilityConfirmed
       && lastFullSync.goalKey === goalKeyOf(goal)
-      && (!readPrivateRecords || lastFullSync.ledgerKey === ledgerSnapshotKey(ledger!))
-      && sameSnapshotIdentity(events, lastFullSync.events)
-      // Prove the graph only when all cheaper keys permit reuse. A changed
-      // snapshot or a fresh-authority entry must rebuild regardless.
-      && snapshotIsProvablyImmutable(events)) {
-      return
+      && (!readPrivateRecords || lastFullSync.ledgerKey === ledgerSnapshotKey(ledger!))) {
+      if (inspect && lastFullSync.immutableAtRead && projection.integrity === 'valid'
+        && durabilityConfirmed && snapshotIsProvablyImmutable(events)
+        && onlyStatusAppended(events as readonly DerivedEnvelope[], lastFullSync.events)) {
+        // This is a transient display read. Leave lastFullSync, the replayed
+        // log and all authorization state untouched for the next real sync.
+        return events.at(-1) as DerivedEnvelope
+      }
+      if (!inspect && sameSnapshotIdentity(events, lastFullSync.events) && snapshotIsProvablyImmutable(events)) return
     }
     rebuild(events, goal, ledger)
+    return events.at(-1) as DerivedEnvelope | undefined
   }
+  const sync = (options?: RuntimeSyncOptions): void => { refresh(options) }
   const runHostLockEntry = async <T>(operation: () => Promise<T> | T): Promise<T> => {
     if (!refreshHostLock) return await operation()
     return await entryStorage.run({ lock: undefined as never, stale: true }, async () => await operation())
@@ -1025,6 +1069,7 @@ export function createRuntime(
   return {
     projection,
     session,
+    inspectStatus: () => refresh(undefined, true),
     get replayedEvents() { return (lastFullSync?.events ?? []) as readonly DerivedEnvelope[] },
     get initialActivation() { return readActivation ? (activationRead?.status === 'bound' ? activationRead.mode : undefined) : config.activation },
     get lifecycle() { return lifecycle },
@@ -1387,11 +1432,12 @@ export function apply(ctx: Context, rawConfig: {
       try {
         if (!await ctx.sessions.flush(session) || agent.session !== session || session.seq !== watermark || signal.aborted) return unavailable()
         runtime.setDurability(true)
-        runtime.sync({ revalidateHostLock: /^\s*(?:on|off|release)(?:\s|$)/.test(rawInput) })
-        const event = runtime.replayedEvents?.at(-1)
+        const inspect = isStatusQuery(rawInput) ? runtime.inspectStatus : undefined
+        if (!inspect) runtime.sync({ revalidateHostLock: /^\s*(?:on|off|release)(?:\s|$)/.test(rawInput) })
+        const event = inspect ? inspect() : runtime.replayedEvents?.at(-1)
         const data = event?.data as { name?: string; commandId?: string; args?: string; source?: { kind?: string } } | undefined
         if (session.seq !== watermark || runtime.session !== session || agent.id !== session.id || runtime.projection.integrity !== 'valid'
-          || event?.type !== 'command/run' || event.seq !== watermark - 1 || runtime.projection.lastObservedSourceSeq !== event.seq
+          || event?.type !== 'command/run' || event.seq !== watermark - 1 || (!inspect && runtime.projection.lastObservedSourceSeq !== event.seq)
           || data?.name !== 'context-guard' || data.commandId !== commandId || data.args !== rawInput || data.source?.kind !== 'user') return unavailable()
         return reply(event.seq)
       } catch { return unavailable() }

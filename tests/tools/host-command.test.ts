@@ -1,4 +1,5 @@
-import { it, expect, describe } from 'vitest'
+import { it, expect, describe, vi } from 'vitest'
+import * as deriveModule from '../../src/domain/derive.js'
 import { Context } from '@deepseek-ai/cordis'
 import { CommandRuntime } from '@deepseek-ai/dsh-commands'
 import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
@@ -170,6 +171,48 @@ describe('registered commands observe their own durable command/run', () => {
     h.flush.mockResolvedValueOnce(false)
     expect((await h.cmd(input)).kind).toBe('error')
   })
+  it('reuses only immutable query suffixes and never lets display reads hide an edit or clear', async () => {
+    const h = await registeredGuard()
+    h.start()
+    h.say('Modify /work/a.txt.')
+    const fold = vi.spyOn(deriveModule, 'deriveProjection')
+    try {
+      const status = async (name: string) => {
+        const seq = h.session.seq
+        const reply = await h.cmd(name)
+        expect(reply.kind).toBe('success')
+        const view = JSON.parse(reply.text!)
+        expect(view.last_source_seq).toBe(seq)
+        return { ...view, last_source_seq: undefined }
+      }
+      const expected = await status('status')
+      expect(expected.pending).toBe(1)
+      expect(fold).toHaveBeenCalledTimes(1)
+      for (const name of ['diagnose', '', ' status ', 'status']) expect(await status(name)).toEqual(expected)
+      expect(fold).toHaveBeenCalledTimes(1)
+      h.say('Modify /work/b.txt.')
+      expect((await status('diagnose')).pending).toBe(2)
+      expect(fold).toHaveBeenCalledTimes(2)
+      expect((await h.cmd('clear')).text).toContain('2 requirement/acceptance')
+      expect(fold).toHaveBeenCalledTimes(3)
+      expect((await status('status')).pending).toBe(0)
+      expect(fold).toHaveBeenCalledTimes(4)
+    } finally { fold.mockRestore() }
+  })
+
+  it('reads the private ledger again even when only status queries have been appended', async () => {
+    const h = await registeredGuard()
+    h.start()
+    h.say('Modify /work/a.txt.')
+    expect((await h.cmd('status')).kind).toBe('success')
+    const files = readdirSync(join(h.path, 'ledger'), { recursive: true, withFileTypes: true }).filter(f => f.isFile())
+    expect(files.length).toBeGreaterThan(0)
+    for (const file of files) writeFileSync(join(file.parentPath, file.name), 'damaged')
+    const result = await h.cmd('diagnose')
+    expect(JSON.parse(result.text!).release.state_damaged).toBe(true)
+    expect((await h.cmd('release status')).kind).toBe('error')
+  })
+
   it('never promotes an append during the flush to a confirmed view', async () => {
     const h = await registeredGuard()
     h.flush.mockImplementationOnce(async () => { h.say('Modify /work/a.txt.'); return true })
