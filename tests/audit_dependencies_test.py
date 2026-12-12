@@ -33,12 +33,26 @@ def advisory(severity: str, module: str = "fixture-pkg", dev: bool | None = True
 class AuditDependenciesGate(unittest.TestCase):
     def test_0132_authorization_is_limited_to_three_exact_undici_findings(self) -> None:
         path = SCRIPT.parent / "dependency-scan-exceptions.json"
-        rows = json.loads(path.read_text(encoding="utf-8"))["exceptions"]
+        rows = json.loads(path.read_text(encoding="utf-8"))["historical_exceptions"]
         selected = [row for row in rows if "0.13.2" in row.get("guard_versions", [])]
         expected = {"1243472": "GHSA-4w7w-5xrc-9h26", "1243474": "GHSA-2m5v-pch6-74hx", "1243477": "GHSA-qrxm-fqhp-jwvm"}
         self.assertEqual({row["id"]: row["github_advisory_id"] for row in selected}, expected)
         for row in selected:
             self.assertEqual((row["module"], row["version"], row["expires"]), ("undici", "8.11.2", "2026-11-30"))
+
+    def test_0134_exact_scope_does_not_extend_prior_host_exceptions(self) -> None:
+        policy = json.loads((SCRIPT.parent / "dependency-scan-exceptions.json").read_text(encoding="utf-8"))
+        current = [entry for entry in policy["exceptions"] if "guard_versions" in entry]
+        self.assertEqual(len(current), 3)
+        self.assertEqual({row["id"] for row in current}, {"1243472", "1243474", "1243477"})
+        archived = {row["id"]: row for row in policy["historical_exceptions"]}
+        for row in current:
+            self.assertEqual(row["guard_versions"], ["0.13.4"])
+            self.assertEqual(row["expires"], "2027-01-31")
+            self.assertEqual((row["module"], row["version"], row["severity"]), ("undici", "8.11.2", "high"))
+            self.assertEqual(row["github_advisory_id"], archived[row["id"]]["github_advisory_id"])
+            self.assertEqual(archived[row["id"]]["expires"], "2026-11-30")
+            self.assertNotIn("0.13.4", archived[row["id"]]["guard_versions"])
 
     def test_clean_report_passes(self) -> None:
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
