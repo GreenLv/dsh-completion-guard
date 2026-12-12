@@ -684,6 +684,8 @@ export interface GuardProjection {
    * the human has since resumed.
    */
   handledControlSeqs: Set<number>
+  /** Exact user clear command and pending rows it withdrew, at that prefix. */
+  clearReceipts?: Map<number, { revision: number; itemIds: Set<string> }>
   /**
    * The host turn the projection is currently in, taken from the host's own
    * durable `turn/start` event. This is the turn boundary's identity: the host
@@ -741,6 +743,7 @@ export function createProjection(): GuardProjection {
     persistenceCorrectionAttempts: new Map(),
     noProgressClaims: new Map(),
     handledControlSeqs: new Set(),
+    clearReceipts: undefined,
     rebindRejections: new Map(),
     durabilityWatermark: 'unknown',
     integrity: 'valid',

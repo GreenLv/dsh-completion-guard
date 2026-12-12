@@ -116,3 +116,74 @@ describe('slash command through the real DSH command registry', () => {
     expect(derive().enabled).toBe(false)
   })
 })
+
+import { registeredGuard } from '../helpers/registered-guard.js'
+import { readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+describe('registered commands observe their own durable command/run', () => {
+  const contract = {
+    contractId: 'test-adoption', operations: ['npm_publish'], candidate: {
+      fullSha40: 'a'.repeat(40), ref: 'refs/heads/main', repository: 'https://github.com/GreenLv/dsh-completion-guard.git',
+      packageId: 'dsh-completion-guard', version: '0.6.0', artifactSha256: 'c'.repeat(64),
+      artifactSri: 'sha512-' + Buffer.alloc(64, 7).toString('base64'), registry: 'https://registry.npmjs.org/',
+    }, readinessRefs: ['C1'], closureCertRef: 'C1', expiresAtEpochMs: 4000000000000,
+  }
+  const adopt = 'release adopt ' + JSON.stringify(contract)
+  it('adopts, inspects, rejects an ID conflict, revokes and inspects without intervening tool calls', async () => {
+    const h = await registeredGuard()
+    const run = async (input: string) => {
+      const result = await h.cmd(input)
+      expect(result.kind, result.text).toBe('success')
+      return JSON.parse(result.text!)
+    }
+    expect(await run(adopt)).toMatchObject({ status: 'adopted' })
+    const status = await run('release status')
+    expect(status.adopted_contracts).toMatchObject([{ contract_id: 'test-adoption', adopted_at_seq: 1 }])
+    expect((await run(adopt)).candidate).toEqual(contract.candidate)
+    expect((await h.cmd(adopt.replace('0.6.0', '0.6.1'))).kind).toBe('error')
+    expect((await run('release revoke test-adoption')).status).toBe('revoked')
+    const result = await run('release status')
+    expect(result.adopted_contracts[0]).toMatchObject({ revoked_at_seq: 9, in_flight: [], candidate: contract.candidate })
+    expect((await h.cmd(adopt)).kind).toBe('error')
+    expect(h.flush).toHaveBeenCalledTimes(7)
+    const events = h.session.snapshotEvents()
+    expect(events.filter(e => e.type === 'tool/call')).toHaveLength(0)
+  })
+
+  it('observes final delivery, fresh pending counts, and the exact clear delta', async () => {
+    const h = await registeredGuard()
+    h.start(); h.say('解释一下 TCP 的作用。'); h.answer(); await h.stop(); h.end()
+    for (const name of ['status', 'diagnose']) expect(JSON.parse((await h.cmd(name)).text!).pending).toBe(0)
+    h.start(2); h.say('Modify /work/a.txt.'); h.say('Modify /work/b.txt.')
+    expect((await h.cmd('clear')).text).toContain('2 requirement/acceptance')
+    expect((await h.cmd('clear')).text).toContain('0 requirement/acceptance')
+    await h.cmd('off')
+    expect(JSON.parse((await h.cmd('status')).text!).enabled).toBe(false)
+    await h.cmd('on')
+    expect(JSON.parse((await h.cmd('status')).text!).enabled).toBe(true)
+    expect((await h.cmd('migration')).kind).toBe('success')
+  })
+
+  it.each(['status', 'diagnose', 'migration', 'on', 'off', 'clear', 'release status', adopt])('does not confirm %s on a failed flush', async input => {
+    const h = await registeredGuard()
+    h.flush.mockResolvedValueOnce(false)
+    expect((await h.cmd(input)).kind).toBe('error')
+  })
+  it('never promotes an append during the flush to a confirmed view', async () => {
+    const h = await registeredGuard()
+    h.flush.mockImplementationOnce(async () => { h.say('Modify /work/a.txt.'); return true })
+    expect((await h.cmd('status')).kind).toBe('error')
+    expect(JSON.parse((await h.cmd('status')).text!).pending).toBe(1)
+  })
+  it('does not acknowledge a damaged ledger as a clean release state', async () => {
+    const h = await registeredGuard()
+    expect((await h.cmd(adopt)).kind).toBe('success')
+    const dir = join(h.path, 'ledger')
+    const files = readdirSync(dir, { recursive: true, withFileTypes: true }).filter(file => file.isFile())
+    expect(files.length).toBeGreaterThan(0)
+    for (const file of files) writeFileSync(join(file.parentPath, file.name), 'damaged')
+    expect((await h.cmd('release status')).kind).toBe('error')
+    expect((await h.cmd(adopt)).kind).toBe('error')
+  })
+})

@@ -1374,6 +1374,28 @@ export function apply(ctx: Context, rawConfig: {
     (agent, enabled) => ensure(agent).runtime.setEnabled(enabled),
     (agent) => ensure(agent).runtime.sync(),
     (agent) => ensure(agent).runtime.lifecycle,
+    async ({ agent, commandId, rawInput, signal }, reply) => {
+      const { runtime } = ensure(agent)
+      const session = agent.session
+      const watermark = session.seq
+      const unavailable = () => {
+        runtime.setDurability(false)
+        return { kind: 'error' as const, text: 'Context Guard could not confirm this command. Check the current session with /context-guard status.' }
+      }
+      // command/done is written only after this handler returns. Never wait for
+      // it or treat a concurrent append as part of the prefix just flushed.
+      try {
+        if (!await ctx.sessions.flush(session) || agent.session !== session || session.seq !== watermark || signal.aborted) return unavailable()
+        runtime.setDurability(true)
+        runtime.sync({ revalidateHostLock: /^\s*(?:on|off|release)(?:\s|$)/.test(rawInput) })
+        const event = runtime.replayedEvents?.at(-1)
+        const data = event?.data as { name?: string; commandId?: string; args?: string; source?: { kind?: string } } | undefined
+        if (session.seq !== watermark || runtime.session !== session || agent.id !== session.id || runtime.projection.integrity !== 'valid'
+          || event?.type !== 'command/run' || event.seq !== watermark - 1 || runtime.projection.lastObservedSourceSeq !== event.seq
+          || data?.name !== 'context-guard' || data.commandId !== commandId || data.args !== rawInput || data.source?.kind !== 'user') return unavailable()
+        return reply(event.seq)
+      } catch { return unavailable() }
+    },
   ))
 
   // T0 stays silent: agent/created registers tools and the runtime, reads

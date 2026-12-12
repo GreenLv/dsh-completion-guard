@@ -1761,9 +1761,13 @@ export function deriveProjection(
           // bump the revision, so a fresh empty-binding checkpoint can certify
           // while the guard stays enabled. Replayable from the logged command.
           const revision = projection.contractRevision + 1
+          const itemIds = new Set<string>()
+          projection.clearReceipts ??= new Map()
+          projection.clearReceipts.set(event.seq, { revision, itemIds })
           for (const item of projection.items.values()) {
             if (item.kind === 'prohibition' || item.status !== 'pending') continue
             item.status = 'superseded'
+            itemIds.add(item.id)
             item.supersededBy = `CLEAR:${revision}`
           }
           projection.contractRevision = revision
