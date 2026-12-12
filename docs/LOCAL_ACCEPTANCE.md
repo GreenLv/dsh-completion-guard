@@ -1,7 +1,13 @@
 # Acceptance contracts and records
 
-The first section defines the checks for the 0.13.3 host update. Later sections describe older versions and their evidence. Use the instructions and results for the exact source and package under review.
+The first section defines the checks for Guard 0.13.4. Later sections describe older versions and their evidence. Use the instructions and results for the exact source and package under review.
 
+
+## 0.13.4 / DSH 0.2.2-rc.5 candidate contract
+
+Require a passing result for every applicable active historical regression before release. Record different host behavior, out-of-scope controls and retired cases separately. No incident waiver carries forward. Bind CI to the final commit. Use the same frozen package on macOS arm64 and Windows x64 for Web, Headless and official Desktop. Check 0.13.3 activation recovery in plain and zstd logs, refusal controls, repeated installs, restart and cleanup. Apply both Desktop v2 checks. Record actual loading separately from install success. The [dependency exceptions](DEPENDENCY_SCAN.md) affect only the specified upstream findings.
+
+发版前，历史错误库中仍有效且适用的案例都要通过。宿主行为差异、范围外的对照和已退役案例单列，上一版的个案例外不延续。CI 必须对应最终提交。macOS arm64 与 Windows x64 的 Web、Headless 和官方 Desktop 使用同一冻结包，验证从 0.13.3 的普通和 zstd 日志恢复启用模式、拒绝异常输入、重复安装、重启和清理。Desktop 同时执行 v2 的两层检查。安装结果与实际加载分别记录。[依赖例外](DEPENDENCY_SCAN.md)只适用于列明的上游告警。
 
 ## 0.13.3 / DSH 0.2.2-rc.5 candidate contract
 

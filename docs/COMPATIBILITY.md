@@ -2,6 +2,10 @@
 
 Start with the requirements for your Guard version. The host lock then checks the packages and code the profile actually loads. A version number can meet the minimum while the installation still fails these checks. Follow the [setup guide](GETTING_STARTED.md) for the current install steps.
 
+## 0.13.4 on DSH 0.2.2-rc.3 and later
+
+The minimum DSH version remains `0.2.2-rc.3`. The reviewed rc.3 and rc.5 package graphs are unchanged, with rc.5 as the default. Node.js `>=24.9.0` and qualified Cordis `>=4.1.0` are still required. Keep each profile's effective modes and check its host lock before restarting. The [migration guide](ACTIVATION_MIGRATION.md) covers verified 0.13.3 sessions and earlier supported versions. See the [dependency advisory gate](DEPENDENCY_SCAN.md) for remaining risks in DSH.
+
 ## 0.13.3: DSH >=0.2.2-rc.3
 
 The default reviewed registry graph is `dsh-0.2.2-rc.5-core-v1`, with 51 packages and Cordis 4.1.0. The separately reviewed rc.3 graph remains active. Other hosts at or above the floor require qualification of the actual package identities, installed bytes, dependency routes and consumed behavior. The macOS arm64 and Windows x64 rc.5 Desktop carrier identities are registered independently. The [acceptance record](LOCAL_ACCEPTANCE.md) tracks platform and artifact checks.

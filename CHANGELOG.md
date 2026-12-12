@@ -7,9 +7,24 @@ Each entry describes what changed in that version and what users needed to do wh
 <details>
 <summary>Version index</summary>
 
-[0.13.3](#0133) · [0.13.2](#0132) · [0.13.1](#0131) · [0.13.0](#0130) · [0.12.1](#0121) · [0.12.0](#0120) · [0.11.0](#0110) · [0.10.0](#0100) · [0.9.0](#090) · [0.8.4](#084) · [0.8.3](#083) · [0.8.2](#082) · [0.8.1](#081) · [0.8.0](#080) · [0.7.1](#071---2026-09-22) · [0.7.0](#070---2026-09-21) · [0.6.3](#063---2026-09-18) · [0.6.2](#062---2026-09-16) · [0.6.1](#061-2026-09-15) · [0.6.0](#060---2026-09-14) · [0.5.3](#053---2026-09-14) · [0.5.2](#052---2026-09-11) · [0.5.1](#051---2026-09-10) · [0.5.0](#050---2026-09-10) · [0.4.3](#043---2026-09-08) · [0.4.2](#042---2026-09-07) · [0.4.1-rc.1](#041-rc1---2026-09-04) · [0.4.0](#040---2026-09-02) · [0.3.2](#032---2026-09-01) · [0.3.1](#031---2026-08-31) · [0.3.0](#030---2026-08-31) · [0.2.1](#021---2026-08-28) · [0.2.0](#020---2026-08-28) · [0.1.2](#012---2026-08-27) · [0.1.1](#011---2026-08-27) · [0.1.0](#010---2026-08-27)
+[0.13.4](#0134) · [0.13.3](#0133) · [0.13.2](#0132) · [0.13.1](#0131) · [0.13.0](#0130) · [0.12.1](#0121) · [0.12.0](#0120) · [0.11.0](#0110) · [0.10.0](#0100) · [0.9.0](#090) · [0.8.4](#084) · [0.8.3](#083) · [0.8.2](#082) · [0.8.1](#081) · [0.8.0](#080) · [0.7.1](#071---2026-09-22) · [0.7.0](#070---2026-09-21) · [0.6.3](#063---2026-09-18) · [0.6.2](#062---2026-09-16) · [0.6.1](#061-2026-09-15) · [0.6.0](#060---2026-09-14) · [0.5.3](#053---2026-09-14) · [0.5.2](#052---2026-09-11) · [0.5.1](#051---2026-09-10) · [0.5.0](#050---2026-09-10) · [0.4.3](#043---2026-09-08) · [0.4.2](#042---2026-09-07) · [0.4.1-rc.1](#041-rc1---2026-09-04) · [0.4.0](#040---2026-09-02) · [0.3.2](#032---2026-09-01) · [0.3.1](#031---2026-08-31) · [0.3.0](#030---2026-08-31) · [0.2.1](#021---2026-08-28) · [0.2.0](#020---2026-08-28) · [0.1.2](#012---2026-08-27) · [0.1.1](#011---2026-08-27) · [0.1.0](#010---2026-08-27)
 
 </details>
+
+## 0.13.4
+
+### Changes
+
+- **Pause an active Goal from its root session.** When you explicitly ask to pause, Guard checks the current Goal, calls DSH and verifies the result. If it cannot confirm the pause, it warns you that the Goal may continue.
+- **Resume with the right work in view.** A required subtask stays visible when you switch tasks. An answer delivered in a completed turn stays tied to its original question. Interrupted answers leave the question open.
+- **Keep session changes in order.** Guard checks the saved command before applying it. Restoring a session respects confirmed off periods and cleared requirements. Messages with several text blocks keep their boundaries.
+- **Reduce repeated work on long edit lists.** Guard reuses the file lookup for each work unit when checking paths you asked it to leave unchanged.
+
+### Upgrading
+
+The requirements remain DSH `>=0.2.2-rc.3`, Node.js `>=24.9.0` and qualified Cordis `>=4.1.0`. You can keep a qualified rc.3 or rc.5 installation. Before replacing Guard, stop writers and preserve the old package and effective session modes. Guard retains verified 0.13.3 bindings. Check each profile's host lock and session modes before restart.
+
+See the [setup guide](docs/GETTING_STARTED.md), [host lock steps](docs/HOST_LOCK_UPGRADE.md) and [session migration guide](docs/ACTIVATION_MIGRATION.md). The [known upstream dependency risks](docs/DEPENDENCY_SCAN.md) remain in DSH.
 
 ## 0.13.3
 
