@@ -102,6 +102,7 @@ export const inject = ['sessions', 'commands', 'fs'] as const
  */
 export interface GuardRuntime {
   readonly projection: GuardProjection
+  readonly replayedEvents?: readonly DerivedEnvelope[]
   readonly session: Session
   /** Startup lifecycle: armed (waiting for the first real root input), active, or disabled. */
   readonly initialActivation?: 'opt-in' | 'always'
@@ -302,7 +303,7 @@ export interface RuntimeTurnStoppingAccess {
    * human action.
    */
   pauseAccess?: {
-    pause(): Promise<GoalActivationState | undefined>
+    pause(ref: { id: string; revision: number }): Promise<GoalActivationState | undefined>
     get(): Promise<GoalActivationState | undefined>
   }
   hostSupported: boolean
@@ -389,6 +390,97 @@ async function effectuateOwnBoundary(
   return effect.reasonCode
 }
 
+const PAUSE_UNCONFIRMED = 'Context Guard could not confirm the pause. The Goal may continue. Check the current Goal and use Pause in DSH.'
+// The Session owns the sequence namespace. Keep only the latest attempt while
+// awaiting the host. Durable replay is governed by the Goal transition itself.
+const pauseAttempts = new WeakMap<Session, number>()
+
+function replayEvents(runtime: GuardRuntime, agent: Agent): readonly DerivedEnvelope[] {
+  if (runtime.replayedEvents) return runtime.replayedEvents
+  try { return snapshotSessionEvents(agent.session) as DerivedEnvelope[] } catch { return [] }
+}
+
+function pauseTarget(events: readonly DerivedEnvelope[], seq: number, session: Session) {
+  if (isDelegatedSession(session) || seq < session.inheritedEventCount) return
+  if (events[seq]?.seq !== seq || events.length !== session.seq) return
+  const message = events[seq]?.data as { content?: Array<{ type: string }> } | undefined
+  if (!isRootPauseRequest(latestRootInstruction([events[seq]!])?.text ?? '')
+    || message?.content?.length !== 1 || message.content[0].type !== 'text') return
+  // The request must still be the latest real input in this turn and epoch.
+  // A subsequent Goal transition also consumes an old request, even if the
+  // process crashed between committing the pause and recording the marker.
+  for (let i = events.length - 1; i > seq; i--) {
+    const event = events[i]
+    if (['goal/change', 'turn/start', 'turn/end'].includes(event.type)) return
+    const data = event.data as { source?: { kind?: string; plugin?: string }; name?: string; args?: string; content?: Array<{ text?: string }> }
+    if (event.type === 'user/message' && (data.source?.kind === 'user'
+      || (data.source?.kind === 'context-guard' && data.source.plugin === 'context-guard' && data.content?.[0]?.text === PAUSE_UNCONFIRMED))) return
+    if (event.type === 'command/run' && data.source?.kind === 'user' && data.name === 'context-guard'
+      && /^(?:on|off|clear)(?:\s|$)/.test(data.args?.trim() ?? '')) return
+  }
+  for (let i = seq - 1; i >= session.inheritedEventCount; i--) {
+    if (events[i].type !== 'goal/change') continue
+    const change = events[i].data as { operation?: string; goal?: { id: string; revision: number; phase: string } }
+    const goal = change.goal
+    if (change.operation !== 'clear' && goal?.id && Number.isSafeInteger(goal.revision) && goal.revision > 0
+      && (goal.phase === 'active' || goal.phase === 'paused')) return { id: goal.id, revision: goal.revision, phase: goal.phase }
+    return
+  }
+}
+
+async function routeRootPause(agent: Agent, runtime: GuardRuntime, access: RuntimeTurnStoppingAccess,
+  seq: number, target: { id: string; revision: number; phase: string }, durable: boolean): Promise<string> {
+  const session = agent.session
+  if ((pauseAttempts.get(session) ?? -1) >= seq) return 'root_pause_already_attempted'
+  pauseAttempts.set(session, seq)
+  const { id, revision } = target
+  const matches = (rev: number, phase: string) => {
+    const projection = runtime.projection
+    return access.hostSupported && session === agent.session && agent.id === session.id
+      && (!runtime.session || runtime.session === session)
+      && projection.enabled && projection.integrity === 'valid' && projection.hostStatus === 'supported'
+      && projection.currentGoalRef?.id === id && projection.currentGoalRef.revision === rev && projection.currentGoalPhase === phase
+  }
+  const api = access.pauseAccess
+  if (!durable || !api || !matches(revision, target.phase)) return 'root_pause_unavailable'
+  const initialSeq = session.seq
+  try {
+    const current = await api.get()
+    runtime.sync({ revalidateHostLock: true })
+    const verified = pauseTarget(replayEvents(runtime, agent), seq, session)
+    if (session.seq !== initialSeq || verified?.id !== id || verified.revision !== revision || !matches(revision, target.phase)
+      || current?.id !== id || current.revision !== revision || current.phase !== target.phase) return 'root_pause_target_changed'
+    const alreadyPaused = current.phase === 'paused'
+    const paused = alreadyPaused ? current : await api.pause({ id, revision })
+    const expected = alreadyPaused ? revision : revision + 1
+    const confirmed = (view?: GoalActivationState) => view?.id === id && view.revision === expected
+      && view.phase === 'paused' && view.activation === 'disarmed'
+    const committedSeq = session.seq
+    if (!confirmed(paused) || !await access.flush()) return 'root_pause_commit_failed'
+    const readback = await api.get()
+    runtime.sync({ revalidateHostLock: true })
+    if (session.seq !== committedSeq || !confirmed(readback) || !matches(expected, 'paused')) return 'root_pause_readback_failed'
+    const after = replayEvents(runtime, agent)
+    if (after.length !== committedSeq) return 'root_pause_transition_missing'
+    if (!alreadyPaused) {
+      const changes = after.slice(initialSeq).filter(event => event.type === 'goal/change')
+      const change = changes[0]?.data as { operation?: string; goal?: { id: string; revision: number; phase: string } } | undefined
+      if (changes.length !== 1 || change?.operation !== 'pause' || change.goal?.id !== id
+        || change.goal.revision !== expected || change.goal.phase !== 'paused') return 'root_pause_transition_missing'
+    }
+    session.append('user/message', pluginNoticeMessage(CONTROL_RECORD_PREFIX + JSON.stringify({
+      kind: 'root_pause', rootSeq: seq, goalId: id, revision, pausedRevision: expected,
+    }), 'DSH paused the requested Goal'), { surfaceOp: 'append' })
+    const markerSeq = session.seq
+    if (!await access.flush() || markerSeq !== session.seq) return 'root_pause_record_failed'
+    runtime.sync({ revalidateHostLock: true })
+    if (!matches(expected, 'paused') || !runtime.projection.handledControlSeqs.has(seq)) return 'root_pause_record_failed'
+    return 'root_pause_routed'
+  } catch {
+    return 'root_pause_host_failed'
+  }
+}
+
 /** Production Stop boundary: durable replay first, then immutable/live checks. */
 export async function handleGuardTurnStopping(
   agent: Agent,
@@ -399,6 +491,7 @@ export async function handleGuardTurnStopping(
   // for a session that is no longer live (detached, prepared-but-not-entered,
   // or disposed), and an exception is not evidence that the durable log caught
   // up. Both paths report the boundary as failed and issue nothing.
+  const beforeFlush = agent.session?.seq
   let durable = false
   try {
     durable = await access.flush()
@@ -410,47 +503,17 @@ export async function handleGuardTurnStopping(
   // it validates the host lock freshly for THIS decision instead of reusing the
   // last projection refresh.
   runtime.sync({ revalidateHostLock: true })
+  const events = replayEvents(runtime, agent)
+  const rootInstruction = latestRootInstruction(events)
+  if (runtime.projection.enabled && rootInstruction && isRootPauseRequest(rootInstruction.text)
+    && !runtime.projection.handledControlSeqs.has(rootInstruction.seq)) {
+    const target = pauseTarget(events, rootInstruction.seq, agent.session)
+    if (target) return routeRootPause(agent, runtime, access, rootInstruction.seq, target, durable && beforeFlush === agent.session.seq)
+  }
   if (!durable) return 'boundary_flush_failed'
   const modeFailure = runtime.projection.integrityViolations.find(code => code.startsWith('activation_'))
   if (modeFailure) return modeFailure
   const hostSupported = access.hostSupported && runtime.projection.hostStatus === 'supported'
-
-  // A trusted root pause request outranks the old Goal's continuation: the user
-  // stopped the work, so Guard routes that request to the host's own pause entry
-  // and reads back what the host did. The source filter is what keeps quoted
-  // text, tool output and model text from reaching this branch.
-  const rootInstruction = latestRootInstruction(
-    (agent.session as unknown as { snapshotEvents?: () => Array<{ type: string; seq?: number; data: unknown }> } | undefined)
-      ?.snapshotEvents?.() ?? [],
-  )
-  // A pause is carried ONCE. The message stays in the log forever, so the
-  // question is not "did the user ever ask to pause" but "is there a pause
-  // request Guard has not carried yet" — otherwise a goal the human resumed
-  // through the host would be paused again by the same old message.
-  const pendingPause = rootInstruction !== undefined
-    && isRootPauseRequest(rootInstruction.text)
-    && !runtime.projection.handledControlSeqs.has(rootInstruction.seq)
-  if (pendingPause && access.pauseAccess) {
-    const session = agent.session as unknown as { seq: number; append: (type: string, data: unknown, options?: unknown) => unknown }
-    session.append('user/message', createUserMessage({
-      content: [{ type: 'text', text: `${CONTROL_RECORD_PREFIX}${JSON.stringify({ kind: 'root_pause', rootSeq: rootInstruction.seq })}` }],
-      source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: boundContextSummary('carrying the root pause request to the host') },
-    }), { surfaceOp: 'append' })
-    // An already-paused goal is the same outcome, not an error: the host refuses
-    // to pause a goal that is not active, and a user pause that was already
-    // carried must not be reported as a failure on the next turn boundary.
-    const current = await access.pauseAccess.get()
-    const paused = current?.phase === 'paused' && current.activation === 'disarmed'
-      ? current
-      : await access.pauseAccess.pause()
-    const readback = await access.pauseAccess.get()
-    if (!paused || paused.activation !== 'disarmed' || readback?.activation !== 'disarmed') {
-      runtime.projection.integrity = 'unknown'
-      runtime.projection.integrityViolations.push('root_pause_readback_failed')
-      return 'root_pause_readback_failed'
-    }
-    return 'root_pause_routed'
-  }
 
   const decision = decideTurnBoundary(runtime.projection, rootInstruction?.text)
   // Spend the no-progress budget in the log, not in memory: the record is what
@@ -962,6 +1025,7 @@ export function createRuntime(
   return {
     projection,
     session,
+    get replayedEvents() { return (lastFullSync?.events ?? []) as readonly DerivedEnvelope[] },
     get initialActivation() { return readActivation ? (activationRead?.status === 'bound' ? activationRead.mode : undefined) : config.activation },
     get lifecycle() { return lifecycle },
     get protocolV4Present() { return protocolV4Present },
@@ -1730,7 +1794,8 @@ export function apply(ctx: Context, rawConfig: {
   ctx.on('agent/turn-stopping', async ({ agent }) => {
     const { runtime } = ensure(agent)
     const goals = qualifiedGoalService(agent)
-    await handleGuardTurnStopping(agent, runtime, {
+    const session = agent.session
+    const result = await handleGuardTurnStopping(agent, runtime, {
       flush: () => ctx.sessions.flush(agent.session),
       hostSupported: runtime.projection.hostStatus === 'supported',
       externalWaitCapability: evaluateExternalWaitCapability(hostLocks.get(agent) ?? installedHostLock),
@@ -1739,8 +1804,22 @@ export function apply(ctx: Context, rawConfig: {
         get: async () => normalizeGoalState(await goals.get(agent)),
         disarm: async () => normalizeGoalState(await goals.disarm(agent)),
       } } : {}),
+      ...(goals?.pause ? { pauseAccess: {
+        get: async () => normalizeGoalState(await qualifiedGoalService(agent)?.get(agent)),
+        pause: async ref => {
+          if (qualifiedGoalService(agent) !== goals || !hostLocks.get(agent)?.goalAvailable || !hasPinnedUpdateGoalTool(agent)) return
+          return normalizeGoalState(await goals.pause?.(agent, ref))
+        },
+      } } : {}),
       readExternalOperation: (id) => readExternalOperation(ctx, agent, id, runtime.projection),
     })
+    if (result.startsWith('root_pause_') && result !== 'root_pause_routed' && result !== 'root_pause_already_attempted'
+      && session === agent.session) {
+      runtime.setDurability(false)
+      // A passive host notice is visible without steering or queueing a turn.
+      session.append('user/message', pluginNoticeMessage(PAUSE_UNCONFIRMED, PAUSE_UNCONFIRMED), { surfaceOp: 'append' })
+      try { await ctx.sessions.flush(session) } catch { /* the live notice is still visible */ }
+    }
   })
 }
 
@@ -1807,6 +1886,7 @@ function pluginNoticeMessage(text: string, summaryLabel: string) {
 }
 
 interface OptionalGoalService {
+  pause?(agent: Agent, ref: { id: string; revision: number }): unknown | Promise<unknown>
   get(agent: Agent): unknown | Promise<unknown>
   disarm(agent: Agent): unknown | Promise<unknown>
 }

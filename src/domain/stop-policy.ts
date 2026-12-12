@@ -390,17 +390,17 @@ export function decideTurnStopping(
  * result, a plugin notice or a model message is not a `user/message` with
  * `source.kind === 'user'`, so none of them can reach this function at all, and
  * neither can the model's own summary of one. A negated pause ("不要暂停") is not
- * a pause request, and the check is anchored to a clause head so a pause word
+ * a pause request, and the check is anchored to the full message so a pause word
  * mentioned inside a longer instruction is not a control request.
  */
 export function latestRootInstruction(
-  events: readonly { type: string; seq?: number; data: unknown }[],
+  events: readonly { type: string; seq?: number; data?: unknown }[],
 ): { text: string; seq: number } | undefined {
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const event = events[index]
     if (event.type !== 'user/message') continue
     const data = event.data as { source?: { kind?: string }; content?: Array<{ type?: string; text?: string }> }
-    if (data.source?.kind !== 'user') continue
+    if (data?.source?.kind !== 'user') continue
     const text = (data.content ?? []).filter((part) => part?.type === 'text').map((part) => part.text ?? '').join('\n')
     if (text.trim()) return { text, seq: event.seq ?? 0 }
   }
@@ -410,12 +410,13 @@ export function latestRootInstruction(
 /** Marks a root control request Guard has already carried to the host. */
 export const CONTROL_RECORD_PREFIX = 'Context Guard control record: '
 
-const PAUSE_REQUEST = /(?:^|[。！？；;，,、\s])(?:请|麻烦)?\s*(?:先)?\s*(?:暂停|停一下|停一停|先停|暂时停止)(?:一下|下|吧)?\s*(?:[。！？；;，,、]|$)|\b(?:please\s+)?(?:pause|hold\s+on|stop\s+for\s+now)\b/i
-const NEGATED_PAUSE = /(?:不要|不用|别|无需|不必)\s*(?:先)?\s*(?:暂停|停)|\b(?:do\s+not|don't|never)\s+(?:pause|stop)\b/i
+// Only a complete, unqualified control request may affect the whole Goal.
+// In particular, a word in a quotation, question or file-specific clause is
+// never a shortcut to an operation on the parent.
+const PAUSE_REQUEST = /^(?:(?:请|麻烦)?[ \t]*(?:先)?[ \t]*(?:暂停(?:一下|下)?|停一下|停一停|先停|暂时停止)(?:吧)?|(?:please[ \t]+)?(?:pause|hold[ \t]+on|stop[ \t]+for[ \t]+now))[。.!！]*$/iu
 
 export function isRootPauseRequest(text: string): boolean {
-  if (NEGATED_PAUSE.test(text)) return false
-  return PAUSE_REQUEST.test(text)
+  return PAUSE_REQUEST.test(text.trim())
 }
 
 export function latestAssistantText(events: readonly { type: string; data: unknown }[]): string {

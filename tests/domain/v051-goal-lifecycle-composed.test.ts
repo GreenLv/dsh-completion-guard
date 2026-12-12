@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { registeredGuard } from '../helpers/registered-guard.js'
 import { Context } from '@deepseek-ai/cordis'
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
 import GoalService, { GoalId, goalProjectionDefinition } from '@deepseek-ai/dsh-goal'
@@ -24,10 +25,7 @@ import * as goalRoundDriver from '@deepseek-ai/dsh-goal-round-driver'
  * is stood up here, because this repository is not a host: it supplies the live
  * agent identity the service asserts.
  *
- * The goal-round SCHEDULER (`@deepseek-ai/dsh-goal-round-driver`) is not a
- * dependency of this repository, so it cannot be composed in-process. Its round
- * gate is quoted in the assertions below from the installed package source
- * instead; running it is a host-level acceptance step, not a unit here.
+ * The installed round driver is exercised through its public idle event.
  */
 
 const RESERVED = '请在收到我的确认后再推送代码。'
@@ -160,9 +158,8 @@ async function triggerIdle(host: DriveHost): Promise<void> {
 
 /** Resolve once the plugin fiber has reached its active state. */
 async function waitForFiber(fiber: unknown): Promise<void> {
-  const state = (fiber as { fiber?: { state?: number } })?.fiber?.state ?? (fiber as { state?: number })?.state
-  const deadline = Date.now() + 2000
-  while (state !== 2 && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 10))
+  const state = () => (fiber as { fiber?: { state?: number } })?.fiber?.state ?? (fiber as { state?: number })?.state
+  await waitFor(() => state() === 2)
 }
 
 const hosts: DriveHost[] = []
@@ -801,4 +798,75 @@ describe('a trusted root pause reaches the host control path', () => {
     expect(await handleGuardTurnStopping(host.agent, runtimeFor(host), access(host))).not.toBe('root_pause_routed')
     expect(normalize(host.goals.get(host.agent))?.activation).toBe('armed')
   })
+})
+
+describe('registered pause and the installed Goal Round Driver', () => {
+  async function running(text: string) {
+    const host = await startDriveHost()
+    const h = await registeredGuard(host)
+    const { goals, agent } = host
+    Object.assign(agent, { status: 'running', steer: vi.fn() })
+    const goal = goals.create(agent, { objective: 'work until asked to stop' })
+    h.start()
+    h.say(text)
+    return { host, h, goals, agent, goal }
+  }
+
+  it.each([['先停一下。', 0], ['please pause', 0], ['继续。', 1]] as const)(
+    'delivers %s via apply and queues %d new rounds', async (text, rounds) => {
+      const { host, h, goals, agent, goal } = await running(text)
+      const pause = vi.spyOn(goals, 'pause')
+      await Promise.all([h.stop(), h.stop()])
+      expect(pause).toHaveBeenCalledTimes(rounds ? 0 : 1)
+      if (!rounds) {
+        expect(pause).toHaveBeenCalledWith(agent, { id: goal.id, revision: goal.revision })
+        expect(goals.get(agent)).toMatchObject({ id: goal.id, revision: goal.revision + 1, phase: 'paused', activation: 'disarmed' })
+      }
+      expect(agent.steer).not.toHaveBeenCalled()
+      h.end()
+      Object.assign(agent, { status: 'idle' })
+      await triggerIdle(host)
+      expect(host.queued).toHaveLength(rounds)
+      const events = JSON.stringify(h.session.snapshotEvents())
+      if (!rounds) expect(events).not.toContain('no-progress record')
+      if (!rounds) expect(events.match(/root_pause/g)).toHaveLength(1)
+    }, 10000)
+
+  it.each(['不要暂停。', '解释“暂停”。', 'Explain how to pause.', 'pause /work/a.txt',
+    'pause the subtask', '“暂停”', '暂停这个文件，继续其他任务。', 'Can we pause?', 'do not pause'])(
+    'preserves discussion, denial and scoped work for %s', async text => {
+      const { h, goals, agent } = await running(text)
+      await h.stop()
+      expect(goals.get(agent)).toMatchObject({ phase: 'active', activation: 'armed' })
+    })
+  it.each(['off', 'resume', 'newer', 'next turn', 'off/on', 'replace'] as const)(
+    'does not carry a superseded request through %s', async reason => {
+      const { h, goals, agent, goal } = await running('先停一下。')
+      if (reason === 'off' || reason === 'off/on') await h.cmd('off')
+      if (reason === 'off/on') await h.cmd('on')
+      if (reason === 'resume') goals.resume(agent, goals.pause(agent, goal))
+      if (reason === 'newer') h.say('请继续。')
+      if (reason === 'next turn') { h.end(); h.start(2) }
+      if (reason === 'replace') { goals.clear(agent, goal); goals.create(agent, { objective: 'replacement' }) }
+      await h.stop()
+      expect(goals.get(agent)).toMatchObject({ phase: 'active', activation: 'armed' })
+    })
+  it.each(['unsupported', 'throw', 'wrong readback', 'flush', 'post-flush'] as const)(
+    'reports %s once without claiming success or retrying', async failure => {
+      const { h, goals, agent, goal } = await running('先停一下。')
+      const pause = vi.spyOn(goals, 'pause')
+      if (failure === 'unsupported') h.tools.delete('update_goal')
+      if (failure === 'throw') pause.mockImplementation(() => { throw new Error('private') })
+      if (failure === 'wrong readback') pause.mockImplementation(() => ({ ...goal, phase: 'paused', activation: 'disarmed', revision: 2 }))
+      if (failure === 'flush') h.flush.mockResolvedValue(false)
+      if (failure === 'post-flush') h.flush.mockResolvedValueOnce(true).mockResolvedValue(false)
+      await h.stop()
+      await h.stop()
+      expect(pause.mock.calls.length).toBeLessThanOrEqual(1)
+      const events = JSON.stringify(h.session.snapshotEvents())
+      expect(h.session.snapshotEvents().filter(e => JSON.stringify(e).includes('could not confirm'))).toHaveLength(1)
+      expect(events).not.toContain('root_pause')
+      expect(events).not.toContain('private')
+      expect(agent.steer).not.toHaveBeenCalled()
+    })
 })
