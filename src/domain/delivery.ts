@@ -41,7 +41,7 @@ interface AssistantRecord {
 }
 
 interface TurnFacts {
-  started: boolean
+  starts: number[]
   steps: Set<number>
   assistants: AssistantRecord[]
   ends: Array<{ seq: number; kind: string }>
@@ -69,7 +69,7 @@ export function deriveTrustedDeliveries(events: readonly DerivedEnvelope[]): Tru
   const factsFor = (turn: number): TurnFacts => {
     let facts = turns.get(turn)
     if (!facts) {
-      facts = { started: false, steps: new Set(), assistants: [], ends: [] }
+      facts = { starts: [], steps: new Set(), assistants: [], ends: [] }
       turns.set(turn, facts)
     }
     return facts
@@ -79,7 +79,7 @@ export function deriveTrustedDeliveries(events: readonly DerivedEnvelope[]): Tru
     switch (event.type) {
       case 'turn/start': {
         const turn = integerField(event.data, 'turn')
-        if (turn !== undefined) factsFor(turn).started = true
+        if (turn !== undefined) factsFor(turn).starts.push(event.seq)
         break
       }
       case 'step/start':
@@ -117,7 +117,7 @@ export function deriveTrustedDeliveries(events: readonly DerivedEnvelope[]): Tru
 
   const deliveries: TrustedDelivery[] = []
   for (const [turn, facts] of turns) {
-    if (!facts.started) continue
+    if (facts.starts.length !== 1) continue
     // A repeated or abnormal turn end is ambiguous: nothing is delivered.
     if (facts.ends.length !== 1) continue
     const end = facts.ends[0]!
@@ -125,7 +125,7 @@ export function deriveTrustedDeliveries(events: readonly DerivedEnvelope[]): Tru
     if (facts.steps.size === 0) continue
     const finalStep = Math.max(...facts.steps)
     const inFinalStep = facts.assistants.filter((row) =>
-      row.step === finalStep && row.seq < end.seq && !row.interrupted && row.text.trim().length > 0)
+      row.step === finalStep && row.seq > facts.starts[0]! && row.seq < end.seq && !row.interrupted && row.text.trim().length > 0)
     if (inFinalStep.length === 0) continue
     const final = inFinalStep.reduce((left, right) => (right.seq > left.seq ? right : left))
     // Nothing else the turn produced may follow the claimed final answer.
@@ -180,7 +180,7 @@ export function informationItemIdsForDelivery(
     const isAssetObligation2 = item.asset !== undefined && item.asset !== null
     if (isAssetObligation) {
       const interpretedThisTurn = (interpretationFacts ?? []).some((fact) =>
-        fact.itemId === itemId && fact.turn === delivery.turn && fact.resultSeq <= delivery.turnEndSeq)
+        fact.itemId === itemId && fact.turn === delivery.turn && fact.resultSeq < delivery.responseSeq)
       if (!interpretedThisTurn) continue
       closed.push(itemId)
       continue
@@ -193,9 +193,9 @@ export function informationItemIdsForDelivery(
       // question, a past report, an output request). A whole-item
       // confirmation without a partition never closes anything.
       const interpretedThisTurn = (interpretationFacts ?? []).some((fact) =>
-        fact.itemId === itemId && fact.turn === delivery.turn && fact.resultSeq <= delivery.turnEndSeq)
+        fact.itemId === itemId && fact.turn === delivery.turn && fact.resultSeq < delivery.responseSeq)
       const sourceSeq = /^m(\d+)(?::|$)/.exec(item.sourceMessageId)
-      if (!interpretedThisTurn && (!sourceSeq || !turnRootInputSeqs.has(Number(sourceSeq[1])))) continue
+      if (!interpretedThisTurn && (!sourceSeq || Number(sourceSeq[1]) >= delivery.responseSeq || !turnRootInputSeqs.has(Number(sourceSeq[1])))) continue
       closed.push(itemId)
       continue
     }

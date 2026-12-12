@@ -1578,12 +1578,16 @@ function buildEventsBySeq(sourceEvents: readonly DerivedEnvelope[]): Map<number,
 
 function refreshRootLocatorContext(
   projection: GuardProjection, bySeq: Map<number, DerivedEnvelope>, scope: DeriveScope, asOf: number,
-  cwdEpochs: readonly CwdEpoch[] | undefined,
+  cwdEpochs: readonly CwdEpoch[] | undefined, historicalIdentity?: unknown,
 ): void {
   projection.rootLocatorContexts.clear()
   projection.rootLocatorIdentity = undefined
   if (projection.boundaryProtocol !== 6 || !scope.sessionHeader || typeof scope.cwd !== 'string') return
-  const refs = projection.currentUnitId ? projection.units.get(projection.currentUnitId)?.rootInputRefs ?? [] : []
+  const parent = projection.currentUnitId ? projection.units.get(projection.currentUnitId) : undefined
+  const legacy = typeof historicalIdentity === 'string' && parent
+    ? { roots: new Set(parent.rootInputRefs.map(ref => ref.seq)), hashes: new Map<number, string>() } : undefined
+  const refs = projection.currentUnitId ? [projection.currentUnitId, ...unitDescendantIds(projection, projection.currentUnitId)]
+    .flatMap(id => projection.units.get(id)?.rootInputRefs ?? []) : []
   for (const ref of refs) {
     if (ref.seq > asOf) continue
     const source = bySeq.get(ref.seq)
@@ -1599,13 +1603,24 @@ function refreshRootLocatorContext(
     const flavor = rootLocatorFlavor(base)
     if (!flavor) continue
     const content = asRecord(source.data)?.content
-    const raw = Array.isArray(content) ? content.filter((part) => asRecord(part)?.type === 'text')
-      .map((part) => String(asRecord(part)?.text ?? '')).join('') : ''
-    projection.rootLocatorContexts.set(ref.seq, { base, flavor,
-      sha256: sha256(`dsh.root-locator.v1\0${JSON.stringify([projection.sessionRefDigest, ref.seq, sha256(raw), base])}`) })
+    const text = Array.isArray(content) ? content.filter((part) => asRecord(part)?.type === 'text')
+      .map((part) => String(asRecord(part)?.text ?? '')) : []
+    const locator = (raw: string) => sha256(`dsh.root-locator.v1\0${JSON.stringify([projection.sessionRefDigest, ref.seq, sha256(raw), base])}`)
+    const digest = locator(text.join('\n'))
+    projection.rootLocatorContexts.set(ref.seq, { base, flavor, sha256: digest })
+    if (legacy?.roots.has(ref.seq)) legacy.hashes.set(ref.seq, text.length < 2 ? digest : locator(text.join('')))
   }
-  if (projection.rootLocatorContexts.size) projection.rootLocatorIdentity = sha256(`dsh.root-locator-set.v1\0${JSON.stringify(
-    [...projection.rootLocatorContexts].sort((a, b) => a[0] - b[0]).map(([seq, context]) => [seq, context.sha256]))}`)
+  const identity = (entries: [number, string][]) => sha256(`dsh.root-locator-set.v1\0${JSON.stringify(entries.sort((a, b) => a[0] - b[0]))}`)
+  if (projection.rootLocatorContexts.size) {
+    projection.rootLocatorIdentity = identity([...projection.rootLocatorContexts].map(([seq, context]) => [seq, context.sha256]))
+    // Recompute the complete former digest only while verifying a recorded
+    // receipt. A subsequent live projection always binds every new root byte.
+    if (legacy?.hashes.size && projection.rootLocatorIdentity !== historicalIdentity
+      && identity([...legacy.hashes]) === historicalIdentity) {
+      projection.rootLocatorIdentity = historicalIdentity as string
+      for (const key of projection.rootLocatorContexts.keys()) if (!legacy.roots.has(key)) projection.rootLocatorContexts.delete(key)
+    }
+  }
 }
 
 export function deriveProjection(
@@ -2397,7 +2412,7 @@ export function deriveProjection(
           // A v6 certificate binds the root locator as it stood when this
           // result was persisted. Compute it before replay, not only after the
           // entire log has been folded (which would reject a valid v4 record).
-          refreshRootLocatorContext(projection, eventsBySeq, scope, event.seq, cwdEpochs)
+          refreshRootLocatorContext(projection, eventsBySeq, scope, event.seq, cwdEpochs, recordedCertificate.root_locator_identity)
           const result = certifyCheckpoint(projection, call.bindings ?? [], id, false)
           if (result.status !== 'certified' || !result.checkpoint || !recordedCertificateMatches(recorded.certificate, result.checkpoint)) {
             projection.integrity = 'corrupt'

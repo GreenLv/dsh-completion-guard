@@ -1,7 +1,7 @@
 import type { GuardItem, GuardProjection } from './types.js'
 import { needsReviewObligations } from './closure.js'
 import { releaseContractFor } from './release.js'
-import { unitAncestorIds } from './work-unit.js'
+import { unitAncestorIds, unitDescendantIds } from './work-unit.js'
 
 /** Display provenance is produced while the core requirement is constructed,
  * never inferred from the shape of its ID. */
@@ -24,8 +24,9 @@ export function sourceItemForCoreRequirement(projection: GuardProjection, id: st
 
 /** The default ordinary feedback scope, before inspecting current core facts. */
 export function defaultV6OrdinaryFeedbackScope(projection: GuardProjection): boolean {
+  const units = new Set(projection.currentUnitId ? [projection.currentUnitId, ...unitDescendantIds(projection, projection.currentUnitId)] : [])
   const currentReleaseWork = [...projection.items.values()].some((item) => {
-    if (item.semanticAction !== 'publish' || item.unitId !== projection.currentUnitId || item.status !== 'pending') return false
+    if (item.semanticAction !== 'publish' || (item.unitId ? !units.has(item.unitId) : projection.currentUnitId !== undefined) || item.status !== 'pending') return false
     const target = item.requestedTarget
     // A missing field does not prove a different candidate. Keep the adopted
     // release path until a root-sourced target actually contradicts it; never
@@ -138,7 +139,8 @@ export function isV6PendingRootWait(projection: GuardProjection, item: GuardItem
   if (item.waitAuthorization === undefined && item.authorityDisposition !== 'conditional_wait') return false
   const current = projection.currentUnitId
   if (item.unitId === undefined || current === undefined) return false
-  if (item.unitId !== current && !unitAncestorIds(projection, current).includes(item.unitId)) return false
+  if (item.unitId !== current && !unitAncestorIds(projection, current).includes(item.unitId)
+    && !unitDescendantIds(projection, current).includes(item.unitId)) return false
   return (v6VerifiedCoreConditions(projection) ?? {})[`condition:${item.id}`] !== 'released'
 }
 

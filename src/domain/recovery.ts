@@ -6,7 +6,7 @@ import { isStatefulAction } from './protocol-manifest.js'
 import { DEPENDENCY_FREE_ONLY_CONDITION, type CapabilityGap, type CapabilityRemedy } from './capability-semantics.js'
 import { needsReviewObligations } from './closure.js'
 import { currentV6Feedback, isV6PendingRootWait, sourceItemForCoreRequirement, v6VerifiedCoreConditions } from './v6-feedback.js'
-import { unitAncestorIds } from './work-unit.js'
+import { unitAncestorIds, unitDescendantIds } from './work-unit.js'
 
 export interface RecoveryOptions {
   rejectedBindings?: Array<{ itemId: string; reason: string; reasonCode?: string; offendingEvidenceIds?: string[] }>
@@ -183,12 +183,12 @@ function v6CompletionRuleFor(budget: number): string {
  * root boundary (review R2F3). */
 
 /** Pending durable items inside the current unit's lineage (the current unit
- * plus applicable ancestors). This is the v6 scope every current-guidance
+ * plus required descendants and applicable ancestors). This is the v6 scope every current-guidance
  * surface draws from — boundaries, the cleanup condition, and the digest. */
 function currentLineagePendingItems(projection: GuardProjection): GuardItem[] {
   const current = projection.currentUnitId
   if (current === undefined) return []
-  const lineage = new Set([current, ...unitAncestorIds(projection, current)])
+  const lineage = new Set([current, ...unitAncestorIds(projection, current), ...unitDescendantIds(projection, current)])
   return [...projection.items.values()].filter((item) =>
     item.status === 'pending' && item.unitId !== undefined && lineage.has(item.unitId))
 }

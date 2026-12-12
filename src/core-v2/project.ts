@@ -354,6 +354,12 @@ function bySource(rows: Row[]): Map<string, Row[]> {
 
 /** Pure, host-neutral core/v2 projection. The adapter owns event trust and durability. */
 export function projectCoreV2(snapshot: Row): Row {
+  return projectSessionObservation(snapshot)
+}
+
+// Only the DSH adapter can supply a completed earlier turn. The portable
+// observation schema alone never attests a previous delivery.
+export function projectSessionObservation(snapshot: Row, previousTurns?: ReadonlyMap<string, string>): Row {
   validateCoreSnapshot(snapshot, observationSchema as Row)
   canonical(snapshot)
   if (snapshot.schema !== 'core-observation/v2') throw new Error('unsupported_core_schema')
@@ -535,7 +541,7 @@ export function projectCoreV2(snapshot: Row): Row {
     }
     let matched=[...validFacts.values()].filter((f)=>f.unit===req.unit && f.revision===req.revision && f.target===req.target && f.predicate===req.predicate && f.requirement_id===key && f.kind===req.evidence_kind && f.seq>=req.seq).sort((a,b)=>a.seq-b.seq)
     matched=matched.length ? matched.slice(-1).filter((f)=>f.outcome==='success') : []
-    if (req.kind==='information') { matched=matched.filter((f)=>f.kind==='delivery' && sources.get(f.source_id)?.turn===snapshot.turn); if (matched.length) delivery.push(key) }
+    if (req.kind==='information') { matched=matched.filter((f)=>f.kind==='delivery' && sources.get(f.source_id)?.turn===(previousTurns?.get(key) ?? snapshot.turn)); if (matched.length) delivery.push(key) }
     else matched=matched.filter((f)=>['action_event','state_outcome'].includes(f.kind))
     predicates[key]=matched.length && req.kind!=='unknown' ? 'satisfied':'insufficient'
   }

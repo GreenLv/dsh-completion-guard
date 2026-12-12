@@ -1,8 +1,10 @@
+import { deriveTrustedDeliveries, type TrustedDelivery } from '../domain/delivery.js'
+import { unitDescendantIds } from '../domain/work-unit.js'
 import { createHash } from 'node:crypto'
 import { posix } from 'node:path'
 import type { GuardProjection, DerivedEnvelope, GuardItem } from '../domain/types.js'
 import { assessmentAction, assessmentOutcomePredicate, currentActionBases, v6TestPredicate } from '../domain/stop-policy.js'
-import { actionClassScopeSpeech, controlSpeech, currentUnitScopeSpeech, projectCoreV2, rootControlCandidateSpans } from './project.js'
+import { actionClassScopeSpeech, controlSpeech, currentUnitScopeSpeech, projectSessionObservation, rootControlCandidateSpans } from './project.js'
 import { persistedToolResultStatus } from '../domain/evidence.js'
 import { isStatefulAction } from '../domain/protocol-manifest.js'
 import { hostWorkdirForCall } from '../domain/host-workdir.js'
@@ -203,10 +205,69 @@ function rootControls(roots: DerivedEnvelope[], requirements: Array<Record<strin
 
 /** Convert only real session sources and derived facts. Missing spans, calls, or
  * readback remain unknown/insufficient; this adapter never fabricates them. */
+interface SessionScope {
+  basesByItem: Map<string, ReturnType<typeof currentActionBases>>
+  rootTurns: Map<number, number>
+  deliveries: Map<number, TrustedDelivery>
+  eventsBySeq: Map<number, DerivedEnvelope>
+  historicalAnswers: Map<string, string>
+  callOwners: Map<string, string>
+  owners: Map<number, string>
+}
+
+function buildSessionObservation(events: DerivedEnvelope[], projection: GuardProjection,
+  displayOrigins?: NonNullable<GuardProjection['coreV2RequirementOrigins']>) {
+  const current = projection.currentUnitId
+  if (projection.boundaryProtocol !== 6 || !current || projection.durabilityWatermark !== 'confirmed') return
+  const included = [current, ...unitDescendantIds(projection, current)]
+  const owners = new Map<number, string>()
+  for (const entry of projection.units.values()) {
+    for (const ref of entry.rootInputRefs) {
+      if (owners.has(ref.seq) && owners.get(ref.seq) !== entry.unitId) return
+      owners.set(ref.seq, entry.unitId)
+    }
+  }
+  const rootTurns = new Map<number, number>(), callOwners = new Map<string, string>()
+  const eventsBySeq = new Map<number, DerivedEnvelope>()
+  let turn: number | undefined, owner: string | undefined
+  for (const event of events) {
+    eventsBySeq.set(event.seq, event)
+    if (event.type === 'turn/start') turn = Number(row(event.data).turn)
+    if (event.type === 'turn/end') turn = undefined
+    if (owners.has(event.seq)) {
+      owner = owners.get(event.seq)
+      if (turn !== undefined) rootTurns.set(event.seq, turn)
+    }
+    if (event.type === 'tool/call' && owner) callOwners.set(String(row(event.data).callId), owner)
+  }
+  const hasAnswers = [...projection.items.values()].some(item => item.answeredBy)
+  const deliveries = new Map((hasAnswers ? deriveTrustedDeliveries(events) : []).map(entry => [entry.responseSeq, entry]))
+  const basesByItem = new Map<string, ReturnType<typeof currentActionBases>>()
+  for (const base of currentActionBases(projection, false)) {
+    const bucket = basesByItem.get(base.itemId)
+    if (bucket) bucket.push(base)
+    else basesByItem.set(base.itemId, [base])
+  }
+  const scope: SessionScope = { basesByItem, rootTurns, deliveries, eventsBySeq, historicalAnswers: new Map(), owners, callOwners }
+  const snapshot = unitSnapshot(events, projection, current, scope, displayOrigins)
+  if (!snapshot) return
+  for (const id of included.slice(1)) {
+    const child = unitSnapshot(events, projection, id, scope, displayOrigins)
+    if (!child) return
+    for (const field of ['units','sources','requirements','facts','actions','root_controls','conditions','coverage'] as const) {
+      for (const entry of child[field]) (snapshot[field] as unknown[]).push(entry)
+    }
+  }
+  return { snapshot, history: scope.historicalAnswers }
+}
+
 export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: GuardProjection,
   displayOrigins?: NonNullable<GuardProjection['coreV2RequirementOrigins']>): Record<string, unknown> | undefined {
-  const unit = projection.currentUnitId
-  if (projection.boundaryProtocol !== 6 || !unit || projection.durabilityWatermark !== 'confirmed') return undefined
+  return buildSessionObservation(events, projection, displayOrigins)?.snapshot
+}
+
+function unitSnapshot(events: DerivedEnvelope[], projection: GuardProjection, unit: string, scope: SessionScope,
+  displayOrigins?: NonNullable<GuardProjection['coreV2RequirementOrigins']>) {
   const roots = events.filter((event) => event.type === 'user/message' && row(row(event.data).source).kind === 'user')
   // Keep superseded rows as historical receipt facts. Filtering by final
   // status would erase an earlier control's complete at-sequence inventory.
@@ -217,12 +278,13 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
   // The unit ledger is a derived index, not authority to hide an immutable
   // Host root. Every later user root must remain assigned to some unit; if an
   // item and its root reference are both removed, coverage must not shrink.
-  const allRefs = new Set([...projection.units.values()].flatMap((entry) => entry.rootInputRefs.map((ref) => ref.seq)))
+  const allRefs = scope.owners
   if (roots.some((root) => root.seq >= currentUnit.openedAtSeq && !allRefs.has(root.seq))) return undefined
   const usedRoots = roots.filter((event) => refs.has(event.seq))
   if (!usedRoots.length) return undefined
   const latestRoot = usedRoots.at(-1)!
-  const turn = String(row(latestRoot.data).turn ?? projection.hostTurn ?? 1)
+  const turn = String(projection.hostTurn ?? row(latestRoot.data).turn ?? 1)
+  const rootTurn = (event: DerivedEnvelope) => String(scope.rootTurns.get(event.seq) ?? row(event.data).turn ?? turn)
   const rootBySeq = new Map(usedRoots.map((root) => [root.seq, root]))
   // Revision is the immutable root arrival order within this work unit. It
   // does not borrow the mutable final item status or the projection's latest
@@ -339,7 +401,7 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
   const sources: Array<Record<string, unknown>> = usedRoots.map((root) => {
     const info = rootInfo(root)
     return { id: `root:${root.seq}`, seq: root.seq, kind: 'root', unit, revision: revisionFor(root.seq), sha256: info.digest,
-      byte_length: info.byteLength, text: info.text, call_id: null, turn: String(row(root.data).turn ?? turn),
+      byte_length: info.byteLength, text: info.text, call_id: null, turn: rootTurn(root),
       ...(projection.rootLocatorContexts.get(root.seq) ? { locator_base: projection.rootLocatorContexts.get(root.seq)!.base,
         locator_flavor: projection.rootLocatorContexts.get(root.seq)!.flavor } : {}) }
   })
@@ -405,12 +467,10 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
       || row(call.data).step !== row(result.data).step) continue
     sourceByCall.set(id, { call, result })
   }
-  const basesByItem = new Map<string, ReturnType<typeof currentActionBases>>()
-  for (const base of currentActionBases(projection, false)) {
-    const bucket = basesByItem.get(base.itemId)
-    if (bucket) bucket.push(base)
-    else basesByItem.set(base.itemId, [base])
-  }
+  // A host exchange has one owner. Constraints also observe effects in
+  // required descendants, but those effects cannot discharge a parent's work.
+  const owns = (call: string) => scope.callOwners.get(call) === unit
+  const { basesByItem } = scope
   const attached = new Set<string>()
   for (const item of currentItems) {
     const root = rootBySeq.get(sourceSeq(item) ?? -1)
@@ -440,7 +500,7 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
         if (!target) continue
         const requirementId = `${item.id}:observer:${index + 1}`
         const observed = observerMethodEvidence(projection, events, item, index)
-        const fact = observed && withinRootDuty(observed.toolResultSeq) ? observed : undefined
+        const fact = observed && owns(observed.callId) && withinRootDuty(observed.toolResultSeq) ? observed : undefined
         const pair = fact ? sourceByCall.get(fact.callId) : undefined
         const subjectKind = tool === 'context_guard_observe_file' ? 'filesystem' : 'opaque'
         const relatedSpan = related.spans?.[0]
@@ -472,7 +532,7 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
           addSource({ id: callId, seq: pair.call.seq, kind: 'host_call', unit, revision: itemRevision,
             sha256: hash(callBytes), byte_length: Buffer.byteLength(callBytes, 'utf8'), text: null,
             call_id: fact.callId, turn: callTurn, target, target_kind: subjectKind,
-            origin_root_source_id: `root:${root.seq}` })
+            ...(rootTurn(root) === callTurn ? { origin_root_source_id: `root:${root.seq}` } : {}) })
           addSource({ id: resultId, seq: pair.result.seq, kind: 'host_result', unit, revision: itemRevision,
             sha256: hash(resultBytes), byte_length: Buffer.byteLength(resultBytes, 'utf8'), text: null,
             call_id: fact.callId, turn: String(row(pair.result.data).turn ?? callTurn) })
@@ -524,7 +584,9 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
       const offset = raw.subarray(own.start, own.end).indexOf(Buffer.from(literal, 'utf8'))
       return offset < 0 ? [] : [{ path, literal, start: own.start + offset, end: own.start + offset + Buffer.byteLength(literal, 'utf8') }]
     }) : []
-    const forbiddenFile = item.semanticAction === 'generic_run' && referents.length === 1 ? referents[0] : undefined
+    const forbiddenFile = item.semanticAction === 'generic_run' && referents.length === 1 ? referents[0]
+      : kind === 'constraint' && ['modify', 'create'].includes(item.semanticAction ?? '') && named && namedBytes && at >= 0
+        ? { path: named, literal: named, start: at, end: at + namedBytes.length } : undefined
     const ambiguousForbiddenFile = item.semanticAction === 'generic_run' && referents.length > 1
     const directoryMatch = /(?:在\s+)?([^\s，,。.!?？]+)\s+范围内/u.exec(ownText)
     const directoryLiteral = directoryMatch?.[1]
@@ -679,7 +741,7 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
         implementation_choice: kind === 'constraint' ? null : target,
         host_selection: kind === 'constraint' ? null : target, resolved: target, observed: kind === 'constraint' ? null : target, subject_kind: subjectKind,
         constraint_kind: forbiddenFile ? 'exact' : directoryLiteral ? 'directory' : relativeLiteral ? 'exact' : selectedScope || selectedEdit || selectedReadback ? 'work_unit' : 'exact',
-        ...((forbiddenFile || directoryLiteral || relativeLiteral) && rootBase ? {
+        ...((forbiddenFile && !posixAbsolute(forbiddenFile.literal) && !windowsAbsolute(forbiddenFile.literal) || directoryLiteral || relativeLiteral) && rootBase ? {
           resolved_constraint: portableResolve(rootBase, forbiddenFile?.literal ?? directoryLiteral ?? relativeLiteral!),
         } : {}),
         selection_source_id: kind === 'constraint' ? null : selectedReadiness ? `call:${selectedReadiness.callId}` : selectedDirectTest ? `call:${selectedDirectTest.callId}` : selectedEdit ? `call:${selectedEdit.callId}` : selectedReadback ? `call:${selectedReadback.callId}`
@@ -687,9 +749,14 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
             && entry.evidenceRole === 'effect' && entry.outcome === 'success' && entry.subjects.includes(target) && sourceByCall.has(entry.callId))
             return fact ? `call:${fact.callId}` : null })() : null } })
     if (kind === 'information' && item.answeredBy) {
-      const delivery = events.find((event) => event.seq === item.answeredBy?.responseSeq && event.type === 'assistant/message')
-      if (delivery && item.answeredBy.turn === Number(turn)) {
+      const answer = item.answeredBy
+      const delivery = scope.eventsBySeq.get(answer.responseSeq)
+      const trusted = scope.deliveries.get(answer.responseSeq)
+      if (delivery?.type === 'assistant/message' && trusted && trusted.turn === answer.turn
+        && trusted.responseSha256 === answer.responseSha256 && root.seq < delivery.seq
+        && scope.rootTurns.get(root.seq) === answer.turn && item.status === 'answered') {
         const deliveryId = `delivery:${delivery.seq}:revision:${itemRevision}`
+          + (unit === projection.currentUnitId ? '' : ':' + unit)
         const deliveredText = Array.isArray(row(row(delivery.data).message).content)
           ? (row(row(delivery.data).message).content as unknown[]).filter((part) => row(part).type === 'text')
             .map((part) => String(row(part).text ?? '')).join('\n') : ''
@@ -742,7 +809,8 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
             : false
         if (reportTest && (conflictingStatus || !numericReport && !statusReport)) continue
         if (!sourceIds.has(deliveryId)) addSource({ id: deliveryId, seq: delivery.seq, kind: 'final_delivery', unit, revision: itemRevision,
-          sha256: hash(deliveredText), byte_length: Buffer.byteLength(deliveredText, 'utf8'), text: null, call_id: null, turn })
+          sha256: hash(deliveredText), byte_length: Buffer.byteLength(deliveredText, 'utf8'), text: null, call_id: null, turn: String(answer.turn) })
+        if (String(answer.turn) !== turn) scope.historicalAnswers.set(item.id, String(answer.turn))
         // One final message may satisfy several separate information items.
         // Reuse its source, but bind each fact identity to its requirement.
         facts.push({ id: `fact:${deliveryId}:${item.id}`, seq: delivery.seq, unit, revision: itemRevision, source_id: deliveryId,
@@ -754,10 +822,11 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
       : candidatesForSubjects([target, needsReadiness && typeof item.requestedTarget?.scope === 'string'
         ? item.requestedTarget.scope : undefined])
     for (const evidence of evidenceCandidates) {
+      if (kind !== 'constraint' && (!owns(evidence.callId) || (evidence.causedByCallId && !owns(evidence.causedByCallId)))) continue
       const inTestScope = needsReadiness && typeof item.requestedTarget?.scope === 'string'
         && evidence.subjects.includes(item.requestedTarget.scope)
       if (!withinRootDuty(evidence.toolResultSeq) || evidence.epoch !== projection.epoch || (!evidence.subjects.includes(target) && !inTestScope)
-        || evidence.toolResultSeq <= root.seq || (attached.has(evidence.id) && !fileReadback)) continue
+        || evidence.toolResultSeq <= root.seq || (kind !== 'constraint' && attached.has(evidence.id) && !fileReadback)) continue
       if (kind === 'constraint' && (!forbiddenFile || evidence.evidenceRole !== 'effect'
         || !['write', 'write_file', 'edit', 'edit_file'].includes(evidence.toolName)
         || !evidence.operations?.some((operation) => ['create','modify'].includes(operation.op) && operation.path === target))) continue
@@ -807,7 +876,10 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
           || hostResultStatus === 'unknown'
           || (evidence.evidenceRole === 'effect' && evidence.processFacts && evidence.processFacts.operationAttribution !== 'single_operation')
           || evidence.parseStatus !== 'supported' ? 'unknown' : 'success'
-      const callId = `call:${evidence.callId}`, resultId = `result:${evidence.callId}`
+      // A violation is an observation of the prohibition, never positive
+      // evidence for another unit. Preserve the original host call ID on both.
+      const observation = kind === 'constraint' ? `:constraint:${item.id}` : ''
+      const callId = `call:${evidence.callId}${observation}`, resultId = `result:${evidence.callId}${observation}`
       // One persisted Host exchange has one source identity. Do not copy it
       // into another root revision just to satisfy a later requirement.
       const existingCall = sourceById.get(callId)
@@ -829,7 +901,7 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
         const callTurn = String(row(pair.call.data).turn ?? turn)
         const resultTurn = String(row(pair.result.data).turn ?? callTurn)
         const originRoot = usedRoots.filter((candidate) => candidate.seq <= pair.call.seq
-          && String(row(candidate.data).turn ?? turn) === callTurn).at(-1)
+          && rootTurn(candidate) === callTurn).at(-1)
         const callBytes = String(row(pair.call.data).arguments ?? '')
         const resultBytes = Array.isArray(row(row(pair.result.data).message).content)
           ? (row(row(pair.result.data).message).content as unknown[]).filter((part) => row(part).type === 'text')
@@ -843,10 +915,10 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
       }
       const factKind = evidence.toolName === 'context_guard_observe_test_readiness' ? 'readiness'
         : evidence.evidenceRole === 'state' ? 'state_outcome' : 'action_event'
-      facts.push({ id: fileReadback ? `${evidence.id}:${item.id}` : evidence.id, seq: pair.result.seq, unit, revision: itemRevision, source_id: resultId,
+      facts.push({ id: fileReadback ? `${evidence.id}:${item.id}` : evidence.id + observation, seq: pair.result.seq, unit, revision: itemRevision, source_id: resultId,
         call_source_id: callId, kind: factKind, target: hostTarget, predicate: forbiddenFile ? 'mutation_applied' : factKind === 'readiness' ? 'inputs_ready' : predicate,
         outcome, operation_id: null, requirement_id: item.id, condition_id: null, invalidates: [] })
-      if (!fileReadback) attached.add(evidence.id)
+      if (kind !== 'constraint' && !fileReadback) attached.add(evidence.id)
     }
     for (const base of basesByItem.get(item.id) ?? []) {
       const ready = facts.filter((fact) => fact.requirement_id === item.id && fact.kind === 'readiness' && fact.outcome === 'success').map((fact) => fact.id)
@@ -859,21 +931,10 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
   }
   const latestText = rootText(latestRoot), latestDigest = hash(latestText)
   const resume = isResume(latestText)
-  const unitIdsByRootSeq = new Map<number, string[]>()
-  for (const entry of projection.units.values()) {
-    for (const ref of entry.rootInputRefs) {
-      const bucket = unitIdsByRootSeq.get(ref.seq)
-      if (bucket) { if (!bucket.includes(entry.unitId)) bucket.push(entry.unitId) }
-      else unitIdsByRootSeq.set(ref.seq, [entry.unitId])
-    }
-  }
-  const selectedUnitAtRoot = (seq: number): string | undefined => {
-    const selected = unitIdsByRootSeq.get(seq) ?? []
-    return selected.length === 1 ? selected[0] : undefined
-  }
+  const selectedUnitAtRoot = (seq: number): string | undefined => scope.owners.get(seq)
   const controls = rootControls(usedRoots, requirements, sources, facts, unit, selectedUnitAtRoot)
   const snapshot = { schema: 'core-observation/v2', unit, revision: revisionFor(latestRoot.seq), as_of: events.at(-1)?.seq ?? latestRoot.seq, turn,
-    units: [{ id: unit, parent_id: null, required: true, source_id: `root:${usedRoots[0]!.seq}` }], sources, requirements, facts, actions, root_controls: controls,
+    units: [{ id: unit, parent_id: unit === projection.currentUnitId ? null : currentUnit.parentUnitId ?? null, required: true, source_id: `root:${usedRoots[0]!.seq}` }], sources, requirements, facts, actions, root_controls: controls,
     conditions, coverage, intent: resume ? { source: { source_id: `root:${latestRoot.seq}`, start: 0, end: Buffer.byteLength(latestText, 'utf8'), sha256: latestDigest }, kind: 'resume' } : { source: null, kind: 'none' },
     completion_claim: false, proof_violation: false, corrections_used: 0, progress_changed: true,
     goal_contract_adopted: projection.goalCompletionAdopted, release_state: projection.releaseContracts.some((entry) => entry.revokedAtSeq === undefined) ? 'adopted' : 'not_adopted' }
@@ -881,6 +942,6 @@ export function sessionCoreSnapshot(events: DerivedEnvelope[], projection: Guard
 }
 export function projectSessionCoreV2(events: DerivedEnvelope[], projection: GuardProjection,
   displayOrigins?: NonNullable<GuardProjection['coreV2RequirementOrigins']>): Record<string, unknown> | undefined {
-  const snapshot = sessionCoreSnapshot(events, projection, displayOrigins)
-  return snapshot ? projectCoreV2(snapshot) : undefined
+  const observation = buildSessionObservation(events, projection, displayOrigins)
+  return observation ? projectSessionObservation(observation.snapshot, observation.history) : undefined
 }
