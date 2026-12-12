@@ -39,7 +39,7 @@ describe('versioned UI fixture uses official persisted Session handles without m
 })
 
 // @ts-expect-error Native driver has no declaration build.
-const { validateDesktopOwnership } = await import('../scripts/measure-session-switch.mjs')
+const { validateDesktopOwnership, verifyFrontend, validateFixture } = await import('../scripts/measure-session-switch.mjs')
 it('binds a Desktop plan to its separate profile and an exact task owner receipt', async () => {
   const root = mkdtempSync(join(tmpdir(), 'guard-desktop-plan-'))
   try {
@@ -140,4 +140,29 @@ it('observer-only mode validates prior identities/bindings without creating, rea
     // No persistence, create, append or promotion service is even provided to
     // this production observer validator; only read-only registry lookup.
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+describe('0.2.2 UI qualification', () => {
+  it.each(['0.2.2-rc.3', '0.2.2-rc.5'])('requires the original client bytes and a bound live receipt on %s', async hostVersion => {
+    const root = mkdtempSync(join(tmpdir(), 'guard-ui-clients-'))
+    try {
+      const plan = await createFixture({ home: join(root, 'home'), output: join(root, 'plan.json'),
+        frontendUrl: 'http://127.0.0.1:41234/', sourceCommit: 'a'.repeat(40), hostVersion, deferHostSeeding: true })
+      expect(validateFixture(plan).hostVersion).toBe(hostVersion)
+      const resolveClient = (name: string) => {
+        const lib = join(root, name, 'lib')
+        mkdirSync(lib, { recursive: true })
+        writeFileSync(join(lib, '..', 'package.json'), JSON.stringify({ name, version: hostVersion }))
+        writeFileSync(join(lib, 'client.js'), '/* substituted frontend */')
+        return join(lib, 'index.js')
+      }
+      expect(() => verifyFrontend(hostVersion, resolveClient)).toThrow('unverified UI client bytes')
+      const protection = { schema: 'dsh-ui-protected-fixture/v1', status: 'verified',
+        statusPath: '/api/guard-ui-fixture/' + plan.nonce, guardGitHead: plan.sourceCommit, mode: 'always', hostLockStatus: 'supported' }
+      const sessions = plan.sessions.map((row: object) => ({ ...row, persistedReadbackVerified: true,
+        protection: { mode: 'always', bindingSource: 'fresh_creation', registeredGuardTool: true } }))
+      expect(() => validateFixture({ ...plan, sessions, protection }, true)).toThrow('unverified UI client bytes')
+      expect(() => verifyFrontend('0.2.2-rc.4', resolveClient)).toThrow('unreviewed frontend version')
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
 })

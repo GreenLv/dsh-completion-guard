@@ -75,7 +75,8 @@ it('binds a completed answer to its exact original turn at each prefix, includin
   ;(h.session as unknown as { append(type: string, data: unknown): void }).append('compaction/summary', { turn: 2, summary: [{ type: 'text', text: 'pending' }] } as never)
   verify(true)
   const { snapshot, p, events } = replay(h.session)
-  expect((snapshot?.sources as any[]).filter(s => ['root', 'final_delivery'].includes(s.kind)).map(s => s.turn)).toEqual(['1','2','1'])
+  expect(snapshot).toBeDefined()
+  expect((snapshot!.sources as any[]).filter(s => ['root', 'final_delivery'].includes(s.kind)).map(s => s.turn)).toEqual(['1','2','1'])
   expect((await h.check()).status).toBe('certified')
   const reopened = await registeredGuard({ agent: h.agent }, { path: h.path })
   expect((await reopened.check()).status).toBe('certified')
@@ -190,9 +191,10 @@ it('preserves original UTF-8 block boundaries without dropping or gluing duties'
   expect(a.core).toMatchObject({ unmet_requirements: ['R001','R002'] })
   expect(a.core).toEqual(b.core)
   expect(a.p.rootLocatorIdentity).not.toBe(b.p.rootLocatorIdentity)
-  const source = (a.snapshot?.sources as any[]).find(entry => entry.kind === 'root')
+  expect(a.snapshot).toBeDefined()
+  const source = (a.snapshot!.sources as any[]).find(entry => entry.kind === 'root')
   expect(source.text).toBe(parts.join('\n'))
-  const last = (a.snapshot?.requirements as any[]).at(-1).source
+  const last = (a.snapshot!.requirements as any[]).at(-1).source
   expect(Buffer.from(source.text).subarray(last.start, last.end).toString('utf8')).toContain('/work/b.txt')
   const tampered = structuredClone(a.events)
   ;(tampered.at(-1)!.data as any).content[2].text = '修改 /work/elsewhere.txt。'

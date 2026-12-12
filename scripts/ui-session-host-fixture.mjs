@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { homedir } from 'node:os'
 import { createHash } from 'node:crypto'
-import { validateFixture } from './measure-session-switch.mjs'
+import { validateFixture, verifyFrontend } from './measure-session-switch.mjs'
 import { appendFixtureHistory, fixtureMetrics } from './create-ui-session-fixture.mjs'
 import { runtimeRequire, createProbeAgent } from './native_host_probe.mjs'
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -45,6 +45,7 @@ export function apply(ctx, config) {
       const packageManifest = readJsonFile(join(installed, 'package.json'))
       const domain = await import(pathToFileURL(join(installed, 'dist', 'domain', 'index.js')).href)
       const require = runtimeRequire(config.runtimeRoot)
+      const clientDigests = verifyFrontend(fixture.hostVersion, name => require.resolve(name))
       const { createUserMessage, createToolResultMessage, createAssistantMessage } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm')).href)
       const context = { platform: process.platform === 'win32' ? 'windows' : 'posix', profileKind: fixture.surface ?? 'web' }
       const host = fixture.surface === 'desktop'
@@ -82,10 +83,10 @@ export function apply(ctx, config) {
       }
       const statusPath = `/api/guard-ui-fixture/${fixture.nonce}`
       ctx.effect(() => ctx.connection.fetch.register({ path: statusPath, methods: ['GET'], requestBody: 'buffered', fetch: () => Response.json({
-        schema: 'dsh-ui-live-protection/v1', nonce: fixture.nonce, guardVersion: packageManifest.version, guardGitHead: packageManifest.gitHead,
+        schema: 'dsh-ui-live-protection/v1', clientDigests, nonce: fixture.nonce, guardVersion: packageManifest.version, guardGitHead: packageManifest.gitHead,
         sessions: readLiveProtectionSessions(ctx, sessions, domain, fixture.home),
       }) }), 'read-only live UI fixture protection')
-      const result = { ...fixture, sessions, protection: { schema: 'dsh-ui-protected-fixture/v1', status: 'verified', guardVersion: packageManifest.version, guardGitHead: packageManifest.gitHead, mode: 'always', hostLockStatus: host.status, hostLockDigest: host.digest, statusPath, probeSha256 } }
+      const result = { ...fixture, sessions, protection: { schema: 'dsh-ui-protected-fixture/v1', clientDigests, status: 'verified', guardVersion: packageManifest.version, guardGitHead: packageManifest.gitHead, mode: 'always', hostLockStatus: host.status, hostLockDigest: host.digest, statusPath, probeSha256 } }
       if (config.mode === 'observe') writeUtf8Atomic(config.runOutput, JSON.stringify({ schema: 'dsh-ui-observer-run/v1', status: 'observer_ready', sourceCommit: fixture.sourceCommit, artifactSha256: fixture.artifactSha256, seedReceiptSha256: config.seedReceiptSha256, nonce: fixture.nonce, processId: process.pid, noSessionCreateAppendReadOrPromote: true, probeSha256 }) + '\n', { flag: 'wx' })
       else writeUtf8Atomic(config.output, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' })
     } catch (error) {

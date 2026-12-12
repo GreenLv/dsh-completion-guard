@@ -33,6 +33,17 @@ describe('PERF-DRIVER-01 official DOM observation driver controls', () => {
     expect(result.samples.every((s: { inputEventReadback: boolean; draftRestored: boolean; overallInteractiveMs: number }) => s.inputEventReadback && s.draftRestored && s.overallInteractiveMs > 0)).toBe(true)
     expect(page.clears).toBe(4)
   })
+  it('waits through the explicit settling phase with a hidden composer, without relaxing the final readback', async () => {
+    const page = pageFixture()
+    const read = page.read
+    let pass = 0
+    page.read = async () => ++pass === 2
+      ? { ...await read(), loading: true, settling: true, inputCount: 0, editable: false }
+      : read()
+    const result = await measureSwitches(page, fixture, { switches: 3, pollMs: 0 })
+    expect(result.initialOpen.loadingObserved).toBe(true)
+    expect(result.samples).toHaveLength(3)
+  })
   it('accepts observed loading then disappearance without requiring every switch to show an indicator', async () => {
     const page = pageFixture(), read = page.read, select = page.select
     let firstReadAfterSelect = false
@@ -47,6 +58,9 @@ describe('PERF-DRIVER-01 official DOM observation driver controls', () => {
     ['unknown frontend flow', { flowCount: 0 }, 3],
     ['unknown composer', { inputCount: 0 }, 3],
     ['history load error', { loadError: true }, 5],
+    ['ambiguous settling', { loading: true, settling: true, flowCount: 2 }, 3],
+    ['settling error', { loading: true, settling: true, inputCount: 0, loadError: true }, 5],
+    ['permanent settling', { loading: true, settling: true, inputCount: 0 }, 5],
     ['permanent loading', { loading: true }, 5],
     ['missing marker', { historyText: 'not the marker' }, 5],
     ['noninteractive input', { editable: false }, 5],
@@ -74,6 +88,19 @@ describe('PERF-DRIVER-01 official DOM observation driver controls', () => {
     const protectedFixture = { ...fixture, nonce: 'fixture', sourceCommit: 'head', protection: { statusPath: '/owned-observer', guardVersion: '0.11.0' } }
     if (kind === 'valid') expect((await measureSwitches(page, protectedFixture, { switches: 3, timeoutMs: 50, pollMs: 0 })).samples).toHaveLength(3)
     else await expect(measureSwitches(page, protectedFixture, { switches: 3, timeoutMs: 8, pollMs: 0 })).rejects.toMatchObject({ code: kind === 'foreign' ? 3 : kind === 'pending' ? 5 : 4 })
+  })
+  it('isolates ChatView from nested tool flows while still detecting multiple main views', () => {
+    vi.stubGlobal('getComputedStyle', () => ({ visibility: 'visible' }))
+    const flow = (nested: boolean) => ({ getClientRects: () => [{}], querySelectorAll: () => [],
+      innerText: nested ? 'tool details' : 'history marker',
+      hasAttribute: (key: string) => nested && key === 'data-step-process-content' })
+    const flows = [flow(false), ...Array.from({ length: 13 }, () => flow(true))]
+    const page = { location: { href: 'http://127.0.0.1:43123/' }, querySelectorAll: (selector: string) => selector === DOM.flow ? flows : [] }
+    try {
+      expect(readDom(page, DOM)).toMatchObject({ flowCount: 1, historyText: 'history marker' })
+      flows.push(flow(false))
+      expect(readDom(page, DOM).flowCount).toBe(2)
+    } finally { vi.unstubAllGlobals() }
   })
   it('pins the actual rc.3 public DOM attributes, without invented REST fields', () => {
     expect(DOM.row).toBe('[data-row-key][role="treeitem"]')

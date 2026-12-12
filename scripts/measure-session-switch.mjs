@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** rc.3 DOM driver. Requires a task-owned fixture and an explicit CDP browser.
+/** Version-bound DOM driver. Requires a task-owned fixture and an explicit CDP browser.
  * No host REST guesses, CLI spawning, message sends or real-model requests.
  * Official DOM provenance: dsh-client-ui-workspace SessionNodeItem data-row-key /
  * aria-selected; dsh-client-ui-chat ChatView data-chat-flow and EvIC1a_hint;
@@ -8,7 +8,7 @@
  */
 import { writeUtf8Atomic, readJsonFile, readUtf8File, parseJsonBytes } from './ui-fixture-io.mjs'
 import { readFileSync, existsSync } from 'node:fs'
-import { resolve, join } from 'node:path'
+import { resolve, join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 
@@ -20,9 +20,36 @@ export function errorExitCode(error, fallback = 3) {
 }
 const refuse = (ok, code, reason, details) => { if (!ok) throw new DriverError(code, reason, details) }
 export const DOM = Object.freeze({ row: '[data-row-key][role="treeitem"]', flow: '[data-chat-flow]', input: '[data-composer-input][role="textbox"]', loading: '.EvIC1a_hint', error: '.EvIC1a_openError' })
+// Both 0.2.2 cohorts ship identical client modules for row selection,
+// history/loading/error state and the contenteditable composer. Check the
+// code the host resolves, separately from its CLI version and the live DOM.
+const modern = ['0.2.2-rc.3', '0.2.2-rc.5']
+export const reviewedFrontends = Object.freeze(['0.2.1-rc.2', '0.2.1-rc.3', '0.2.2-rc.1', ...modern])
+const clientDigests = Object.freeze({
+  workspace: '3ff4116dc91b7dc5cc57e7672e0d7935f992b339be3444a7a72992df218765ba',
+  chat: 'eef53e82b8cd584d2f0e543a4a93395f9d90df3bba1218891bd99d07d788de5c',
+  conversation: '3d166eab312749bf8c528dd7d26d95340df75a27fec668b3510e4558fe9b343b',
+})
+function checkFrontendReceipt(version, receipt) {
+  if (modern.includes(version)) refuse(Object.entries(clientDigests).every(([name, digest]) => receipt?.[name] === digest), 3, 'unverified UI client bytes')
+}
+export function verifyFrontend(version, resolveModule) {
+  refuse(reviewedFrontends.includes(version), 3, 'unreviewed frontend version')
+  if (!modern.includes(version)) return undefined
+  const receipt = {}
+  for (const component of Object.keys(clientDigests)) {
+    const name = '@deepseek-ai/dsh-client-ui-' + component
+    const lib = dirname(resolveModule(name))
+    const manifest = readJsonFile(join(lib, '..', 'package.json'))
+    refuse(manifest.name === name && manifest.version === version, 3, 'UI client package identity mismatch')
+    receipt[component] = createHash('sha256').update(readFileSync(join(lib, 'client.js'))).digest('hex')
+  }
+  checkFrontendReceipt(version, receipt)
+  return receipt
+}
 export function validateFixture(fixture, requireProtection = false) {
   refuse(fixture?.schema === 'dsh-ui-fixture/v1' && fixture.ownership === 'task-owned', 2, 'task-owned fixture manifest required')
-  refuse(['0.2.1-rc.2', '0.2.1-rc.3', '0.2.2-rc.1'].includes(fixture.hostVersion), 3, 'unreviewed frontend version')
+  refuse(reviewedFrontends.includes(fixture.hostVersion), 3, 'unreviewed frontend version')
   refuse(typeof fixture.profileRoot === 'string' && existsSync(fixture.profileRoot), 2, 'fixture profile missing')
   refuse(typeof fixture.home === 'string' && /^[a-f0-9-]{36}$/.test(fixture.nonce ?? '') && /^[a-f0-9]{40}$/.test(fixture.sourceCommit ?? ''), 2, 'fixture ownership/subject unbound')
   const owner = readJsonFile(join(fixture.home, '.guard-ui-fixture-owner.json'))
@@ -35,6 +62,7 @@ export function validateFixture(fixture, requireProtection = false) {
   refuse(Array.isArray(fixture.sessions) && fixture.sessions.length === 2 && fixture.sessions.every(s => typeof s.id === 'string' && s.id && typeof s.marker === 'string' && s.marker.length >= 12), 2, 'two preseeded sessions with unique history markers required')
   refuse(fixture.sessions[0].id !== fixture.sessions[1].id && fixture.sessions[0].marker !== fixture.sessions[1].marker, 2, 'fixture identities and markers must differ')
   if (requireProtection) refuse(fixture.protection?.schema === 'dsh-ui-protected-fixture/v1' && fixture.protection.status === 'verified' && fixture.protection.statusPath === `/api/guard-ui-fixture/${fixture.nonce}` && fixture.protection.mode === 'always' && fixture.protection.hostLockStatus === 'supported' && fixture.protection.guardGitHead === fixture.sourceCommit && fixture.sessions.every(s => s.persistedReadbackVerified === true && s.protection?.mode === 'always' && s.protection.bindingSource === 'fresh_creation' && s.protection.registeredGuardTool === true), 3, 'loaded active Guard protection not established')
+  if (requireProtection) checkFrontendReceipt(fixture.hostVersion, fixture.protection.clientDigests)
   return fixture
 }
 export function validateDesktopOwnership(receipt, fixture, endpoint) {
@@ -129,7 +157,12 @@ export async function prepareFrontend(page, fixture, { timeoutMs = 15000, pollMs
 export function readDom(document, selectors) {
   const visible = e => Boolean(e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
   const rows = [...document.querySelectorAll(selectors.row)].filter(e => e.getAttribute('data-row-key')?.startsWith('session:') && visible(e))
-  const flows = [...document.querySelectorAll(selectors.flow)].filter(visible)
+  // ChatGroupSeat also marks the contents of each expanded tool group as
+  // data-chat-flow. Those are children of ChatView, never separate sessions.
+  const flows = [...document.querySelectorAll(selectors.flow)].filter(e => !e.hasAttribute('data-step-process-content') && visible(e))
+  // ConversationMainPanel hides the composer during nonblank history replay.
+  // An explicit settling phase is never an interactive sample.
+  const settling = [...document.querySelectorAll('[data-phase="settling"]')].some(visible)
   const inputs = [...document.querySelectorAll(selectors.input)].filter(visible)
   const flow = flows.length === 1 ? flows[0] : undefined
   const input = inputs.length === 1 ? inputs[0] : undefined
@@ -140,7 +173,7 @@ export function readDom(document, selectors) {
     rows: rows.map(e => e.getAttribute('data-row-key')),
     flowCount: flows.length, inputCount: inputs.length,
     historyText: flow?.innerText,
-    loading: Boolean(flow && [...flow.querySelectorAll(selectors.loading)].some(visible)),
+    settling, loading: settling || Boolean(flow && [...flow.querySelectorAll(selectors.loading)].some(visible)),
     loadError: Boolean(flow && [...flow.querySelectorAll(selectors.error)].some(visible)),
     editable: Boolean(input?.isContentEditable && input.getAttribute('aria-disabled') !== 'true'),
     draft: structuralEmpty ? '' : input?.innerText,
@@ -152,8 +185,10 @@ export function checkSnapshot(state, target, other, previous) {
   const selected = state.selected[0]
   refuse(selected === target.id || selected === previous, 5, 'unexpected selected session', { expected: target.id, observed: selected })
   if (selected !== target.id) return false // a real pending transition, never a successful sample
-  refuse(state.flowCount === 1 && state.inputCount === 1 && typeof state.historyText === 'string' && typeof state.draft === 'string', 3, 'required frontend surface missing')
   refuse(!state.loadError, 5, 'history load failed')
+  if (state.settling && state.loading && [0, 1].includes(state.flowCount) && [0, 1].includes(state.inputCount)) return false
+  refuse(state.flowCount === 1 && state.inputCount === 1 && typeof state.historyText === 'string' && typeof state.draft === 'string', 3, 'required frontend surface missing',
+    { flowCount: state.flowCount, inputCount: state.inputCount, loading: state.loading, settling: state.settling })
   // The other session's unique persisted marker must not be mistaken for this
   // target's history. Sidebar/title strings are outside data-chat-flow.
   refuse(!state.historyText.includes(other.marker), 4, 'wrong-session history marker')
@@ -170,6 +205,7 @@ export async function measureSwitches(page, fixture, { switches = 3, timeoutMs =
     refuse(typeof page.readProtection === 'function', 3, 'live Guard observer unavailable')
     const proof = await page.readProtection(fixture.protection.statusPath)
     refuse(proof?.schema === 'dsh-ui-live-protection/v1' && proof.nonce === fixture.nonce && proof.guardGitHead === fixture.sourceCommit && proof.guardVersion === fixture.protection.guardVersion, 3, 'live Guard observer identity mismatch')
+    checkFrontendReceipt(fixture.hostVersion, proof.clientDigests)
     return proof
   }
   const wait = async (target, other, previous, start, record) => {
@@ -297,7 +333,15 @@ export async function connectPage(endpoint, frontendUrl, { surface = 'web', desk
         await cdp.call('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...point }, sessionId)
         await cdp.call('Input.insertText', { text }, sessionId)
       },
-      clearDraft: async () => { await cdp.call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'a', code: 'KeyA', modifiers: process.platform === 'darwin' ? 4 : 2 }, sessionId); await cdp.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA' }, sessionId); await cdp.call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Backspace', code: 'Backspace' }, sessionId); await cdp.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace' }, sessionId) },
+      clearDraft: async () => {
+        // Headless Chromium does not inherit the platform's menu accelerators.
+        // Supply the editor command and virtual key codes for the real events.
+        const modifiers = process.platform === 'darwin' ? 4 : 2
+        await cdp.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers, commands: ['selectAll'] }, sessionId)
+        await cdp.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers }, sessionId)
+        await cdp.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 }, sessionId)
+        await cdp.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 }, sessionId)
+      },
       close: async () => { try { if (ownsTab) await cdp.call('Target.closeTarget', { targetId }); else await cdp.call('Target.detachFromTarget', { sessionId }) } finally { cdp.close() } },
     }
   } catch (error) { try { if (ownsTab && targetId) await cdp.call('Target.closeTarget', { targetId }); else if (sessionId) await cdp.call('Target.detachFromTarget', { sessionId }) } finally { cdp.close() } throw error }

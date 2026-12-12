@@ -1,6 +1,8 @@
-# Measure session switching on isolated rc.2/rc.3 frontends
+# Measure session switching with isolated DSH profiles
 
 This is repository operator tooling. Run these scripts from the accepted source checkout; they are not commands supplied by the npm plugin. The browser and DSH host must belong to the same disposable acceptance batch. Do not point the driver at your daily browser/profile.
+
+For DSH `0.2.2-rc.3` and `0.2.2-rc.5`, preparation checks the exact versions and SHA-256 hashes of the workspace, chat and conversation client modules resolved by the host. These releases share the same three client builds. The probe repeats the check when the host starts. The driver verifies the recorded and live hashes, the selected session ID, the matching history marker, loading and error states and a typed draft readback. It clears the draft without submitting it. A missing or different client requires a new review.
 
 Create a new fixture HOME and manifest before initializing its Web profile:
 
@@ -8,7 +10,7 @@ Create a new fixture HOME and manifest before initializing its Web profile:
 node scripts/create-ui-session-fixture.mjs --home <unused-task-home> \
   --frontend-url http://127.0.0.1:<assigned-port>/ \
   --source-commit <full-accepted-commit> --artifact-sha256 <accepted-tgz-sha256> \
-  --output <new-fixture.json> --host-version 0.2.1-rc.3 \
+  --output <new-fixture.json> --host-version 0.2.2-rc.5 \
   --prelude-turns 100 --distribution tool --output-bytes 4096
 ```
 
@@ -41,7 +43,7 @@ For Web, `--web-preparation` must name this live run’s ready receipt. The driv
 
 The driver creates one browser tab and closes it on success, failure or handled interruption. Web uses a fixed 1440×1000 CDP viewport and records the actual dimensions; Desktop retains and records its native window dimensions. Before the first timed session open, it acknowledges only the reviewed official preview notice through its Continue button, opens the sidebar if needed, and expands the fixture’s Ungrouped row through pointer events. It waits for the exact two session IDs and expanded state; unknown dialogs, duplicate controls and failed transitions fail closed. Readiness actions and epochs are reported separately. An outer host-launch-to-completion measurement includes this preparation time; it is not subtracted from startup latency. It never starts or stops the browser/DSH host. It clicks the official session tree rows (`data-row-key`, `aria-selected`), reads visible history inside `data-chat-flow`, waits for the reviewed loading hint to disappear, and inserts a probe through browser input events into the official `data-composer-input` editor. The fixture must have empty drafts; the probe is removed and the empty draft read back before a sample is accepted. Overall interactivity ends at successful input readback; draft cleanup time is recorded separately. Loading appearance/disappearance and observed duration are separate fields, or null when no indicator appeared. No Enter/send action occurs. The other history's unique marker is a negative control. A missing session row must be refused without changing the active session. Unknown layouts/identity, load errors, unobservable input, failed controls, timeouts and too few samples fail nonzero. Failed runs retain a result; they are not timing passes.
 
-The public attributes and loading/error classes are bound to the reviewed rc.2 and rc.3 workspace, chat and conversation frontend components. Their relevant DOM components/selectors were compared before sharing this adapter; other versions are refused. An unknown new layout requires an explicit adapter review, not a guessed successful field. Protocol/control unit tests are not rendered frontend or native evidence: a real browser smoke run is still required for each applicable host.
+The public attributes and loading/error classes are bound to the reviewed workspace, chat and conversation components. The driver waits through the explicit settling phase, when DSH hides the composer. Nested tool groups also carry `data-chat-flow` and are excluded by their `data-step-process-content` marker. Two visible main chat views still fail the check. Their relevant DOM components/selectors were compared before sharing this adapter; other versions are refused. An unknown new layout requires an explicit adapter review, not a guessed successful field. Protocol/control unit tests are not rendered frontend or native evidence: a real browser smoke run is still required for each applicable host.
 
 For formal performance acceptance, retain the agreed same-host baseline/candidate inputs, fixed A/A noise, paired/interleaved order, at least 30 cold and 100 warm samples per required cell, P50/P95, one-sided 95% bounds, lifecycle/RSS checks, and actual history scales. `--switches` only collects one warm tab's sequence; it does not label samples cold or run those statistical gates. The native owner must stop its own host/browser before removing the owned HOME and report cleanup separately. Desktop GUI acceptance requires its supported isolated carrier/CDP route; a Web result does not certify Desktop.
 

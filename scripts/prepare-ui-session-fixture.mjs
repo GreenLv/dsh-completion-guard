@@ -8,7 +8,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { once } from 'node:events'
 import { runtimeRequire } from './native_host_probe.mjs'
-import { validateFixture, DriverError, errorExitCode, startupWebUrl } from './measure-session-switch.mjs'
+import { verifyFrontend, validateFixture, DriverError, errorExitCode, startupWebUrl } from './measure-session-switch.mjs'
 
 export async function readOfficialPatches(runtimeRoot, path) {
   const require = runtimeRequire(runtimeRoot)
@@ -106,9 +106,10 @@ export function preparationInputs({ fixturePath, runtimeRoot, artifact, artifact
   if (!existsSync(cli)) throw new DriverError(3, 'official runtime CLI missing')
   const runtime = readJsonFile(join(dirname(dirname(cli)), 'package.json'))
   if (runtime.version !== fixture.hostVersion) throw new DriverError(3, 'runtime version differs from fixture')
+  const clientDigests = verifyFrontend(fixture.hostVersion, name => runtimeRequire(runtimeRoot).resolve(name))
   const url = new URL(fixture.frontendUrl)
   if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port || url.pathname !== '/') throw new DriverError(2, 'preparation requires explicit http://127.0.0.1:PORT/ frontend')
-  return { fixture, release, digest, cli, port: url.port, runtimeRoot: resolve(runtimeRoot), output: resolve(output) }
+  return { fixture, release, digest, cli, clientDigests, port: url.port, runtimeRoot: resolve(runtimeRoot), output: resolve(output) }
 }
 export async function prepare(options, { preflight = false, serve = false, mode = 'seed', seedFixture, seedReceiptSha256 } = {}) {
   const inputs = preparationInputs(options), { fixture, release, digest, cli, port, runtimeRoot, output } = inputs
@@ -134,7 +135,7 @@ export async function prepare(options, { preflight = false, serve = false, mode 
   const run = args => execFileSync(process.execPath, args, { cwd: fixture.cwd, env: environment, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024 })
   const nodeVersion = run(['--version']).trim() // same-invocation child capability
   if (preflight) {
-    const report = { schema: 'dsh-ui-preparation/v1', status: 'preflight_passed', sourceCommit: release.gitHead, artifactSha256: digest, nodeVersion, runtimeVersion: fixture.hostVersion, mode, installs: false, hostStarted: false, nativeAcceptance: 'not_run' }
+    const report = { schema: 'dsh-ui-preparation/v1', status: 'preflight_passed', clientDigests: inputs.clientDigests, sourceCommit: release.gitHead, artifactSha256: digest, nodeVersion, runtimeVersion: fixture.hostVersion, mode, installs: false, hostStarted: false, nativeAcceptance: 'not_run' }
     writeUtf8Atomic(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' }); return report
   }
   const stages = [], result = { schema: 'dsh-ui-preparation/v1', status: 'failed', sourceCommit: release.gitHead, artifactSha256: digest, fixturePath: resolve(options.fixturePath), profileRoot: fixture.profileRoot, stages, mode, hostStarted: false, nativeAcceptance: 'not_run' }
