@@ -21,3 +21,32 @@ it('constructs current action bases once per snapshot, independent of item count
     expect(bases).toHaveBeenCalledTimes(1)
   } finally { bases.mockRestore() }
 })
+
+import * as fileTargets from '../src/core-v2/file-targets.js'
+
+it('constructs the alias-check set lazily once per unit and never across snapshots', () => {
+  const events = [
+    { seq: 0, type: 'user/message', data: { source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' },
+      content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }] } },
+    { seq: 1, type: 'user/message', data: { source: { kind: 'user' },
+      content: [{ type: 'text', text: 'Modify /work/a.txt.' }] } },
+  ]
+  const project = () => {
+    const p = deriveProjection(events as never, { activation: 'always' }, { cwd: '/work' }, true).projection
+    p.durabilityWatermark = 'confirmed'
+    expect(sessionCoreSnapshot(events as never, p)).toBeDefined()
+  }
+  const build = vi.spyOn(fileTargets, 'permittedFileTargets')
+  try {
+    project()
+    expect(build).not.toHaveBeenCalled()
+    for (const text of ['Do not modify /work/one.txt.', 'Do not modify /work/two.txt.', '让子代理修改 /work/other.txt。']) {
+      events.push({ seq: events.length, type: 'user/message', data: { source: { kind: 'user' }, content: [{ type: 'text', text }] } })
+    }
+    project()
+    expect(build).toHaveBeenCalledTimes(1)
+    expect([...build.mock.results[0]!.value]).toEqual(['/work/a.txt'])
+    project()
+    expect(build).toHaveBeenCalledTimes(2)
+  } finally { build.mockRestore() }
+})

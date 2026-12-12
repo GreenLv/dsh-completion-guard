@@ -114,3 +114,36 @@ describe('CG-083-PERF02 index differential oracle', () => {
     expect(original).toContain('core-state/v2')
   })
 })
+
+it('compares alias checks, same-name units and failed writes at every durable prefix', () => {
+  const session = Session.create(SessionId('file-sets'), undefined, {
+    version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('file-sets'), createdAt: 1, cwd: '/work/repo',
+  })
+  append(session, 'user/message', { source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' },
+    content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }] })
+  append(session, 'turn/start', { turn: 1 })
+  for (const text of ['Modify /work/repo/a.txt.', 'Do not modify /work/repo/b.txt.', '让子代理修改 /work/repo/a.txt。']) {
+    append(session, 'user/message', { source: { kind: 'user' }, content: [{ type: 'text', text }] })
+  }
+  for (const [index, path] of ['a.txt', 'alias.txt', 'b.txt', 'b.txt'].entries()) {
+    const callId = 'write-' + index
+    append(session, 'tool/call', { turn: 1, step: index + 1, callId, name: 'edit',
+      arguments: JSON.stringify({ file_path: '/work/repo/' + path, old_string: 'a', new_string: 'b' }) })
+    append(session, 'tool/result', { turn: 1, step: index + 1, message: createToolResultMessage({ callId: callId as never,
+      content: [{ type: 'text', text: index === 2 ? 'failed' : 'edited' }], isError: index === 2 }) })
+  }
+  const events = snapshotSessionEvents(session)
+  const prior = process.env.DSH_GUARD_DISABLE_INDEXES
+  try {
+    for (let n = 0; n <= events.length; n++) {
+      process.env.DSH_GUARD_DISABLE_INDEXES = '1'
+      const scanned = fold(events.slice(0, n), '/work/repo')
+      process.env.DSH_GUARD_DISABLE_INDEXES = '0'
+      expect(fold(events.slice(0, n), '/work/repo'), 'prefix ' + n).toEqual(scanned)
+      if (n === events.length) expect(scanned).toContain('constraint_violated')
+    }
+  } finally {
+    if (prior === undefined) delete process.env.DSH_GUARD_DISABLE_INDEXES
+    else process.env.DSH_GUARD_DISABLE_INDEXES = prior
+  }
+})

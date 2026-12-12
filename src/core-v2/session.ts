@@ -1,3 +1,4 @@
+import { permittedFileTargets } from './file-targets.js'
 import { readRootText, rootLocatorDigest } from '../domain/root-text.js'
 import { deriveTrustedDeliveries, type TrustedDelivery } from '../domain/delivery.js'
 import { unitDescendantIds } from '../domain/work-unit.js'
@@ -504,6 +505,7 @@ function unitSnapshot(events: DerivedEnvelope[], projection: GuardProjection, un
   const owns = (call: string) => scope.callOwners.get(call) === unit
   const { basesByItem } = scope
   const attached = new Set<string>()
+  let fileTargets: ReadonlySet<string> | undefined
   for (const item of currentItems) {
     const root = rootBySeq.get(sourceSeq(item) ?? -1)
     if (!root) continue
@@ -724,14 +726,17 @@ function unitSnapshot(events: DerivedEnvelope[], projection: GuardProjection, un
       // either a violation or compliance with the prohibition.
       return typeof args === 'string' && args.includes(target)
     })
-    const permittedFileTargets = new Set(currentItems.filter((candidate) => candidate.kind !== 'prohibition'
+    // Retain the original per-row scan as an independent differential oracle.
+    const permitted = ix ? (forbiddenFile && !knownForbiddenEffect
+      ? fileTargets ??= permittedFileTargets(currentItems) : undefined)
+      : new Set(currentItems.filter((candidate) => candidate.kind !== 'prohibition'
       && ['modify','create'].includes(candidate.semanticAction ?? '')
       && typeof candidate.requestedTarget?.artifact_id === 'string')
       .map((candidate) => candidate.requestedTarget!.artifact_id as string))
     const unresolvedPhysicalAlias = forbiddenFile && !knownForbiddenEffect && [...projection.evidence.values()].some((fact) =>
       fact.epoch === projection.epoch && (sourceByCall.get(fact.callId)?.call.seq ?? -1) > root.seq
       && fact.evidenceRole === 'effect' && ['write','write_file','edit','edit_file'].includes(fact.toolName)
-      && fact.subjects.some((path) => path !== target && !permittedFileTargets.has(path)))
+      && fact.subjects.some((path) => path !== target && !permitted?.has(path)))
     const requirementSource = span(itemSpan.start, itemSpan.end)
     const predicate = forbiddenFile ? 'no_mutation' : item.taskKind === 'context' ? 'context_recorded'
       : kind === 'information' ? 'answer_delivered'

@@ -36280,6 +36280,19 @@ function deriveProjection(sourceEvents, config, scope, durableConfirmed, hostLoc
 }
 
 //#endregion
+//#region src/core-v2/file-targets.ts
+/** Same-unit named paths used only to classify a possible physical alias. */
+function permittedFileTargets(items) {
+	const targets = /* @__PURE__ */ new Set();
+	for (const item of items) {
+		if (item.kind === "prohibition" || item.semanticAction !== "modify" && item.semanticAction !== "create") continue;
+		const path$1 = item.requestedTarget?.artifact_id;
+		if (typeof path$1 === "string") targets.add(path$1);
+	}
+	return targets;
+}
+
+//#endregion
 //#region src/core-v2/intent.json
 var patterns = {
 	"USER_PERSISTENCE_RE": "\\b(?:(?:do\\s+not|don't|never)\\s+(?:stop|pause|yield|end)\\s+(?:working|on\\s+(?:this|the)\\s+(?:task|work)|while\\s+.{0,24}remains?|until\\s+.{0,64}(?:done|complete[dn]?|finish(?:ed|es)?))|(?:keep\\s+(?:going|working)|continue\\s+(?:working\\s+)?).{0,40}(?:until|through\\s+to).{0,40}(?:done|complete[dn]?|finished))\\b|(?:不要|不得|别|切勿|不能).{0,12}(?:停止|停下|停|暂停|中止|结束).{0,32}(?:直到|直至).{0,32}(?:完成|结束)|(?:持续|继续|一直).{0,24}(?:执行|推进|工作).{0,32}(?:直到|直至).{0,32}(?:完成|结束)|(?:不要|不得|别|切勿).{0,24}(?:工作|任务|事项).{0,24}(?:仍|还|尚).{0,8}(?:可执行|未完成).{0,16}(?:停止|结束)|(?:持续|继续|一直).{0,8}(?:完成|处理|修复).{0,40}(?:直到|直至).{0,24}(?:当前|这轮|本轮|全部|整个).{0,12}(?:任务|工作|事项|修改|测试).{0,8}(?:完成|结束)",
@@ -38657,6 +38670,7 @@ function unitSnapshot(events, projection, unit, scope, displayOrigins) {
 	const owns = (call) => scope.callOwners.get(call) === unit;
 	const { basesByItem } = scope;
 	const attached = /* @__PURE__ */ new Set();
+	let fileTargets;
 	for (const item of currentItems) {
 		const root = rootBySeq.get(sourceSeq(item) ?? -1);
 		if (!root) continue;
@@ -38916,13 +38930,13 @@ function unitSnapshot(events, projection, unit, scope, displayOrigins) {
 			const args = row(call.data).arguments;
 			return typeof args === "string" && args.includes(target);
 		});
-		const permittedFileTargets = new Set(currentItems.filter((candidate) => candidate.kind !== "prohibition" && ["modify", "create"].includes(candidate.semanticAction ?? "") && typeof candidate.requestedTarget?.artifact_id === "string").map((candidate) => candidate.requestedTarget.artifact_id));
+		const permitted = ix ? forbiddenFile && !knownForbiddenEffect ? fileTargets ??= permittedFileTargets(currentItems) : void 0 : new Set(currentItems.filter((candidate) => candidate.kind !== "prohibition" && ["modify", "create"].includes(candidate.semanticAction ?? "") && typeof candidate.requestedTarget?.artifact_id === "string").map((candidate) => candidate.requestedTarget.artifact_id));
 		const unresolvedPhysicalAlias = forbiddenFile && !knownForbiddenEffect && [...projection.evidence.values()].some((fact) => fact.epoch === projection.epoch && (sourceByCall.get(fact.callId)?.call.seq ?? -1) > root.seq && fact.evidenceRole === "effect" && [
 			"write",
 			"write_file",
 			"edit",
 			"edit_file"
-		].includes(fact.toolName) && fact.subjects.some((path$1) => path$1 !== target && !permittedFileTargets.has(path$1)));
+		].includes(fact.toolName) && fact.subjects.some((path$1) => path$1 !== target && !permitted?.has(path$1)));
 		const requirementSource = span(itemSpan.start, itemSpan.end);
 		const predicate = forbiddenFile ? "no_mutation" : item.taskKind === "context" ? "context_recorded" : kind === "information" ? "answer_delivered" : item.semanticAction === "test" ? v6TestPredicate(item.normalizedText) : fileReadback ? "file_content_checked" : item.semanticAction === "verify" ? assessmentOutcomePredicate(item.normalizedText) : item.semanticAction === "modify" ? "file_modified" : item.semanticAction === "create" ? "file_created" : item.semanticAction === "commit" ? "commit_observed" : item.semanticAction === "push" ? "push_observed" : `${item.semanticAction ?? "unknown"}_observed`;
 		const evidenceKind = kind === "information" ? "delivery" : kind === "constraint" || kind === "unknown" ? "none" : fileReadback ? "state_outcome" : item.semanticAction === "test" || item.semanticAction === "verify" ? "action_event" : "state_outcome";
