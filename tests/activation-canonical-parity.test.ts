@@ -3,15 +3,15 @@ import { spawnSync } from 'node:child_process'
 import { activationCanonical, activationDigest, sessionBirthIdentity } from '../src/domain/session-activation.js'
 import { bindActivationInventoryPhysical, createActivationSelection, prepareSelectedActivationMigration, scanActivationInventory } from '../src/domain/activation-selection.js'
 import { createActivationMigrationReceipt } from '../src/domain/activation-bindings.js'
-// At most three interpreter probes (5s each) plus one oracle (10s), with
-// 5s for the in-process checks under a loaded portability-test worker.
-const PROBE_TIMEOUT_MS = 5_000
-const ORACLE_TIMEOUT_MS = 10_000
-const TEST_TIMEOUT_MS = 30_000
+// Only the standard library is needed. Avoid loading site packages on each
+// cold start and allow for slow Python startup on busy Windows runners.
+const PROBE_TIMEOUT_MS = 15_000
+const ORACLE_TIMEOUT_MS = 20_000
+const TEST_TIMEOUT_MS = 3 * PROBE_TIMEOUT_MS + ORACLE_TIMEOUT_MS + 5_000
 it('matches independent Python canonical bytes and SHA-256 for the binding/receipt input family', async () => {
   const probes: string[] = []
   const python = [process.env.DSH_TEST_PYTHON, 'python3', 'python'].filter((name): name is string => Boolean(name)).find(name => {
-    const result = spawnSync(name, ['-c', 'import sys; sys.exit(0 if sys.version_info >= (3,11) else 1)'], { timeout: PROBE_TIMEOUT_MS })
+    const result = spawnSync(name, ['-S', '-c', 'import sys; sys.exit(0 if sys.version_info >= (3,11) else 1)'], { timeout: PROBE_TIMEOUT_MS })
     probes.push(`${name}: ${result.error?.message ?? `exit=${result.status} signal=${result.signal}`}`)
     return result.status === 0
   })
@@ -43,7 +43,7 @@ def canonical(value):
 sys.stdout.buffer.write(json.dumps([{'canonical':canonical(v),'sha256':hashlib.sha256(canonical(v).encode('utf-8')).hexdigest()} for v in values],ensure_ascii=False).encode('utf-8'))`
   // Exercise non-UTF-8 Python text streams too: the oracle transports explicit
   // UTF-8 bytes in both directions, independent of the host locale.
-  const result = spawnSync(python!, ['-c', oracle], { input: JSON.stringify(vectors), encoding: 'utf8',
+  const result = spawnSync(python!, ['-S', '-c', oracle], { input: JSON.stringify(vectors), encoding: 'utf8',
     timeout: ORACLE_TIMEOUT_MS, env: { ...process.env, PYTHONIOENCODING: 'cp1252:surrogateescape' } })
   expect(result.error, `Python oracle failed: ${result.error?.message ?? result.signal}`).toBeUndefined()
   expect(result.status, result.stderr).toBe(0)
