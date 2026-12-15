@@ -1,14 +1,14 @@
-/** Guard 0.13.4 requires DSH >=0.2.2-rc.5. A version above the floor
+/** Guard 0.14.0 requires DSH >=0.3.0-rc.2. A version above the floor
  * still needs its own package graph, installed bytes and capability checks.
  * Historical records remain readable independently of host admission. */
-export const MIN_SUPPORTED_HOST_VERSION = '0.2.2-rc.5'
+export const MIN_SUPPORTED_HOST_VERSION = '0.3.0-rc.2'
 export const SUPPORTED_HOST_RANGE: string = `>=${MIN_SUPPORTED_HOST_VERSION}`
 /** Versions with recorded first-hand host evidence. This is an EVIDENCE
  * ledger, NOT an admission whitelist: a missing row never refuses a
  * version-above-floor host. Each row records past evidence, not current
  * artifact acceptance. Rows below the current floor are historical evidence
  * only and never reopen admission. */
-export const HOST_VALIDATED_VERSIONS: readonly string[] = ['0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.5']
+export const HOST_VALIDATED_VERSIONS: readonly string[] = ['0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.5', '0.3.0-rc.2']
 /** Historical alias retained for evidence-list readers; the admission rule is
  * the floor above, never this list. */
 export const SUPPORTED_HOST_VERSIONS: readonly string[] = HOST_VALIDATED_VERSIONS
@@ -102,9 +102,9 @@ export function evaluateMinimumHostVersion(
 }
 
 /** Version admission: at or above the floor by strict SemVer precedence
- * (prerelease-aware; build metadata ignored). `0.2.2-rc.4` and every
- * earlier version stay below the floor; `0.2.2-rc.5`, later patch/minor
- * RCs and releases all admit. */
+ * (prerelease-aware; build metadata ignored). `0.3.0-rc.1` and every
+ * earlier version stay below the floor; `0.3.0-rc.2`, later patch/minor
+ * RCs and releases all admit without an upper bound. */
 export function satisfiesSupportedHostRange(version: string): boolean {
   const normalized = version.trim()
   const parsed = parseHostVersion(normalized)

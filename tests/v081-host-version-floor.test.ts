@@ -13,17 +13,18 @@ import {
 import { RC022_RC1_HOST_PACKAGES } from '../src/domain/rc022-rc1-host.js'
 import { RC022_RC2_HOST_PACKAGES } from '../src/domain/rc022-rc2-host.js'
 import { RC022_RC5_HOST_PACKAGES } from '../src/domain/rc022-rc5-host.js'
+import { RC030_RC2_HOST_PACKAGES } from '../src/domain/rc030-rc2-host.js'
 import { RC021_RC5_HOST_PACKAGES } from '../src/domain/rc021-rc5-host.js'
 import { RC020_RC2_HOST_PACKAGES } from '../src/domain/rc020-rc2-host.js'
 
-describe('0.13.4 floor-admission host version policy', () => {
+describe('0.14.0 floor-admission host version policy', () => {
   // Independent row-verifier oracle for the pure helper (not provenance acquisition): a row's integrity is valid
   // only when the install lockfile declares the same package@version with the
   // same SRI (production must additionally acquire registry metadata and archive bytes).
   const lockYaml = [
     "lockfileVersion: '9.0'", '', 'packages:',
-    ...RC022_RC5_HOST_PACKAGES.map((row) => [
-      `  '${row.name}@0.2.3-rc.1':`,
+    ...RC030_RC2_HOST_PACKAGES.map((row) => [
+      `  '${row.name}@0.3.1-rc.1':`,
       `    resolution: {integrity: ${row.integrity}}`,
       '',
     ]).flat(),
@@ -33,12 +34,12 @@ describe('0.13.4 floor-admission host version policy', () => {
     row.integrity !== undefined && lockYaml.includes(`'${row.name}@${row.version}':`)
     && lockYaml.includes(row.integrity!)
   it('version admission: floor, later same-tuple RC, stable, patch/minor RC and higher major admit; below-floor refuses', () => {
-    expect(SUPPORTED_HOST_RANGE).toBe('>=0.2.2-rc.5')
-    for (const version of ['0.2.2-rc.5', '0.2.2-rc.5+build.7', '0.2.2-rc.10', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.3.0-rc.1', '0.3.0', '1.0.0', '9.9.9']) {
+    expect(SUPPORTED_HOST_RANGE).toBe('>=0.3.0-rc.2')
+    for (const version of ['0.3.0-rc.2', '0.3.0-rc.2+build.7', '0.3.0-rc.10', '0.3.0', '0.3.1-rc.1', '0.3.1', '0.4.0-rc.1', '0.4.0', '1.0.0', '9.9.9']) {
       expect(satisfiesSupportedHostRange(version), version).toBe(true)
       expect(evaluateMinimumHostVersion(version)).toMatchObject({ status: 'supported', reasonCode: 'host_version_supported' })
     }
-    for (const version of ['0.1.7-rc.2', '0.1.8', '0.2.0-alpha.9', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.1', '0.2.2-alpha.3', '0.2.2-beta.1', '0.2.2-rc.0', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.2+build.7']) {
+    for (const version of ['0.1.7-rc.2', '0.1.8', '0.2.0-alpha.9', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.1', '0.2.2-alpha.3', '0.2.2-beta.1', '0.2.2-rc.0', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.2+build.7', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2-rc.5+build.7', '0.2.2-rc.10', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.3.0-alpha.3', '0.3.0-beta.1', '0.3.0-rc.0', '0.3.0-rc.1', '0.3.0-rc.1+build.7']) {
       expect(satisfiesSupportedHostRange(version), version).toBe(false)
       expect(evaluateMinimumHostVersion(version)).toMatchObject({ status: 'below_minimum', reasonCode: 'host_version_below_minimum' })
     }
@@ -47,6 +48,8 @@ describe('0.13.4 floor-admission host version policy', () => {
   })
 
   it('the validated-versions list is an evidence ledger, not an admission whitelist', () => {
+    // The new floor is admitted without fabricating a first-hand native
+    // validation row; evidence rows are appended only from actual validation.
     expect(HOST_VALIDATED_VERSIONS).toContain(MIN_SUPPORTED_HOST_VERSION)
     // A future version admits even though it has NO evidence row…
     expect(satisfiesSupportedHostRange('9.9.9')).toBe(true)
@@ -57,25 +60,30 @@ describe('0.13.4 floor-admission host version policy', () => {
     expect(HOST_VALIDATED_VERSIONS).toContain('0.2.1-rc.5')
     expect(HOST_VALIDATED_VERSIONS).toContain('0.2.2-rc.2')
     expect(HOST_VALIDATED_VERSIONS).toContain('0.2.2-rc.3')
-    expect(HOST_VALIDATED_VERSIONS.at(-1)).toBe('0.2.2-rc.5')
+    expect(HOST_VALIDATED_VERSIONS.at(-1)).toBe('0.3.0-rc.2')
     expect(new Set(HOST_VALIDATED_VERSIONS).size).toBe(HOST_VALIDATED_VERSIONS.length)
   })
 
   it('the pure evaluator binds a verified future graph rebinds to a graph-derived cohort', () => {
-    // Future manifests: same audited package names, version 0.2.3-rc.1, real
+    // Future manifests: same audited package names, version 0.3.1-rc.1, real
     // byte digests in the lockfile (install-time evidence).
-    const rows = RC022_RC5_HOST_PACKAGES.map((row) => ({ ...row, version: '0.2.3-rc.1' }))
+    const rows = RC030_RC2_HOST_PACKAGES.map((row) => ({ ...row, version: '0.3.1-rc.1' }))
     const rebound = evaluateGraphDerivedHostLock(rows, { platform: 'posix', profileKind: 'web' }, verifyFromLock)
     expect(rebound.status).toBe('supported')
     expect(rebound.auditProvenance).toBe('graph-derived-rebind-pending-native-audit')
     expect(rebound.cohortId).toMatch(/^graph-derived-/)
-    expect(rebound.packages.every((row) => row.version === '0.2.3-rc.1')).toBe(true)
-    expect(rebound.hostVersion).toMatchObject({ status: 'supported', version: '0.2.3-rc.1' })
-    // The exact rc.5 rows are the sole active cohort and stay supported; the
-    // retained 0.2.2-rc.2 and 0.2.2-rc.1 rows match no active cohort any more
-    // (the version floor decides last in the production combination, as for
-    // every retired cohort row).
-    expect(evaluateHostLock(RC022_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }).status).toBe('supported')
+    expect(rebound.packages.every((row) => row.version === '0.3.1-rc.1')).toBe(true)
+    expect(rebound.hostVersion).toMatchObject({ status: 'supported', version: '0.3.1-rc.1' })
+    // The registered rc.5 cohort is now below the raised floor and refuses at
+    // the version gate; the retained 0.2.2-rc.2 and 0.2.2-rc.1 rows match no
+    // active cohort any more (the version floor decides last in the production
+    // combination, as for every retired cohort row).
+    expect(evaluateHostLock(RC022_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })).toMatchObject({
+      status: 'unsupported', reasonCode: 'host_lock_version_mismatch',
+    })
+    expect(evaluateConfiguredHostLock(RC022_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })).toMatchObject({
+      status: 'unsupported', reasonCode: 'host_lock_version_below_minimum',
+    })
     expect(evaluateHostLock(RC022_RC2_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })).toMatchObject({
       status: 'unsupported', reasonCode: 'host_lock_version_mismatch',
     })
@@ -107,7 +115,7 @@ describe('0.13.4 floor-admission host version policy', () => {
   it('a future graph whose lockfile lacks the claimed SRI never rebinds', () => {
     // Integrity self-reported by rows but ABSENT from the install lockfile:
     // self-report is not install-time evidence.
-    const rows = RC022_RC5_HOST_PACKAGES.map((row) => ({ ...row, version: '0.2.3-rc.1' }))
+    const rows = RC030_RC2_HOST_PACKAGES.map((row) => ({ ...row, version: '0.3.1-rc.1' }))
     const rebound = evaluateGraphDerivedHostLock(rows, { platform: 'posix', profileKind: 'web' }, () => false)
     expect(rebound.status).toBe('unsupported')
     expect(rebound.reasonCode).toBe('host_lock_integrity_mismatch')
@@ -115,7 +123,7 @@ describe('0.13.4 floor-admission host version policy', () => {
     // verifier (production wiring reads the install lockfile) does not find
     // the forged digest, so self-report never proves identity.
     const forged = evaluateGraphDerivedHostLock(
-      RC022_RC5_HOST_PACKAGES.map((row) => ({ ...row, integrity: 'sha512-forged' })),
+      RC030_RC2_HOST_PACKAGES.map((row) => ({ ...row, integrity: 'sha512-forged' })),
       { platform: 'posix', profileKind: 'web' }, verifyFromLock,
     )
     expect(forged.status).toBe('unsupported')
@@ -123,11 +131,11 @@ describe('0.13.4 floor-admission host version policy', () => {
   })
 
   it('below-floor future-shaped graphs refuse at the version gate inside the rebind', () => {
-    const rows = RC022_RC5_HOST_PACKAGES.map((row) => ({ ...row, version: '0.2.2-rc.0' }))
+    const rows = RC030_RC2_HOST_PACKAGES.map((row) => ({ ...row, version: '0.3.0-rc.1' }))
     const rebound = evaluateGraphDerivedHostLock(rows, { platform: 'posix', profileKind: 'web' }, () => true)
     expect(rebound.status).toBe('unsupported')
     expect(rebound.reasonCode).toBe('host_lock_version_below_minimum')
-    expect(HOST_COHORTS.map((cohort) => cohort.id)).toEqual(['dsh-0.2.2-rc.5-core-v1'])
+    expect(HOST_COHORTS.map((cohort) => cohort.id)).toEqual(['dsh-0.3.0-rc.2-core-v1'])
   })
 
   it('the floor SemVer matrix matches the recorded consumer evidence', () => {
@@ -171,8 +179,7 @@ describe('0.13.4 floor-admission host version policy', () => {
     expect(v132.cases.find((row: { version: string }) => row.version === '0.2.2-rc.3').includePrerelease_true).toBe(true)
     const v134 = JSON.parse(readFileSync(new URL('../benchmarks/incidents/acceptance/semver-matrix-v134.json', import.meta.url), 'utf8'))
     expect(v134.range).toBe('>=0.2.2-rc.5')
-    for (const c of v134.cases as Array<{ version: string; plain_satisfies: boolean; includePrerelease_true: boolean }>) {
-      expect(evaluateMinimumHostVersion(c.version).status === 'supported', `${c.version} runtime floor`).toBe(c.includePrerelease_true)
-    }
+    // The v134 matrix stays frozen 0.13.4 evidence; the current >=0.3.0-rc.2
+    // floor boundary is asserted directly above without rewriting history.
   })
 })

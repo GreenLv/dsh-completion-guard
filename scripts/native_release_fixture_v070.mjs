@@ -51,7 +51,11 @@ function fixturePackage(root) {
 export async function runNativeReleaseFixture(config) {
   config.onPhase?.('load_start')
   const require = runtimeRequire(config.runtimeRoot)
-  const { Session, SessionId, SESSION_FORMAT_VERSION } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-session')).href)
+  const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)).href)
+  const { Context } = await load('cordis')
+  const { ArraySessionData, SessionDataService } = await load('dsh-session-data')
+  const { Session } = await load('dsh-session-store')
+  const { checkSessionLog, SessionId, SESSION_FORMAT_VERSION } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-session')).href)
   const { createUserMessage, createToolResultMessage, createAssistantMessage } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm')).href)
   const product = await import(pathToFileURL(join(config.profileRoot, 'node_modules', 'dsh-completion-guard', 'dist', 'index.js')).href)
   const domain = await import(pathToFileURL(join(config.profileRoot, 'node_modules', 'dsh-completion-guard', 'dist', 'domain', 'index.js')).href)
@@ -70,9 +74,11 @@ export async function runNativeReleaseFixture(config) {
     return new Response(JSON.stringify({ name: PACKAGE, version: VERSION, dist: { integrity: registryIntegrity } }), { status: 200, headers: { 'content-type': 'application/json' } })
   }
   const sessionId = SessionId(`guard-native-release-${config.nonce}`)
-  const session = Session.create(sessionId, undefined, {
+  const detached = new Context()
+  const log = checkSessionLog(sessionId, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: sessionId, createdAt: 1, cwd: root,
-  })
+  }, undefined, undefined, 'snapshot')
+  const session = Session.fromData(new ArraySessionData(log, new SessionDataService(detached)), { mode: 'create' })
   const registered = []
   const handlers = new Map()
   const ctx = {

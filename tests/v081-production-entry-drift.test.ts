@@ -60,7 +60,7 @@ vi.mock('../src/domain/rc022-rc2-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-// Keep the historical 0.2.2-rc.3 bytes separate from the active rc.5 fixture.
+// Keep the historical 0.2.2-rc.3 bytes separate from the active 0.3.0-rc.2 fixture.
 vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const { hostProgramDigest, hostManifestLoadingDigest } = await import('../src/domain/host-contract-program.js')
@@ -78,7 +78,7 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-vi.mock('../src/domain/rc022-rc5-byte-audit-manifest.js', async (original) => {
+vi.mock('../src/domain/rc030-rc2-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const { hostProgramDigest, hostManifestLoadingDigest } = await import('../src/domain/host-contract-program.js')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
@@ -118,7 +118,7 @@ import { readFileSync, statSync, utimesSync, realpathSync, mkdtempSync, mkdirSyn
 import { gzipSync } from 'node:zlib'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { createUserMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
 import { execFileSync } from 'node:child_process'
@@ -133,6 +133,9 @@ import { deriveProjection, PROTOCOL_V5_NOTICE } from '../src/domain/derive.js'
 import { applyPrivateLedger, readPrivateLedger } from '../src/domain/private-ledger.js'
 import { acquireHostTrust, type HostRebindTrust } from '../src/domain/host-trust.js'
 import { createHostAuditSession } from '../src/domain/host-audit-session.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // Full graph acquisition and several protected decisions invoke independently
 // bounded child probes. Budget the functional chain, not one Node startup.
@@ -337,7 +340,7 @@ async function makeFutureHost(options: { unknownGoal?: boolean; benignBytes?: bo
   const host = makeHost()
   const archives = new Map<string, { bytes: Buffer; name: string; version: string; integrity: string }>()
   const rows = EXPECTED_HOST_PACKAGES.map((p, index) => {
-    const version = p.name === '@deepseek-ai/cordis' ? p.version! : index % 2 ? '0.3.0-rc.1' : '0.2.2-rc.1'
+    const version = p.name === '@deepseek-ai/cordis' ? p.version! : index % 2 ? '0.3.1-rc.1' : '0.3.0-rc.3'
     const manifest = Buffer.from(canonicalManifest(p.name, version))
     const module = Buffer.from(options.unknownGoal && ['@deepseek-ai/dsh-goal', '@deepseek-ai/dsh-tool-goal'].includes(p.name) ? 'export const changedGoal = true\n' : AUDITED_MODULE_TEXT + (options.benignBytes ? '// release-only comment; no behavior change\n' : ''))
     const extra = options.benignBytes ? Buffer.from('export const unused = 42\n') : undefined
@@ -552,7 +555,7 @@ async function publishChain(setup: {
     ? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
     : SHA
   const tgz = await packFixture(root, PACKAGE, VERSION, headSha)
-  const session = Session.create(SessionId('entry-drift'), undefined, {
+  const session = createTestSession(SessionId('entry-drift'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('entry-drift'), createdAt: 1, cwd: root,
   })
   const runtime = startRuntime(session, host, {
@@ -859,7 +862,7 @@ it('keeps unrelated core work available when only the optional Goal implementati
   const host = await makeFutureHost({ unknownGoal: true })
   const actual = evaluateActiveHostLock(host.runtimeRoot, host.profileRoot, { platform: 'posix', profileKind: 'headless' }, undefined, host.config.hostLockTrust)
   expect(actual).toMatchObject({ status: 'supported', goalAvailable: false, goalQualificationFailure: 'host_contract_goal_qualification_required' })
-  const session = Session.create(SessionId('optional-goal'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('optional-goal'), createdAt: 1, cwd: host.root })
+  const session = createTestSession(SessionId('optional-goal'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('optional-goal'), createdAt: 1, cwd: host.root })
   const runtime = startRuntime(session, host, { privateLedgerRoot: join(host.root, 'ledger') })
   expect(runtime.validations).toHaveLength(1)
   const checkpoint = await runTool(session, runtime.tools, 'context_guard_checkpoint', 'core-without-goal', { bindings: [] })

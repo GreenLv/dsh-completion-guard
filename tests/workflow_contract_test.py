@@ -28,6 +28,21 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("if: always()", text)
         self.assertIn("python scripts/verify_required_jobs.py", text)
 
+    def test_candidate_matrix_uses_minimum_node_and_verifies_node26(self) -> None:
+        text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertNotIn("24.9.0", text)
+        for name in ("Ubuntu / Node 24.22.3", "macOS / Node 24.22.3", "Windows / Node 24.22.3",
+                     "Ubuntu / Node 24.x", "macOS / Node 24.x", "Windows / Node 24.x"):
+            self.assertIn(f"name: {name}", text)
+        for version in ('node-version: "24.22.3"', 'node-version: "24"', 'node-version: "26.13.1"'):
+            self.assertIn(version, text)
+        self.assertIn("  node26_compatibility:", text)
+        self.assertIn("name: Node 26.13.1 install and key behavior", text)
+        self.assertIn("Run key behavior smoke", text)
+        self.assertIn('NODE26_RESULT: ${{ needs.node26_compatibility.result }}', text)
+        for job in ("ubuntu_node24223", "macos_node24223", "windows_node24223", "node26_compatibility"):
+            self.assertIn(f'"{job}"', text)
+
     def test_short_lanes_keep_real_portability_checks(self) -> None:
         text = (ROOT / ".github" / "workflows" / "ci-lane.yml").read_text(encoding="utf-8")
         self.assertIn("if: ${{ !inputs.full_suite }}", text)
@@ -43,7 +58,8 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertNotIn("continue-on-error", text)
         self.assertIn("name: PR validation required", text)
         self.assertIn("if: always()", text)
-        self.assertIn('node-version: "24.9.0"', text)
+        self.assertIn('node-version: "24.22.3"', text)
+        self.assertNotIn("24.9.0", text)
         self.assertIn('checkout_ref: ${{ github.event.pull_request.head.sha }}', text)
         self.assertIn('git show "$EVENT_BASE_SHA:scripts/select_validation.py"', text)
         self.assertIn('git show "$EVENT_BASE_SHA:validation-map.json"', text)

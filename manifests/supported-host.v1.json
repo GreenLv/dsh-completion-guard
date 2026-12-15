@@ -1,6 +1,6 @@
 {
   "registryVersion": 2,
-  "description": "Guard 0.13.4 requires DSH >=0.2.2-rc.5 with no version ceiling. The reviewed baseline uses DSH 0.2.2-rc.5 and Cordis 4.1.0. Other hosts must pass registry, installed-byte, route and contract qualification. Earlier cohorts retain only their historical identities.",
+  "description": "Guard 0.14.0 requires DSH >=0.3.0-rc.2 with no version ceiling. The reviewed baseline uses DSH 0.3.0-rc.2 and Cordis 4.2.0. Other hosts must pass registry, installed-byte, route and contract qualification. Earlier cohorts retain only their historical identities.",
   "packageGroups": {
     "base": [
       "@deepseek-ai/cordis",
@@ -63,6 +63,312 @@
     ]
   },
   "cohorts": [
+    {
+      "id": "dsh-0.3.0-rc.2-core-v1",
+      "manifestVersion": 2,
+      "supportedGoalVersions": [
+        "0.3.0-rc.2"
+      ],
+      "auditedPlatforms": [],
+      "acceptedPlatforms": [
+        "posix",
+        "windows"
+      ],
+      "auditProvenance": "registry-derived-pending-native-audit",
+      "platformAuditNote": "Registry-derived published bytes; native platform acceptance remains a separate pending fact.",
+      "capabilityExpectations": {},
+      "supportedActions": [],
+      "packages": [
+        {
+          "name": "@deepseek-ai/cordis",
+          "version": "4.2.0",
+          "integrity": "sha512-NOniEv7DkGADqTlj/EOFE/UwEWE+JGDGhp1km3jNjFBnQ6lDvHIFPp5v07FfMWxjAc5gMi2s5qShVUr4HB4Pig=="
+        },
+        {
+          "name": "@deepseek-ai/dsh",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-BJ0uIr5IzKTt3ngON6wwzl1SNTTmU4PMFmPO3lpaxOGgfk7Mrk765Xie+Wptmm7lK9wWVs004+iVaTmuPkAM/A=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-agent",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-sudIjfSEMphc1Cbc0DS9hA4+H7hAasBMYiX8Z/1uoxpxFvaXh7CVK/7RFTTo7yyHe6pRTK3NxUD7mYtfdlrM8Q=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-agent-loop",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-nTn+oms6BebW0OODktJayDDmoQnmeQouWijKLiyuv2sZ9Zd4HCsW5LRfkonx+XwSy0lIAVZXFtEDwM3Cg36luQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-app-boot",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-Uu3PVBeXVWp27GcLuEZR+a1sap/k7mncNAbmxiHrKLt3hkYxGKHFT0wJr+L+C8yPDS5kVzSrcVG6XpVdbBqOJA=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-attachment",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-wt/PoGuycwBlnTPskhmvYxde0qhqaBxT0WX8xLq6p8K6ugNRlqWEhPH8wguhfjP6YqIm7EYu5POnG+yiumY5/Q=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-base",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-l5qr0Pc6SRF//0PAvb8kD88d1GbPawaILXQ8efvACV6XjdlDyQQXwJktgb3lCMJvJH9BYa/0OwplcmMSvzoN3g=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-bash-local",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-XSUmn3SwagIRiqxDPd6b/VBawbySWElGXNQgRkAt7bNAGobrafW0IXNmwL6xeYINM7a1DhmZ9/45OuNi58pj5Q=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-bash-sandbox",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-r642lwKG1OfVUC3ufIiz/zZ99DdFZisd+qJPR0K/PL//zKWUAPTbODM6mTPbsrDNn9zsHlx5F4pKvlsoPmuNIw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-commands",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-U0nkKhG3K4Vh7+hwgPOUuOa+DDhUUHBbFPZyWWk1/6D3F1l7QpG+mlo/HGFrZZK//dTVXU2VIrD7RAz0/x4llg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-fs",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-uSpS4yV0uA0qIkHsOYif3Le396E1uIwr/iFwyEUZ3vcF3PNirjZJc3g2ybXTsgfNMKG8BJW/hawa8f3Dxe89Dw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-fs-local",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-m4bG/yverM3CZ06ZWFVjlrqP1252ldmzf+e3EWzs9xpE+OXuouk6iiQv2nmNwWGXI7uhAlWut7ImSDsy/D2Z1g=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-fs-observation-policy",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-EDxyQCPyomw3ZSdEaYqObjPoPfkBU2lMV0ApBaCxACD2Cl7P8QcJCJc7+W8EXCJC+gQAvSGHE6WvoRIBdqcDGw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-fs-patch",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-9s/6UpoiCxVdmaYFidAyOYl+Tmmh3bN/fUMHY650ImE3CssiSO1wEAMqxgTHAbaNwuvqF4uZf8PVWWuwbugVtw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-fs-sandbox",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-lbsEUb+3XipNkPeB9pWa6gTofdo86+xL1hXF9TscF+VkEhOBM/G7ADKg8wHOBDvPSGE4BGk0kCCcaZ2OnSz6fg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-goal",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-CzK78PpNvtJWLWqQKMBKM0M3/Kyul4SB18A1sIc3dHMBLfAT5luIYX7FATQG+GQjMebI7KviIREkXjlcOqFgfg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-goal-round-driver",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-mYjmQq3VX6f2k7h8I6s5gq6zjrnXHnp2Fh5PB/icvaypgQich7XREh8tc8HsDD0sWm+IoemdEs6NFU/2t7o9vw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-headless",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-cVfhSSyNMcINOi6rJYKL+foNk7zOqsRoEeasdNQe3uViQLnHRHnXyfd3OA/B5nK7JwyGsarCmMtP16eKjVz9TQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-host-plugin-inventory",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-xXd/tmNaB40NEVBxyq1Sl+yi3UceBVaqlGE0mHfsyJow9gncNcE8AolFdAQk5qjjMntS8DTduhEPeYvW7rCORQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-host-webserver",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-zE9ns5xbo2BlsNFppIXj7lE/OnsLgnzxxyEDxRsMOeiZeVwjqnI/Z0kAn3cnFgG0Ib4wj3DhTFMZe6/qir05Uw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-jobs",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-x2Hqk3NqopBbK5OTUFvJX9BSkim4ErFJhJXPnIfSLfAeXmnySxm/pyeEwgOtB5ddWi3TiAkidcs3mG1z+DwFyA=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-jobs-local",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-nuDnJAVKGdaJWmhZOghcVS2n8E6pRX8f66saUxc1797T3Hjzk2Qs46+8K1lM9GtedVYn/7Vgh1I+6T+AY2IMCg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-llm",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-rWoLS3/xaEi11F5Qle+VV1rrtJJermTiMxgOP0gBTFBMg1mFkqx+IZa3TI2VsxalaeiV5kk90T6/EXB0rpeCXw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-official-bundles",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-rUIODPZK2P8GZGcGMdiX+W+9J1oBM8QQY4BTlJcmgDBSyowq+FZ1TbZE8iVmtjg1p37xFz8unm6qVwAjNjSVFQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-plugin-manager",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-bk0/OYOA3cqctO+XgwH8lrFxBAMhmoQuoGkclpJDbPhG0jTtQGEa890HdOJM0yZkweSFfahKti3zro/CUmihlQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-ptc-runtime",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-okKpYjfSyUXzOKUz0HFBJ0crLeZH8fVVdF8eGYE4+CLDfrV5D4G9o6AIa7cbKwNFrstXrQ4vNgE/50NhtEYjDw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-pwsh-local",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-so97WiFnMJ3PZupBhFDQ3Vs//Ws5F00fm+x1Syty3FhNYFR1CVGbPsmNR/LT/Y1YAIXn/oruxeioYGaoQuCjzA=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-pwsh-sandbox",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-nbBAAPx88NwvtS1WLVD6nNVTW1fadQzZoc2RWgU4kjk/0d6mV+0AiEEM3aLECy9b6/zAMymDz0fiuRVsSbLYlQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-sandbox",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-A1u2NXIL3kPMXEwvQmwbzvckATocnZWKtYDsHNkK7Hg60Q4SU07a2/CZ8qW/AW2LgXv2lH7Tm7nw/B0xL8pDBg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-sandbox-policy",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-xNkto9Yb3BknAZYMIj7aOK+Ht4mjMKc9srRTEf7bM6One0aRDkIt1p5v24O2Otwzc0YzXZOAj204a5egQ5j1fw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-session",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-v/1VzTnnqdzus8u/qslRPJ3NUBWuwnVluMCpBlREnW9IisEsfVAgeL2dVmSR9KB4TDjrf5RbFI9cwJlK/0GpTg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-session-data",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-8VnFLpkyPrzfwrcxKy7J3agMKXe7caiSugUJYSk6cN94D/ynPv79UPJRKJv1/Q0gUY6mhY5Sjm/TBHFW/co8KQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-session-data-persisted",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-Rn9a1ThQdhm6QRz2mz6a4mdQYE08xB+X6BY1U5PxM1n35bcvp2RkNwaLw0ERsNp4ifPqwkuZpwp3SgCYcbGiKQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-session-format-v3-to-v4",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-eTv6NZxQo0vuAoxr+9CNZ4vr+BQjl8Buo7xpREtIVlGpyLQEcvCzok1QUEmMz/+kzBrff1ZqIM8qVzK4kuK2fw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-session-persistence",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-unGISrQ8N/R959kwNvXqjzWxb8z7v215S4oDtZ5RiHV1ANXHL2fQiA6g3psvn7W0pvltXKS/p8211PLdDNA9mQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-session-persistence-jsonl",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-GlBj5CK03pJaLnwQXU5OrFb7EiujeWs65flXd2Xm8xBUCdYrVDFcNYYuZTv24d1L31jSQdzN37P4gfABNKfZRw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-session-projection",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-0pfmDUQ5YToSTBTVMgt6/eB2w5vrLMBB4g6ovQvff3T0Btgx75NZm4VlPU9sMnKAU/otWj7qwXBJwDbqz6ZMxg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-session-projection-cache",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-o8Igj/xXbAA23msKDm23eF/QFNCNOAvSrWMhh8mhr5fY5Wzev5REzUAZdPf+9wn7bgPcME6shkzJJii6/RRLsA=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-session-store",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-pkUw6t+tlH+iTECmv9nkkkhNriEAnTPHfqUbSlkuXcInnoDcejT3oC0nCzxXxFeDt5xj1VAjXVGTbgRByoXyZQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-shell",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-ebmBjQS/Zu4xAtpl+tRLpdSHERs5WDpyTIq9LX5CZ4+pMdB6R31At5cxfd/zSLP/WQcq0maKrDBl/3WTEdsvFg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-shell-env",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-pZBAP9VPURtoW7cvc8FpcWw6IG9CaYyogakU007U6RqFCX+imS3vqwUZVal4DxbUcp4/nETnSIYmNszNYgrKnQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-subprocess-local",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-SYua67AgvdAQNxlsYXpmrJCXPHRDNBbR8Lqg379YCX0WeaqaeSsPmB8OdzE85x3ZhvkzERRIpTRF+OCoRRse0g=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-system-prompt",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-wJ32ctjeL0jqx6q5uALFQqJCR/pfsUBddCA2ckP2bDp2vSQek3Hs+vaNU6RkzHRQtPjBDyGIwuo5LuXdAN4YzQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-tool-bash",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-r4M64cSi7SIcSoPkUEqvYt1KlPMUhpQdv+BXvG5xeLcTPggCSty8J1NCxLmGfjHII3cxQUKojPv0LcN6O453jw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-tool-fs",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-S8plEDaQQ+nGERo5vGtqkVX+D9IomhGxAlWx3tqyFGUJx5JeEFMqbeOca5CrjmzqhziHMi7KifuoVB4OCxyKsg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-tool-goal",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-YEPySHonGcDQQuX8IBdwltUnEwZEX3rGCSxxpOV5LP91FXGR7UEhTpFjkohN2iXR7MYogvvUCM4Wb9awrzh9Bg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-tool-jobs",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-IinfLvXC1VL2Vuj5OSi7TJmdDrpdd4g0EPsVllYd9lMkygW03IR5/vnpVJ9Sh5hGeDO5xBzC4jg33xjgOgKrlg=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-tool-pwsh",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-NeIzbdVInYPF4dbDqKsvQB+KhEglWzqhBxy6uaqD6jANmLYOn/wS5fDJAalzLtxqetJOqrpmKLcBE1Es0aAvrw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-tool-registry-native",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-+jN9apJDxa4CAdEsMZNXdL0mg7nw1gH1hV8Vl47BYvNuQLx814teSWP6a+DMsSdNRxBSUzMyOfNJk4meq09JOw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-tool-registry-ptc",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-ZpY0qwc2kfTriQmpR9wIC0R4pE9ajjgluusEB9v/BiH5t6uGDK5uHnNERGD8ByERJjFOXTxGIjlr9kAtmhqPAA=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-tools",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-bBiA6R57SpHubPUTfgiW3RLfAgQa4VcOK2npcYHB0+L86pe99n7LP9+fgh5+gulNbPE2mkiR3F4L5qFVesh1AQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-user-approval",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-itGW0HqUSIPRAAwRStZFl3RZ5Th+C3POCFXP0iSYNJWUZ7vABJ37BfmJpGr2cW2RE0jd48tGEkItoblBN9W1TQ=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-util-values",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-cUtj44weRY12tUWBt9moYe09Ung4BmT8qqJhaYnb5KGf02x0cKWj9Ya/3l0ni1rMF+jvVbVuy8rwQ39FScm1mw=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-web-app",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-zaxDiYLsO4UkNp8DwhlY7FEsXpNxmvfRsc8PjXZp7DQrFFO88cBK1R/CrOi3fPV06c/LDmv87a4RYW3eFk9HYA=="
+        },
+        {
+          "name": "@deepseek-ai/dsh-working-directory",
+          "version": "0.3.0-rc.2",
+          "integrity": "sha512-LFXi2SvRK/ohp8pG4ykxrnhxHSrrLRCS8ygm0mZ6TQ0jVqh+I/xn4QDgfSvu0Cpj3lrlqntBdO18qb181Qe0Bw=="
+        }
+      ]
+    }
+  ],
+  "runtimeIdentity": {
+    "source": "active-profile-package-graph",
+    "injectionConfigKeys": [
+      "hostLockPackages",
+      "hostLockPlatform",
+      "hostLockProfile"
+    ],
+    "missingBehavior": "fail-closed",
+    "cohortDigestBinding": "host_cohort capability row in hostLockDigest v3"
+  },
+  "lockPolicy": "dsh-core/v1",
+  "historicalCohorts": [
     {
       "id": "dsh-0.2.2-rc.5-core-v1",
       "manifestVersion": 2,
@@ -335,20 +641,7 @@
           "integrity": "sha512-TN8imwwu4AzYQVahJh5OKs1xFD5xqia71+85tyDQiGoz7s934pxZW1nUKRk3mmWS7wxge6SwrUXyau+UODxLmA=="
         }
       ]
-    }
-  ],
-  "runtimeIdentity": {
-    "source": "active-profile-package-graph",
-    "injectionConfigKeys": [
-      "hostLockPackages",
-      "hostLockPlatform",
-      "hostLockProfile"
-    ],
-    "missingBehavior": "fail-closed",
-    "cohortDigestBinding": "host_cohort capability row in hostLockDigest v3"
-  },
-  "lockPolicy": "dsh-core/v1",
-  "historicalCohorts": [
+    },
     {
       "id": "dsh-0.2.2-rc.3-core-v1",
       "manifestVersion": 2,

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { isJsonValue } from '@deepseek-ai/dsh-util-values'
 import { createRuntime, type GuardRuntime } from '../../src/runtime.js'
 import { createPrepareTool } from '../../src/tools/prepare.js'
 import { actionPreparation } from '../../src/tools/action-preparation.js'
 import { STATEFUL_ACTIONS, ACTION_MANIFEST } from '../../src/domain/protocol-manifest.js'
+
+import { createTestSession } from '../helpers/session-factory.js'
+
 function sessionWith(id: string): Session {
-  return Session.create(SessionId(id), undefined, {
+  return createTestSession(SessionId(id), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(id), createdAt: 1, cwd: '/fixture',
   })
 }

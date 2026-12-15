@@ -80,13 +80,13 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-vi.mock('../src/domain/rc022-rc5-byte-audit-manifest.js', async (original) => {
+vi.mock('../src/domain/rc030-rc2-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
   const source = await original<{ default: { packages: Array<Record<string, unknown>> } }>()
   return { default: { ...source.default, packages: source.default.packages.map((p) => ({
     ...p, sha256: '0'.repeat(64), tarball: '',
-    // Guard 0.13.4 uses the rc.5 graph for current admission.
+    // Guard 0.14.0 uses the 0.3.0-rc.2 graph for current admission.
     modules: {
       'package.json': createHash('sha256').update(canonicalManifest(p.name as string, p.version as string)).digest('hex'),
       'lib/index.js': auditedModuleDigest,
@@ -99,8 +99,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import { AgentRegistry, type Agent } from '@deepseek-ai/dsh-agent'
-import { SESSION_FORMAT_VERSION, Session, SessionId, SessionStore } from '@deepseek-ai/dsh-session'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
 import { CommandRuntime } from '@deepseek-ai/dsh-commands'
 import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
@@ -108,6 +107,12 @@ import { createRuntime, apply, handleGuardTurnStopping, revalidateCoreLock } fro
 import { readActiveHostGraph } from '../src/domain/host-resolver.js'
 import { createHostAuditSession, type HostAuditSession } from '../src/domain/host-audit-session.js'
 import { DEFAULT_HOST_LOCK, evaluateHostLock, EXPECTED_HOST_PACKAGES, type HostLockEvaluation } from '../src/domain/host-lock.js'
+
+
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
+
+
+import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
 
 // This family isolates the host-lock validation BOUNDARY: how many full
 // validations one attach, one resume, one plain sync, and two adjacent
@@ -218,7 +223,7 @@ function fakeAgent(session: Session): Agent {
 }
 
 function sessionWithId(id: string, createdAt: number): Session {
-  return Session.create(SessionId(id), undefined, {
+  return createTestSession(SessionId(id), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(id), createdAt, cwd: '/work/repo',
   })
 }
@@ -229,7 +234,7 @@ function pluginHost(config: Record<string, unknown>, hostRows: unknown[], onVali
   const registry = new AgentRegistry(ctx)
   new SessionStore(ctx)
   new LocalFileSystem(ctx, { cwd: process.cwd(), diffBasisMaxBytes: 10485760 })
-  new SystemPrompt(ctx, {} as never)
+  createTestSystemPrompt(ctx)
   new ToolRuntime(ctx)
   new CommandRuntime(ctx)
   const session = sessionWithId('v081-plugin', 1)

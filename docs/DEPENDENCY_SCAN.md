@@ -6,6 +6,12 @@ required CI job `dependency-scan`). This page is the maintenance contract for th
 本仓库通过失败关闭的依赖告警门禁（`scripts/audit_dependencies.py`，必需 CI job
 `dependency-scan`）检查依赖公告。本文是该门禁的维护说明。
 
+## 0.14.0 / 2026-12-15
+
+Guard 0.14.0 requires DSH `>=0.3.0-rc.2`. The dependency scan was reviewed for this release and reports no high or critical findings. Only the development chain has `fast-uri@3.1.8` with two moderate and two low findings. Those remain visible in CI and are non-blocking under the policy below. The earlier Undici exceptions for Guard 0.13.4 and older releases do not carry forward to 0.14.0. Other high or critical findings and failed scans still block release.
+
+Guard 0.14.0 要求 DSH `>=0.3.0-rc.2`。本次发版已重新复核依赖扫描，没有高危或严重告警。仅开发链的 `fast-uri@3.1.8` 有两条中级和两条低级告警。按下方策略，它们继续在 CI 中显示，但不阻断发版。Guard 0.13.4 及更早版本的 Undici 例外不沿用至 0.14.0。其他高危或严重告警以及扫描失败仍会阻止发版。
+
 ## 0.13.4 / 2026-12-12
 
 Guard 0.13.4 requires DSH `>=0.2.2-rc.5`. The DSH proxy dependency still pins `undici@8.11.2`. The maintainer accepted three known findings again for **Guard 0.13.4 only** (1243472, 1243474, 1243477). These entries expire after **2027-01-31 UTC** or cease to apply when the package or advisory identity changes. The older exception for 1243112 keeps its original scope. Guard cannot replace the copy in a signed host. Cache and redirect behavior, TLS settings and a possible process crash remain upstream risks. Recheck at the next host or Guard update. Other high or critical findings and failed scans still block release.

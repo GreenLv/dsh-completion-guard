@@ -2,6 +2,12 @@
 
 Start with the requirements for your Guard version. The host lock then checks the packages and code the profile actually loads. A version number can meet the minimum while the installation still fails these checks. Follow the [setup guide](GETTING_STARTED.md) for the current install steps.
 
+## 0.14.0 on DSH 0.3.0-rc.2 and later
+
+Guard requires DSH `>=0.3.0-rc.2`, Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.0` and pnpm `>=11`. Only the 55 packages in `dsh-0.3.0-rc.2-core-v1`, including Cordis 4.2.0, have a built-in review. Newer hosts can use [registry verification](HOST_LOCK_UPGRADE.md) to check the actual files, dependencies and behavior. A changed program can require further review. Each signed Desktop build also needs its own distribution record. [Preserve session modes](ACTIVATION_MIGRATION.md) before replacing the installation.
+
+Guard 要求 DSH `>=0.3.0-rc.2`、Node.js `^24.22.3 || >=26.13.1`、Cordis `>=4.2.0` 和 pnpm `>=11`。预先核验的组合仅包含 `dsh-0.3.0-rc.2-core-v1` 中的 55 个包，其中 Cordis 为 4.2.0。更高版本可按[重建宿主锁的步骤](HOST_LOCK_UPGRADE.md)对照官方归档复核实际加载的文件、依赖和行为。程序有变化时可能需要进一步审查。签名 Desktop 安装包还须逐个平台和版本登记。替换安装前请[保存已有会话的启用模式](ACTIVATION_MIGRATION.md)。
+
 ## 0.13.4 on DSH 0.2.2-rc.5 and later
 
 Guard 0.13.4 requires DSH `>=0.2.2-rc.5`. Only the rc.5 package graph is prequalified. The version check rejects rc.3 and rc.4. Later versions must pass the [host checks](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions). Node.js `>=24.9.0` and qualified Cordis `>=4.1.0` are still required. Keep each profile's effective modes and check its host lock before restarting. The [migration guide](ACTIVATION_MIGRATION.md) covers verified 0.13.3 sessions and earlier supported versions. See the [dependency advisory gate](DEPENDENCY_SCAN.md) for remaining risks in DSH.

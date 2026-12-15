@@ -3,10 +3,13 @@ import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { projectSessionCoreV2, sessionCoreSnapshot } from '../src/core-v2/session.js'
 import type { DerivedEnvelope } from '../src/domain/types.js'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { auditedForegroundRenderers } from '../src/domain/host-resolver.js'
 import { createRuntime } from '../src/runtime.js'
+
+
+import { createTestSession, restoreTestSession } from './helpers/session-factory.js'
 
 const note = { seq: 1, type: 'user/message', data: { source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' },
   content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }] } } as DerivedEnvelope
@@ -335,7 +338,7 @@ describe('v0.7.0 explicit read-only observer methods', () => {
 
   it('replays the Host test and method facts from a persisted Session at each watermark', () => {
     const id = SessionId('v070-observer-reload')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('turn/start', { turn: 1 })
@@ -345,7 +348,7 @@ describe('v0.7.0 explicit read-only observer methods', () => {
     const graph = evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
     const host = { ...graph, auditedForegroundRenderers: ['bash' as const], digest: 'ab'.repeat(32) }
     const replay = () => {
-      const restored = Session.fromRestore(id, structuredClone(session.snapshotEvents()) as never,
+      const restored = restoreTestSession(id, structuredClone(session.snapshotEvents()) as never,
         structuredClone(session.header) as never, SessionLogOffset(0), 'detached')
       const events = restored.snapshotEvents() as unknown as DerivedEnvelope[]
       const runtime = createRuntime({ session: restored } as never, { activation: 'always' } as never, host)

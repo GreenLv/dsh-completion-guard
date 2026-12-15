@@ -1,12 +1,15 @@
 
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { currentActionBases, decideTurnBoundary } from '../src/domain/stop-policy.js'
 import { createTestReadinessObserver } from '../src/tools/observe.js'
 import { deriveProjection } from '../src/domain/derive.js'
 import { renderRecoveryPacket } from '../src/domain/recovery.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }), goalAvailable: false, auditedForegroundRenderers: ['bash' as const] }
 
@@ -47,7 +50,7 @@ describe('historical invariants: ordinary git diagnosis facets (CGI-20260915-dsh
   it('distinguishes observed-postcondition, unattributable and missing-history diagnoses without advising a repeated mutation', () => {
     // A failed native git hook: the post-condition is observable as FAILED,
     // and the recovery feedback must not advise re-running the same mutation.
-    const session = Session.create(SessionId('git-diagnosis-facets'), undefined, {
+    const session = createTestSession(SessionId('git-diagnosis-facets'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('git-diagnosis-facets'), createdAt: 1, cwd: '/work',
     })
     session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })

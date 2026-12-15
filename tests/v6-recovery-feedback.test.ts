@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { applyWithFixtureActivation as apply } from './activation-fixture.js'
@@ -10,6 +10,9 @@ import { currentV6Feedback } from '../src/domain/v6-feedback.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { createCheckpointTool } from '../src/tools/checkpoint.js'
 import { createPrepareTool } from '../src/tools/prepare.js'
+
+
+import { createTestSession, restoreTestSession } from './helpers/session-factory.js'
 
 // DSH-RF-01/02/03 (CGI-20260922-dsh-v6-recovery-feedback-divergence): the v6
 // recovery packet must consume the same confirmed core-v2 facts prepare and
@@ -22,7 +25,7 @@ const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', 
 
 function fixture(root: string, idLabel = 'v6-recovery-feedback') {
   const id = SessionId(idLabel)
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+  const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
     source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
   session.append('turn/start', { turn: 1 })
@@ -460,7 +463,7 @@ describe('review F3: surfaced constraint states need verifiable display sources'
 
 describe('RF13/RF14: historical lanes keep their original strictness', () => {
   it('a pre-v6 session keeps the strict clarification and wait lanes byte-compatible', () => {
-    const wait = Session.create(SessionId('rf13-legacy-wait'))
+    const wait = createTestSession(SessionId('rf13-legacy-wait'))
     wait.append('user/message', createUserMessage({ content: [{ type: 'text', text: '请在收到我的确认后再推送代码。' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     const legacyWait = deriveProjection(wait.snapshotEvents() as never, { activation: 'always' }, {}, true, HOST).projection
     const waitPacket = renderRecoveryPacket(legacyWait)
@@ -468,7 +471,7 @@ describe('RF13/RF14: historical lanes keep their original strictness', () => {
     const waitItem = [...legacyWait.items.values()].find((item) => item.waitAuthorization)!
     expect(waitPacket).toContain(waitItem.resumeEvent!)
 
-    const create = Session.create(SessionId('rf13-legacy-create'))
+    const create = createTestSession(SessionId('rf13-legacy-create'))
     create.append('user/message', createUserMessage({ content: [{ type: 'text', text: '创建一个 HTML 动画页面,展示一个小球弹跳。' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     const legacyCreate = deriveProjection(create.snapshotEvents() as never, { activation: 'always' }, {}, true, HOST).projection
     // No v6 boundary: the historical target-validation lane keeps its exact
@@ -614,7 +617,7 @@ function claimed(text: string) {
 
 function freshRuntimeSession(label: string) {
   const id = SessionId(label)
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+  const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
   const ctx = fakeCtx()
   guardApply(ctx)
   const guard = guardedAgent(session)
@@ -686,7 +689,7 @@ describe('RF04/RF10: registered pre-step injection follows the current view', ()
 
 function siblingFixture(firstRoot: string, idLabel: string) {
   const id = SessionId(idLabel)
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+  const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
     source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
   session.append('turn/start', { turn: 1 })
@@ -918,7 +921,7 @@ describe('review R4F1/R4F2: wait state derivation and revision identity in detai
 
   it('a naturally superseded wait answers as history without a pending assertion', async () => {
     const id = SessionId('review-r4f1-superseded')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     const roots = [
@@ -1138,7 +1141,7 @@ describe('CGI-2026-040: answered questions stay out of recovery debt across comp
       shadowedSeqs: [], shadowedTokenCount: 0, provider: 'fixture', model: 'fixture',
     })
     const { SessionLogOffset } = await import('@deepseek-ai/dsh-session')
-    const restored = Session.fromRestore(SessionId('cgi-040-chain'), structuredClone(session.snapshotEvents()) as never,
+    const restored = restoreTestSession(SessionId('cgi-040-chain'), structuredClone(session.snapshotEvents()) as never,
       structuredClone(session.header) as never, SessionLogOffset(0), 'detached')
     const restoredCtx = fakeCtx()
     guardApply(restoredCtx)
@@ -1163,7 +1166,7 @@ describe('CGI-2026-040: answered questions stay out of recovery debt across comp
     // phrasing DSH actually captures. The two readings must not be conflated
     // into a claimed precise replay.
     const id = SessionId('cgi-040-conversational')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('turn/start', { turn: 1 })

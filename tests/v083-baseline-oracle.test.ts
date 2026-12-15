@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage } from '@deepseek-ai/dsh-llm'
 import { deriveProjection as candidateDerive, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { projectSessionCoreV2 as candidateCore } from '../src/core-v2/session.js'
@@ -7,6 +7,9 @@ import { deriveProjection as baselineDerive } from './helpers/baseline-oracle/de
 import { projectSessionCoreV2 as baselineCore } from './helpers/baseline-oracle/session.js'
 import { snapshotSessionEvents } from '../src/domain/session-events.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES, HOST_COHORTS } from '../src/domain/host-lock.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // CG-083-V1 INDEPENDENT ORACLE: the candidate fold and core/v2 adapter are
 // compared against the FROZEN 0.8.2 implementation (tests/fixtures/baseline-
@@ -39,7 +42,7 @@ function canonical(value: unknown): string {
 type Append = (type: string, data: unknown, surface?: boolean) => void
 
 function makeSession(id: string): { session: Session; append: Append } {
-  const session = Session.create(SessionId(id), undefined, {
+  const session = createTestSession(SessionId(id), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(id), createdAt: 1, cwd: '/work/repo',
   })
   const append: Append = (type, data, surface) =>

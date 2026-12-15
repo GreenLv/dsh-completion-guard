@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { boundContextSummary, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { deriveProjection } from '../../src/domain/derive.js'
 import { captureClause } from '../../src/domain/capture.js'
@@ -15,6 +15,9 @@ import {
   satisfiesSupportedHostRange,
 } from '../../src/domain/host-version.js'
 import { createRuntime, handleGuardTurnStopping, type GuardRuntime } from '../../src/runtime.js'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 /**
  * DSH 0.1.5-rc.1 adaptation contract (P0–P4 of the 0.5.1 plan).
@@ -82,13 +85,13 @@ describe('DSH host version policy (T09)', () => {
     expect(compareHostVersions('0.1.5-rc.1', 'v0.1.5')).toBeUndefined()
   })
 
-  it('decides the documented prerelease categories at the 0.2.2-rc.5 floor', () => {
-    // The 0.2.1 line and the retired 0.2.2-rc.1/0.2.2-rc.2 tuples are below
-    // the raised floor and refuse; 0.2.2-rc.5 and above admit.
-    for (const version of ['0.2.2-rc.5', '0.2.2-rc.10']) {
+  it('decides the documented prerelease categories at the 0.3.0-rc.2 floor', () => {
+    // Every earlier tuple and 0.3.0-rc.1 are below the raised floor and refuse;
+    // 0.3.0-rc.2 and above admit.
+    for (const version of ['0.3.0-rc.2', '0.3.0-rc.10', '0.3.0']) {
       expect(evaluateMinimumHostVersion(version)).toMatchObject({ status: 'supported', reasonCode: 'host_version_supported' })
     }
-    for (const version of ['0.1.4', '0.1.4-rc.9', '0.1.7-alpha.9', '0.1.7-rc.2', '0.1.8-rc.1', '0.2.0-alpha.9', '0.2.0-rc.0', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.4', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.0', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-alpha.3', '0.2.2-beta.1']) {
+    for (const version of ['0.1.4', '0.1.4-rc.9', '0.1.7-alpha.9', '0.1.7-rc.2', '0.1.8-rc.1', '0.2.0-alpha.9', '0.2.0-rc.0', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.4', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.0', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2-rc.10', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.2.2-alpha.3', '0.2.2-beta.1', '0.3.0-alpha.3', '0.3.0-beta.1', '0.3.0-rc.0', '0.3.0-rc.1']) {
       expect(evaluateMinimumHostVersion(version)).toMatchObject({ status: 'below_minimum', reasonCode: 'host_version_below_minimum' })
     }
     expect(evaluateMinimumHostVersion('nonsense')).toMatchObject({ status: 'unparseable', reasonCode: 'host_version_unparseable' })
@@ -96,16 +99,16 @@ describe('DSH host version policy (T09)', () => {
   })
 
   it('admits every version at or above the floor; the floor itself refuses older lines', () => {
-    for (const version of ['0.2.2-rc.5', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.3.0', '1.0.0']) {
+    for (const version of ['0.3.0-rc.2', '0.3.0-rc.10', '0.3.0', '0.3.1-rc.1', '0.3.1', '0.4.0-rc.1', '0.4.0', '1.0.0']) {
       expect(satisfiesSupportedHostRange(version)).toBe(true)
     }
-    for (const version of ['0.1.4', '0.1.7-alpha.9', '0.1.7', '0.1.8', '0.1.8-rc.1', '0.2.0-alpha.9', '0.2.0-rc.0', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4']) {
+    for (const version of ['0.1.4', '0.1.7-alpha.9', '0.1.7', '0.1.8', '0.1.8-rc.1', '0.2.0-alpha.9', '0.2.0-rc.0', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.3.0-rc.0', '0.3.0-rc.1']) {
       expect(satisfiesSupportedHostRange(version)).toBe(false)
     }
     // Version admission above the floor is unconditional at this gate; a
     // not-yet-tested host is a recorded-evidence fact (HOST_VALIDATED_VERSIONS),
     // never a refusal reason. Future same-tuple RCs admit like later RCs.
-    expect(evaluateMinimumHostVersion('0.2.2-rc.5').status).toBe('supported')
+    expect(evaluateMinimumHostVersion('0.3.0-rc.2').status).toBe('supported')
   })
 
   it('never lets the version range alone admit an unregistered host graph', () => {
@@ -118,7 +121,7 @@ describe('DSH host version policy (T09)', () => {
 
 describe('DSH Session V3 identity and snapshot boundary (T02, T05)', () => {
   function sessionWithEvents(id: string): Session {
-    const session = Session.create(SessionId(id), undefined, {
+    const session = createTestSession(SessionId(id), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(id), createdAt: 7, cwd: '/work',
     })
     enableCommand(session, 'on')

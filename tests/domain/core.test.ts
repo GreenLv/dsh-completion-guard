@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import {
   canonicalizePath, captureClause, certifyCheckpoint, classifyCompletionClaim, createProjection, decideTurnStopping, segmentClauses,
   deriveProjection, evidenceFromPersistedToolResult, extractOperation, goalCompletionDenial, isDeterministicCheck,
@@ -7,6 +7,9 @@ import {
   sanitizeClauseText, sanitizeUrl, withDurability, COMMAND_SURFACE_MANIFEST, isInformationalMessage, validateManifest,
   EXPECTED_HOST_PACKAGES, HOST_CAPABILITY_PACKAGE_GROUPS, evaluateHostLock,
 } from '../../src/domain/index.js'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 const OPT_IN = { activation: 'opt-in' as const }
 const ALWAYS = { activation: 'always' as const }
@@ -423,7 +426,7 @@ describe('domain core', () => {
   })
 
   it('round-trips a real Session log through derivation', () => {
-    const session = Session.create(SessionId('integration-session'))
+    const session = createTestSession(SessionId('integration-session'))
     ;(session as unknown as { append: (type: string, data: unknown) => unknown }).append('command/run', { commandId: 'cmd-1', name: 'context-guard', args: 'on', source: { kind: 'user' } })
     const derived = deriveProjection(session.snapshotEvents() as never, OPT_IN, {}, true)
     expect(derived.projection.enabled).toBe(true)

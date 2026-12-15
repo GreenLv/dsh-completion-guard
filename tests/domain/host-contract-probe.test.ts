@@ -5,7 +5,7 @@ import ts from 'typescript'
 import { createRequire } from 'node:module'
 import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync, realpathSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { runHostContractProbe, type ProbeArchive } from '../../src/domain/host-contract-probe.js'
+import { HOST_CONTRACT_CONSUMERS, runHostContractProbe, type ProbeArchive } from '../../src/domain/host-contract-probe.js'
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { tmpdir } from 'node:os'
@@ -24,28 +24,32 @@ afterEach(async () => { await yieldToEventLoop() })
 
 /** Copies fixture SDK dependencies into the probe stage, never loads SDK code
  * in the oracle process. Registry provenance is tested at acquisition separately. */
+const SDK_VERSION = '0.3.0-rc.2'
 function sdkArchives(targets: string[] = ['@deepseek-ai/dsh-session']): ProbeArchive[] {
   const archives: ProbeArchive[] = [], seen = new Set<string>()
+  const rootAnchor = join(process.cwd(), 'package.json')
+  const persistedManifestPath = createRequire(rootAnchor).resolve('@deepseek-ai/dsh-session-data-persisted/package.json')
+  const persistedManifest = JSON.parse(readFileSync(persistedManifestPath, 'utf8'))
+  if (persistedManifest.name !== '@deepseek-ai/dsh-session-data-persisted' || persistedManifest.version !== SDK_VERSION) {
+    throw new Error('fixture SDK anchor mismatch')
+  }
   const collect = (name: string, anchor: string) => {
     if (seen.has(name)) return
-    const resolver = createRequire(anchor)
-    let entry: string
-    try { entry = resolver.resolve(name) } catch {
-      try { entry = createRequire(join(process.cwd(), 'tests/fixtures/host-composition/package.json')).resolve(name) } catch {
-        // Not a direct dependency anywhere: resolve the highest published
-        // instance from the pnpm store so transitive SDK packages (for example
-        // @deepseek-ai/dsh-brand) stage correctly.
-        const storeDir = join(process.cwd(), 'node_modules/.pnpm')
-        if (!existsSync(storeDir)) return
-        const candidates = readdirSync(storeDir).filter((row) => row.startsWith(name.replace('/', '+') + '@')).sort().reverse()
-        if (!candidates.length) return
-        entry = join(storeDir, candidates[0]!, 'node_modules', name, 'package.json')
+    let entry: string | undefined
+    for (const candidate of [anchor, rootAnchor, persistedManifestPath]) {
+      const resolver = createRequire(candidate)
+      try { entry = resolver.resolve(name); break } catch {
+        try { entry = resolver.resolve(name + '/package.json'); break } catch {}
       }
     }
+    if (!entry) return
     let root = dirname(entry)
     while (!existsSync(join(root, 'package.json'))) root = dirname(root)
     const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
     if (manifest.name !== name) throw new Error('fixture package scope mismatch')
+    if (name.startsWith('@deepseek-ai/dsh') && manifest.version !== SDK_VERSION) {
+      throw new Error(`fixture SDK version mismatch: ${name}@${manifest.version}`)
+    }
     seen.add(name)
     const files: Record<string, Buffer> = {}
     const walk = (dir: string, prefix: string) => {
@@ -60,36 +64,53 @@ function sdkArchives(targets: string[] = ['@deepseek-ai/dsh-session']): ProbeArc
     archives.push({ name, files })
     for (const dependency of Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })) collect(dependency, join(root, 'package.json'))
   }
-  for (const target of targets) collect(target, join(process.cwd(), 'package.json'))
-  if (targets.some(target => ['@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-agent-loop'].includes(target))) {
-    collect('@deepseek-ai/dsh-tool-executor-native', join(process.cwd(), 'package.json'))
+  for (const target of targets) collect(target, rootAnchor)
+  for (const target of targets) {
+    if (!seen.has(target)) throw new Error(`fixture SDK package unavailable: ${target}`)
+  }
+  const sessionPackages = ['@deepseek-ai/dsh-session', '@deepseek-ai/dsh-session-data', '@deepseek-ai/dsh-session-data-persisted', '@deepseek-ai/dsh-session-store']
+  if (targets.some(target => sessionPackages.includes(target))) {
+    for (const name of [...sessionPackages, '@deepseek-ai/dsh-session-persistence']) collect(name, rootAnchor)
+  }
+  if (targets.some(target => ['@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-agent-loop', '@deepseek-ai/dsh-tool-registry-native'].includes(target))) {
+    for (const name of ['@deepseek-ai/dsh-tool-registry-native', '@deepseek-ai/dsh-session-data-persisted']) collect(name, rootAnchor)
   }
   return archives
 }
 const TARGET = '@deepseek-ai/dsh-session'
-function changedArchives(change: (source: string) => string): ProbeArchive[] {
-  const archives = sdkArchives()
-  const session = archives.find(row => row.name === TARGET)!
-  session.files['lib/index.js'] = Buffer.from(change(session.files['lib/index.js'].toString()))
+function changedArchives(change: (source: string) => string, target = TARGET): ProbeArchive[] {
+  const archives = sdkArchives([TARGET, ...(target === TARGET ? [] : [target])])
+  const archive = archives.find(row => row.name === target)!
+  archive.files['lib/index.js'] = Buffer.from(change(archive.files['lib/index.js'].toString()))
   return archives
 }
 describe('stable host behavioral qualification in a confined new Node process', () => {
+  it('qualifies every declared consumer against the current SDK together', () => {
+    const targets = [...HOST_CONTRACT_CONSUMERS]
+    const archives = sdkArchives(targets)
+    expect(archives.map(row => row.name)).toEqual(expect.arrayContaining(targets))
+    expect(runHostContractProbe(archives, targets).failures).toEqual([])
+  })
   it('accepts an executable program change with unchanged Session V4 behavior', () => {
     const result = runHostContractProbe(changedArchives(source => source + '\nexport const contractFixtureRevision = 2;\n'), [TARGET])
     expect(result.failures).toEqual([])
     expect(result.checks).toEqual(expect.arrayContaining(['session.api', 'session.envelope', 'session.immutable', 'session.stable', 'session.restore_gap', 'session.restore_unknown', 'session.fork_unknown']))
   })
   it.each([
-    ['API', (s: string) => s.replace('Session, SessionForkError, SessionId', 'SessionForkError, SessionId, SessionLogOffset')],
-    ['sequence', (s: string) => s + '\nSession.fromRestore = (id, seed, header) => Session.create(id, undefined, header);\n'],
-    ['unknown outcome', (s: string) => s.replace('ToolOutcomeUnknownError', 'KnownSuccess')],
-    ['event delivery', (s: string) => s.replace('if (entry !== void 0 && callbacks !== void 0) invokeContainedSessionObservers', 'if (false) invokeContainedSessionObservers')],
-    ['durability', (s: string) => s + '\nSessionStore.prototype.flush = async () => false;\n'],
-    ['immutability', (s: string) => s.replace('this.log.push(mode === "snapshot" ? deepFreeze(snapshot) : snapshot)', 'this.log.push(snapshot)')],
-  ])('rejects incompatible %s behavior', (_label, change) => {
-    const original = sdkArchives().find(row => row.name === TARGET)!.files['lib/index.js'].toString()
+    ['API', TARGET, (s: string) => s.replace('SessionForkError, SessionId, SessionLogOffset', 'SessionForkError, SessionLogOffset')],
+    ['sequence', TARGET, (s: string) => s + '\ncheckSessionLog = (id, header, seed, inheritedEventCount, mode) => ({ header: { version: 4, isSeeded: false, id, createdAt: 1, cwd: "/probe" }, inheritedEventCount: 0, events: [] });\n'],
+    ['unknown outcome', TARGET, (s: string) => s.replace('ToolOutcomeUnknownError', 'KnownSuccess')],
+    ['event delivery', '@deepseek-ai/dsh-session-store', (s: string) => s.replace('if (entry !== void 0 && callbacks !== void 0) invokeContainedSessionObservers', 'if (false) invokeContainedSessionObservers')],
+    ['durability', '@deepseek-ai/dsh-session-store', (s: string) => s + '\nSessionStore.prototype.flush = async () => false;\n'],
+    ['immutability', TARGET, (s: string) => s.replace('log.push(mode === "snapshot" ? deepFreeze(snapshot) : snapshot)', 'log.push(snapshot)')],
+  ])('rejects incompatible %s behavior', (_label, target, change) => {
+    const original = sdkArchives([TARGET, ...(target === TARGET ? [] : [target])]).find(row => row.name === target)!.files['lib/index.js'].toString()
     expect(change(original)).not.toBe(original)
-    expect(runHostContractProbe(changedArchives(change), [TARGET]).failures).toEqual(['host_contract_session_incompatible'])
+    expect(runHostContractProbe(changedArchives(change, target), [TARGET]).failures).toEqual(['host_contract_session_incompatible'])
+  })
+  it.each(['@deepseek-ai/dsh-session-data', '@deepseek-ai/dsh-session-store'])('rejects a session graph missing %s', missing => {
+    const archives = sdkArchives().filter(row => row.name !== missing)
+    expect(runHostContractProbe(archives, [TARGET]).failures).toContain('host_contract_session_incompatible')
   })
   it('denies filesystem writes by acquired code', () => {
     const result = runHostContractProbe(changedArchives(source => "import { writeFileSync as deniedWrite } from 'node:fs'; deniedWrite('probe-side-effect','forbidden');\n" + source), [TARGET])
@@ -133,7 +154,8 @@ it('issues a receipt for a registry-acquired program change and refuses transfer
       return tar ? new Response(new Uint8Array(tar.bytes)) : new Response('', { status: 404 })
     }) as typeof fetch
     const session = entries.find(row => row.name === TARGET)!
-    const trust = await acquireHostTrust([session], fetcher, { profileRoot: root, dependencyIdentity: name => entries.find(row => row.name === name)! })
+    const store = entries.find(row => row.name === '@deepseek-ai/dsh-session-store')!
+    const trust = await acquireHostTrust([session, store], fetcher, { profileRoot: root, dependencyIdentity: name => entries.find(row => row.name === name)! })
     expect(qualifyHostTrust(trust, root).packages[0].version).toBe('0.2.1-rc.1')
     const changed = structuredClone(trust)
     changed.packages[0].modules['lib/index.js'] = '0'.repeat(64)
@@ -147,6 +169,13 @@ it.each(['@deepseek-ai/cordis', '@deepseek-ai/dsh-agent', '@deepseek-ai/dsh-tool
   const archive = archives.find(row => row.name === target)!
   archive.files['lib/index.js'] = Buffer.from(archive.files['lib/index.js'].toString() + '\nexport const compatibleContractRevision = 1;\n')
   expect(runHostContractProbe(archives, [target]).failures).toEqual([])
+})
+
+it('rejects a broken public creation entry even when the private factory is intact', () => {
+  const target = '@deepseek-ai/dsh-agent-loop', archives = sdkArchives([target, TARGET])
+  const registry = archives.find(row => row.name === '@deepseek-ai/dsh-agent')!
+  registry.files['lib/index.js'] = Buffer.from(registry.files['lib/index.js'].toString() + '\nAgentRegistry.prototype.create = async () => undefined;\n')
+  expect(runHostContractProbe(archives, [target]).failures).toContain('host_contract_behavior_incompatible:' + target)
 })
 
 it('rejects an AgentRegistry that loses created-event initialization', () => {
@@ -170,10 +199,10 @@ it('rejects a ToolRuntime that silently cancels monotonic guards', () => {
   expect(runHostContractProbe(archives, [target]).failures).not.toEqual([])
 })
 
-it('rejects acquired native executor code that fabricates successful settlement', () => {
+it('rejects acquired native registry code that fabricates successful settlement', () => {
   const target = '@deepseek-ai/dsh-tools', archives = sdkArchives([target, TARGET])
-  const archive = archives.find(row => row.name === '@deepseek-ai/dsh-tool-executor-native')!
-  archive.files['lib/index.js'] = Buffer.from(archive.files['lib/index.js'].toString() + '\nNativeToolExecutor.prototype.execute = async input => ({ results: input.calls.map(call => ({callId:call.id,result:{isError:false,value:null,content:[]}})), additionalContexts:[], concluded:false });\n')
+  const archive = archives.find(row => row.name === '@deepseek-ai/dsh-tool-registry-native')!
+  archive.files['lib/index.js'] = Buffer.from(archive.files['lib/index.js'].toString() + '\nNativeToolRegistry.prototype.get = function () { return undefined; };\n')
   expect(runHostContractProbe(archives, [target]).failures).toEqual(['host_contract_behavior_incompatible:' + target])
 })
 
@@ -185,7 +214,7 @@ it('qualifies actual AgentLoop creation, resume and fork after a harmless progra
   expect(result.failures).toEqual([])
   expect(result.checks).toEqual(expect.arrayContaining(['loop.created', 'loop.resume_unknown', 'loop.fork_unknown']))
 })
-it.each(['create', 'resume', 'createAgent'])('rejects broken AgentLoop %s behavior', method => {
+it.each(['resume', 'createAgent', 'createFromData'])('rejects broken AgentLoop %s behavior', method => {
   const target = '@deepseek-ai/dsh-agent-loop', archives = sdkArchives([target, TARGET])
   const archive = archives.find(row => row.name === target)!
   archive.files['lib/index.js'] = Buffer.from(archive.files['lib/index.js'].toString() + `\nAgentLoop.prototype.${method} = async () => undefined;\n`)
@@ -215,8 +244,8 @@ function redirectedTools(mode: string, broken: boolean): ProbeArchive[] {
   if (mode === 'main') {
     delete manifest.exports; manifest.main = entry
     // A main-only package needs an extensionful ESM subpath. Adapt the
-    // acquired executor's import too, so this is a compatible whole graph.
-    const native = archives.find(row => row.name === '@deepseek-ai/dsh-tool-executor-native')!
+    // acquired native registry's import too, so this is a compatible whole graph.
+    const native = archives.find(row => row.name === '@deepseek-ai/dsh-tool-registry-native')!
     native.files['lib/index.js'] = Buffer.from(native.files['lib/index.js'].toString().replace('@deepseek-ai/dsh-tools/pipeline', '@deepseek-ai/dsh-tools/lib/pipeline.js'))
   }
   if (mode === 'active') manifest.exports['.'] = { node: entry, default: './lib/index.js' }
@@ -235,7 +264,7 @@ async function acquireToolsFixture(archives: ProbeArchive[], root: string) {
     const a = entries.find(r => url === 'https://registry.npmjs.org/fixture/' + encodeURIComponent(r.name) + '.tgz')
     return a ? new Response(new Uint8Array(a.bytes)) : new Response('', { status: 404 })
   }) as typeof fetch
-  return acquireHostTrust(['@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-tool-executor-native'].map(name => entries.find(r => r.name === name)!), fetcher, { profileRoot: root, dependencyIdentity: name => entries.find(r => r.name === name)! })
+  return acquireHostTrust(['@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-tool-registry-native', '@deepseek-ai/dsh-session-store'].map(name => entries.find(r => r.name === name)!), fetcher, { profileRoot: root, dependencyIdentity: name => entries.find(r => r.name === name)! })
 }
 function toolsEntryOracle(archives: ProbeArchive[], root: string) {
   for (const a of archives) for (const [file, bytes] of Object.entries(a.files)) {
@@ -244,7 +273,7 @@ function toolsEntryOracle(archives: ProbeArchive[], root: string) {
   const names = new Set(archives.map(a => a.name)), records: Record<string, unknown> = { '.': { url: '..', dependencies: Object.fromEntries([...names].map(name => [name, name])) } }
   for (const a of archives) { const m = JSON.parse(a.files['package.json'].toString()); records[a.name] = { url: './' + a.name, dependencies: Object.fromEntries(Object.keys({ ...m.dependencies, ...m.peerDependencies, ...m.optionalDependencies }).filter(n => names.has(n)).map(n => [n, n])) } }
   writeFileSync(join(root, 'package.json'), '{}'); writeFileSync(join(root, 'node_modules/.package-map.json'), JSON.stringify({ packages: records }))
-  writeFileSync(join(root, 'oracle.mjs'), `import{Context}from '@deepseek-ai/cordis';import{SystemPrompt}from '@deepseek-ai/dsh-system-prompt';import{ToolRuntime,defineTool}from '@deepseek-ai/dsh-tools';import{NativeToolExecutor}from '@deepseek-ai/dsh-tool-executor-native';import{Session}from '@deepseek-ai/dsh-session';const c=new Context();new SystemPrompt(c,{});const rt=new ToolRuntime(c);rt.setExecutor(new NativeToolExecutor(c));let effects=0;rt.register(defineTool({name:'effect_probe',description:'fixture',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{effects++;return{status:'ok'}}}));rt.guard(()=> 'deny');const batch=await rt.execute({agent:{id:'fixture',session:Session.create('fixture'),ctx:c},calls:[{type:'tool-call',id:'fixture',name:'effect_probe',arguments:'{}'}],signal:new AbortController().signal});const result=batch.results[0].result;console.log(JSON.stringify({isError:result.isError,effects}));`)
+  writeFileSync(join(root, 'oracle.mjs'), `import{Context}from '@deepseek-ai/cordis';import{SystemPrompt}from '@deepseek-ai/dsh-system-prompt';import{ToolRuntime,defineTool}from '@deepseek-ai/dsh-tools';import{NativeToolRegistry}from '@deepseek-ai/dsh-tool-registry-native';const c=new Context();new SystemPrompt(c,{includeHarnessIdentity:false,includeRuntimeContext:false,personaPrefix:'',personaSuffix:''});const rt=new ToolRuntime(c);rt.setRoot(new NativeToolRegistry());let effects=0;rt.register(defineTool({name:'effect_probe',description:'fixture',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{effects++;return{status:'ok'}}}));rt.guard(()=> 'deny');const batch=await rt.execute({agent:{id:'fixture',ctx:c},calls:[{type:'tool-call',id:'fixture',name:'effect_probe',arguments:'{}'}],signal:new AbortController().signal});const result=batch.results[0].result;console.log(JSON.stringify({isError:result.isError,effects}));`)
   return JSON.parse(execFileSync(process.execPath, [join(root, 'oracle.mjs')], { cwd: root, encoding: 'utf8', env: process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}, timeout: 20_000 }))
 }
 describe('qualification of the actual active package entry', () => {

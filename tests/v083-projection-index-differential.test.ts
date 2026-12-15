@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage } from '@deepseek-ai/dsh-llm'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { projectSessionCoreV2 } from '../src/core-v2/session.js'
 import { snapshotSessionEvents } from '../src/domain/session-events.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // CG-083-PERF02 differential oracle: the indexed fold and the indexed core/v2
 // adapter must produce byte-identical observable state to the original
@@ -33,7 +36,7 @@ function append(session: Session, type: string, data: unknown): void {
  * distinct and duplicate clauses, prohibitions, tests, edits, clarifications,
  * assets, long outputs, failure and unknown results, boundaries and units. */
 function buildFixture(): Session {
-  const session = Session.create(SessionId('index-differential'), undefined, {
+  const session = createTestSession(SessionId('index-differential'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('index-differential'), createdAt: 1, cwd: '/work/repo',
   })
   append(session, 'user/message', {
@@ -116,7 +119,7 @@ describe('CG-083-PERF02 index differential oracle', () => {
 })
 
 it('compares alias checks, same-name units and failed writes at every durable prefix', () => {
-  const session = Session.create(SessionId('file-sets'), undefined, {
+  const session = createTestSession(SessionId('file-sets'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('file-sets'), createdAt: 1, cwd: '/work/repo',
   })
   append(session, 'user/message', { source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' },

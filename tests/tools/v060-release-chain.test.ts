@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { applyWithFixtureActivation as apply } from '../activation-fixture.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../../src/domain/host-lock.js'
@@ -12,6 +12,9 @@ import { deriveProjection, PROTOCOL_V5_NOTICE } from '../../src/domain/derive.js
 import { inFlightReservation, settledOperations } from '../../src/domain/release.js'
 import { createUserMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
 import { applyPrivateLedger, readPrivateLedger, type PrivateLedgerContext } from '../../src/domain/private-ledger.js'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 /**
  * 0.6.0 C10 production release chain (F04/F05).
@@ -194,7 +197,7 @@ describe('0.6.0 C10: the release chain runs on the production wiring', () => {
           name, version: VERSION, dist: { integrity: registryState.integrity },
         }), { status: 200, headers: { 'content-type': 'application/json' } })
       }) as unknown as typeof fetch
-      const session = Session.create(SessionId('release-chain'), undefined, {
+      const session = createTestSession(SessionId('release-chain'), undefined, {
         version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('release-chain'), createdAt: 1, cwd: root,
       })
       const { tools } = startRuntime(session, {
@@ -326,7 +329,7 @@ describe('0.6.0 C10: the release chain runs on the production wiring', () => {
         : new Response(JSON.stringify({
             name: PACKAGE, version: VERSION, dist: { integrity },
           }), { status: 200, headers: { 'content-type': 'application/json' } }))) as unknown as typeof fetch
-      const session = Session.create(SessionId('release-chain-revoked'), undefined, {
+      const session = createTestSession(SessionId('release-chain-revoked'), undefined, {
         version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('release-chain-revoked'), createdAt: 1, cwd: root,
       })
       const { tools } = startRuntime(session, { commandRunner: async () => {}, fetcher,
@@ -412,7 +415,7 @@ describe('0.6.0 C10: the release chain runs on the production wiring', () => {
           name: PACKAGE, version: VERSION, dist: { integrity: answer },
         }), { status: 200, headers: { 'content-type': 'application/json' } })
       }) as unknown as typeof fetch
-      const session = Session.create(SessionId('release-chain-recovery'), undefined, {
+      const session = createTestSession(SessionId('release-chain-recovery'), undefined, {
         version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('release-chain-recovery'), createdAt: 1, cwd: root,
       })
       const { tools } = startRuntime(session, { commandRunner: async () => {}, fetcher,
@@ -525,7 +528,7 @@ describe('0.6.0 C10: the release chain runs on the production wiring', () => {
       await writeFile(tgz, gzipSync(tar, { level: 9 }))
 
       const effects: string[] = []
-      const session = Session.create(SessionId('release-chain-ambiguous'), undefined, {
+      const session = createTestSession(SessionId('release-chain-ambiguous'), undefined, {
         version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('release-chain-ambiguous'), createdAt: 1, cwd: root,
       })
       const { tools } = startRuntime(session, {
@@ -562,7 +565,7 @@ describe('0.6.0 C10: the release chain runs on the production wiring', () => {
       const { readFile, appendFile } = await import('node:fs/promises')
       await appendFile(tgz, Buffer.alloc(64, 0x5a))
       const grown = await readFile(tgz)
-      const session = Session.create(SessionId('release-chain-grown'), undefined, {
+      const session = createTestSession(SessionId('release-chain-grown'), undefined, {
         version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('release-chain-grown'), createdAt: 1, cwd: root,
       })
       const effects: string[] = []

@@ -6,13 +6,16 @@ import GoalService, { GoalId, goalProjectionDefinition } from '@deepseek-ai/dsh-
 import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
 import type { GoalView } from '@deepseek-ai/dsh-goal'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { availableBoundaryQualifications, effectuateBoundary, qualifyBoundary } from '../../src/domain/boundary.js'
 import { deriveProjection, PROTOCOL_V4_NOTICE } from '../../src/domain/derive.js'
 import { hasCurrentCertificate } from '../../src/domain/goal-gate.js'
 import { authorizeMutationFromProjection, handleGuardTurnStopping } from '../../src/runtime.js'
 import type { DerivedEnvelope } from '../../src/domain/types.js'
 import * as goalRoundDriver from '@deepseek-ai/dsh-goal-round-driver'
+
+
+import { createTestSession, ensureTestSessionData } from '../helpers/session-factory.js'
 
 /**
  * Composed wait-and-Goal-lifecycle scenario over the REAL harness services.
@@ -85,8 +88,9 @@ interface DriveHost {
 
 async function driveHost(): Promise<DriveHost> {
   const ctx = new Context()
+  ensureTestSessionData(ctx)
   const registry = new SessionProjectionRegistry(ctx)
-  const session = Session.create(SessionId('drive-host'), undefined, {
+  const session = createTestSession(SessionId('drive-host'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('drive-host'), createdAt: 1, cwd: '/work/repo',
   })
   const queued: Array<{ source?: { kind?: string; goalId?: string; revision?: number; round?: number } }> = []

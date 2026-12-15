@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { GoalService, GoalView, GoalRef } from '@deepseek-ai/dsh-goal'
 import { GoalId } from '@deepseek-ai/dsh-goal'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { effectuateBoundary, isCurrentAcceptedBoundary, qualifyBoundary } from '../../src/domain/boundary.js'
 import { certifyCheckpoint } from '../../src/domain/checkpoint.js'
 import { deriveProjection, PROTOCOL_V4_NOTICE } from '../../src/domain/derive.js'
@@ -10,6 +10,9 @@ import { goalCompletionDenial, hasCurrentCertificate } from '../../src/domain/go
 import { authorizeMutationFromProjection } from '../../src/runtime.js'
 import type { BoundaryEffectuation } from '../../src/domain/boundary.js'
 import type { DerivedEnvelope, GuardProjection } from '../../src/domain/types.js'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 /**
  * The wait and Goal lifecycle, end to end.
@@ -60,7 +63,7 @@ const RESOLVED_PUSH = { repository: '/work/repo', remote: 'origin', refspec: 're
 const TARGETED_PUSH = `Push repository /work/repo to remote origin refspec refs/heads/main:refs/heads/main.`
 
 function session(goal: { id: string; revision: number; phase: string } = { id: 'goal-wait', revision: 3, phase: 'active' }): Session {
-  const created = Session.create(SessionId('wait-lifecycle'), undefined, {
+  const created = createTestSession(SessionId('wait-lifecycle'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('wait-lifecycle'), createdAt: 1, cwd: '/work/repo',
   })
   created.append('goal/change', {

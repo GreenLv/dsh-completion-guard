@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
-import { Session, SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { projectSessionCoreV2, sessionCoreSnapshot } from '../src/core-v2/session.js'
@@ -10,14 +9,18 @@ import { createPrepareTool } from '../src/tools/prepare.js'
 import { createCheckpointTool } from '../src/tools/checkpoint.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { defaultV6OrdinaryFeedbackScope } from '../src/domain/v6-feedback.js'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 
+
+import { createTestSession, restoreTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }),
   auditedForegroundRenderers: ['bash' as const] }
 
 function fixture(root = 'Run pnpm test in /work.') {
   const id = SessionId('v6-current-feedback')
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+  const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
   const scope = { cwd: '/work', sessionHeader: { version: SESSION_FORMAT_VERSION, id: String(id), createdAt: 1, seedLength: 0, delegationDepth: 0 } }
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
     source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
@@ -177,9 +180,9 @@ describe('default v6 current feedback', () => {
     const { derive } = fixture('Run npm test in /work.')
     const projection = derive()
     const ctx = new Context()
-    new SystemPrompt(ctx, {})
+    createTestSystemPrompt(ctx)
     const runtime = new ToolRuntime(ctx)
-    runtime.setExecutor(new NativeToolExecutor(ctx))
+    runtime.setRoot(new NativeToolRegistry())
     runtime.register(createCheckpointTool(() => projection, () => {}))
     const response = (await runtime.execute({ calls: [{ type: 'tool-call', id: 'native-root-test-checkpoint' as never,
       name: 'context_guard_checkpoint', arguments: JSON.stringify({ bindings: [] }) }], signal: new AbortController().signal })).results[0]!.result as { isError: boolean; value?: unknown }
@@ -289,7 +292,7 @@ describe('default v6 current feedback', () => {
       message: createToolResultMessage({ callId: 'ready' as never,
         content: [{ type: 'text', text: JSON.stringify({ status: 'ready', scope: '/work', manifest_sha256: 'a'.repeat(64) }) }], isError: false }),
       meta: { contextGuardTestReadiness: { itemId: test.id, scope: '/work', manifestSha256: 'a'.repeat(64), predicate: 'test_passed' } } } as never, { surfaceOp: 'append' })
-    const replay = Session.fromRestore(session.id, structuredClone(session.snapshotEvents()) as never,
+    const replay = restoreTestSession(session.id, structuredClone(session.snapshotEvents()) as never,
       structuredClone(session.header) as never, SessionLogOffset(0), 'detached')
     const events = replay.snapshotEvents() as never
     const restored = deriveProjection(events, { activation: 'always' },
@@ -346,7 +349,7 @@ describe('default v6 current feedback', () => {
     const restored = derive()
     const afterReload = await createCheckpointTool(() => restored, () => {}).execute({ bindings: [] } as never, undefined as never) as Record<string, unknown>
     expect(afterReload).toMatchObject({ status: 'observed', open_items: [], feedback_source: 'confirmed_core_v2' })
-    const replay = Session.fromRestore(session.id, structuredClone(session.snapshotEvents()) as never,
+    const replay = restoreTestSession(session.id, structuredClone(session.snapshotEvents()) as never,
       structuredClone(session.header) as never, SessionLogOffset(0), 'detached')
     const events = replay.snapshotEvents() as never
     const persisted = deriveProjection(events, { activation: 'always' },
@@ -584,9 +587,9 @@ it('traverses real Session discovery and checkpoint pages after persisted read-o
     return p
   }
   const ctx = new Context()
-  new SystemPrompt(ctx, {})
+  createTestSystemPrompt(ctx)
   const runtime = new ToolRuntime(ctx)
-  runtime.setExecutor(new NativeToolExecutor(ctx))
+  runtime.setRoot(new NativeToolRegistry())
   runtime.register(createPrepareTool({ getProjection: derive }))
   runtime.register(createCheckpointTool(derive, () => {}))
   let step = 1
@@ -598,7 +601,7 @@ it('traverses real Session discovery and checkpoint pages after persisted read-o
     expect(result.isError).toBe(false)
     active.append('tool/call', { turn: 1, step, callId, name, arguments: JSON.stringify(args) })
     active.append('tool/result', { turn: 1, step, message: createToolResultMessage({ callId, content: (result.content ?? []) as never, isError: result.isError }) }, { surfaceOp: 'append' })
-    active = Session.fromRestore(active.id, structuredClone(active.snapshotEvents()) as never,
+    active = restoreTestSession(active.id, structuredClone(active.snapshotEvents()) as never,
       structuredClone(active.header), SessionLogOffset(0), 'detached')
     step++
     return result.value as Record<string, unknown>

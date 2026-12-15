@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createRuntime, handleGuardTurnStopping } from '../src/runtime.js'
 import { PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
@@ -9,13 +9,16 @@ import { currentActionBases, decideTurnBoundary } from '../src/domain/stop-polic
 import { sessionCoreSnapshot } from '../src/core-v2/session.js'
 import { projectCoreV2 } from '../src/core-v2/project.js'
 
+
+import { createTestSession, restoreTestSession } from './helpers/session-factory.js'
+
 const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }),
   auditedForegroundRenderers: ['bash' as const] }
 let nextSession = 0
 
 async function readySession(persistent: boolean, initialRoot?: string) {
   const id = SessionId(`v6-root-control-${++nextSession}`)
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+  const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
     source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
   session.append('turn/start', { turn: 1 })
@@ -127,7 +130,7 @@ describe('v6 persistence is scoped to the current root task at each Stop waterma
     expect(cancelled.core.root_control_errors).toEqual([])
     expect((cancelled.snapshot.root_controls as Array<Record<string, unknown>>).map((row) => row.kind))
       .toEqual(['persistence', 'pause', 'resume', 'cancel'])
-    const restored = Session.fromRestore(run.session.id, structuredClone(run.session.snapshotEvents()) as never,
+    const restored = restoreTestSession(run.session.id, structuredClone(run.session.snapshotEvents()) as never,
       structuredClone(run.session.header) as never, SessionLogOffset(0), 'detached')
     const replay = createRuntime({ session: restored, steer: () => {} } as never,
       { activation: 'always' } as never, HOST, () => {})
@@ -292,7 +295,7 @@ describe('v6 persistence is scoped to the current root task at each Stop waterma
 describe('v6 repair child relations come from the original root coordination', () => {
   async function snapshotFor(text: string, later?: string, mutate?: (runtime: ReturnType<typeof createRuntime>) => void) {
     const id = SessionId(`v6-root-relation-${++nextSession}`)
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('turn/start', { turn: 1 })

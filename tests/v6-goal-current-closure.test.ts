@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { projectSessionCoreV2 } from '../src/core-v2/session.js'
@@ -7,16 +7,19 @@ import { createCheckpointTool } from '../src/tools/checkpoint.js'
 import { goalCompletionDenial } from '../src/domain/goal-gate.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { Context } from '@deepseek-ai/cordis'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 
+
+import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }),
   auditedForegroundRenderers: ['bash' as const] }
 
 function fixture() {
   const id = SessionId('v6-goal-current-closure')
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+  const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
   const scope = { cwd: '/work', sessionHeader: { version: SESSION_FORMAT_VERSION, id: String(id), createdAt: 1, seedLength: 0, delegationDepth: 0 } }
   session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
@@ -60,9 +63,9 @@ describe('v6 adopted Goal current closure', () => {
     expect(issued.status).toBe('certified')
     expect((issued.certificate as Record<string, unknown>).certificate_version).toBe('4')
     const context = new Context()
-    new SystemPrompt(context, {})
+    createTestSystemPrompt(context)
     const hostTools = new ToolRuntime(context)
-    hostTools.setExecutor(new NativeToolExecutor(context))
+    hostTools.setRoot(new NativeToolRegistry())
     hostTools.register(createCheckpointTool(() => projection, () => {}))
     const materialized = (await hostTools.execute({ calls: [{ type: 'tool-call', id: 'checkpoint-v4-host' as never,
       name: 'context_guard_checkpoint', arguments: JSON.stringify(args) }], signal: new AbortController().signal })).results[0]!.result as { isError: boolean; value?: unknown; error?: unknown }

@@ -4,7 +4,7 @@ import { hostWorkdirForCall, HOST_WORKDIR_PREFIX } from '../src/domain/host-work
 import type { DerivedEnvelope } from '../src/domain/types.js'
 
 const env = (seq: number, type: string, data: unknown): DerivedEnvelope => ({ seq, type, data })
-const change = (seq: number, cwd: string): DerivedEnvelope => env(seq, 'working-directory/change', { cwd })
+const change = (seq: number, cwd: string): DerivedEnvelope => env(seq, 'workspace-root/change', { cwd })
 const args = '{"command":"npm test"}'
 const call = env(10, 'tool/call', { callId: 'c1', turn: 1, name: 'bash', arguments: args })
 const result = env(20, 'tool/result', {})
@@ -21,7 +21,7 @@ function read(version: 1 | 2, before: DerivedEnvelope[], during: DerivedEnvelope
   const effective = version === 1 ? '/work/alpha' : '/work/beta'
   const receipt = { version, callId: 'c1', callSeq: 10, rootSeq: 5, turn: 1, toolName: 'bash',
     sessionRefDigest: 'same-session-digest', hostLockDigest: 'same-host-digest', headerCwd: effective, effectiveCwd: effective,
-    policySource: 'bash-policy', policyRoot: version === 2 ? origin : '/work/alpha', argumentsSha256: createHash('sha256').update(args).digest('hex'),
+    policySource: 'bash-policy', policyRoot: effective, argumentsSha256: createHash('sha256').update(args).digest('hex'),
     ...(version === 2 ? { originCwd: origin, cwdEpochSeq: 1 } : {}) }
   const notice = env(30, 'user/message', { source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' }, content: [{ type: 'text', text: HOST_WORKDIR_PREFIX + JSON.stringify(receipt) }] })
   return hostWorkdirForCall([...before, root, call, ...during, result, ...after, notice], call, result, 5,
@@ -60,5 +60,34 @@ describe('F-CG0100-01: receipt version × timeline × replay identity matrix', (
     expect(read(2, histories.beta!, [], [])).toBe('/work/beta')
     expect(read(2, histories.beta!, [], [], '/forged/origin')).toBeUndefined()
     expect(read(2, histories.beta!, [], [], '/work/alpha', '/different/header')).toBeUndefined()
+  })
+  it('refuses legacy-event receipts, remote-host epochs and mismatched policy roots', () => {
+    const legacy = (seq: number, cwd: string): DerivedEnvelope => env(seq, 'working-directory/change', { cwd })
+    // v1 was only valid in unchanged history: a legacy change before the call
+    // is still an old boundary and cannot be crossed by an old receipt.
+    expect(read(1, [legacy(1, '/work/beta'), legacy(2, '/work/alpha')], [], [])).toBeUndefined()
+    // A v2 receipt bound to the old legacy event does not match the current
+    // workspace-root timeline.
+    const oldV2 = read(2, [legacy(1, '/work/beta')], [], [])
+    expect(oldV2).toBeUndefined()
+    // Same local directory, different execution host: the host switch is a
+    // boundary and the remote host has no local receipt.
+    const hostSwitch = env(1, 'workspace-root/change', { cwd: '/work/alpha', host: { id: 'remote', cwd: '/srv/alpha' } })
+    const receipt = { version: 2, callId: 'c1', callSeq: 10, rootSeq: 5, turn: 1, toolName: 'bash',
+      sessionRefDigest: 'same-session-digest', hostLockDigest: 'same-host-digest',
+      headerCwd: '/work/alpha', effectiveCwd: '/work/alpha', originCwd: '/work/alpha', cwdEpochSeq: 1,
+      policySource: 'bash-policy', policyRoot: '/work/alpha',
+      argumentsSha256: createHash('sha256').update(args).digest('hex') }
+    const notice = env(30, 'user/message', { source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' },
+      content: [{ type: 'text', text: HOST_WORKDIR_PREFIX + JSON.stringify(receipt) }] })
+    expect(hostWorkdirForCall([hostSwitch, root, call, result, notice], call, result, 5,
+      'same-session-digest', 'same-host-digest', '/work/alpha', '/work/alpha')).toBeUndefined()
+    // Wrong policyRoot (the old header root instead of the current directory).
+    const moved = env(1, 'workspace-root/change', { cwd: '/work/beta' })
+    const wrongPolicy = { ...receipt, headerCwd: '/work/beta', effectiveCwd: '/work/beta', policyRoot: '/work/alpha' }
+    const wrongNotice = env(30, 'user/message', { source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' },
+      content: [{ type: 'text', text: HOST_WORKDIR_PREFIX + JSON.stringify(wrongPolicy) }] })
+    expect(hostWorkdirForCall([moved, root, call, result, wrongNotice], call, result, 5,
+      'same-session-digest', 'same-host-digest', '/work/beta', '/work/alpha')).toBeUndefined()
   })
 })

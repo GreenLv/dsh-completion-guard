@@ -2,7 +2,7 @@
 
 This directory is a **standalone pnpm package** with its own `package.json`,
 `pnpm-lock.yaml`, `pnpm-workspace.yaml` and `node_modules/`. It exists so that
-Context Guard's integration tests can compose the real DSH 0.2.0-rc.2 host
+Context Guard's integration tests can compose the historical DSH 0.2.2-rc.1 host
 packages — including `@deepseek-ai/dsh-agent-loop`, whose peers would otherwise
 enter the repository root's lockfile and change the set of **critical package
 identities** that `evaluateHostLock` reads.

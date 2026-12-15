@@ -737,15 +737,15 @@ class HostBoundEntrypointTests(unittest.TestCase):
         manifest = json.loads(
             (Path(__file__).parents[1] / "manifests" / "supported-host.v1.json").read_text(encoding="utf-8"))
         cohorts = manifest["cohorts"]
-        self.assertEqual([cohort["id"] for cohort in cohorts], ["dsh-0.2.2-rc.5-core-v1"])
-        retired = "dsh-0.2.2-rc.3-core-v1"
+        self.assertEqual([cohort["id"] for cohort in cohorts], ["dsh-0.3.0-rc.2-core-v1"])
+        retired = "dsh-0.2.2-rc.5-core-v1"
         self.assertEqual(manifest["historicalCohorts"][0]["id"], retired)
         with self.assertRaisesRegex(RuntimeError, "unknown or ambiguous"):
-            self.host.select_target_cohorts(cohorts, "0.2.2-rc.3", {"web": retired, "headless": retired})
+            self.host.select_target_cohorts(cohorts, "0.2.2-rc.5", {"web": retired, "headless": retired})
         active = cohorts[0]
         launcher = [row for row in active["packages"] if row["name"] == "@deepseek-ai/dsh"]
         self.assertEqual(len(launcher), 1, "the launcher row must be unique for version lookup")
-        self.assertEqual(launcher[0]["version"], "0.2.2-rc.5")
+        self.assertEqual(launcher[0]["version"], "0.3.0-rc.2")
 
         targets = {"web": active["id"], "headless": active["id"]}
         chosen = self.host.select_target_cohorts(cohorts, launcher[0]["version"], targets)
@@ -762,7 +762,7 @@ class HostBoundEntrypointTests(unittest.TestCase):
         manifest = json.loads((Path(__file__).parents[1] / "manifests" / "supported-host.v1.json").read_text(encoding="utf-8"))
         # Historical rows retain their identities without reopening admission.
         self.assertEqual([row["id"] for row in manifest["historicalCohorts"]],
-                         ["dsh-0.2.2-rc.3-core-v1", "dsh-0.2.2-rc.2-core-v1", "dsh-0.2.2-rc.1-core-v1", "dsh-0.2.1-rc.5-core-v1", "dsh-0.2.1-rc.3-core-v1", "dsh-0.2.1-rc.2-core-v1"])
+                         ["dsh-0.2.2-rc.5-core-v1", "dsh-0.2.2-rc.3-core-v1", "dsh-0.2.2-rc.2-core-v1", "dsh-0.2.2-rc.1-core-v1", "dsh-0.2.1-rc.5-core-v1", "dsh-0.2.1-rc.3-core-v1", "dsh-0.2.1-rc.2-core-v1"])
         for historical in manifest["historicalCohorts"]:
             targets = {"web": historical["id"], "headless": historical["id"]}
             version = next(row["version"] for row in historical["packages"] if row["name"] == "@deepseek-ai/dsh")
@@ -1035,12 +1035,9 @@ class HostBoundEntrypointTests(unittest.TestCase):
             row["stage"] = "/private/token"
             path.write_text(json.dumps(row))
             self.assertIsNone(self.host.safe_probe_progress(*args))
-        # Original cases plus incident pairs and predecessor restore have
-        # 28 serial create/resume operations, with a separate cleanup margin.
-        # The restart has host boot, one open and a tool/readback; legacy v3
-        # retains its narrower restart deadline.
-        self.assertGreaterEqual(self.host.INITIAL_V070_TIMEOUT, 32 * 90 + 360)
-        self.assertEqual(self.host.INITIAL_V070_TIMEOUT, 3240)
+        # Only the initial phase gains the 0.13.4 fixture (two resumes per mode).
+        self.assertGreaterEqual(self.host.INITIAL_V070_TIMEOUT, 3240 + 4 * 90)
+        self.assertEqual(self.host.INITIAL_V070_TIMEOUT, 3600)
         self.assertGreaterEqual(self.host.RESTART_V070_TIMEOUT, 90 + 30 + 60)
         self.assertEqual(self.host.RESTART_V070_TIMEOUT, 180)
         self.assertEqual(self.host.RESTART_TIMEOUT, 90)
@@ -1212,7 +1209,7 @@ class HostBoundEntrypointTests(unittest.TestCase):
         self.assertFalse(validate({**receipt, "schema": "dsh-native-host-probe/v1"}))
         self.assertFalse(validate({**receipt, "cases": cases[:-1]}))
         self.assertFalse(validate({**receipt, "cases": cases + [cases[0]]}))
-        for predecessor in ("v132_predecessor_activation_restore", "v133_predecessor_activation_restore"):
+        for predecessor in ("v132_predecessor_activation_restore", "v133_predecessor_activation_restore", "v134_predecessor_activation_restore"):
             without_predecessor = [row for row in cases if row["id"] != predecessor]
             self.assertEqual(len(without_predecessor), len(cases) - 1)
             self.assertFalse(validate({**receipt, "cases": without_predecessor}))
@@ -1226,6 +1223,14 @@ class HostBoundEntrypointTests(unittest.TestCase):
                        "status": "passed", "positive": True, "negative": True}]}
         self.assertTrue(validate(restarted, restart=True))
         self.assertFalse(validate(restarted))
+
+    def test_v070_predecessor_case_names_match_called_versions(self):
+        import re
+        script = (SCRIPT.parent / "native_host_probe_v070.mjs").read_text(encoding="utf-8")
+        checks = re.findall(r"await check\('(v(13\d)_predecessor_activation_restore)', async \(\) => \{(.*?)\n\s*\}\)", script, re.S)
+        self.assertEqual({name for name, _, _ in checks}, {f"v{version}_predecessor_activation_restore" for version in ("131", "132", "133", "134")})
+        for name, version, body in checks:
+            self.assertEqual(re.findall(r"predecessorVersion: '([^']+)'", body), [f"0.13.{version[-1]}"], name)
 
     def test_v070_driver_identity_binds_all_source_and_fixture_files(self):
         with tempfile.TemporaryDirectory() as directory:

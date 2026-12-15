@@ -6,7 +6,7 @@ import type { DerivedEnvelope } from '../src/domain/types.js'
 import { replayRawV2 } from '../src/raw-replay.js'
 import { createToolResultMessage } from '@deepseek-ai/dsh-llm'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createTestReadinessObserver } from '../src/tools/observe.js'
 import { requestedTargetMatchesResolved } from '../src/domain/protocol-manifest.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
@@ -14,6 +14,9 @@ import { currentActionBases, decideTurnBoundary } from '../src/domain/stop-polic
 import { createRuntime } from '../src/runtime.js'
 import { createHash } from 'node:crypto'
 import { evidenceFromPersistedToolResult } from '../src/domain/evidence.js'
+
+import { createTestSession } from './helpers/session-factory.js'
+
 const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }),
   auditedForegroundRenderers: ['bash' as const] }
 const note = { seq: 1, type: 'user/message', data: { source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' }, content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }] } } as DerivedEnvelope
@@ -28,7 +31,7 @@ describe('Session to core/v2 host adapter', () => {
   it('takes a root locator only from the real Session header through runtime', () => {
     const cwd = '/work'
     const id = SessionId('real-posix-root-flavor')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Modify /work/A.txt.' }],
@@ -55,7 +58,7 @@ describe('Session to core/v2 host adapter', () => {
     const cwd = process.cwd()
     expect(rootLocatorFlavor(cwd)).toBe('windows')
     const id = SessionId('real-windows-root-flavor')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: `Modify ${cwd}\\A.txt.` }],
@@ -78,7 +81,7 @@ describe('Session to core/v2 host adapter', () => {
   it('keeps a root-named Windows drive repository as one absolute identity', () => {
     const cwd = 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\dsh-native-git-AbCd12\\work'
     const id = SessionId('windows-absolute-repository')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: `Commit changes in repository ${cwd}.` }],
       source: { kind: 'user' } }), { surfaceOp: 'append' })
@@ -173,7 +176,7 @@ describe('Session to core/v2 host adapter', () => {
   })
   it('does not use an earlier turn final delivery to answer a later root', () => {
     const id = SessionId('two-information-turns')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('turn/start', { turn: 1 })
@@ -224,7 +227,7 @@ describe('Session to core/v2 host adapter', () => {
     '完成修改和测试。',
   ])('binds original root test wording to an actual package input selection: %s', async (root) => {
     const id = SessionId(`raw-test-ready-${Buffer.from(root).toString('hex').slice(0, 16)}`)
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('turn/start', { turn: 1 })
@@ -274,7 +277,7 @@ describe('Session to core/v2 host adapter', () => {
     ['立刻测量本次改动的吞吐收益。', 'benchmark'],
   ])('makes a present assessment actionable only after a real changed file and %s script', async (root, scriptName) => {
     const id = SessionId(`assessment-ready-${scriptName}`)
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('turn/start', { turn: 1 })
@@ -314,7 +317,7 @@ describe('Session to core/v2 host adapter', () => {
   it('selects a real benchmark manifest for an existing change without forcing a new edit', async () => {
     const root = '立刻测量本次改动的吞吐收益。'
     const id = SessionId('assessment-existing-change')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('turn/start', { turn: 1 })
@@ -346,7 +349,7 @@ describe('Session to core/v2 host adapter', () => {
 
   it('uses the latest supported same-target test outcome and omits background repeats', () => {
     const id = SessionId('latest-test-outcome')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('turn/start', { turn: 1 })

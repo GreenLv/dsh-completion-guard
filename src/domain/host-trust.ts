@@ -7,6 +7,7 @@ import rc022rc1Baseline from './rc022-rc1-byte-audit-manifest.js'
 import rc022rc2Baseline from './rc022-rc2-byte-audit-manifest.js'
 import rc022rc3Baseline from './rc022-rc3-byte-audit-manifest.js'
 import rc022rc5Baseline from './rc022-rc5-byte-audit-manifest.js'
+import rc030rc2Baseline from './rc030-rc2-byte-audit-manifest.js'
 import type { ByteAuditManifest } from './byte-audit-manifest.js'
 import type { PackageRow } from './digest.js'
 import { mkdirSync, readFileSync, writeFileSync, lstatSync, realpathSync, existsSync } from 'node:fs'
@@ -86,13 +87,13 @@ function readReceipt(profileRoot: string | undefined, trust: HostRebindTrust): C
  * grants, jobs error codes), so it is its own reference; the 0.2.2-rc.3
  * graph rewrites the package manifests and changes the
  * dsh-official-bundles bytes (chat-export session import), so it is its own
- * historical reference. The default for new graphs is rc.5. The
+ * historical reference. The default for new graphs is 0.3.0-rc.2. The
  * pre-floor rows stay as historical evidence sources and the retained rc.1
  * graph stays its own reference, never an alias. */
 function baselineFor(rows: readonly { name?: string; version?: string }[]): ByteAuditManifest {
   // Exact pre-floor graphs retain their own references; no receipt can
   // bypass the separate current floor. Everything else — including future
-  // versions above the floor — starts from the 0.2.2-rc.5 baseline and must
+  // versions above the floor — starts from the 0.3.0-rc.2 baseline and must
   // qualify against it or fail closed on the byte mismatch.
   switch (rows.find((row) => row.name === '@deepseek-ai/dsh')?.version) {
     case '0.2.1-rc.2': return rc2Baseline
@@ -101,17 +102,11 @@ function baselineFor(rows: readonly { name?: string; version?: string }[]): Byte
     case '0.2.2-rc.1': return rc022rc1Baseline
     case '0.2.2-rc.2': return rc022rc2Baseline
     case '0.2.2-rc.3': return rc022rc3Baseline
-    default: return rc022rc5Baseline
+    case '0.2.2-rc.5': return rc022rc5Baseline
+    case '0.3.0-rc.2': return rc030rc2Baseline
+    default: return rc030rc2Baseline
   }
 }
-/** Every reviewed published state, for equivalence checks: a graph whose lib
- * bytes match ANY audited baseline while carrying another baseline's loading
- * digest is still one reviewed published state, so equivalence is accepted
- * only when loading AND modules come from the SAME reference row. The
- * 0.2.2-rc.1, 0.2.2-rc.2 and 0.2.2-rc.3 states are each byte-distinct from
- * every other audited state. */
-const AUDITED_BASELINES: readonly ByteAuditManifest[] = [rc2Baseline, rc3Baseline, rc5Baseline, rc022rc1Baseline, rc022rc2Baseline, rc022rc3Baseline, rc022rc5Baseline]
-
 /** Validate generator-issued operator-owned authority. The descriptor cannot
  * assert compatibility: changed bytes require the independently issued cache
  * receipt, whose complete byte graph and startup conditions are bound. */
@@ -403,55 +398,51 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
   const targets: string[] = [], checks: string[] = [], equivalent = new Set<string>()
   const normalizedEdges: Array<{ importer: string; dependency: string; version: string }> = []
   const reviewedEquivalent = (row: HostTrustedPackage, files: Record<string, Buffer>, allowLockstepRewrite = false): boolean => {
-    // The acquired bytes must match ONE reviewed published state. The rc.3/rc.5
-    // manifests carry rewritten version/dependency fields over identical lib
-    // bytes, so a graph can legitimately equal a newer baseline's loading
-    // digest while its lib bytes equal the OLDER baselines too; require
-    // loading AND modules from the SAME reference row.
-    for (const manifest of AUDITED_BASELINES) {
-      const reference = manifest.packages.find(p => p.name === row.name)
-      if (!reference) continue
-      const referenceDigest = (reference as unknown as { loadingDigest?: string }).loadingDigest
-      let loadingDigest = hostManifestLoadingDigest(files['package.json'].toString())
-      const launcherVersion = rows.find(packageRow => packageRow.name === '@deepseek-ai/dsh')?.version
-      let normalized = false
-      const rewritten: string[] = []
-      // Official lockstep builds rewrite exact internal DSH dependency and peer
-      // versions. Compare that narrowly normalized manifest against a reviewed
-      // release, keeping names, all other fields and every executable byte bound.
-      // This does not normalize a new range, an external dependency or code.
-      if (allowLockstepRewrite && loadingDigest !== referenceDigest && launcherVersion && row.version === launcherVersion) {
-        const published = JSON.parse(files['package.json'].toString()) as Record<string, unknown>
-        for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
-          const dependencies = published[field]
-          if (!dependencies || typeof dependencies !== 'object' || Array.isArray(dependencies)) continue
-          for (const [name, version] of Object.entries(dependencies)) {
-            if ((name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-')) && version === launcherVersion) {
-              ;(dependencies as Record<string, unknown>)[name] = manifest.hostVersion
-              const optionalPeers = published.peerDependenciesMeta as Record<string, { optional?: boolean }> | undefined
-              if (field === 'dependencies' || (field === 'peerDependencies' && !optionalPeers?.[name]?.optional)) rewritten.push(name)
-            }
+    // A previous release may have reviewed an incompatible API. Only
+    // the selected baseline can qualify executable and loading bytes here.
+    const manifest = baseline
+    const reference = manifest.packages.find(p => p.name === row.name)
+    if (!reference) return false
+    const referenceDigest = (reference as unknown as { loadingDigest?: string }).loadingDigest
+    let loadingDigest = hostManifestLoadingDigest(files['package.json'].toString())
+    const launcherVersion = rows.find(packageRow => packageRow.name === '@deepseek-ai/dsh')?.version
+    let normalized = false
+    const rewritten: string[] = []
+    // Official lockstep builds rewrite exact internal DSH dependency and peer
+    // versions. Compare that narrowly normalized manifest against a reviewed
+    // release, keeping names, all other fields and every executable byte bound.
+    // This does not normalize a new range, an external dependency or code.
+    if (allowLockstepRewrite && loadingDigest !== referenceDigest && launcherVersion && row.version === launcherVersion) {
+      const published = JSON.parse(files['package.json'].toString()) as Record<string, unknown>
+      for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
+        const dependencies = published[field]
+        if (!dependencies || typeof dependencies !== 'object' || Array.isArray(dependencies)) continue
+        for (const [name, version] of Object.entries(dependencies)) {
+          if ((name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-')) && version === launcherVersion) {
+            ;(dependencies as Record<string, unknown>)[name] = manifest.hostVersion
+            const optionalPeers = published.peerDependenciesMeta as Record<string, { optional?: boolean }> | undefined
+            if (field === 'dependencies' || (field === 'peerDependencies' && !optionalPeers?.[name]?.optional)) rewritten.push(name)
           }
         }
-        loadingDigest = hostManifestLoadingDigest(JSON.stringify(published))
-        normalized = true
       }
-      if (loadingDigest !== referenceDigest) continue
-      if (normalized) {
-        const currentFiles = Object.keys(row.modules).filter(file => file !== 'package.json').sort()
-        const referenceFiles = Object.keys(reference.modules).filter(file => file !== 'package.json').sort()
-        if (JSON.stringify(currentFiles) !== JSON.stringify(referenceFiles)) continue
-      }
-      const modulesOk = Object.entries(reference.modules).filter(([file]) => file !== 'package.json').every(([file, digest]) => {
-        if (!files[file]) return false
-        if (row.modules[file] === digest) return true
-        const programs = (reference as unknown as { programs?: Record<string, string> }).programs
-        try { return !!programs?.[file] && hostProgramDigest(files[file].toString('utf8')) === programs[file] } catch { return false }
-      })
-      if (modulesOk) {
-        if (normalized && launcherVersion) for (const dependency of rewritten) normalizedEdges.push({ importer: row.name, dependency, version: launcherVersion })
-        return true
-      }
+      loadingDigest = hostManifestLoadingDigest(JSON.stringify(published))
+      normalized = true
+    }
+    if (loadingDigest !== referenceDigest) return false
+    if (normalized) {
+      const currentFiles = Object.keys(row.modules).filter(file => file !== 'package.json').sort()
+      const referenceFiles = Object.keys(reference.modules).filter(file => file !== 'package.json').sort()
+      if (JSON.stringify(currentFiles) !== JSON.stringify(referenceFiles)) return false
+    }
+    const modulesOk = Object.entries(reference.modules).filter(([file]) => file !== 'package.json').every(([file, digest]) => {
+      if (!files[file]) return false
+      if (row.modules[file] === digest) return true
+      const programs = (reference as unknown as { programs?: Record<string, string> }).programs
+      try { return !!programs?.[file] && hostProgramDigest(files[file].toString('utf8')) === programs[file] } catch { return false }
+    })
+    if (modulesOk) {
+      if (normalized && launcherVersion) for (const dependency of rewritten) normalizedEdges.push({ importer: row.name, dependency, version: launcherVersion })
+      return true
     }
     return false
   }

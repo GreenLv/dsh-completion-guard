@@ -6,6 +6,7 @@ import { resolveActivationBindingsRoot, resolveSessionActivation, readActivation
 import { sessionBirthIdentity, type SessionActivationRead } from './domain/session-activation.js'
 import { evaluateActiveHostLock, evaluateConfiguredHostLock } from './domain/host-resolver.js'
 import { JobId } from '@deepseek-ai/dsh-jobs'
+import { parsePatch } from '@deepseek-ai/dsh-fs-patch'
 import { createRebindTool } from './tools/rebind.js'
 import { createHash } from 'node:crypto'
 import { AsyncLocalStorage } from 'node:async_hooks'
@@ -78,7 +79,7 @@ import { resolveConfig, type ResolvedConfig } from './config.js'
 import { auditedDefaultWorkdirProvider, auditedForegroundRenderers, revalidateDesktopCoreLock } from './domain/host-resolver.js'
 import { createHostAuditSession, type HostAuditSession } from './domain/host-audit-session.js'
 import { SessionApiError, snapshotSessionEvents } from './domain/session-events.js'
-import { cwdEpochsFromEvents, effectiveCwdAt } from './domain/cwd-timeline.js'
+import { cwdEpochsFromEvents, effectiveCwdStateAt, isDirectoryChangeEvent } from './domain/cwd-timeline.js'
 import { captureHostWorkdir, HOST_WORKDIR_PREFIX, sourcedNamedTestRoot } from './domain/host-workdir.js'
 import { resolveAuditedRef } from './tools/evidence.js'
 import { SESSION_FORMAT_VERSION as SUPPORTED_SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
@@ -173,6 +174,9 @@ export function authorizeMutationFromProjection(
   if (!projection.enabled) return { status: 'denied', reasonCode: 'mutation_guard_disabled' }
   if (projection.integrity !== 'valid') return { status: 'denied', reasonCode: 'mutation_integrity_unavailable' }
   if (projection.hostStatus !== 'supported') return { status: 'denied', reasonCode: 'mutation_host_lock_unavailable' }
+  // A non-local or unknown execution host cannot authorize a local protected
+  // mutation. The next local workspace-root selection clears this state.
+  if (projection.cwdHost !== undefined) return { status: 'denied', reasonCode: 'mutation_execution_host_unavailable' }
   const item = projection.items.get(request.contractItemId)
   if (!item) return { status: 'denied', reasonCode: 'mutation_contract_item_missing' }
   if (!Number.isSafeInteger(request.contractItemRevision) || item.revision !== request.contractItemRevision) {
@@ -1093,16 +1097,19 @@ function sessionCwd(session: Session): string | undefined {
 }
 
 /**
- * The directory the host's working-directory service resolves relative paths
- * against RIGHT NOW: the last committed epoch, not the immutable header
- * project. `undefined` when the timeline cannot be proven, so the private
- * storage guard fails closed on relative targets instead of guessing.
+ * The local directory the host's working-directory service resolves relative
+ * paths against RIGHT NOW: the last committed workspace-root epoch, not the
+ * immutable header project. `undefined` when the timeline cannot be proven
+ * or a non-local execution host is selected, so the private storage guard
+ * fails closed instead of treating an unknown/remote path as local.
  */
 function effectiveSessionCwd(session: Session): string | undefined {
   const header = sessionCwd(session)
   if (header === undefined) return undefined
   const epochs = cwdEpochsFromEvents(snapshotSessionEvents(session) as DerivedEnvelope[], header)
-  return epochs ? effectiveCwdAt(epochs, header, Number.POSITIVE_INFINITY) : undefined
+  if (!epochs) return undefined
+  const state = effectiveCwdStateAt(epochs, header, Number.POSITIVE_INFINITY)
+  return state && state.host === undefined ? state.cwd : undefined
 }
 
 /** A bounded signal for a short trusted readback performed by the gate. */
@@ -1197,6 +1204,7 @@ export function registerPassiveHostWorkdirObserver(agent: Agent,
       const args = (typeof exec.arguments === 'object' && exec.arguments !== null ? exec.arguments : {}) as Record<string, unknown>
       const command = String(args.command ?? '').trim()
       const maybeReceiptTarget = exec.parent === undefined
+        && exec.host === undefined
         && exec.rootCallId === exec.callId
         && !Object.hasOwn(args, 'workdir')
         && args.run_in_background !== true
@@ -1213,8 +1221,12 @@ export function registerPassiveHostWorkdirObserver(agent: Agent,
           const audit = createHostAuditSession()
           const receipt = captureHostWorkdir(agent.session, exec, hostLockAtCall(audit), policy,
             await attestedRouteAtCall(exec.name, agent.ctx.get('shell'), policy, audit), sourcedRootAtCall?.(exec) ?? null, SUPPORTED_SESSION_FORMAT_VERSION)
-          const directory = agent.ctx.get('workingDirectory') as { get(session: Session): unknown } | undefined
-          if (receipt && directory?.get(agent.session) === receipt.effectiveCwd) pending.set(exec, receipt)
+          const directory = agent.ctx.get('workingDirectory') as {
+            get(session: Session): unknown
+            host?(session: Session): unknown
+          } | undefined
+          const localHost = typeof directory?.host === 'function' ? directory.host(agent.session) === undefined : true
+          if (receipt && localHost && directory?.get(agent.session) === receipt.effectiveCwd) pending.set(exec, receipt)
         } catch { /* Observation failure cannot deny an ordinary Host tool. */ }
       }
     }
@@ -1229,9 +1241,13 @@ export function registerPassiveHostWorkdirObserver(agent: Agent,
     // Even a round trip invalidates the pre-execute execution assumption.
     try {
       const events = snapshotSessionEvents(agent.session) as DerivedEnvelope[]
-      const directory = agent.ctx.get('workingDirectory') as { get(session: Session): unknown } | undefined
-      if (!directory || directory.get(agent.session) !== receipt.effectiveCwd
-        || events.some((event) => event.seq > receipt.callSeq && event.type === 'working-directory/change')) return decision
+      const directory = agent.ctx.get('workingDirectory') as {
+        get(session: Session): unknown
+        host?(session: Session): unknown
+      } | undefined
+      const localHost = typeof directory?.host === 'function' ? directory.host(agent.session) === undefined : true
+      if (!directory || !localHost || directory.get(agent.session) !== receipt.effectiveCwd
+        || events.some((event) => event.seq > receipt.callSeq && isDirectoryChangeEvent(event))) return decision
     } catch { return decision }
     const context = createUserMessage({
       content: [{ type: 'text', text: `${HOST_WORKDIR_PREFIX}${JSON.stringify(receipt)}` }],
@@ -1755,9 +1771,19 @@ export function apply(ctx: Context, rawConfig: {
     ))
     ownedTools.guard((exec) => {
       const privateDenial = privateStorageToolDenial(exec.name, exec.arguments, effectiveSessionCwd(agent.session),
-        [activationBindingsRoot, ...(privateLedgerRoot ? [privateLedgerRoot] : [])])
+        [activationBindingsRoot, ...(privateLedgerRoot ? [privateLedgerRoot] : [])], parsePatch)
       if (privateDenial) return privateDenial
-      if (exec.name === 'update_goal' && (exec.arguments as { action?: unknown } | undefined)?.action === 'complete') {
+      const goalAction = exec.name === 'update_goal'
+        ? (exec.arguments as { action?: unknown } | undefined)?.action
+        : undefined
+      // A model-visible definition named `update_goal` whose parameters drift
+      // from the pinned Goal contract is not the host-approved tool. When the
+      // SDK supplies the resolved definition, fail closed before any Goal
+      // completion can pass through a non-pinned shape.
+      if (goalAction === 'complete' && exec.definition !== undefined && !isPinnedUpdateGoalDefinition(exec.definition)) {
+        return 'Context Guard denial [unpinned_update_goal]: the update_goal tool definition does not match the pinned Goal contract.'
+      }
+      if (goalAction === 'complete') {
         runtime.sync()
         const modeFailure = runtime.projection.integrityViolations.find(code => code.startsWith('activation_'))
         if (modeFailure) return `[${modeFailure}] Session initial activation is unavailable; inspect/adopt its binding before certification.`
@@ -1765,9 +1791,7 @@ export function apply(ctx: Context, rawConfig: {
       // A completion decision is a Goal/Stop authorization. Only the calls the
       // gate judges pay for this entry's own full host validation; every other
       // tool call is judged from the shared projection without rescanning.
-      if (exec.name === 'update_goal'
-        && (exec.arguments as { action?: unknown } | undefined)?.action === 'complete'
-        && runtime.projection.enabled) {
+      if (goalAction === 'complete' && runtime.projection.enabled) {
         runtime.sync({ revalidateHostLock: true })
       }
       return goalCompletionDenial(
@@ -1959,10 +1983,9 @@ interface OptionalGoalService {
   disarm(agent: Agent): unknown | Promise<unknown>
 }
 
-export function hasPinnedUpdateGoalTool(agent: Agent): boolean {
+/** Validate one live tool definition against the pinned Goal tool contract. */
+export function isPinnedUpdateGoalDefinition(tool: unknown): boolean {
   try {
-    const runtime = (agent.ctx as unknown as { tools?: { get?: (name: string, scope?: unknown) => unknown } }).tools
-    const tool = runtime?.get?.('update_goal', agent)
     if (!tool || typeof tool !== 'object') return false
     const row = tool as Record<string, unknown>
     if (row.name !== 'update_goal' || typeof row.execute !== 'function') return false
@@ -1985,6 +2008,18 @@ export function hasPinnedUpdateGoalTool(agent: Agent): boolean {
     return required('goal_id', 'string') && required('revision', 'number') && required('action', 'string')
       && Array.isArray(action?.enum)
       && JSON.stringify(action.enum) === JSON.stringify(['edit', 'pause', 'resume', 'complete', 'blocked'])
+  } catch {
+    return false
+  }
+}
+
+export function hasPinnedUpdateGoalTool(agent: Agent): boolean {
+  try {
+    const runtime = (agent.ctx as unknown as { tools?: { get?: (name: string, scope?: unknown) => unknown } }).tools
+    // Only the root's public entries are inspected. A PTC root exposes just its
+    // program entry (run_code); its bindings are deliberately not enumerated,
+    // so an unverifiable Goal schema fails closed here.
+    return isPinnedUpdateGoalDefinition(runtime?.get?.('update_goal', agent))
   } catch {
     return false
   }

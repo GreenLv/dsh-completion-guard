@@ -6,17 +6,20 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import { ToolRuntime, defineTool } from '@deepseek-ai/dsh-tools'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { captureHostWorkdir, HOST_WORKDIR_PREFIX, hostWorkdirForCall, sourcedNamedTestRoot } from '../src/domain/host-workdir.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { projectSessionCoreV2 } from '../src/core-v2/session.js'
 import { registerPassiveHostWorkdirObserver } from '../src/runtime.js'
 import { auditedDefaultWorkdirHost, auditedDefaultWorkdirProvider } from '../src/domain/host-resolver.js'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 
+
+import { createTestSession, restoreTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 /** SDK 0.2.2-rc.1: ToolRuntime.execute is batch-only; these helpers keep the
  * historical single-call shape for the workdir observations below. */
 const sole = (batch: { results: readonly { callId: unknown; result: unknown }[] }) => {
@@ -31,7 +34,7 @@ function scenario(options: { workdir?: string; policyRoot?: string; headerCwd?: 
   const physical = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-host-workdir-')))
   const cwd = options.headerCwd ?? physical
   const id = SessionId('default-workdir-receipt')
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false,
+  const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false,
     id, createdAt: 1, cwd })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
     source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
@@ -158,7 +161,7 @@ describe('v0.7 call-time Host default-workdir observation', () => {
     const physical = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-cross-turn-workdir-')))
     try {
       const id = SessionId('cross-turn-workdir')
-      const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION,
+      const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION,
         isSeeded: false, id, createdAt: 1, cwd: physical })
       session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
         source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
@@ -262,7 +265,7 @@ describe('v0.7 call-time Host default-workdir observation', () => {
     try {
       stable.appendResult()
       stable.appendReceipt()
-      const restored = Session.fromRestore(stable.session.id, structuredClone(stable.session.snapshotEvents()),
+      const restored = restoreTestSession(stable.session.id, structuredClone(stable.session.snapshotEvents()),
         structuredClone(stable.session.header), SessionLogOffset(0), 'detached')
       const events = restored.snapshotEvents() as never
       const original = deriveProjection(events, { activation: 'always' },
@@ -315,9 +318,9 @@ describe('v0.7 call-time Host default-workdir observation', () => {
     const s = scenario()
     try {
       const ctx = new Context()
-      new SystemPrompt(ctx, {})
+      createTestSystemPrompt(ctx)
       const runtime = new ToolRuntime(ctx)
-      runtime.setExecutor(new NativeToolExecutor(ctx))
+      runtime.setRoot(new NativeToolRegistry())
       ctx.provide('sandboxPolicy', { resolve: ({ session }: { session: Session }) =>
         ({ sessionId: session.id, workspaceRoot: s.physical }) } as never)
       ctx.provide('workingDirectory', { get: () => s.physical } as never)
@@ -346,7 +349,7 @@ describe('v0.7 call-time Host default-workdir observation', () => {
   it('defers real parallel receipts until every result, including an earlier failure', async () => {
     const physical = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-host-batch-')))
     const id = SessionId('host-workdir-batch-order')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false,
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false,
       id, createdAt: 1, cwd: physical })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
       source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
@@ -362,8 +365,8 @@ describe('v0.7 call-time Host default-workdir observation', () => {
     session.append('tool/call', { turn: 1, step: 1, callId: 'call-a' as never, name: 'bash', arguments: '{"command":"npm test"}' })
     session.append('tool/call', { turn: 1, step: 1, callId: 'call-b' as never, name: 'bash', arguments: '{"command":"pnpm test"}' })
     try {
-      const ctx = new Context(); new SystemPrompt(ctx, {}); const runtime = new ToolRuntime(ctx)
- runtime.setExecutor(new NativeToolExecutor(ctx))
+      const ctx = new Context(); createTestSystemPrompt(ctx); const runtime = new ToolRuntime(ctx)
+ runtime.setRoot(new NativeToolRegistry())
       ctx.provide('sandboxPolicy', { resolve: () => ({ sessionId: id, workspaceRoot: physical }) } as never)
       ctx.provide('workingDirectory', { get: () => physical } as never)
       const agent = { session, ctx } as never

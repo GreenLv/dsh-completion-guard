@@ -171,7 +171,7 @@ describe('0.6.1 W060-02: unknown actions stay unresolved; background statements 
     }
   })
 
-  it('round-7 repros: an informational fragment never closes a whole request', () => {
+  it('after JSON replay, round-7 repros: an informational fragment never closes a whole request', () => {
     const cases: Array<[string, string]> = [
       // 'were' is a subordinate past report, not the main clause.
       ['Sanitize inputs that were supplied by users', '尚未执行该请求。'],
@@ -181,7 +181,7 @@ describe('0.6.1 W060-02: unknown actions stay unresolved; background statements 
       ['Figure out the issue and sanitize all inputs', '尚未执行该请求。'],
     ]
     for (const [text, reply] of cases) {
-      const { projection } = deriveProjection(session([[text, reply]]), config, scope, true)
+      const { projection } = deriveProjection(JSON.parse(JSON.stringify(session([[text, reply]]))), config, scope, true)
       const item = [...projection.items.values()][0]!
       // The oracle: the request must never become `answered` — whatever lane
       // the clause lands in, no turn answer closes it wholesale.
@@ -190,14 +190,14 @@ describe('0.6.1 W060-02: unknown actions stay unresolved; background statements 
     }
   })
 
-  it('the round-5 holdouts stay unresolved and are never answered', () => {
+  it('after JSON replay, the round-5 holdouts stay unresolved and are never answered', () => {
     const cases: Array<[string, string]> = [
       ['处理没有标签的输入', '尚未执行该请求。'],
       ['Sanitize inputs I have received', '尚未执行该请求。'],
       ['处理被异常宽大半透明浮动弹窗持续完全严重遮挡的面板', '尚未执行该请求。'],
     ]
     for (const [text, reply] of cases) {
-      const { projection } = deriveProjection(session([[text, reply]]), config, scope, true)
+      const { projection } = deriveProjection(JSON.parse(JSON.stringify(session([[text, reply]]))), config, scope, true)
       const item = [...projection.items.values()][0]!
       expect(item.authorityDisposition, text).toBe('unresolved')
       expect(item.status, text).toBe('pending')

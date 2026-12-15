@@ -1,0 +1,256 @@
+{
+  "schema": "dsh-predecessor-activation-fixture/v1",
+  "predecessorVersion": "0.13.4",
+  "sourceCommit": "e5825355bf5dcd235f162f6ab5596543a9f49900",
+  "writerEntry": "dist/domain/index.js",
+  "moduleHashes": {
+    "dist/domain/index.d.ts": "cd6930afa9fd658bd725a41f4a912b616dfbba9bdb80c723ef9f95fdeca604fc",
+    "dist/domain/index.js": "905186829130a3cbd8dbb82b031b2a17081dba6a4ab6d9d6db00c0c250f52e69",
+    "dist/domain-Cz15P2Km.js": "3a9e06f73ef8114d0bf504c4c092612866b4f6ab101ac631a99943df62086498",
+    "dist/index-DPQbuKAR.d.ts": "5aabf0f0f286329920afcd3732477c407a8939e9909367fd33cbdebf6d252da1",
+    "dist/index.d.ts": "70ddc270035d561ac4bcca46248d8152f209d5b4b4331a8a3ee129da033ef2ca",
+    "dist/index.js": "84848ad5c70e1a10df57b9e9776625413b9e8aac4d654e4d41a79e4594c3305a"
+  },
+  "sdkModules": {
+    "@deepseek-ai/dsh-session": {
+      "version": "0.2.2-rc.5",
+      "integrity": "sha512-77+MOBnQgwjfR1yPkLrnS2nlRECa0gfUt0jwMuTg9FniTz5ca8854m2jmi2F3iHDnQUt3lTwzmy0BLIrok+lZA==",
+      "modules": {
+        "lib/index.js": "d9911b5e1585bcb142d03ce46eb2990b3fc7c254de5a76d3ffb124bd2469216c",
+        "lib/types/fork.js": "72ca7ae2cce506eb607e565f2e6b15fc6e3c2663de8403f79e37fc3a469e34cf",
+        "lib/types/index.js": "1fab1e6e7e2dbcd1c3a43d563e5a322d8f32acc1fde79a9b4971de8c59e30345",
+        "lib/types/known-event-types.js": "204c222ae2ed64a88a750fd268f7c31e92e91b4685137c379b4ce257297bc56d",
+        "lib/types/preparation.js": "78dea29f5e11a4d220945a572b3eb26cb66460e6a368a423bf597c3ef05a5faa",
+        "lib/types/repair.js": "ee2e02d4e924bf01af621c38c27e030b89eaa8e0abfdf801a6220eca95aa2038",
+        "lib/types/request-header.js": "3f73ee59af794df50df159a9c45c606f0fbce364c482b371831d1e8f26b87aea",
+        "lib/types/seq-ranges.js": "68a127c76affa98edeeb50e302eb43f154f4d24f7d04cb95ba8b323e88f3d09e",
+        "lib/types/surface.js": "1751d34a34f53106dcc8d5d8e816d04878bc4cc9365722c6c50c2be67571c352",
+        "lib/types/tool-history.js": "2d2c4f4cbb6717aa2f487af52ce6a81e2002ce2c768cb5a4210c867ec49a0e95",
+        "lib/types/types.js": "91723a2522999e2c8b6c455796ad699794a6f0abfcb44d9cb883edb13142ff9b",
+        "locale/de.json": "8187d4ef073ba7f2cdcfb47c31225e943489db53f1c07da9621731f3948dcb42",
+        "locale/en.json": "b201655c72e1dc61d393b46dae7bf5cb45463b8f94b2db390c98dc6f78210e28",
+        "locale/es.json": "5c5372f5b30af2ded8523a6c62bb4035cae6ad8f3a77d3df4c4f710329e2890f",
+        "locale/fr.json": "83dc8e3c8757bda2871b46cabca57393b8c8f337bda956616faccd1f811b7cef",
+        "locale/ja.json": "6ac8a9e9d326b0f15fe9be991bf9de332fc1d2da9e94d1956569ea15a9048eae",
+        "locale/pt.json": "fa9bbd95c41f757f027db0832bd8e4b5af36aec30f667fc6e46fafe185168273",
+        "locale/ru.json": "6d5c34bdd25f5d18058639924977c55b4091a59b1a99d139ee3a0ec169de0930",
+        "locale/zh.json": "705afb5363274b498b805fb013311970793f9fc355dc1ad13995e69dc5a31ecf",
+        "package.json": "ac1ae38d628edb18fc20fbff52689e6cd2a68081a8e02420dfc33734fb85c00b"
+      }
+    },
+    "@deepseek-ai/dsh-session-persistence-jsonl": {
+      "version": "0.2.2-rc.5",
+      "integrity": "sha512-2uXF0ozjkbjTgK3IG/P081zmnoS6FXXTdGx6FUoP8WN0gwdMWs8F28Z4Yr8fdAIDWEvkCeOrXXrlv2ZAFGf0AA==",
+      "modules": {
+        "lib/index.js": "69efef5f84dddf947032bc1425067878fa610416c8885acde2ded9b01230c9b7",
+        "lib/worker.cjs": "d327c584cfa2730a9a0fc4e98dafbad36b59d55ba1456798dfcd3cdffa7525ee",
+        "locale/de.json": "513f194372a1a4d1197ff36c073e5be275c73da0381dba30444fc00a1cff4426",
+        "locale/en.json": "42954c226713cf426aad6999000f1e92c03c766e78dfb266931dd84bfae94a8b",
+        "locale/es.json": "e4c251120fdbcdb2f14dacee79587a81a9a664eeeadb7d0610a2fd181ef8ca08",
+        "locale/fr.json": "218a88172c9602a5e4fb7cb9ee0f99967da551f65c8c64eb7c64f6c2156a62f8",
+        "locale/ja.json": "04a12ccf50280430a84b19c9dbb0815741503f127ea01e5ae9e3e0b734da9647",
+        "locale/pt.json": "81c25f5b97f0fa918fea6c2c37ae36a33399d2aa59161b8d130844df0e6924c3",
+        "locale/ru.json": "7b6a32cc346dda2397f93182b32a1f620830db54243255736fcfac14369ab4cf",
+        "locale/zh.json": "35bc0cb94928be56b65e04758ab21b240160385d9046698f54c84dba3f4f51e5",
+        "package.json": "ce8d2e8c745437a06e33ce6b4693013fcf6d05f474c0176c3fff26c8f2ea6c92"
+      }
+    },
+    "@deepseek-ai/dsh-llm": {
+      "version": "0.2.2-rc.5",
+      "integrity": "sha512-zT/KCq/lQ5H/wqOaZH8sa6Uq+9x8du1w4MvbbCgdsK3JA2kxh0T5GEcWcvIvU5s7h0L43tnOV7Df5hZNZ+Sj0A==",
+      "modules": {
+        "lib/index.js": "1ed664800193b1ee9906fdb6fb79971a5a2817c20b939d151bc0ec596c5827d2",
+        "lib/typert.host.js": "c4fa1dd96a60367b1c65d2f639fcf77ad4a0483f1159e46fc00768a1d665aee2",
+        "lib/typert.remote-client.js": "cfe47dec917e6b36b6b49278fb42cbc8d99448079d1bd69b15719051505cb592",
+        "lib/types/adapter-failure.js": "f1213f11f11e0f20aae26c09a5e0cf3d72512c1f1519e1b3f107edf64af43c28",
+        "lib/types/api-key.js": "254b774234c0bd38dd759765c0fd1e60788651a22106f5559ec2760a39935f2d",
+        "lib/types/assembler.js": "35a4754ab854055942b9142934c595c3e6358a717947daa2d8d89847aef988f7",
+        "lib/types/assistant-stream.js": "7e0cc96a4d60aed34381b552f9cb4549d70df36dbd28c0630da4cd93fa44b7a1",
+        "lib/types/attribution.js": "77d35a4ce66b4087041ff5566c4d6078d931cbf426dc1fc6e0eadad5bca3c5d6",
+        "lib/types/brand.js": "6b70219e0478d3307d865309523e7e7be3f169b06c04f4eef0d49b54aaef72a2",
+        "lib/types/call-config.js": "170f3ce7c7136b93087e2f5d50faa8b69815894ec3ebdf26c36d57e4c7a17a03",
+        "lib/types/content.js": "f78c96f0575a00a242fce8f696e8cf5b94d3ff802a97fee335bf086187ff89f4",
+        "lib/types/error.js": "83a391a259561cce1390f0f5dcac93609ec76a49a622b8d8ffbecf2aee923966",
+        "lib/types/index.js": "8f3aafd49fc2a82d9bc3c51fa38ae63bab0b8c88ec94b2aaf26dd7b83cbde26c",
+        "lib/types/message.js": "c87812f77a2afd284f271af071575edcadfde3daa7b6554d77b96810ce4688e0",
+        "lib/types/retry-policy.js": "4d9ab1650e8f5a7d6db049177c60321fd711c1d0df3bb0b6b52bc40f0b886643",
+        "lib/types/types.js": "14106d660103de2db746964fbb5be90c5eb2a7ff736779e2501e9faff956cbf5",
+        "locale/de.json": "ef8d484fa753c0a9031c03d217f297ed5e7ddbd0c84442b80a4c8b5636c00abf",
+        "locale/en.json": "e791c79da2f5f24d98e39f118b76a26be6b3114e588acb58ad5bfe9d8dfcbd2f",
+        "locale/es.json": "c6c365e71cb4807f130cfc358ca9446f3b2523592d4097c00b9a04679d5b4d3a",
+        "locale/fr.json": "13914d9e4e3c99454a411b94845bad70450b54724e44152a8e38dc764b65e905",
+        "locale/ja.json": "bf36db57094dce13479e80803ef82a7d264bffb0b7185c85a1759b4e062ac1c6",
+        "locale/pt.json": "100db590b784d53deef4a0b829af69a1fb60eda61aa18ad6ac59e2e1ec016b40",
+        "locale/ru.json": "0479e8a1c2cfddbe7f60a05021d3bbb56ef84be3f03a4005a9e9485a0a2be157",
+        "locale/zh.json": "84b323d718b48a1d8350c9bf85c58de9b407c421a574d4e778a96f5681fdf113",
+        "package.json": "e046b0c1caf2ab232e9d7a4526fa4ec4c8f8dcd98662ed1ee434f408155a1243"
+      }
+    }
+  },
+  "predecessorTgzSha256": "fe6c61f7cf2eb3c8d0f86f34902755e3d31b9537c093b69d4cd40eef2f4adeed",
+  "boundary": "Bindings emitted by Guard 0.13.4; physical none/zstd logs emitted and reopened by the audited DSH 0.2.2-rc.5 backend. Messages are synthetic upgrade inputs, not captured user history.",
+  "rows": [
+    {
+      "profile": "web",
+      "mode": "opt-in",
+      "header": {
+        "version": 4,
+        "id": "guard-v140-predecessor-web-opt-in",
+        "createdAt": 1,
+        "isSeeded": false,
+        "delegationDepth": 0
+      },
+      "binding": "{\"identity\":{\"createdAt\":1,\"delegationDepth\":0,\"id\":\"guard-v140-predecessor-web-opt-in\",\"inheritedEventCount\":0,\"isSeeded\":false},\"initialMode\":\"opt-in\",\"provenanceSha256\":\"00d260710bea3ca566856487df90b7cf668a206b984e69fbf4cf1844f8673abb\",\"schema\":\"dsh-session-activation/v1\",\"sha256\":\"3d257b38ef8cf18baf86c8b3ef834e7593929b9ab1989d90c516c1526a9f6e04\",\"source\":\"legacy_adoption\"}\n",
+      "bindingSha256": "1003423c05b1adbdd517a70610f76983f52ff7fef5384935ddcd207e674ce68a",
+      "messages": [
+        "Keep the first synthetic upgrade task pending.",
+        "Keep the second synthetic upgrade task pending."
+      ],
+      "logs": {
+        "none": {
+          "bytes": "eyJ0eXBlIjoic2Vzc2lvbiIsInZlcnNpb24iOjQsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci13ZWItb3B0LWluIiwiY3JlYXRlZEF0IjoxLCJpc1NlZWRlZCI6ZmFsc2UsImRlbGVnYXRpb25EZXB0aCI6MH0KeyJzZXEiOjAsInRpbWUiOjEsInR5cGUiOiJ1c2VyL21lc3NhZ2UiLCJzdXJmYWNlT3AiOiJhcHBlbmQiLCJkYXRhIjp7InNvdXJjZSI6eyJraW5kIjoidXNlciJ9LCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJLZWVwIHRoZSBmaXJzdCBzeW50aGV0aWMgdXBncmFkZSB0YXNrIHBlbmRpbmcuIn1dLCJyb2xlIjoidXNlciIsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci13ZWItb3B0LWluLW1lc3NhZ2UtMCJ9fQp7InNlcSI6MSwidGltZSI6MiwidHlwZSI6InVzZXIvbWVzc2FnZSIsInN1cmZhY2VPcCI6ImFwcGVuZCIsImRhdGEiOnsic291cmNlIjp7ImtpbmQiOiJ1c2VyIn0sImNvbnRlbnQiOlt7InR5cGUiOiJ0ZXh0IiwidGV4dCI6IktlZXAgdGhlIHNlY29uZCBzeW50aGV0aWMgdXBncmFkZSB0YXNrIHBlbmRpbmcuIn1dLCJyb2xlIjoidXNlciIsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci13ZWItb3B0LWluLW1lc3NhZ2UtMSJ9fQo=",
+          "sha256": "4b83d183ce54f91995c2be68f3382f232cb690870f686e849e7d1e0ed2b79866"
+        },
+        "zstd": {
+          "bytes": "KLUv/QRYNQMAYocXGoA5bfiG/U4OdeGE9rnNNXNg46tTxWyDGvcEgIWBNqy6gEloj/Llabsup4DO5z9QZDvQG8jv+UpsZtCtSkc44lZSffL8UmcgR3O5zkExOpENwfXGZiYh1avRV4m1IgEAKpQmVtihWCi1L/0EWB0GAOJNKR9Qa6oDxkcjETFKQ/iNFtkaYTiYDMrq6ocOLiczOPsJhxh9KNbSVeA4xGjEOWydde0gnOG8pvp09ecOYuBYOOohiDitlo0T2rM5iAZA2FLsriwUbblCD3GwpLVXLGtoWX0rUa7Y4n4Cp/E2fBOD9LIva8kmWrG1cJJ+erCpkzRapGys2J1DTruCJ5R4UG18BKmeEfCu0Om7xtoc6TPW2iDSClcnAQkAnzdTVZAOHsObg2Ka0zgyb6swvAWpFJCFKL09IX0=",
+          "sha256": "a5fbfeedee52cbe1461dab53bccc25fa197ec737c2854d34d97ce5739623b974"
+        }
+      }
+    },
+    {
+      "profile": "web",
+      "mode": "always",
+      "header": {
+        "version": 4,
+        "id": "guard-v140-predecessor-web-always",
+        "createdAt": 1,
+        "isSeeded": false,
+        "delegationDepth": 0
+      },
+      "binding": "{\"identity\":{\"createdAt\":1,\"delegationDepth\":0,\"id\":\"guard-v140-predecessor-web-always\",\"inheritedEventCount\":0,\"isSeeded\":false},\"initialMode\":\"always\",\"provenanceSha256\":\"0ef72352080889be4c85bdc877fb5705aece339dc02aad4a3fe6e47093343e98\",\"schema\":\"dsh-session-activation/v1\",\"sha256\":\"258db17ee7e0ad58b721ebdbcd8667dddb5e6d3c5e40d82e8cfddf2765c1fe4a\",\"source\":\"fresh_creation\"}\n",
+      "bindingSha256": "cedef94c1c7ebfd37f5661a299e2cf92505a477143d9d5c1e0d7e1fc32e48ca8",
+      "messages": [
+        "Keep the first synthetic upgrade task pending.",
+        "Keep the second synthetic upgrade task pending."
+      ],
+      "logs": {
+        "none": {
+          "bytes": "eyJ0eXBlIjoic2Vzc2lvbiIsInZlcnNpb24iOjQsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci13ZWItYWx3YXlzIiwiY3JlYXRlZEF0IjoxLCJpc1NlZWRlZCI6ZmFsc2UsImRlbGVnYXRpb25EZXB0aCI6MH0KeyJzZXEiOjAsInRpbWUiOjEsInR5cGUiOiJ1c2VyL21lc3NhZ2UiLCJzdXJmYWNlT3AiOiJhcHBlbmQiLCJkYXRhIjp7InNvdXJjZSI6eyJraW5kIjoidXNlciJ9LCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJLZWVwIHRoZSBmaXJzdCBzeW50aGV0aWMgdXBncmFkZSB0YXNrIHBlbmRpbmcuIn1dLCJyb2xlIjoidXNlciIsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci13ZWItYWx3YXlzLW1lc3NhZ2UtMCJ9fQp7InNlcSI6MSwidGltZSI6MiwidHlwZSI6InVzZXIvbWVzc2FnZSIsInN1cmZhY2VPcCI6ImFwcGVuZCIsImRhdGEiOnsic291cmNlIjp7ImtpbmQiOiJ1c2VyIn0sImNvbnRlbnQiOlt7InR5cGUiOiJ0ZXh0IiwidGV4dCI6IktlZXAgdGhlIHNlY29uZCBzeW50aGV0aWMgdXBncmFkZSB0YXNrIHBlbmRpbmcuIn1dLCJyb2xlIjoidXNlciIsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci13ZWItYWx3YXlzLW1lc3NhZ2UtMSJ9fQo=",
+          "sha256": "af2abc05f40790f2344cd838e5acf82ac2776f3ffaa4d089bd55441a55c11c79"
+        },
+        "zstd": {
+          "bytes": "KLUv/QRYNQMAYocXGpC3OdjZhtbGmmCEDaW0OL7oRpkwHmWM5ZwggESBNrR1gaJQy+Tp6vumLKD1+g8W+Qx0C+hbniE+b5NMykM4c5jaPXI9W6c4jOUoy0NitCLfgeyLz4pCu1+jv5pmRAEAKpQmyClwnCi1L/0EWB0GAOJNKR9gaaoDBr8frQjXXozfaJHdOgiyIngSeJhtP09cogV5hhiNrObUVQAxxOgDIW0kQ5EI4QwEnerV1+FDxwCigBZMJXHyYj5WOOhzEA2QNLban0lorvlKmDzFKLZHbGuoWYXsYI5Y834Cp+Nd+C4Gydu+zSmf6NVYwkvyFVSceknOzeXj1f5eOvkVXOUBKurjJ6n6RQC8Kk7+a6wPkvwFW58jOeHqJQkAnzdTVZAOHsObg2Ka0zgyb6swvAWpFJCFKI3Oj84=",
+          "sha256": "70a8fb5df86b1c41e9dc51899c5d6d8c05f28f555122633011295f6f57345a9b"
+        }
+      }
+    },
+    {
+      "profile": "headless",
+      "mode": "opt-in",
+      "header": {
+        "version": 4,
+        "id": "guard-v140-predecessor-headless-opt-in",
+        "createdAt": 1,
+        "isSeeded": false,
+        "delegationDepth": 0
+      },
+      "binding": "{\"identity\":{\"createdAt\":1,\"delegationDepth\":0,\"id\":\"guard-v140-predecessor-headless-opt-in\",\"inheritedEventCount\":0,\"isSeeded\":false},\"initialMode\":\"opt-in\",\"provenanceSha256\":\"d977fc411e4c63f47f73ff8fd362330604b9ffd3ccf9046a2efe112801d6efa5\",\"schema\":\"dsh-session-activation/v1\",\"sha256\":\"3b3054af3c60edbbf8a795594b5dae2f894543caf239838a1b2f9255c1c778ee\",\"source\":\"legacy_adoption\"}\n",
+      "bindingSha256": "b7b00727309dd2417e4171091d4e67a2a30c4bf1d46b778d62976d95f43d001a",
+      "messages": [
+        "Keep the first synthetic upgrade task pending.",
+        "Keep the second synthetic upgrade task pending."
+      ],
+      "logs": {
+        "none": {
+          "bytes": "eyJ0eXBlIjoic2Vzc2lvbiIsInZlcnNpb24iOjQsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci1oZWFkbGVzcy1vcHQtaW4iLCJjcmVhdGVkQXQiOjEsImlzU2VlZGVkIjpmYWxzZSwiZGVsZWdhdGlvbkRlcHRoIjowfQp7InNlcSI6MCwidGltZSI6MSwidHlwZSI6InVzZXIvbWVzc2FnZSIsInN1cmZhY2VPcCI6ImFwcGVuZCIsImRhdGEiOnsic291cmNlIjp7ImtpbmQiOiJ1c2VyIn0sImNvbnRlbnQiOlt7InR5cGUiOiJ0ZXh0IiwidGV4dCI6IktlZXAgdGhlIGZpcnN0IHN5bnRoZXRpYyB1cGdyYWRlIHRhc2sgcGVuZGluZy4ifV0sInJvbGUiOiJ1c2VyIiwiaWQiOiJndWFyZC12MTQwLXByZWRlY2Vzc29yLWhlYWRsZXNzLW9wdC1pbi1tZXNzYWdlLTAifX0KeyJzZXEiOjEsInRpbWUiOjIsInR5cGUiOiJ1c2VyL21lc3NhZ2UiLCJzdXJmYWNlT3AiOiJhcHBlbmQiLCJkYXRhIjp7InNvdXJjZSI6eyJraW5kIjoidXNlciJ9LCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJLZWVwIHRoZSBzZWNvbmQgc3ludGhldGljIHVwZ3JhZGUgdGFzayBwZW5kaW5nLiJ9XSwicm9sZSI6InVzZXIiLCJpZCI6Imd1YXJkLXYxNDAtcHJlZGVjZXNzb3ItaGVhZGxlc3Mtb3B0LWluLW1lc3NhZ2UtMSJ9fQo=",
+          "sha256": "8d7d653a2878531943b3dfa8140d126bc1f806eb7cab8a8fbeddc8b8acd6a9ff"
+        },
+        "zstd": {
+          "bytes": "KLUv/QRYPQMAsscXGZC3OZhlv9jYFYy6odQc1lxGmTAeZYxlTBzEoUAryx5QC+1Jnp6+azoDdD5/gSKfgV5Afs8b4rNCZtkyqk95rpi2VI8835gpDmMx2Q4hMTqR78D2xWe1kOrV6LPC2hABACqUJldtfs8otS/9BFglBgAyjikfUGmrA0ZnzIpw7cWwtR9j5XELRuw2tTFbXD6OKmxCD4UYfWRz6xpwFGK0gVBjaJ9Dqk+keoKgU/16Hj5kCBwIKKFSECcn83HCQR+DaAPSWLY/g1C15qkg8hSz2D7ZtlCzCtnBPFnz/gGn4034LgXJ277NLZ/obAzhJfkLKk69JKtV6eNsf085+RF8qQNU1MdHlOoVAPCqOPlvsT5H8hVsfYzkg6uXCQDEb9KqIB081jcHHzWncWTeVmF4C1IpIAtRAxNJNg==",
+          "sha256": "67972d57971018603b78a7c7fb88a178344ece469485e5ddd3c77c416df99368"
+        }
+      }
+    },
+    {
+      "profile": "headless",
+      "mode": "always",
+      "header": {
+        "version": 4,
+        "id": "guard-v140-predecessor-headless-always",
+        "createdAt": 1,
+        "isSeeded": false,
+        "delegationDepth": 0
+      },
+      "binding": "{\"identity\":{\"createdAt\":1,\"delegationDepth\":0,\"id\":\"guard-v140-predecessor-headless-always\",\"inheritedEventCount\":0,\"isSeeded\":false},\"initialMode\":\"always\",\"provenanceSha256\":\"8296d0315d8b61c5d31f30f55e39f99f75ccbdc7afdbf60701687f4c9585876a\",\"schema\":\"dsh-session-activation/v1\",\"sha256\":\"450318dcb77c57e9599996f6805c86ed8274e87f596fa570f9ddfa64fbd321d3\",\"source\":\"fresh_creation\"}\n",
+      "bindingSha256": "2dbef1812cae4cbb474f6119eb31b1d01505197ccb2699e96a1d8a1e6731ef16",
+      "messages": [
+        "Keep the first synthetic upgrade task pending.",
+        "Keep the second synthetic upgrade task pending."
+      ],
+      "logs": {
+        "none": {
+          "bytes": "eyJ0eXBlIjoic2Vzc2lvbiIsInZlcnNpb24iOjQsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci1oZWFkbGVzcy1hbHdheXMiLCJjcmVhdGVkQXQiOjEsImlzU2VlZGVkIjpmYWxzZSwiZGVsZWdhdGlvbkRlcHRoIjowfQp7InNlcSI6MCwidGltZSI6MSwidHlwZSI6InVzZXIvbWVzc2FnZSIsInN1cmZhY2VPcCI6ImFwcGVuZCIsImRhdGEiOnsic291cmNlIjp7ImtpbmQiOiJ1c2VyIn0sImNvbnRlbnQiOlt7InR5cGUiOiJ0ZXh0IiwidGV4dCI6IktlZXAgdGhlIGZpcnN0IHN5bnRoZXRpYyB1cGdyYWRlIHRhc2sgcGVuZGluZy4ifV0sInJvbGUiOiJ1c2VyIiwiaWQiOiJndWFyZC12MTQwLXByZWRlY2Vzc29yLWhlYWRsZXNzLWFsd2F5cy1tZXNzYWdlLTAifX0KeyJzZXEiOjEsInRpbWUiOjIsInR5cGUiOiJ1c2VyL21lc3NhZ2UiLCJzdXJmYWNlT3AiOiJhcHBlbmQiLCJkYXRhIjp7InNvdXJjZSI6eyJraW5kIjoidXNlciJ9LCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJLZWVwIHRoZSBzZWNvbmQgc3ludGhldGljIHVwZ3JhZGUgdGFzayBwZW5kaW5nLiJ9XSwicm9sZSI6InVzZXIiLCJpZCI6Imd1YXJkLXYxNDAtcHJlZGVjZXNzb3ItaGVhZGxlc3MtYWx3YXlzLW1lc3NhZ2UtMSJ9fQo=",
+          "sha256": "2b25c745666e986e711770f6084dca9a311b79b24c04327fbb836912af58bfc9"
+        },
+        "zstd": {
+          "bytes": "KLUv/QRYPQMAsscXGYDHOfiOjoSEtpxmY3xPEwccee9dzjakcU7EoUArbT2wKNQyebr6vikHaL3+gkU+A90A+pZniM/bZCHl2X3SvHKY2j1yPVunOAzmKEtCYrQi34HsjM+LQrtfo7+aZkMBACqUJrCiSTQotS/9BFgtBgAyzikfYEmrAwa/iVaEU7sofu1HbjwOuTFwUpy37eeJSyzBE4YYbTCnrKuAYYjRRUrKpEKSSfUJyyMJKqpfZ4cvFQNGQmIwl8PKrBk5UaDRQTTA4Rpzfwehuecs4fGWs9oeWcfoWYXtcI7seT+BFfIufBsD5XVfpyyjaOYawo3yF1wUdaOcm8zIzP29tPIr+MoDXNTIP1L1iQB4Xaz8x6yRofxEW6NCGeHqJgkAxG/SqiAdPNY3Bx81p3Fk3lZheAtSKSALURg1PY0=",
+          "sha256": "7ed3b53f8fe916836bf61b5e4f838bd434c0bdc3153600ef0b669afe0afd686d"
+        }
+      }
+    },
+    {
+      "profile": "desktop",
+      "mode": "opt-in",
+      "header": {
+        "version": 4,
+        "id": "guard-v140-predecessor-desktop-opt-in",
+        "createdAt": 1,
+        "isSeeded": false,
+        "delegationDepth": 0
+      },
+      "binding": "{\"identity\":{\"createdAt\":1,\"delegationDepth\":0,\"id\":\"guard-v140-predecessor-desktop-opt-in\",\"inheritedEventCount\":0,\"isSeeded\":false},\"initialMode\":\"opt-in\",\"provenanceSha256\":\"875f7379954bf0095eaa9d81160b2c55959036f2f0521052bbee0d951e51ad0a\",\"schema\":\"dsh-session-activation/v1\",\"sha256\":\"1c8c5d7dd338c77d897eba1244407f839326ea4c445643a5347d39ec0b8a4478\",\"source\":\"legacy_adoption\"}\n",
+      "bindingSha256": "248873e3138077000b34e8506b73eb51565b67c08e220650b67df444665c0d17",
+      "messages": [
+        "Keep the first synthetic upgrade task pending.",
+        "Keep the second synthetic upgrade task pending."
+      ],
+      "logs": {
+        "none": {
+          "bytes": "eyJ0eXBlIjoic2Vzc2lvbiIsInZlcnNpb24iOjQsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci1kZXNrdG9wLW9wdC1pbiIsImNyZWF0ZWRBdCI6MSwiaXNTZWVkZWQiOmZhbHNlLCJkZWxlZ2F0aW9uRGVwdGgiOjB9Cnsic2VxIjowLCJ0aW1lIjoxLCJ0eXBlIjoidXNlci9tZXNzYWdlIiwic3VyZmFjZU9wIjoiYXBwZW5kIiwiZGF0YSI6eyJzb3VyY2UiOnsia2luZCI6InVzZXIifSwiY29udGVudCI6W3sidHlwZSI6InRleHQiLCJ0ZXh0IjoiS2VlcCB0aGUgZmlyc3Qgc3ludGhldGljIHVwZ3JhZGUgdGFzayBwZW5kaW5nLiJ9XSwicm9sZSI6InVzZXIiLCJpZCI6Imd1YXJkLXYxNDAtcHJlZGVjZXNzb3ItZGVza3RvcC1vcHQtaW4tbWVzc2FnZS0wIn19Cnsic2VxIjoxLCJ0aW1lIjoyLCJ0eXBlIjoidXNlci9tZXNzYWdlIiwic3VyZmFjZU9wIjoiYXBwZW5kIiwiZGF0YSI6eyJzb3VyY2UiOnsia2luZCI6InVzZXIifSwiY29udGVudCI6W3sidHlwZSI6InRleHQiLCJ0ZXh0IjoiS2VlcCB0aGUgc2Vjb25kIHN5bnRoZXRpYyB1cGdyYWRlIHRhc2sgcGVuZGluZy4ifV0sInJvbGUiOiJ1c2VyIiwiaWQiOiJndWFyZC12MTQwLXByZWRlY2Vzc29yLWRlc2t0b3Atb3B0LWluLW1lc3NhZ2UtMSJ9fQo=",
+          "sha256": "c5cb40d5ab1fed0dc7bec3db19e50b727f6068451c38ebd828c3b868e5eec641"
+        },
+        "zstd": {
+          "bytes": "KLUv/QRYRQMAogcYGnBp2yAK3a1EBE1hMdn+zplArTBmfJZ+1hQBgIWBLqy6AKWzRvnytF0XQ0Dn8x/osR3oDeTXfCU2o3Or0qm0Bn3eSqpPnl/qDORAXC5zUIzOY0NwHWEzSkf1avRVYq0IAQAqlCY9EthuKLUv/QRYHQYAIk4pHmBpqgMG97hFuPYiar/9se9iUIaAomeYbT9PXKIFeYYYfSRr6ipwGGK0cQ5bZ107rm1Cn+c11avnnzvGwKFw8iWIGDmXjRHaszmIBkDYSnZXEpq2PNNDHCxq7RHLFlpW3zqUI7a4n8DIeBe+iQHysi9ryiY62Uo4Qb56sKkT5LQpbZzsziUju4KrdHhQbXwkqV4R8K7QyHeLtTmQr1hrYyAnXJ0ECQCjb9KqIB08xjcHDTWncWTeVmF4C1IpIAtRQx2TjQ==",
+          "sha256": "9bef435bf1b72888cbb266d963feb3a2976ca2f6cabf287357674be372f10ddc"
+        }
+      }
+    },
+    {
+      "profile": "desktop",
+      "mode": "always",
+      "header": {
+        "version": 4,
+        "id": "guard-v140-predecessor-desktop-always",
+        "createdAt": 1,
+        "isSeeded": false,
+        "delegationDepth": 0
+      },
+      "binding": "{\"identity\":{\"createdAt\":1,\"delegationDepth\":0,\"id\":\"guard-v140-predecessor-desktop-always\",\"inheritedEventCount\":0,\"isSeeded\":false},\"initialMode\":\"always\",\"provenanceSha256\":\"3c5c651bedfa4720f07bbd8db0343f1b5c0a042819de491f45c91c4ac0ebf847\",\"schema\":\"dsh-session-activation/v1\",\"sha256\":\"4b8e10a8b44d70db46ed0d0e49b0c45f8d2dd37a1434a2145e89796210a599ba\",\"source\":\"fresh_creation\"}\n",
+      "bindingSha256": "d32b4c83e3a9655648e6f5b8ba00c1b7e9f2c2715a9df64d3874676a86d715b1",
+      "messages": [
+        "Keep the first synthetic upgrade task pending.",
+        "Keep the second synthetic upgrade task pending."
+      ],
+      "logs": {
+        "none": {
+          "bytes": "eyJ0eXBlIjoic2Vzc2lvbiIsInZlcnNpb24iOjQsImlkIjoiZ3VhcmQtdjE0MC1wcmVkZWNlc3Nvci1kZXNrdG9wLWFsd2F5cyIsImNyZWF0ZWRBdCI6MSwiaXNTZWVkZWQiOmZhbHNlLCJkZWxlZ2F0aW9uRGVwdGgiOjB9Cnsic2VxIjowLCJ0aW1lIjoxLCJ0eXBlIjoidXNlci9tZXNzYWdlIiwic3VyZmFjZU9wIjoiYXBwZW5kIiwiZGF0YSI6eyJzb3VyY2UiOnsia2luZCI6InVzZXIifSwiY29udGVudCI6W3sidHlwZSI6InRleHQiLCJ0ZXh0IjoiS2VlcCB0aGUgZmlyc3Qgc3ludGhldGljIHVwZ3JhZGUgdGFzayBwZW5kaW5nLiJ9XSwicm9sZSI6InVzZXIiLCJpZCI6Imd1YXJkLXYxNDAtcHJlZGVjZXNzb3ItZGVza3RvcC1hbHdheXMtbWVzc2FnZS0wIn19Cnsic2VxIjoxLCJ0aW1lIjoyLCJ0eXBlIjoidXNlci9tZXNzYWdlIiwic3VyZmFjZU9wIjoiYXBwZW5kIiwiZGF0YSI6eyJzb3VyY2UiOnsia2luZCI6InVzZXIifSwiY29udGVudCI6W3sidHlwZSI6InRleHQiLCJ0ZXh0IjoiS2VlcCB0aGUgc2Vjb25kIHN5bnRoZXRpYyB1cGdyYWRlIHRhc2sgcGVuZGluZy4ifV0sInJvbGUiOiJ1c2VyIiwiaWQiOiJndWFyZC12MTQwLXByZWRlY2Vzc29yLWRlc2t0b3AtYWx3YXlzLW1lc3NhZ2UtMSJ9fQo=",
+          "sha256": "f4cf1a3be03603beafe78510e87d5026221e6c3601ba00965df6ffaafab98b44"
+        },
+        "zstd": {
+          "bytes": "KLUv/QRYRQMAogcYGpC3OdiJFomNNfi2aFFqOJzpRpkwnmZjGRMHRcI4E5Y9sKy0qFw9fa4KB+d8/gJNPsd5AfnFt8TH2uBBIWJrC/pEbak+eb4xZCAHg7KhQfE5kw9y7YyPl5VUrz6fNWtEAQAqlCar6UGgKLUv/QRYLQYAIs4pH1BpqwNGsWFWhGsvNiO0yN2R0Sg33p2y2faHcVRhE3qGGH2s5tRV4DDEaAMhXaRCItFzm+gXgk716uvwIWPgSEALpoI4eTEfJxz0OYgGQBpb7c8kmmu+EiJPMYrtEdsWalYhO5gj1ryfwOl4F76LQfK2b3PKJ3o1lnhJvoKKUy/Jubl8vNrfSye/gqs8QEV9fCRVrwiAV8XJf4v1OZKvYOtjJCNcvQQJAKNv0qogHTzGNwcNNadxZN5WYXgLUikgC1GKDtD9",
+          "sha256": "aaad8e2b864e50c344aa8e850aa46fad667712743cb2eaf545c31834e1df850a"
+        }
+      }
+    }
+  ]
+}

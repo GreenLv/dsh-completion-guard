@@ -3,7 +3,9 @@
  * handles; never submits an Agent inbox message or starts a host/model. */
 import { writeUtf8Atomic, readJsonFile, readUtf8File, parseJsonBytes } from './ui-fixture-io.mjs'
 import { Context } from '@deepseek-ai/cordis'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { ArraySessionData, SessionDataService } from '@deepseek-ai/dsh-session-data'
+import { Session } from '@deepseek-ai/dsh-session-store'
+import { checkSessionLog, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createUserMessage, createToolResultMessage, createAssistantMessage } from '@deepseek-ai/dsh-llm'
 import { apply as applyPersistence } from '@deepseek-ai/dsh-session-persistence-jsonl'
 import { mkdirSync, existsSync, readFileSync } from 'node:fs'
@@ -35,9 +37,13 @@ export function fixtureMetrics(events) {
 export async function seedSessions(persistence, { nonce, cwd, preludeTurns = 0, distribution = 'roots', outputBytes = 4096 }) {
   if (!Number.isSafeInteger(preludeTurns) || preludeTurns < 0 || preludeTurns > 10000) throw new DriverError(2, 'preludeTurns must be 0..10000')
   const sessions = []
+  const detached = new Context()
+  const dataService = new SessionDataService(detached)
+  try {
   for (const suffix of ['a', 'b']) {
     const id = SessionId(`guard-ui-${nonce}-${suffix}`), marker = `GUARD-UI-HISTORY-${nonce}-${suffix}`
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: Date.now(), cwd })
+    const log = checkSessionLog(id, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: Date.now(), cwd }, undefined, undefined, 'snapshot')
+    const session = Session.fromData(new ArraySessionData(log, dataService), { mode: 'create' })
     appendFixtureHistory(session, { marker, preludeTurns, distribution, outputBytes })
     const writer = await persistence.create(session.header)
     try { await writer.append(session.snapshotEvents()); await writer.flush() } finally { await writer.close() }
@@ -51,6 +57,7 @@ export async function seedSessions(persistence, { nonce, cwd, preludeTurns = 0, 
     } finally { await reader.close() }
   }
   return sessions
+  } finally { await detached.fiber.dispose() }
 }
 export async function createFixture({ home, frontendUrl, sourceCommit, artifactSha256, output, preludeTurns = 0, deferHostSeeding = false, hostVersion = '0.2.1-rc.3', distribution = 'roots', outputBytes = 4096, surface = 'web' }) {
   if (!['web', 'desktop'].includes(surface)) throw new DriverError(2, 'unsupported fixture surface')
@@ -77,5 +84,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const args = process.argv.slice(2), option = key => { const i = args.indexOf(key); return i < 0 ? undefined : args[i + 1] }
   if (!option('--home') || !option('--frontend-url') || !option('--source-commit') || !option('--output')) {
     console.error('usage: --home <UNUSED task HOME> --frontend-url <explicit loopback URL> --source-commit <40hex> --output <new.json> [--artifact-sha256 <64hex>] [--prelude-turns 0..10000]'); process.exitCode = 2
-  } else createFixture({ home: option('--home'), frontendUrl: option('--frontend-url'), sourceCommit: option('--source-commit'), artifactSha256: option('--artifact-sha256'), output: option('--output'), preludeTurns: Number(option('--prelude-turns') ?? 0), deferHostSeeding: true, hostVersion: option('--host-version') ?? '0.2.1-rc.3', distribution: option('--distribution') ?? 'roots', outputBytes: Number(option('--output-bytes') ?? 4096), surface: option('--surface') ?? 'web' }).then(manifest => console.log(JSON.stringify({ written: option('--output'), sessions: manifest.sessions.map(s => ({ id: s.id, eventCount: s.eventCount })), persistedReadbackVerified: manifest.sessions.every(s => s.persistedReadbackVerified), protectedHostSeedingRequired: true, realModelRequests: 0 })), error => { console.error(JSON.stringify({ status: 'failed', reason: error.message, fixturePreserved: true })); process.exitCode = errorExitCode(error) })
+  } else createFixture({ home: option('--home'), frontendUrl: option('--frontend-url'), sourceCommit: option('--source-commit'), artifactSha256: option('--artifact-sha256'), output: option('--output'), preludeTurns: Number(option('--prelude-turns') ?? 0), deferHostSeeding: true, hostVersion: option('--host-version') ?? '0.3.0-rc.2', distribution: option('--distribution') ?? 'roots', outputBytes: Number(option('--output-bytes') ?? 4096), surface: option('--surface') ?? 'web' }).then(manifest => console.log(JSON.stringify({ written: option('--output'), sessions: manifest.sessions.map(s => ({ id: s.id, eventCount: s.eventCount })), persistedReadbackVerified: manifest.sessions.every(s => s.persistedReadbackVerified), protectedHostSeedingRequired: true, realModelRequests: 0 })), error => { console.error(JSON.stringify({ status: 'failed', reason: error.message, fixturePreserved: true })); process.exitCode = errorExitCode(error) })
 }

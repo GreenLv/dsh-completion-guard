@@ -550,6 +550,7 @@ function walkLibFiles(session: HostAuditSession, root: string): string[] {
 // interpretation.
 const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@deepseek-ai/dsh-tool-bash': {
+    '0.3.0-rc.2': '2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0',
     '0.2.2-rc.1': 'ae6be2d8b287b5e410d026acd2fdfc553ebb95565f7b361029c7fb5bcda5fd27',
     '0.2.2-rc.2': '8fb836a65eb633f85aa8b1b079fb306866e597fe8f4987c2205b5c4482df57de',
     // rc.3 keeps every foreground tool's lib bytes (only dsh-official-bundles
@@ -558,11 +559,13 @@ const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, 
     '0.2.2-rc.3': '8fb836a65eb633f85aa8b1b079fb306866e597fe8f4987c2205b5c4482df57de',
   },
   '@deepseek-ai/dsh-tool-pwsh': {
+    '0.3.0-rc.2': '112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492',
     '0.2.2-rc.1': '157aa3964db76e64d3013e63daed72a61d7fc5f86b247b0103753290d7dd6ed9',
     '0.2.2-rc.2': '03a29fb9cff987662c14ab925a37ff4ae8b1ec3cce21f8af9c44eec7dd4c66eb',
     '0.2.2-rc.3': '03a29fb9cff987662c14ab925a37ff4ae8b1ec3cce21f8af9c44eec7dd4c66eb',
   },
   '@deepseek-ai/dsh-shell': {
+    '0.3.0-rc.2': '258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665',
     '0.2.2-rc.1': '6c5aa32fda2d92ef827d949480fd32cb4867f811ce06e875e70c59ab2c9261b1',
     '0.2.2-rc.2': '6c5aa32fda2d92ef827d949480fd32cb4867f811ce06e875e70c59ab2c9261b1',
     '0.2.2-rc.3': '6c5aa32fda2d92ef827d949480fd32cb4867f811ce06e875e70c59ab2c9261b1',
@@ -578,6 +581,7 @@ const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, 
 // were re-reviewed for this route; the local executors are unchanged.
 const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@deepseek-ai/dsh-working-directory': {
+    '0.3.0-rc.2': '50c9cb8c704c3ef5ef6477df660d151ae2b7f08e616e046d59001cef02ea166c',
     '0.2.2-rc.1': '76b2f53517bc3312084bc062ce8bbc4111f3b723d96da080157046c2b6d4766a',
     '0.2.2-rc.2': '03cb7ebdaa8b97cfc3170320d04446b99ce939349696289b49549d1e96cea59b',
     // rc.3 keeps these lib bytes (rc.2→rc.3 only changes dsh-official-bundles
@@ -586,35 +590,42 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '03cb7ebdaa8b97cfc3170320d04446b99ce939349696289b49549d1e96cea59b',
   },
   '@deepseek-ai/dsh-sandbox-policy': {
+    '0.3.0-rc.2': '0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5',
     '0.2.2-rc.1': '8eb1674f9c3c2e336efae7ecc734d5197dc8b80bc29f1f1d61bfe0b5a1472188',
     '0.2.2-rc.2': '6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4',
     '0.2.2-rc.3': '6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4',
   },
   '@deepseek-ai/dsh-sandbox': {
+    '0.3.0-rc.2': 'da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161',
     '0.2.2-rc.1': '9ece3e7b04d5526441e2439431d769acf67abc46fa49de000dd9c792893eb5e7',
     '0.2.2-rc.2': 'dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138',
     '0.2.2-rc.3': 'dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138',
   },
   '@deepseek-ai/dsh-bash-sandbox': {
+    '0.3.0-rc.2': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
     '0.2.2-rc.1': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
     '0.2.2-rc.2': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
     '0.2.2-rc.3': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
   },
   '@deepseek-ai/dsh-bash-local': {
+    '0.3.0-rc.2': 'b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d',
     '0.2.2-rc.1': '6d9b4426b8455198b79de398f57c0f5693e7292411059b66d5ac5eba608b59cb',
     '0.2.2-rc.2': '6d9b4426b8455198b79de398f57c0f5693e7292411059b66d5ac5eba608b59cb',
     '0.2.2-rc.3': '6d9b4426b8455198b79de398f57c0f5693e7292411059b66d5ac5eba608b59cb',
   },
   '@deepseek-ai/dsh-pwsh-local': {
+    '0.3.0-rc.2': 'efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd',
     '0.2.2-rc.1': '8b7b57eb7f6c597caa5ee72e4dfd88cec7b5ac51e450ed3521b6b6b29306b88e',
     '0.2.2-rc.2': '8b7b57eb7f6c597caa5ee72e4dfd88cec7b5ac51e450ed3521b6b6b29306b88e',
     '0.2.2-rc.3': '8b7b57eb7f6c597caa5ee72e4dfd88cec7b5ac51e450ed3521b6b6b29306b88e',
   },
   '@deepseek-ai/dsh-pwsh-sandbox': {
+    '0.3.0-rc.2': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
     '0.2.2-rc.2': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
     '0.2.2-rc.3': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
   },
   '@deepseek-ai/dsh-subprocess-local': {
+    '0.3.0-rc.2': '5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a',
     '0.2.2-rc.2': '152b009a77e0b5f846af5a86b25a35346c9aca5f380c82054a35bde722500752',
     '0.2.2-rc.3': '152b009a77e0b5f846af5a86b25a35346c9aca5f380c82054a35bde722500752',
   },
@@ -758,7 +769,9 @@ export async function auditedDefaultWorkdirProvider(runtimeRoot: string, profile
       const constructor = module[exportName] as (Function & { prototype: Record<string, unknown> }) | undefined
       if (typeof constructor !== 'function' || (active as { constructor?: unknown }).constructor !== constructor) return false
       // Exact module identity cannot bless instance-level method substitution.
-      return exportName !== 'WorkingDirectoryService' || ['get', 'ensure', 'serialize'].every((method) =>
+      const methods = ['get', 'ensure', 'serialize',
+        ...(exportName === 'WorkingDirectoryService' && typeof constructor.prototype?.host === 'function' ? ['host'] : [])]
+      return exportName !== 'WorkingDirectoryService' || methods.every((method) =>
         (active as Record<string, unknown>)[method] === constructor.prototype?.[method])
     } catch { return false }
   }

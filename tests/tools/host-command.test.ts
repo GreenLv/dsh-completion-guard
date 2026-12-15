@@ -2,7 +2,7 @@ import { it, expect, describe, vi } from 'vitest'
 import * as deriveModule from '../../src/domain/derive.js'
 import { Context } from '@deepseek-ai/cordis'
 import { CommandRuntime } from '@deepseek-ai/dsh-commands'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { createContextGuardCommand } from '../../src/commands/context-guard.js'
 import { createProjection, type GuardProjection } from '../../src/domain/types.js'
@@ -27,7 +27,7 @@ import { deriveProjection } from '../../src/domain/derive.js'
 function harness() {
   const ctx = new Context()
   const commands = new CommandRuntime(ctx)
-  const session = Session.create(SessionId('host-command'), undefined, {
+  const session = createTestSession(SessionId('host-command'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('host-command'), createdAt: 1, cwd: '/work',
   })
   const projection: GuardProjection = createProjection()
@@ -121,6 +121,9 @@ describe('slash command through the real DSH command registry', () => {
 import { registeredGuard } from '../helpers/registered-guard.js'
 import { readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 describe('registered commands observe their own durable command/run', () => {
   const contract = {

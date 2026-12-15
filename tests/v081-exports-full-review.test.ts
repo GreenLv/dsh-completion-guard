@@ -67,7 +67,7 @@ vi.mock('../src/domain/rc5-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-// Keep the historical 0.2.2-rc.3 bytes separate from the active rc.5 fixture.
+// Keep the historical 0.2.2-rc.3 bytes separate from the active 0.3.0-rc.2 fixture.
 vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
@@ -82,7 +82,7 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-vi.mock('../src/domain/rc022-rc5-byte-audit-manifest.js', async (original) => {
+vi.mock('../src/domain/rc030-rc2-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
   const source = await original<{ default: { packages: Array<Record<string, unknown>> } }>()
@@ -102,8 +102,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import { AgentRegistry, type Agent } from '@deepseek-ai/dsh-agent'
-import { SESSION_FORMAT_VERSION, Session, SessionId, SessionStore } from '@deepseek-ai/dsh-session'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
+import { SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
 import { CommandRuntime } from '@deepseek-ai/dsh-commands'
 import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'

@@ -56,7 +56,7 @@ def consumer_controls(host_version: str, source_commit: str, artifact_sha256: st
         return {"pid": pid, "host_lock_digest": "d" * 64, "steps": rows}
     valid = {"schema": "dsh-native-warm-scope/v1", "status": "passed", **expected,
              "platform": "windows" if sys.platform == "win32" else "macos",
-             "host": {"version": host_version, "node_version": "v24.9.0", "runtime_sha256": "e" * 64, "node_sha256": "f" * 64},
+             "host": {"version": host_version, "node_version": "v24.22.3", "runtime_sha256": "e" * 64, "node_sha256": "f" * 64},
              "profiles": {"web": profile(101), "headless": profile(201)}, "cleanup": {"status": "passed", "remaining_ids": []}}
     missing, leaked, old = (copy.deepcopy(valid) for _ in range(3))
     missing["profiles"]["web"]["steps"].pop()
@@ -79,9 +79,9 @@ def check(args: argparse.Namespace) -> dict:
               "acceptance_executed": False}
     try:
         result["stage"] = "host_cohort"
-        selected = "dsh-0.2.2-rc.5-core-v1"
+        selected = "dsh-0.3.0-rc.2-core-v1"
         if args.web_cohort != selected or args.headless_cohort != selected:
-            raise ValueError("warm-scope driver requires the rc.5 cohort")
+            raise ValueError("warm-scope driver requires the 0.3.0-rc.2 cohort")
         result["stage"] = "identity"
         if not re.fullmatch(r"[0-9a-f]{40}", args.source_commit) or not re.fullmatch(r"[0-9a-f]{64}", args.artifact_sha256):
             raise ValueError("invalid expected identity")
@@ -142,7 +142,7 @@ def argument_parser() -> argparse.ArgumentParser:
     p.add_argument("--repo-root",type=Path,required=True); p.add_argument("--runtime-root",type=Path,required=True)
     p.add_argument("--artifact",type=Path,required=True); p.add_argument("--artifact-sha256",required=True)
     p.add_argument("--source-commit",required=True); p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--web-cohort",default="dsh-0.2.2-rc.5-core-v1"); p.add_argument("--headless-cohort",default="dsh-0.2.2-rc.5-core-v1")
+    p.add_argument("--web-cohort",default="dsh-0.3.0-rc.2-core-v1"); p.add_argument("--headless-cohort",default="dsh-0.3.0-rc.2-core-v1")
     return p
 
 def main(argv=None) -> int:

@@ -3,10 +3,13 @@ import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { deriveProjection } from '../../src/domain/derive.js'
 import { createActionTool, createEvidenceTool, executableIdentity, executeAuditedCommand, windowsBatchCommand, type EvidenceToolRoots } from '../../src/tools/evidence.js'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 const PACKAGE_ACTION_TIMEOUT_MS = process.platform === 'win32' ? 20_000 : 5_000
 
@@ -166,7 +169,7 @@ async function packFixture(
 describe('ordinary producer migration', () => {
   it.each(['install', 'apply', 'create', 'modify', 'restart', 'commit', 'push', 'pull', 'fetch'] as const)
   ('%s returns a diagnostic without probing or creating a current qualification', async (action) => {
-    const session = Session.create(SessionId(`migrated-${action}`), undefined, {
+    const session = createTestSession(SessionId(`migrated-${action}`), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(`migrated-${action}`), createdAt: 1, cwd: '/fixture',
     })
     enable(session)
@@ -200,7 +203,7 @@ describe('0.6.0 C10: the release ticket gate runs before any publish effect', ()
     const registry = 'https://registry.example.invalid/'
     const executableIdentity = { executable: 'npm' as const, realpath: '/fixture/bin/npm', version: '10.0.0' }
     const tgz = await packFixture(root, `fixture-release-${label}`, '1.0.0', 'package/package.json', options.gitHead)
-    const session = Session.create(SessionId(`producer-release-${label}`), undefined, {
+    const session = createTestSession(SessionId(`producer-release-${label}`), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(`producer-release-${label}`), createdAt: 1, cwd: root,
     })
     enable(session)

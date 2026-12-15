@@ -1,10 +1,15 @@
 import { applyWithFixtureActivation as apply, fixtureActivationReader } from './activation-fixture.js'
 import { describe, expect, it } from 'vitest'
 import { resolveConfig } from '../src/config.js'
-import { SESSION_FORMAT_VERSION, Session, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import { boundContextSummary, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { AgentRegistry, type Agent } from '@deepseek-ai/dsh-agent'
 import { apply as applyPinnedGoalTool } from '@deepseek-ai/dsh-tool-goal'
+import { Context } from '@deepseek-ai/cordis'
+import { createScope } from '@deepseek-ai/dsh-scope'
+import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
+import { ToolRuntime } from '@deepseek-ai/dsh-tools'
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 import {
   authorizeMutationFromProjection,
   createRuntime,
@@ -24,6 +29,9 @@ import { createContextGuardCommand } from '../src/commands/context-guard.js'
 import { qualifyBoundary } from '../src/domain/boundary.js'
 import { createBoundaryTool } from '../src/tools/boundary.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES, type HostLockEvaluation } from '../src/domain/host-lock.js'
+
+
+import { createTestSession, createTestSystemPrompt, ensureTestSessionData, restoreTestSession } from './helpers/session-factory.js'
 
 function fakeAgent(session: Session): Agent {
   return { session } as unknown as Agent
@@ -79,7 +87,7 @@ function toolResult(session: Session, callId: string, text: string, meta?: unkno
 
 describe('runtime derivation', () => {
   it('authorizes a mutation only for the exact pending root-owned action and target', () => {
-    const session = Session.create(SessionId('mutation-root-authority'), undefined, {
+    const session = createTestSession(SessionId('mutation-root-authority'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('mutation-root-authority'), createdAt: 1, cwd: '/work',
     })
     enableCommand(session, 'on')
@@ -189,45 +197,43 @@ describe('runtime derivation', () => {
   })
 
   it('guards the real pinned update_goal tool before Goal mutation and permits the exact certified ref', async () => {
-    const registered: Array<{ name: string; parameters: Record<string, unknown>; execute: (args: unknown, exec: unknown) => Promise<unknown> }> = []
+    const ctx = new Context()
+    ensureTestSessionData(ctx)
+    new SessionProjectionRegistry(ctx)
+    createTestSystemPrompt(ctx, { includeHarnessIdentity: false, includeRuntimeContext: false })
+    await ctx.plugin(AgentRegistry).await()
+    const tools = new ToolRuntime(ctx)
+    tools.setRoot(new NativeToolRegistry())
     let mutations = 0
     let goal = {
       id: 'goal-pinned', revision: 3, objective: 'finish the guarded task', phase: 'active',
       roundsStarted: 1, maxGoalRounds: 8, activation: 'armed',
     }
-    const agent = {
-      id: 'agent-pinned', status: 'running',
-      // SDK 0.2.2-rc.2: the goal authority reads `session.header.origin` to
-      // exclude subagent sessions (absent header/origin stays a root session).
-      session: { header: {}, snapshotEvents: () => [
-        { seq: 1, type: 'turn/start', data: { turn: 1 } },
-        { seq: 2, type: 'user/message', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'finish it' }] } },
-      ] },
-    }
-    const ctx = {
-      systemPrompt: { section: () => undefined, getSectionOrder: () => 0 },
-      tools: { register: (tool: typeof registered[number]) => { registered.push(tool) } },
-      // rc.1 goal tools read the open-turn cut through the agent registry:
-      // `turnBoundaryOf` reports the snapshot index where the open turn
-      // starts, so the `user/message` below (array slot 1) is inside it.
-      agents: {
-        get: (id: string) => id === agent.id ? agent : undefined, currentInitiator: () => agent, roots: () => [agent],
-        turnBoundaryOf: () => ({ openTurnStartSeq: 0 }),
-      },
-      goals: {
-        get: () => goal,
-        complete: (_agent: unknown, ref: { id: string; revision: number }) => {
-          expect(ref).toEqual({ id: 'goal-pinned', revision: 3 })
-          mutations += 1
-          goal = { ...goal, revision: 4, phase: 'complete', activation: 'disarmed' }
-          return goal
-        },
+    const goals = {
+      get: () => goal,
+      disarm: () => goal,
+      complete: (_agent: unknown, ref: { id: string; revision: number }) => {
+        expect(ref).toEqual({ id: 'goal-pinned', revision: 3 })
+        mutations += 1
+        goal = { ...goal, revision: 4, phase: 'complete', activation: 'disarmed' }
+        return goal
       },
     }
-    applyPinnedGoalTool(ctx as never, {})
-    const updateGoal = registered.find((tool) => tool.name === 'update_goal')!
+    ctx.provide('goals', goals as never)
+    const session = createTestSession(SessionId('agent-pinned'), undefined, {
+      version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('agent-pinned'), createdAt: 1, cwd: '/work',
+    })
+    session.append('turn/start', { turn: 1 })
+    session.append('user/message', createUserMessage({
+      content: [{ type: 'text', text: 'finish it' }], source: { kind: 'user' },
+    }), { surfaceOp: 'append' })
+    const agent = { id: 'agent-pinned', status: 'running', session, ctx } as unknown as Agent
+    ;(agent as unknown as { ctx: unknown }).ctx = createScope(ctx, agent as never).ctx
+    await ctx.agents.register(agent)
+    await applyPinnedGoalTool(ctx as never, {})
+    const updateGoal = tools.get('update_goal', agent)
     expect(updateGoal).toBeDefined()
-    expect(hasPinnedUpdateGoalTool({ ctx: { tools: { get: () => updateGoal } } } as unknown as Agent)).toBe(true)
+    expect(hasPinnedUpdateGoalTool(agent)).toBe(true)
 
     const projection = createProjection()
     projection.enabled = true
@@ -236,7 +242,7 @@ describe('runtime derivation', () => {
     projection.contractRevision = 1
     projection.currentGoalRef = { id: 'goal-pinned', revision: 3 }
     const args = { goal_id: 'goal-pinned', revision: 3, action: 'complete' }
-    expect(goalCompletionDenial(projection, updateGoal.name, args)).toContain('[certificate_missing]')
+    expect(goalCompletionDenial(projection, updateGoal!.name, args)).toContain('[certificate_missing]')
     expect(mutations).toBe(0)
 
     projection.checkpoints.push({
@@ -246,11 +252,14 @@ describe('runtime derivation', () => {
       evidenceSha256: '3'.repeat(64), bindingDigest: '4'.repeat(64), bindings: [],
       goalRef: { id: 'goal-pinned', revision: 3 }, certificationDigest: '5'.repeat(64), result: 'certified',
     })
-    expect(goalCompletionDenial(projection, updateGoal.name, args)).toBeUndefined()
-    await updateGoal.execute(args, {
-      agent, signal: new AbortController().signal, deferContext: () => undefined,
-      concludeTurn: () => undefined, token: Symbol('pinned-goal'), callId: 'goal-call', rootCallId: 'goal-call', name: 'update_goal', arguments: args,
-    })
+    expect(goalCompletionDenial(projection, updateGoal!.name, args)).toBeUndefined()
+    const batch = await ctx.agents.withInitiator(agent, () => tools.execute({
+      agent,
+      calls: [{ type: 'tool-call', id: 'goal-call' as never, name: 'update_goal', arguments: JSON.stringify(args) }],
+      signal: new AbortController().signal,
+    }))
+    expect(batch.results).toHaveLength(1)
+    expect(batch.results[0]!.result.isError).toBe(false)
     expect(mutations).toBe(1)
   })
 
@@ -295,7 +304,7 @@ describe('runtime derivation', () => {
   })
 
   it('strictly restores a v0.2 pre-marker checkpoint as legacy while a post-marker recapture remains certifiable', () => {
-    const session = Session.create(SessionId('legacy-upgrade-restore'), undefined, {
+    const session = createTestSession(SessionId('legacy-upgrade-restore'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('legacy-upgrade-restore'), createdAt: 1, cwd: '/work',
     })
     enableCommand(session, 'on')
@@ -311,7 +320,7 @@ describe('runtime derivation', () => {
     toolCall(session, 'new-read', 'bash', JSON.stringify({ command: 'pnpm test', workdir: '/work' }))
     toolResult(session, 'new-read', '[exit code: 0]')
 
-    const restored = Session.fromRestore(
+    const restored = restoreTestSession(
       SessionId('legacy-upgrade-restore'), structuredClone(session.snapshotEvents()) as never, structuredClone(session.header) as never, SessionLogOffset(0), 'detached',
     )
     const projection = deriveProjection(restored.snapshotEvents() as never, OPT_IN, { cwd: '/work' }, true, TEST_HOST_LOCK).projection
@@ -333,7 +342,7 @@ describe('runtime derivation', () => {
   })
 
   it('certifies a deterministic legacy_rebind only after direct-root provenance and fresh v3 evidence', () => {
-    const session = Session.create(SessionId('legacy-deterministic-rebind'), undefined, {
+    const session = createTestSession(SessionId('legacy-deterministic-rebind'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('legacy-deterministic-rebind'), createdAt: 1, cwd: '/work',
     })
     enableCommand(session, 'on')
@@ -356,7 +365,7 @@ describe('runtime derivation', () => {
     }], 'C-legacy-rebind')
     expect(result.status).toBe('certified')
 
-    const uncertainSession = Session.create(SessionId('legacy-unclassified-negative'), undefined, {
+    const uncertainSession = createTestSession(SessionId('legacy-unclassified-negative'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('legacy-unclassified-negative'), createdAt: 1, cwd: '/work',
     })
     enableCommand(uncertainSession, 'on')
@@ -381,7 +390,7 @@ describe('runtime derivation', () => {
   })
 
   it('keeps a prepare=false boundary result as a non-authoritative unknown diagnostic on durable replay', async () => {
-    const session = Session.create(SessionId('boundary-unknown-replay'))
+    const session = createTestSession(SessionId('boundary-unknown-replay'))
     enableCommand(session, 'on')
     userText(session, '等待用户选择后继续')
     const before = deriveProjection(session.snapshotEvents() as never, OPT_IN, {}, true).projection
@@ -404,7 +413,7 @@ describe('runtime derivation', () => {
   })
 
   it('replays certificates against the exact runtime host identity and reports a changed digest as stale-host', () => {
-    const session = Session.create(SessionId('host-identity-replay'), undefined, {
+    const session = createTestSession(SessionId('host-identity-replay'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('host-identity-replay'), createdAt: 1, cwd: '/work',
     })
     enableCommand(session, 'on')
@@ -474,7 +483,7 @@ describe('runtime derivation', () => {
 
     // A preserved old certificate does not prevent normal new work under
     // that same adopted mode; new facts certify the added obligation.
-    const continuingSession = Session.fromRestore(session.id, structuredClone(session.snapshotEvents()) as never,
+    const continuingSession = restoreTestSession(session.id, structuredClone(session.snapshotEvents()) as never,
       structuredClone(session.header) as never, SessionLogOffset(0), 'detached')
     const continuing = createRuntime(fakeAgent(continuingSession), resolveConfig({}), hostA,
       undefined, undefined, undefined, undefined, fixtureActivationReader(continuingSession, 'opt-in'))
@@ -503,7 +512,7 @@ describe('runtime derivation', () => {
 
     // A fresh always session is a usable continuation route. It imports no
     // old evidence; new work needs its own local call/result and certificate.
-    const freshSession = Session.create(SessionId('always-post-upgrade-work'), undefined, {
+    const freshSession = createTestSession(SessionId('always-post-upgrade-work'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('always-post-upgrade-work'), createdAt: 2, cwd: '/work',
     })
     const fresh = createRuntime(fakeAgent(freshSession), resolveConfig({}), hostA)
@@ -535,7 +544,7 @@ describe('runtime derivation', () => {
   })
 
   it('derives enablement only from the native command/run log', () => {
-    const session = Session.create(SessionId('derive-enable-session'))
+    const session = createTestSession(SessionId('derive-enable-session'))
     enableCommand(session, 'on')
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     expect(runtime.projection.enabled).toBe(true)
@@ -553,7 +562,7 @@ describe('runtime derivation', () => {
   })
 
   it('derives nothing before the first enable command (opt-in)', () => {
-    const session = Session.create(SessionId('derive-optin-session'))
+    const session = createTestSession(SessionId('derive-optin-session'))
     userText(session, 'ship the artifact')
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     expect(runtime.projection.enabled).toBe(false)
@@ -561,13 +570,13 @@ describe('runtime derivation', () => {
   })
 
   it('starts enabled with always activation', () => {
-    const session = Session.create(SessionId('derive-always-session'))
+    const session = createTestSession(SessionId('derive-always-session'))
     const runtime = createRuntime(fakeAgent(session), ALWAYS)
     expect(runtime.projection.enabled).toBe(true)
   })
 
   it('replays existing messages under always while honoring later off and on commands', () => {
-    const session = Session.create(SessionId('derive-always-replay-session'))
+    const session = createTestSession(SessionId('derive-always-replay-session'))
     userText(session, 'ship before.txt')
     enableCommand(session, 'off')
     userText(session, 'ship ignored.txt')
@@ -583,7 +592,7 @@ describe('runtime derivation', () => {
   })
 
   it('adopts an old opt-in session without capturing its previously unguarded work', () => {
-    const session = Session.create(SessionId('implicit-always-upgrade'))
+    const session = createTestSession(SessionId('implicit-always-upgrade'))
     userText(session, 'Explain the existing implementation.')
     const upgraded = createRuntime(fakeAgent(session), resolveConfig({}), undefined,
       undefined, undefined, undefined, undefined, fixtureActivationReader(session, 'opt-in'))
@@ -601,7 +610,7 @@ describe('runtime derivation', () => {
   })
 
   it('preserves persisted off through JSON replay, restart, and later on under the implicit default', () => {
-    const session = Session.create(SessionId('implicit-always-off'))
+    const session = createTestSession(SessionId('implicit-always-off'))
     userText(session, 'Run before.txt tests.')
     enableCommand(session, 'off')
     userText(session, 'Run ignored.txt tests.')
@@ -636,7 +645,7 @@ describe('runtime derivation', () => {
   })
 
   it('marks recovery needed after a compaction summary', () => {
-    const session = Session.create(SessionId('recovery-session'))
+    const session = createTestSession(SessionId('recovery-session'))
     enableCommand(session, 'on')
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     expect(runtime.consumeRecovery()).toBe(false)
@@ -656,7 +665,7 @@ describe('runtime derivation', () => {
   })
 
   it('round-trips markRecoveryNeeded and consumeRecovery', () => {
-    const session = Session.create(SessionId('recovery-session-2'))
+    const session = createTestSession(SessionId('recovery-session-2'))
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     runtime.markRecoveryNeeded()
     expect(runtime.consumeRecovery()).toBe(true)
@@ -664,7 +673,7 @@ describe('runtime derivation', () => {
   })
 
   it('marks recovery needed once when enablement transitions on', () => {
-    const session = Session.create(SessionId('enable-session'))
+    const session = createTestSession(SessionId('enable-session'))
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     expect(runtime.consumeRecovery()).toBe(false)
     enableCommand(session, 'on')
@@ -675,7 +684,7 @@ describe('runtime derivation', () => {
   })
 
   it('never writes custom session event types (persistence boundary)', () => {
-    const session = Session.create(SessionId('no-custom-events-session'))
+    const session = createTestSession(SessionId('no-custom-events-session'))
     enableCommand(session, 'on')
     userText(session, "Don't touch the API")
     toolCall(session, 'c1', 'read', '{"file_path":"a.txt"}')
@@ -690,7 +699,7 @@ describe('runtime derivation', () => {
   })
 
   it('generates unique evidence IDs and skips the checkpoint tool', () => {
-    const session = Session.create(SessionId('evidence-id-session'))
+    const session = createTestSession(SessionId('evidence-id-session'))
     enableCommand(session, 'on')
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     runtime.setDurability(true)
@@ -712,7 +721,7 @@ describe('runtime derivation', () => {
   })
 
   it('captures a prohibition contract from a direct human message', () => {
-    const session = Session.create(SessionId('capture-session'))
+    const session = createTestSession(SessionId('capture-session'))
     enableCommand(session, 'on')
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     userText(session, "Don't touch the API")
@@ -724,7 +733,7 @@ describe('runtime derivation', () => {
   })
 
   it('retains a legacy certificate as non-authoritative audit history', () => {
-    const session = Session.create(SessionId('resume-session'))
+    const session = createTestSession(SessionId('resume-session'))
     enableCommand(session, 'on')
     userText(session, 'verify the generated file src/app.ts')
     toolCall(session, 'c1', 'read', '{"file_path":"src/app.ts"}')
@@ -752,7 +761,7 @@ describe('runtime derivation', () => {
   })
 
   it('flags corruption when a recorded certificate no longer re-derives', () => {
-    const session = Session.create(SessionId('forged-cert-session'))
+    const session = createTestSession(SessionId('forged-cert-session'))
     enableCommand(session, 'on')
     userText(session, 'verify the generated file src/app.ts')
     // No evidence at all, but the recorded tool/result claims certification.
@@ -766,7 +775,7 @@ describe('runtime derivation', () => {
 })
 
   it('preserves continuation attempts across rebuilds', () => {
-    const session = Session.create(SessionId('attempts-session'))
+    const session = createTestSession(SessionId('attempts-session'))
     enableCommand(session, 'on')
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     runtime.projection.continuationAttempts.set(3, 2)
@@ -775,7 +784,7 @@ describe('runtime derivation', () => {
   })
 
   it('does not re-arm recovery from a historical compaction summary', () => {
-    const session = Session.create(SessionId('compaction-once-session'))
+    const session = createTestSession(SessionId('compaction-once-session'))
     enableCommand(session, 'on')
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     rawAppend(session)('compaction/summary', {
@@ -801,7 +810,7 @@ describe('runtime derivation', () => {
   })
 
   it('preserves the recovery digest across rebuilds and forgets it on enablement (v0.2.1)', () => {
-    const session = Session.create(SessionId('recovery-digest-session'))
+    const session = createTestSession(SessionId('recovery-digest-session'))
     enableCommand(session, 'on')
     const runtime = createRuntime(fakeAgent(session), OPT_IN)
     runtime.projection.lastRecoveryDigest = 'digest-1'
@@ -890,7 +899,7 @@ async function rejectCheckpoint(registered: CheckpointTool[], itemId: string) {
 function projectionRuntime(projection: ReturnType<typeof createProjection>): GuardRuntime {
   return {
     projection,
-    session: Session.create(SessionId('turn-stop-projection')),
+    session: createTestSession(SessionId('turn-stop-projection')),
     get lifecycle() { return 'active' as const },
     get protocolV4Present() { return true },
     get protocolV5Present() { return true },
@@ -900,7 +909,7 @@ function projectionRuntime(projection: ReturnType<typeof createProjection>): Gua
   }
 }
 
-function steeringAgent(steered: unknown[], session = Session.create(SessionId('turn-stop-steering'))): Agent {
+function steeringAgent(steered: unknown[], session = createTestSession(SessionId('turn-stop-steering'))): Agent {
   // A live session is part of the contract: the no-progress budget is spent by
   // writing a durable record, so an agent without a session cannot take a turn
   // boundary at all.
@@ -951,7 +960,7 @@ describe('production turn-stopping integration', () => {
     // diagnosis and, after that, the bounded stop (covered against the real goal
     // service in tests/domain/v051-goal-lifecycle-composed.test.ts).
     const goalSteers: unknown[] = []
-    const goalSession = Session.create(SessionId('turn-stop-armed-goal'))
+    const goalSession = createTestSession(SessionId('turn-stop-armed-goal'))
     const goalAgent = steeringAgent(goalSteers, goalSession)
     expect(await handleGuardTurnStopping(goalAgent, projectionRuntime(goalProjection), access))
       .toBe('goal_round_driver_owns_continuation')
@@ -1037,7 +1046,7 @@ describe('production turn-stopping integration', () => {
   })
 
   it('a cleanup request never carries mutation authority for product repair', () => {
-    const session = Session.create(SessionId('cleanup-scope-authority'), undefined, {
+    const session = createTestSession(SessionId('cleanup-scope-authority'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('cleanup-scope-authority'), createdAt: 1, cwd: '/work',
     })
     enableCommand(session, 'on')
@@ -1072,7 +1081,7 @@ describe('production turn-stopping integration', () => {
 
 describe('recovery injection dedup (v0.2.1)', () => {
   it('preserves the root wait and exact resume event through checkpoint, compaction and recovery injection', async () => {
-    const session = Session.create(SessionId('wait-recovery-contract'))
+    const session = createTestSession(SessionId('wait-recovery-contract'))
     enableCommand(session, 'on')
     userText(session, '请在收到我的确认后再推送代码。')
     const before = deriveProjection(session.snapshotEvents() as never, OPT_IN, {}, true).projection
@@ -1090,7 +1099,7 @@ describe('recovery injection dedup (v0.2.1)', () => {
       compactionId: 'wait-c1', summary: [], shadowedRange: { start: 0, end: session.seq },
       shadowedSeqs: [], shadowedTokenCount: 0, provider: 'fixture', model: 'fixture',
     })
-    const restored = Session.fromRestore(SessionId('wait-recovery-contract'),
+    const restored = restoreTestSession(SessionId('wait-recovery-contract'),
       structuredClone(session.snapshotEvents()) as never, structuredClone(session.header) as never,
       SessionLogOffset(0), 'detached')
     const ctx = fakeCtx()
@@ -1121,7 +1130,7 @@ describe('recovery injection dedup (v0.2.1)', () => {
   })
 
   it('keeps session-start silent, replays a legacy v3 notice session, and survives strict Session restore', () => {
-    const session = Session.create(SessionId('protocol-notice-session'))
+    const session = createTestSession(SessionId('protocol-notice-session'))
     // A pre-0.5 session carries the old T0 boundary notices as plain history.
     rawAppend(session)('user/message', createUserMessage({
       content: [{ type: 'text', text: PROTOCOL_V3_NOTICE }],
@@ -1148,14 +1157,14 @@ describe('recovery injection dedup (v0.2.1)', () => {
 
     const seed = structuredClone(session.snapshotEvents()) as never
     const header = structuredClone(session.header) as never
-    const restored = Session.fromRestore(SessionId('protocol-notice-session'), seed, header, SessionLogOffset(0), 'detached')
+    const restored = restoreTestSession(SessionId('protocol-notice-session'), seed, header, SessionLogOffset(0), 'detached')
     const replay = deriveProjection(restored.snapshotEvents() as never, OPT_IN, { cwd: '/work' }, true)
     expect([...replay.projection.items.values()].some((item) => item.normalizedText.includes('protocol boundary'))).toBe(false)
     expect([...replay.projection.items.values()].some((item) => item.normalizedText.includes('package.json'))).toBe(true)
   })
 
   it('injects an unchanged packet once, dedups repeated rejections, and re-injects on new content', async () => {
-    const session = Session.create(SessionId('recovery-dedup-session'))
+    const session = createTestSession(SessionId('recovery-dedup-session'))
     enableCommand(session, 'on')
     userText(session, 'ship the artifact')
     const ctx = fakeCtx()
@@ -1179,7 +1188,7 @@ describe('recovery injection dedup (v0.2.1)', () => {
   })
 
   it('injects the post-resume reminder even when the packet is unchanged (v0.2.1)', async () => {
-    const session = Session.create(SessionId('recovery-resume-session'))
+    const session = createTestSession(SessionId('recovery-resume-session'))
     enableCommand(session, 'on')
     userText(session, 'ship the artifact')
     const ctx = fakeCtx()
@@ -1201,7 +1210,7 @@ describe('recovery injection dedup (v0.2.1)', () => {
 
 describe('context-guard clear command (v0.2.1)', () => {
   it('supersedes pending requirements/acceptances, keeps prohibitions, and unlocks completion', () => {
-    const session = Session.create(SessionId('clear-session'))
+    const session = createTestSession(SessionId('clear-session'))
     enableCommand(session, 'on')
     userText(session, '修改 guard-demo.txt。不要 push。')
     rawAppend(session)('command/run', { commandId: 'cmd-clear', name: 'context-guard', args: 'clear', source: { kind: 'user' } })

@@ -8,12 +8,10 @@
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SessionStore } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import { ToolRuntime, defineTool } from '@deepseek-ai/dsh-tools'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
 import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 import { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
 import { JobRegistry, JobId } from '@deepseek-ai/dsh-jobs'
 import { LocalJobRegistry } from '@deepseek-ai/dsh-jobs-local'
@@ -21,16 +19,20 @@ import { mkdtempSync, rmSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+
+import { createTestSession, createTestSystemPrompt, createLiveTestSession, ensureTestSessionData } from './helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 const notice = () => createUserMessage({
   content: [{ type: 'text', text: 'probe notice' }],
   source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' },
 })
 
 describe('rc.2 session batch append', () => {
-  it('commits a batch in order with consecutive seqs and notifies observers per event over the COMPLETE log', () => {
+  it('commits a batch in order with consecutive seqs and notifies observers per event over the COMPLETE log', async () => {
     const ctx = new Context()
-    const store = new SessionStore(ctx)
-    const session = store.create(SessionId('rc2-batch-order'), { meta: { cwd: '/tmp' } })
+    const session = await createLiveTestSession(ctx, SessionId('rc2-batch-order'), { cwd: '/tmp' })
     const observed = []
     ctx.on('session/event', (subject, event) => {
       // rc.2 batch publication: observers of member N already see the whole
@@ -56,10 +58,9 @@ describe('rc.2 session batch append', () => {
     expect(session.snapshotEvents().map(event => event.seq)).toEqual([0, 1, 2])
   })
 
-  it('rejects a batch atomically: an invalid member leaves the log and surface unchanged', () => {
+  it('rejects a batch atomically: an invalid member leaves the log and surface unchanged', async () => {
     const ctx = new Context()
-    const store = new SessionStore(ctx)
-    const session = store.create(SessionId('rc2-batch-atomic'), { meta: { cwd: '/tmp' } })
+    const session = await createLiveTestSession(ctx, SessionId('rc2-batch-atomic'), { cwd: '/tmp' })
     const before = session.snapshotEvents().length
     expect(() => session.append([
       ['user/message', notice(), { surfaceOp: 'append' }],
@@ -68,10 +69,9 @@ describe('rc.2 session batch append', () => {
     expect(session.snapshotEvents().length).toBe(before)
   })
 
-  it('keeps the single-event append path and its observer delivery intact', () => {
+  it('keeps the single-event append path and its observer delivery intact', async () => {
     const ctx = new Context()
-    const store = new SessionStore(ctx)
-    const session = store.create(SessionId('rc2-single-append'), { meta: { cwd: '/tmp' } })
+    const session = await createLiveTestSession(ctx, SessionId('rc2-single-append'), { cwd: '/tmp' })
     let deliveries = 0
     ctx.on('session/event', (_subject, event) => {
       deliveries += 1
@@ -82,10 +82,9 @@ describe('rc.2 session batch append', () => {
     expect(deliveries).toBe(1)
   })
 
-  it('an empty batch records no events and returns an empty array', () => {
+  it('an empty batch records no events and returns an empty array', async () => {
     const ctx = new Context()
-    const store = new SessionStore(ctx)
-    const session = store.create(SessionId('rc2-batch-empty'), { meta: { cwd: '/tmp' } })
+    const session = await createLiveTestSession(ctx, SessionId('rc2-batch-empty'), { cwd: '/tmp' })
     const before = session.snapshotEvents().length
     expect(session.append([])).toEqual([])
     expect(session.snapshotEvents().length).toBe(before)
@@ -93,8 +92,7 @@ describe('rc.2 session batch append', () => {
 
   it('the durability flush observes the COMPLETE batch and reports participation', async () => {
     const ctx = new Context()
-    const store = new SessionStore(ctx)
-    const session = store.create(SessionId('rc2-batch-persist'), { meta: { cwd: '/tmp' } })
+    const session = await createLiveTestSession(ctx, SessionId('rc2-batch-persist'), { cwd: '/tmp' })
     session.append([
       ['user/message', notice(), { surfaceOp: 'append' }],
       ['turn/start', { turn: 1 }],
@@ -104,7 +102,7 @@ describe('rc.2 session batch append', () => {
     ctx.on('session/flush', (subject) => {
       if (subject === session) flushedCount = subject.snapshotEvents().length
     })
-    const durable = await store.flush(session)
+    const durable = await ctx.sessions.flush(session)
     expect(durable).toBe(true)
     // The flush ran over the complete batch: partial-batch evidence can never
     // claim durability because the flush snapshot already covers every member.
@@ -118,10 +116,10 @@ describe('rc.2 tool guard denial identity', () => {
     const ctx = new Context()
     // rc.2 ToolsService injects ['systemPrompt']: the service must be mounted
     // before the tool runtime composes.
-    new SystemPrompt(ctx, {})
+    createTestSystemPrompt(ctx)
     const rt = new ToolRuntime(ctx)
-    rt.setExecutor(new NativeToolExecutor(ctx, () => 1))
-    const agent = { id: 'rc2-tools', session: Session.create(SessionId('rc2-tools')), ctx }
+    rt.setRoot(new NativeToolRegistry())
+    const agent = { id: 'rc2-tools', session: createTestSession(SessionId('rc2-tools')), ctx }
     const registered = rt.register(defineTool({
       name: 'rc2_effect', description: 'effect counter',
       parameters: {}, output: { schema: { type: 'object', properties: { status: { type: 'string', required: true } }, additionalProperties: false }, render: () => [{ type: 'text', text: 'ok' }] },
@@ -179,11 +177,11 @@ describe('rc.2 working-directory access waterfall', () => {
     // rc.2 composition: the working-directory service injects fs,
     // sessionProjections and systemPrompt; projection registration is an
     // awaited resource acquisition, so the plugin lifecycle must start it.
-    new SessionProjectionRegistry(ctx); new SystemPrompt(ctx, {})
+    ensureTestSessionData(ctx); new SessionProjectionRegistry(ctx); createTestSystemPrompt(ctx)
     new LocalFileSystem(ctx, { cwd: '/tmp', diffBasisMaxBytes: 10485760 })
     await ctx.plugin(WorkingDirectoryService, { defaultDirectory: '/tmp' }).await()
     const service = ctx.workingDirectory
-    const agent = { id: SessionId('rc2-wd'), session: Session.create(SessionId('rc2-wd'), undefined, { version: 4, id: SessionId('rc2-wd'), isSeeded: false, createdAt: 1, cwd: '/tmp' }), ctx }
+    const agent = { id: SessionId('rc2-wd'), session: createTestSession(SessionId('rc2-wd'), undefined, { version: 4, id: SessionId('rc2-wd'), isSeeded: false, createdAt: 1, cwd: '/tmp' }), ctx }
     let accesses = 0
     const dispose = ctx.on('working-directory/access', async (_request, next) => {
       accesses += 1
@@ -210,11 +208,11 @@ describe('rc.2 working-directory access waterfall', () => {
 
   it('machine-routable failures carry WorkingDirectoryError codes', async () => {
     const ctx = new Context()
-    new SessionProjectionRegistry(ctx); new SystemPrompt(ctx, {})
+    ensureTestSessionData(ctx); new SessionProjectionRegistry(ctx); createTestSystemPrompt(ctx)
     new LocalFileSystem(ctx, { cwd: '/tmp', diffBasisMaxBytes: 10485760 })
     await ctx.plugin(WorkingDirectoryService, { defaultDirectory: '/tmp' }).await()
     const service = ctx.workingDirectory
-    const agent = { id: SessionId('rc2-wd-err'), session: Session.create(SessionId('rc2-wd-err'), undefined, { version: 4, id: SessionId('rc2-wd-err'), isSeeded: false, createdAt: 1, cwd: '/tmp' }), ctx }
+    const agent = { id: SessionId('rc2-wd-err'), session: createTestSession(SessionId('rc2-wd-err'), undefined, { version: 4, id: SessionId('rc2-wd-err'), isSeeded: false, createdAt: 1, cwd: '/tmp' }), ctx }
     await expect(service.set(agent, '')).rejects.toMatchObject({ name: 'WorkingDirectoryError', code: 'WORKING_DIRECTORY_INVALID' })
     await expect(service.set(agent, '/definitely-missing-rc2-probe')).rejects.toMatchObject({ name: 'WorkingDirectoryError', code: 'WORKING_DIRECTORY_NOT_FOUND' })
   })

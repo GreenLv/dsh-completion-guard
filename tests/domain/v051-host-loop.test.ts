@@ -55,7 +55,7 @@ import { join } from 'node:path'
  *     env -u NODE_PATH npx vitest run tests/domain/v051-host-loop.test.ts
  *
  * Everything real comes from `tests/fixtures/host-composition/node_modules`
- * (its own lockfile pins the whole `0.1.5-rc.1` set), so the repository's own
+ * (its own lockfile pins the whole `0.2.2-rc.1` set), so the repository's own
  * certified dependency graph is untouched. Only the LLM and the outer I/O are
  * simulated, and the LLM is deterministic.
  *
@@ -213,7 +213,7 @@ async function startLoopHost(
   // `ctx.systemPrompt` in its constructor, so the prompt service comes first.
   const toolRuntime = new (toolsSdk.ToolRuntime as new (ctx: unknown, config?: unknown) => { setExecutor: (executor: unknown) => unknown })(ctx)
   // SDK 0.2.2-rc.1: executor selection is a loaded plugin, not an implicit default.
-  const { NativeToolExecutor } = await import('@deepseek-ai/dsh-tool-executor-native')
+  const { NativeToolExecutor } = await load('dsh-tool-executor-native')
   toolRuntime.setExecutor(new NativeToolExecutor(ctx as never))
   void new (sessionSdk.SessionStore as new (ctx: unknown) => unknown)(ctx)
   // SDK 0.2.2-rc.1: the JSONL backend is a Cordis plugin (`apply(ctx, config)`,
@@ -324,7 +324,7 @@ describe('a persisted Guard boundary stops the real host', () => {
   it('disarms the armed goal and stops further rounds and model calls', async () => {
     const { handleGuardTurnStopping } = await import('../../src/runtime.js')
     const { deriveProjection } = await import('../../src/domain/derive.js')
-    const GoalService = (await import('@deepseek-ai/dsh-goal')).default
+    const GoalService = (await load('dsh-goal')).default
     const host = await startLoopHost()
     await runTurn(host, '持续推进，直到迁移脚本全部跑完为止。')
     const roundsAfterFirstTurn = roundMessages(host).length
@@ -428,7 +428,7 @@ describe('the boundary and the budget survive a disk reload', () => {
     const { handleGuardTurnStopping } = await import('../../src/runtime.js')
     const { deriveProjection } = await import('../../src/domain/derive.js')
     const { progressFingerprint } = await import('../../src/domain/stop-policy.js')
-    const GoalService = (await import('@deepseek-ai/dsh-goal')).default
+    const GoalService = (await load('dsh-goal')).default
 
     const sessionRoot = mkdtempSync(join(tmpdir(), 'cg-host-reload-'))
 

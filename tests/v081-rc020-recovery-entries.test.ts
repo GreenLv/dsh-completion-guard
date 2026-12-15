@@ -2,18 +2,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createRequire } from 'node:module'
-import { pathToFileURL } from 'node:url'
-
-// rc.1 split tool executors into explicit plugins: the agent loop refuses to
-// run any tool until the composition loads one. The fixture composition does
-// not carry the executor package, so the loop host loads the native executor
-// from the repository's own pinned 0.2.2-rc.1 install (the same published
-// package identity the cohort audits).
-const loadNativeToolExecutor = async () => {
-  const require = createRequire(import.meta.url)
-  return import(pathToFileURL(require.resolve('@deepseek-ai/dsh-tool-executor-native')).href)
-}
 const applyPlugin = (ctx: unknown, plugin: unknown, config?: unknown) =>
   (ctx as { plugin: (p: unknown, c?: unknown) => { await: () => Promise<unknown> } }).plugin(plugin, config).await()
 
@@ -67,7 +55,7 @@ async function startRecoveryHost(sessionRoot = mkdtempSync(join(tmpdir(), 'cg-rc
     includeHarnessIdentity: false, includeRuntimeContext: false, personaPrefix: '', personaSuffix: '', toolOrder: undefined,
   })
   void new (toolsSdk.ToolRuntime as new (ctx: unknown, config?: unknown) => unknown)(ctx)
-  await applyPlugin(ctx, await loadNativeToolExecutor())
+  await applyPlugin(ctx, await load('dsh-tool-executor-native'))
   void new (sessionSdk.SessionStore as new (ctx: unknown) => unknown)(ctx)
   // rc.1 exports the JSONL backend as a Cordis plugin module (`apply`), not a
   // default constructor; the awaited plugin application is the readiness path.

@@ -10,12 +10,12 @@ If you ask DSH to edit a file and run its tests, Guard looks for a saved result 
 
 ## Install or upgrade
 
-Guard 0.13.4 requires DSH `>=0.2.2-rc.5`, Node.js `>=24.9.0`, Cordis `>=4.1.0` and pnpm `>=11`. If you use rc.3, rc.4 or an earlier host, follow the [upgrade steps](docs/HOST_LOCK_UPGRADE.md) and update DSH before Guard. A qualified rc.5 installation can stay in place. Later hosts must also pass the host checks. Web, Headless and Desktop each have their own profile.
+Guard 0.14.0 requires DSH `0.3.0-rc.2` or later. If your host is older, follow the [upgrade steps](docs/HOST_LOCK_UPGRADE.md) before installing Guard. Each Web, Headless or Desktop profile must pass its own checks, including on newer hosts. Use Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.0` and pnpm `>=11`.
 
-- **First installation.** Follow the [installation guide](docs/GETTING_STARTED.md) for the profile you use. Complete its read-only pre-install checks for an existing profile before stopping the host; a fresh profile has no old block to check. Install Guard, write the **host lock** that records the packages and locations the profile loads, then verify the resulting configuration before starting DSH.
-- **Upgrade with existing Guard sessions.** Complete the profile’s read-only pre-install checks, then stop the processes that write session data. Before replacing DSH or Guard, keep the old installation and the settings or records that establish each session's mode. Follow the [migration guide](docs/ACTIVATION_MIGRATION.md) to check the active storage directory and freeze the session inventory. After installing, rebuild and verify the host lock. Valid existing mode bindings are retained; adopt old modes only for sessions that need migration, then verify before restarting.
+- **First installation.** Follow the [installation guide](docs/GETTING_STARTED.md) for the profile you use. Complete its read-only pre-install checks for an existing profile before stopping the host. A fresh profile has no old block to check. Install Guard, write the **host lock** that records the packages and locations the profile loads, then verify the resulting configuration before starting DSH.
+- **Upgrade with existing Guard sessions.** Complete the profile’s read-only pre-install checks, then stop the processes that write session data. Before replacing DSH or Guard, keep the old installation, your activation and policy settings, and the records that establish each session's mode. Follow the [migration guide](docs/ACTIVATION_MIGRATION.md) to check the active storage directory and freeze the session inventory. Use a separately prepared new reader if the old host is below the minimum version. After installing, rebuild and verify the host lock. Valid existing mode bindings are retained, including verified `0.13.4` bindings. Adopt old modes only for sessions that need migration, then verify before restarting. Old locks and completion certificates do not authorize new tasks.
 
-DSH `0.2.2-rc.5` ships Undici `8.11.2`. The [dependency advisories](docs/DEPENDENCY_SCAN.md) explain the remaining risks and the recorded expiry of the three temporary Undici exceptions; the host remains affected.
+See the [dependency advisories](docs/DEPENDENCY_SCAN.md) for known issues in development dependencies.
 
 ## Start a task or return to one
 
@@ -30,6 +30,8 @@ Ask DSH to do your task as usual. When a result is missing or refers to the wron
 ## What Guard can verify
 
 Guard checks recorded results, and can hold open the Goal completion path it guards while required evidence is missing. If a task asks you to inspect an image, a successful tool call alone cannot establish what appeared. An investigation can end with a written answer even when Guard has no way to certify its findings.
+
+When a PTC root exposes only `run_code`, an outer successful result or an unverifiable Goal definition cannot certify the guarded Goal. Multi-file edits and moves through `apply_patch` also keep private directories protected. When the host switches tool registration, sessions or workspaces, Guard retains existing authorizations and refusals.
 
 DSH runs the tools and controls permissions. Guard starts with its `standard` policy. For stricter verification or an explicit release contract, see [completion policies](docs/GETTING_STARTED.md#completion-policies). Guard keeps size-limited, redacted records. See [privacy and stored data](docs/PRIVACY.md) for what those records contain.
 

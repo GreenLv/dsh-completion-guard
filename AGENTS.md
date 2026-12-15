@@ -37,15 +37,16 @@ change the installed plugin runtime or grant release authority.
   or execution environment differ. Cross-cutting changes and unknown coverage
   retain the broader checks; use focused reproductions during repair.
 - Use the required PR validation summary for mapped fast checks. Candidate CI
-  runs the full suite on Ubuntu/Node 24.9.0 (the exact minimum supported
+  runs the full suite on Ubuntu/Node 24.22.3 (the exact minimum supported
   runtime) and the platform smoke group on all remaining Ubuntu/macOS/Windows
-  and Node 24.9.0/24.x combinations. The selector
+  and Node 24.22.3/24.x combinations. A separate required job verifies
+  Node 26.13.1 installation and key behavior. The selector
   expands all six lanes to the full suite for sensitive or unknown inputs;
   manual dispatch always requests the full matrix. Static, package, build and
   documentation contracts run once outside those lanes. Each selected lane is
   required; a tag does not rerun the matrix.
 - The separately mapped Desktop profile tooling group runs its Node and Python
-  owning checks using the locked rc.3 SDK fixture on Linux, macOS, and Windows.
+  owning checks using the locked profile-resolution SDK fixture on Linux, macOS, and Windows.
   It invalidates Desktop driver evidence, not by itself portable artifact
   acceptance. Unknown changes, deletions, shared contracts, and changes to
   the selector, map, or workflow itself retain full candidate validation.

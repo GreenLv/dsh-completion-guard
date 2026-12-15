@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 import { defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { snapshotSessionEvents } from '../domain/session-events.js'
-import { cwdEpochsFromEvents, effectiveCwdAt } from '../domain/cwd-timeline.js'
+import { cwdEpochsFromEvents, effectiveCwdStateAt } from '../domain/cwd-timeline.js'
 import type { DerivedEnvelope } from '../domain/types.js'
 import { canonicalArgvFromCommand } from '../domain/shell-parse.js'
 import { extractTextContent, persistedToolResultStatus, shellReadbackOutcome, NATIVE_GIT_ROOT_PARENT_OID } from '../domain/evidence.js'
@@ -84,17 +84,20 @@ export function createNativeFileObserver(host: {
       const filePath = effectArgs?.file_path
       if (typeof filePath !== 'string' || !filePath) return missing('native_effect_target_missing')
       const action = String(call.name).startsWith('write') ? 'create' as const : 'modify' as const
-      // Bind the readback to the directory that governed THIS call: the cwd
-      // epoch at the call's own sequence, not the immutable header cwd (which
-      // a committed `working-directory/change` has since replaced) and not the
-      // CURRENT end-of-log directory (a later change must not rebind a
-      // completed effect to a different same-named file). A timeline that
-      // cannot be proven resolves relative targets to nothing — the identity
-      // of the readback object is then not determinable.
+      // Bind the readback to the local directory that governed THIS call: the
+      // workspace-root epoch at the call's own sequence, not the immutable
+      // header cwd (which a committed `workspace-root/change` has since
+      // replaced) and not the CURRENT end-of-log directory (a later change
+      // must not rebind a completed effect to a different same-named file). A
+      // timeline that cannot be proven, or a call issued on a non-local host,
+      // resolves to no local target — the readback identity is then not
+      // determinable.
       const headerCwdRaw = record((agent.session as { header?: unknown }).header)?.cwd
       const headerCwd = typeof headerCwdRaw === 'string' ? headerCwdRaw : undefined
       const epochs = cwdEpochsFromEvents(events as DerivedEnvelope[], headerCwd)
-      const cwd = epochs ? effectiveCwdAt(epochs, headerCwd, callSeq) : undefined
+      const callState = epochs ? effectiveCwdStateAt(epochs, headerCwd, callSeq) : undefined
+      if (callState?.host !== undefined) return missing('native_effect_execution_host_unavailable')
+      const cwd = callState?.cwd
       const relativeTarget = !posix.isAbsolute(filePath) && !win32.isAbsolute(filePath)
       if (relativeTarget && typeof cwd !== 'string') return missing('native_effect_cwd_unresolvable')
       try {

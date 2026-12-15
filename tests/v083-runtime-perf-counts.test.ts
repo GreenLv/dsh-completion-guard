@@ -1,9 +1,12 @@
 import { expect, it, vi } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import * as deriveModule from '../src/domain/derive.js'
 import { apply } from '../src/runtime.js'
 import type { Agent } from '@deepseek-ai/dsh-agent'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // CG-083-PERF01/PERF04 production-path count locks:
 //  - one attach performs at most ONE full projection of the log;
@@ -49,7 +52,7 @@ function agentWith(session: Session, agentHandlers: Record<string, Array<(payloa
 }
 
 it('attaches with one projection and replays none for an unchanged session', async () => {
-  const session = Session.create(SessionId('perf-counts'), undefined, {
+  const session = createTestSession(SessionId('perf-counts'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('perf-counts'), createdAt: 1, cwd: '/work',
   })
   append(session, 'user/message', createUserMessage({ content: [{ type: 'text', text: 'Run the tests.' }], source: { kind: 'user' } }))
@@ -91,7 +94,7 @@ it('attaches with one projection and replays none for an unchanged session', asy
 })
 
 it('skips the full host audit for shells that cannot produce a receipt', async () => {
-  const session = Session.create(SessionId('perf-counts-shell'), undefined, {
+  const session = createTestSession(SessionId('perf-counts-shell'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('perf-counts-shell'), createdAt: 1, cwd: '/work',
   })
   append(session, 'user/message', createUserMessage({ content: [{ type: 'text', text: 'Check the environment.' }], source: { kind: 'user' } }))

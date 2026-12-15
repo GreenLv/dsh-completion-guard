@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createUserMessage, LlmRuntime } from '@deepseek-ai/dsh-llm'
 import { Context } from '@deepseek-ai/cordis'
 import { applyWithFixtureActivation as apply } from './activation-fixture.js'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import type { LlmAdapter, LlmModelInfo } from '@deepseek-ai/dsh-llm'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 /**
  * RC3 model-listing and update-mode controls, driven through the REAL rc.3
@@ -96,7 +99,7 @@ describe('rc.3 /models route: Guard protection across adapter catalog outcomes',
     ['listing cancelled', async (_provider: string, signal?: AbortSignal) => { signal?.throwIfAborted(); throw new Error('cancelled') }],
   ])('%s keeps T0 blank, boundary-once, and Guard tools registered', async (_label, listImpl) => {
     const id = `rc3-models-${_label.replace(/\W+/g, '-')}`
-    const session = Session.create(SessionId(id), undefined, {
+    const session = createTestSession(SessionId(id), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(id), createdAt: 1, cwd: '/work',
     })
     const adapterCalls: string[] = []
@@ -140,7 +143,7 @@ describe('rc.3 /models route: Guard protection across adapter catalog outcomes',
     controller.abort()
     const adapterObject = adapter({ name: 'cancelled', listModels: async (_provider) => { controller.signal.throwIfAborted(); return [] } })
     await expect(adapterObject.listModels('p')).rejects.toThrow()
-    const session = Session.create(SessionId('rc3-models-cancelled'), undefined, {
+    const session = createTestSession(SessionId('rc3-models-cancelled'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('rc3-models-cancelled'), createdAt: 1, cwd: '/work',
     })
     const observed = await firstStepMessages(session, CLAIM)
@@ -153,7 +156,7 @@ describe('rc.3 update modes: Guard notices survive tool/system prompt rewrites',
     // rc.3 update modes ('in-history') let the host append tool-removal and
     // developer-message updates mid-history. Guard derives from the SAME
     // durable log, so its captured facts must survive those blocks verbatim.
-    const session = Session.create(SessionId('rc3-update-mode'), undefined, {
+    const session = createTestSession(SessionId('rc3-update-mode'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('rc3-update-mode'), createdAt: 1, cwd: '/work',
     })
     session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })

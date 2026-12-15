@@ -1,10 +1,13 @@
 import { expect, it, vi } from 'vitest'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { createRuntime } from '../src/runtime.js'
 
+
+import { createTestSession } from './helpers/session-factory.js'
+
 function session(text: string) {
-  const value = Session.create(SessionId('review-cache'), undefined, {
+  const value = createTestSession(SessionId('review-cache'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('review-cache'), createdAt: 1, cwd: '/work',
   })
   value.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text }] }), { surfaceOp: 'append' })

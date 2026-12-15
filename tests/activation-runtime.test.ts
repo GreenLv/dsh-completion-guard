@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { apply, createRuntime } from '../src/runtime.js'
 import { resolveConfig } from '../src/config.js'
@@ -11,6 +11,9 @@ import { activationBindingPath, readActivationBinding, writeActivationBinding } 
 import { sessionBirthIdentity } from '../src/domain/session-activation.js'
 import { privateStorageToolDenial } from '../src/domain/private-storage-guard.js'
 import { __writerLockInternals as lockInternals } from '../src/domain/private-ledger.js'
+
+import { createTestSession } from './helpers/session-factory.js'
+
 const directories: string[] = []
 function root() { const path = mkdtempSync(join(tmpdir(), 'mode-runtime-')); directories.push(path); return path }
 afterEach(() => { for (const path of directories.splice(0)) rmSync(path, { force: true, recursive: true }) })
@@ -36,13 +39,13 @@ function harness(activation?: 'opt-in' | 'always', qualification = true, existin
 const claim = () => createUserMessage({ content: [{ type: 'text', text: 'Explain the implementation.' }], source: { kind: 'user' } })
 describe('production apply initial mode resolution', () => {
   it('late-attaches a public live empty session without inventing a startup mode', () => {
-    const session = Session.create(SessionId('late-existing')), h = harness(undefined, true, session)
+    const session = createTestSession(SessionId('late-existing')), h = harness(undefined, true, session)
     expect(h.guards[0]({ name: 'update_goal', arguments: { action: 'complete' } })).toContain('activation_mode_unknown')
     expect(readActivationBinding(h.path, sessionBirthIdentity(session.header, session.inheritedEventCount))).toMatchObject({ reasonCode: 'activation_mode_unknown' })
     expect(session.seq).toBe(0)
   })
   it('qualifies public startup, binds the actual default, keeps T0 empty and delivers first-step protection', async () => {
-    const h = harness(), session = Session.create(SessionId('default-public-birth')), agent = await h.attach(session, 'startup')
+    const h = harness(), session = createTestSession(SessionId('default-public-birth')), agent = await h.attach(session, 'startup')
     const identity = sessionBirthIdentity(session.header, session.inheritedEventCount)
     expect(readActivationBinding(h.path, identity)).toMatchObject({ status: 'bound', mode: 'always', binding: { source: 'fresh_creation' } })
     expect(session.seq).toBe(0)
@@ -52,7 +55,7 @@ describe('production apply initial mode resolution', () => {
     expect(entered.messages[0].content[0].text).toContain('protocol boundary: v6')
   })
   it('resumes an adopted old empty opt-in session under the new default without selecting always', async () => {
-    const h = harness(), session = Session.create(SessionId('legacy-empty'))
+    const h = harness(), session = createTestSession(SessionId('legacy-empty'))
     const identity = sessionBirthIdentity(session.header, session.inheritedEventCount)
     writeActivationBinding(h.path, identity, 'opt-in', 'legacy_adoption', '1'.repeat(64))
     const path = activationBindingPath(h.path, identity.id), before = readFileSync(path), agent = await h.attach(session, 'resume')
@@ -61,7 +64,7 @@ describe('production apply initial mode resolution', () => {
     expect(entered.messages).toEqual([message]); expect(session.seq).toBe(0); expect(readFileSync(path)).toEqual(before)
   })
   it.each(['resume', 'compact', 'clear'] as const)('does not create an unknown binding at %s or run correction loops', async source => {
-    const h = harness(), session = Session.create(SessionId(`unknown-${source}`)), agent = await h.attach(session, source)
+    const h = harness(), session = createTestSession(SessionId(`unknown-${source}`)), agent = await h.attach(session, source)
     expect(readActivationBinding(h.path, sessionBirthIdentity(session.header, session.inheritedEventCount))).toMatchObject({ reasonCode: 'activation_mode_unknown' })
     for (let i = 0; i < 3; i++) {
       const entered = await h.handlers.get('agent/pre-step')![0]({ agent, messages: [] }, async () => ({ kind: 'enter', messages: [] }))
@@ -71,10 +74,10 @@ describe('production apply initial mode resolution', () => {
     expect(session.seq).toBe(0)
   })
   it('rejects unqualified startup and contradictory explicit profile while ordinary tools remain available', async () => {
-    const h = harness(undefined, false), session = Session.create(SessionId('unqualified')), agent = await h.attach(session, 'startup')
+    const h = harness(undefined, false), session = createTestSession(SessionId('unqualified')), agent = await h.attach(session, 'startup')
     expect(h.guards[0]({ name: 'update_goal', arguments: { action: 'complete' } })).toContain('activation_source_unavailable')
     expect(h.guards[0]({ name: 'read', arguments: { file_path: '/work/app.ts' } })).toBeUndefined()
-    const explicit = harness('always'), old = Session.create(SessionId('explicit-conflict'))
+    const explicit = harness('always'), old = createTestSession(SessionId('explicit-conflict'))
     writeActivationBinding(explicit.path, sessionBirthIdentity(old.header, old.inheritedEventCount), 'opt-in', 'legacy_adoption', '1'.repeat(64))
     await explicit.attach(old, 'resume')
     expect(explicit.guards[0]({ name: 'update_goal', arguments: { action: 'complete' } })).toContain('activation_mode_conflict')
@@ -83,7 +86,7 @@ describe('production apply initial mode resolution', () => {
 })
 describe('fresh mode read invalidates the projection cache', () => {
   it('detects deleted/replaced bindings on unchanged event snapshots, and denies certification', () => {
-    const path = root(), session = Session.create(SessionId('fresh-mode-read'))
+    const path = root(), session = createTestSession(SessionId('fresh-mode-read'))
     const identity = sessionBirthIdentity(session.header, session.inheritedEventCount), file = activationBindingPath(path, identity.id)
     writeActivationBinding(path, identity, 'always', 'fresh_creation', '1'.repeat(64))
     const runtime = createRuntime({ session } as never, resolveConfig({}), HOST, undefined, undefined, undefined, undefined,
@@ -129,16 +132,26 @@ describe('fresh mode read invalidates the projection cache', () => {
     // Absolute file targets stay decidable without a cwd.
     expect(privateStorageToolDenial('read', { file_path: join(priv, 'one.json') }, undefined, [priv])).toContain('activation_private_storage_protected')
     // The same matrix through the REGISTERED production guard, not the helper.
-    const h = harness(), session = Session.create(SessionId('guard-workdir'))
+    const h = harness(), session = createTestSession(SessionId('guard-workdir'))
     await h.attach(session, 'startup')
     const registered = h.guards[0]!
     expect(registered({ name: 'bash', arguments: { command: 'cat one.json', workdir: join(h.path, 'activation-bindings-v1') } })).toContain('activation_private_storage_protected')
     expect(registered({ name: 'pwsh', arguments: { command: 'Get-Content one.json', workdir: h.path } })).toContain('activation_private_storage_protected')
     expect(registered({ name: 'bash', arguments: { command: 'ls', workdir: work } })).toBeUndefined()
     expect(registered({ name: 'read', arguments: { file_path: join(work, 'app.ts') } })).toBeUndefined()
+    const patch = (body: string) => registered({ name: 'apply_patch', arguments: { input: '*** Begin Patch\n' + body + '\n*** End Patch' } })
+    const safe = join(work, 'app.ts'), secret = join(h.path, 'activation-bindings-v1', 'one.json')
+    expect(patch('*** Add File: ' + safe + '\n+ordinary')).toBeUndefined()
+    for (const body of [
+      '*** Delete File: ' + secret,
+      '*** Add File: ' + safe + '\n+ordinary\n*** Add File: ' + secret + '\n+forged',
+      '*** Update File: ' + safe + '\n*** Move to: ' + secret + '\n@@\n-old\n+new',
+      '*** Update File: ' + secret + '\n*** Move to: ' + safe + '\n@@\n-old\n+new',
+      'invalid patch',
+    ]) expect(patch(body)).toContain('activation_private_storage_protected')
     // RF02 through the REGISTERED guard: a session whose header carries no cwd
     // has no trusted default directory, so an omitted workdir is refused.
-    const noCwd = Session.create(SessionId('guard-no-cwd'))
+    const noCwd = createTestSession(SessionId('guard-no-cwd'))
     const h2 = harness()
     await h2.attach(noCwd, 'startup')
     expect(String((noCwd as unknown as { header: { cwd?: unknown } }).header.cwd ?? '')).toBe('')
@@ -151,7 +164,7 @@ describe('fresh mode read invalidates the projection cache', () => {
 
 describe('F05: a qualified first creation survives a brief writer-lock race', () => {
   it('retries the same creation after the lock is released and binds exactly once', async () => {
-    const h = harness(), session = Session.create(SessionId('f05-recovery'))
+    const h = harness(), session = createTestSession(SessionId('f05-recovery'))
     const held = lockInternals.acquire(h.path)
     expect(held).toBeDefined()
     const agent = await h.attach(session, 'startup')
@@ -171,7 +184,7 @@ describe('F05: a qualified first creation survives a brief writer-lock race', ()
   })
 
   it('stops retrying after the bounded budget and keeps the clear writer status', async () => {
-    const h = harness(), session = Session.create(SessionId('f05-budget'))
+    const h = harness(), session = createTestSession(SessionId('f05-budget'))
     const held = lockInternals.acquire(h.path)
     const agent = await h.attach(session, 'startup')
     expect(h.guards[0]({ name: 'update_goal', arguments: { action: 'complete' } })).toContain('activation_writer_unavailable')
@@ -190,7 +203,7 @@ describe('F05: a qualified first creation survives a brief writer-lock race', ()
     // Review probe reproduction: this instance lost the creation race, another
     // writer legally created the SAME-mode binding, the instance observed it
     // bound, and the binding was then deleted. The retry must be dead by then.
-    const h = harness(), session = Session.create(SessionId('rf04-external'))
+    const h = harness(), session = createTestSession(SessionId('rf04-external'))
     const held = lockInternals.acquire(h.path)
     const agent = await h.attach(session, 'startup')
     const identity = sessionBirthIdentity(session.header, session.inheritedEventCount)
@@ -210,7 +223,7 @@ describe('F05: a qualified first creation survives a brief writer-lock race', ()
     await h.handlers.get('agent/pre-step')![0]({ agent, messages: [] }, async () => ({ kind: 'enter', messages: [] }))
     expect(readActivationBinding(h.path, identity)).toMatchObject({ reasonCode: 'activation_mode_unknown' })
     // A DIFFERENT-mode external binding terminates the retry just as dead.
-    const h3 = harness(), session3 = Session.create(SessionId('rf04-external-optin'))
+    const h3 = harness(), session3 = createTestSession(SessionId('rf04-external-optin'))
     const held3 = lockInternals.acquire(h3.path)
     const agent3 = await h3.attach(session3, 'startup')
     const identity3 = sessionBirthIdentity(session3.header, session3.inheritedEventCount)
@@ -223,7 +236,7 @@ describe('F05: a qualified first creation survives a brief writer-lock race', ()
   })
 
   it('never recreates a binding that was created and then deleted', async () => {
-    const h = harness(), session = Session.create(SessionId('f05-deleted'))
+    const h = harness(), session = createTestSession(SessionId('f05-deleted'))
     const agent = await h.attach(session, 'startup')
     const identity = sessionBirthIdentity(session.header, session.inheritedEventCount)
     expect(readActivationBinding(h.path, identity).status).toBe('bound')

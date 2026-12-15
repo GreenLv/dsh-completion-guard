@@ -1,8 +1,11 @@
 import { expect, it, vi } from 'vitest'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import * as deriveModule from '../src/domain/derive.js'
 import { apply } from '../src/runtime.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // CG-083-V3 (round 3): resource-recycle check with OBSERVABLE disposal. The
 // previous version counted only root-ctx handler rows while every per-agent
@@ -65,7 +68,7 @@ it('per-agent registrations return to zero after 100 attach/switch/dispose cycle
     const preStep = handlers['agent/pre-step'] ?? []
 
     const runCycle = async (cycle: number): Promise<{ agent: unknown }> => {
-      const session = Session.create(SessionId('recycle'), undefined, {
+      const session = createTestSession(SessionId('recycle'), undefined, {
         version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('recycle'), createdAt: 1, cwd: '/work',
       })
       append(session, 'user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: `Cycle ${cycle}: run the tests.` }] }))
@@ -109,7 +112,7 @@ it('per-agent registrations return to zero after 100 attach/switch/dispose cycle
     // expose it (this is what makes the zero assertions above meaningful).
     const leakHarness = buildHarness()
     const leakHandlers = setupApply(leakHarness)
-    const leakSession = Session.create(SessionId('recycle'), undefined, {
+    const leakSession = createTestSession(SessionId('recycle'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('recycle'), createdAt: 1, cwd: '/work',
     })
     const leakAgent = {

@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
 import { Context } from '@deepseek-ai/cordis'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
 import { execFile } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, stat as statFile, writeFile } from 'node:fs/promises'
@@ -8,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve as pathResolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { createNativeFileObserver, createNativeGitObserver, createTestReadinessObserver } from '../src/tools/observe.js'
@@ -22,8 +21,12 @@ import { createPrepareTool } from '../src/tools/prepare.js'
 import { projectSessionCoreV2 } from '../src/core-v2/session.js'
 import { requestedTargetMatchesResolved } from '../src/domain/protocol-manifest.js'
 import { authorizeMutationFromProjection } from '../src/runtime.js'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 
+
+import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }),
   auditedForegroundRenderers: ['bash' as const] }
 const gitExec = promisify(execFile)
@@ -43,7 +46,7 @@ function appendResult(session: Session, id: string, text: string, meta?: JsonVal
 
 describe('native host file result and independent readback', () => {
   it('does not treat an always-on observation profile as Goal completion adoption', () => {
-    const session = Session.create(SessionId('native-goal-observation'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-goal-observation'), createdAt: 1, cwd: '/work' })
+    const session = createTestSession(SessionId('native-goal-observation'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-goal-observation'), createdAt: 1, cwd: '/work' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Context Guard protocol boundary: v6.0.0' }], source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     const observed = deriveProjection(session.snapshotEvents() as never, { activation: 'always' }, { cwd: '/work' }, true, HOST).projection
     observed.currentGoalRef = { id: 'g', revision: 1 }
@@ -57,7 +60,7 @@ describe('native host file result and independent readback', () => {
     expect(goalCompletionDenial(adopted, 'update_goal', { action: 'complete', goal_id: 'g', revision: 1 })).toContain('certificate_missing')
   })
   it('certifies an observed edit without a Guard execution qualification or resolution call', async () => {
-    const session = Session.create(SessionId('native-file-v2'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-file-v2'), createdAt: 1, cwd: '/work' })
+    const session = createTestSession(SessionId('native-file-v2'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-file-v2'), createdAt: 1, cwd: '/work' })
     session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Context Guard protocol boundary: v6.0.0' }], source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Modify /work/alpha.txt.' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
@@ -120,9 +123,9 @@ describe('native host file result and independent readback', () => {
       await mkdir(oldDir), await mkdir(newDir)
       await writeFile(join(oldDir, 'result.txt'), 'old directory content\n')
       await writeFile(join(newDir, 'result.txt'), 'new directory content\n')
-      const session = Session.create(SessionId('native-cwd-epoch'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-cwd-epoch'), createdAt: 1, cwd: oldDir })
+      const session = createTestSession(SessionId('native-cwd-epoch'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-cwd-epoch'), createdAt: 1, cwd: oldDir })
       // The committed change moves the host directory BEFORE the edit.
-      appendRaw(session, 'working-directory/change', { cwd: newDir })
+      appendRaw(session, 'workspace-root/change', { cwd: newDir })
       appendCall(session, 'edit-rel', 'edit', { file_path: 'result.txt', old_string: 'x', new_string: 'y' })
       appendResult(session, 'edit-rel', 'edited')
       const realFs = {
@@ -142,14 +145,14 @@ describe('native host file result and independent readback', () => {
       expect(observed.path).toBe(join(newDir, 'result.txt'))
       expect(observed.sha256).toBe(createHash('sha256').update('new directory content\n').digest('hex'))
       // A LATER directory change must not rebind the completed effect.
-      appendRaw(session, 'working-directory/change', { cwd: oldDir })
+      appendRaw(session, 'workspace-root/change', { cwd: oldDir })
       const again = await observer.execute({ effect_call_id: 'edit-rel' }, exec) as { status: string; path: string }
       expect(again.status).toBe('observed')
       expect(again.path).toBe(join(newDir, 'result.txt'))
       // A relative target under an unreadable timeline is refused rather than
       // read from a guessed directory; an absolute target stays observable.
-      const broken = Session.create(SessionId('native-cwd-broken'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-cwd-broken'), createdAt: 1, cwd: oldDir })
-      appendRaw(broken, 'working-directory/change', { cwd: 'relative-dir' })
+      const broken = createTestSession(SessionId('native-cwd-broken'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-cwd-broken'), createdAt: 1, cwd: oldDir })
+      appendRaw(broken, 'workspace-root/change', { cwd: 'relative-dir' })
       appendCall(broken, 'edit-broken', 'edit', { file_path: 'result.txt', old_string: 'x', new_string: 'y' })
       appendResult(broken, 'edit-broken', 'edited')
       appendCall(broken, 'edit-abs', 'edit', { file_path: join(newDir, 'result.txt'), old_string: 'x', new_string: 'y' })
@@ -160,7 +163,7 @@ describe('native host file result and independent readback', () => {
       expect(absolute.status).toBe('observed')
       expect(absolute.path).toBe(join(newDir, 'result.txt'))
       // Logs without change events keep the header-cwd semantics byte-for-byte.
-      const legacy = Session.create(SessionId('native-cwd-legacy'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-cwd-legacy'), createdAt: 1, cwd: newDir })
+      const legacy = createTestSession(SessionId('native-cwd-legacy'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-cwd-legacy'), createdAt: 1, cwd: newDir })
       appendCall(legacy, 'edit-legacy', 'edit', { file_path: 'result.txt', old_string: 'x', new_string: 'y' })
       appendResult(legacy, 'edit-legacy', 'edited')
       const legacyObserved = await observer.execute({ effect_call_id: 'edit-legacy' }, { agent: { session: legacy }, signal: new AbortController().signal } as never) as { status: string; path: string }
@@ -173,7 +176,7 @@ describe('native host file result and independent readback', () => {
   })
   it('certifies one foreground host test and rejects a partial compound result', () => {
     const make = (id: string, command: string, text: string) => {
-      const session = Session.create(SessionId(id), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(id), createdAt: 1, cwd: '/work' })
+      const session = createTestSession(SessionId(id), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(id), createdAt: 1, cwd: '/work' })
       session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
       session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Context Guard protocol boundary: v6.0.0' }], source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
       session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Run pnpm test in /work.' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
@@ -208,7 +211,7 @@ describe('native host file result and independent readback', () => {
     await writeFile(join(work, 'a.txt'), 'first\n'); await gitExec('git', ['-C', work, 'add', 'a.txt'])
     await gitExec('git', ['-C', work, 'commit', '-m', 'first'])
     await writeFile(join(work, 'a.txt'), 'second\n'); await gitExec('git', ['-C', work, 'add', 'a.txt'])
-    const session = Session.create(SessionId('native-git-v2'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-git-v2'), createdAt: 1, cwd: work })
+    const session = createTestSession(SessionId('native-git-v2'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-git-v2'), createdAt: 1, cwd: work })
     session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: `Commit changes in repository ${work}.` }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     appendCall(session, 'native-commit', 'bash', { command: 'git commit -m second', workdir: work })
@@ -247,7 +250,7 @@ describe('native host file result and independent readback', () => {
     appendResult(session, 'amend-attempt', commitOutput.stdout)
     expect(await observer.execute({ effect_call_id: 'amend-attempt' }, { agent: { session }, signal: new AbortController().signal } as never))
       .toMatchObject({ status: 'unavailable', reason_code: 'native_git_effect_output_unbound' })
-    const pushSession = Session.create(SessionId('native-push-v2'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-push-v2'), createdAt: 1, cwd: work })
+    const pushSession = createTestSession(SessionId('native-push-v2'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('native-push-v2'), createdAt: 1, cwd: work })
     pushSession.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
     pushSession.append('user/message', createUserMessage({ content: [{ type: 'text', text: `Push repository ${work} to remote origin refspec refs/heads/main:refs/heads/main.` }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     appendCall(pushSession, 'native-push', 'bash', { command: 'git push origin refs/heads/main:refs/heads/main', workdir: work })
@@ -312,7 +315,7 @@ describe('native host file result and independent readback', () => {
 
 it('offers the certifiable native edit and foreground test bindings to an adopted Goal', async () => {
   const id = SessionId('native-goal-feedback-v4')
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+  const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
   session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Context Guard protocol boundary: v6.0.0' }],
     source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
@@ -339,9 +342,9 @@ it('offers the certifiable native edit and foreground test bindings to an adopte
   const testItem = [...projection.items.values()].find(row => row.semanticAction === 'test')!
   expect(editItem).toBeDefined(); expect(testItem).toBeDefined()
   const ctx = new Context()
-  new SystemPrompt(ctx, {})
+  createTestSystemPrompt(ctx)
   const runtime = new ToolRuntime(ctx)
-  runtime.setExecutor(new NativeToolExecutor(ctx))
+  runtime.setRoot(new NativeToolRegistry())
   runtime.register(createCheckpointTool(() => projection, () => {}))
 /** SDK 0.2.2-rc.1: batch execute — unwrap the sole call's settled result. */
 const sole = (batch: { results: readonly { result: unknown }[] }): { isError: boolean; value?: unknown; error?: unknown } => {
@@ -429,7 +432,7 @@ describe('CGI-2026-042: one root commit-and-push authorization carries ordinary 
       await gitExec('git', ['-C', work, 'remote', 'add', 'origin', remote])
       await writeFile(join(work, 'a.txt'), 'first\n'); await gitExec('git', ['-C', work, 'add', 'a.txt'])
       await gitExec('git', ['-C', work, 'commit', '-m', 'first'])
-      const session = Session.create(SessionId('cgi-042-chain'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('cgi-042-chain'), createdAt: 1, cwd: work })
+      const session = createTestSession(SessionId('cgi-042-chain'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('cgi-042-chain'), createdAt: 1, cwd: work })
       session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
       session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Context Guard protocol boundary: v6.0.0' }], source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
       // ONE root message authorizes the edit, the commit and the push.
@@ -575,7 +578,7 @@ describe('review: a Git operation cannot satisfy a different same-repository act
     await writeFile(join(work, 'a.txt'), 'first\n')
     await gitExec('git', ['-C', work, 'add', 'a.txt']); await gitExec('git', ['-C', work, 'commit', '-m', 'first'])
     const id = SessionId(`review-${required}-${performed}`)
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: work })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: work })
     session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Context Guard protocol boundary: v6.0.0' }], source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     const text = required === 'commit' ? `Commit changes in repository ${work}.` : `Push repository ${work} to remote origin refspec refs/heads/main:refs/heads/main.`
@@ -626,7 +629,7 @@ describe('review: a compound commit-and-push root satisfied by only one action',
     await writeFile(join(work, 'a.txt'), 'first\n'); await gitExec('git', ['-C', work, 'add', 'a.txt'])
     await gitExec('git', ['-C', work, 'commit', '-m', 'first'])
     const id = SessionId('review-compound-partial')
-    const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: work })
+    const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: work })
     session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Context Guard protocol boundary: v6.0.0' }], source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: `提交仓库 ${work} 分支 main;推送仓库 ${work} 远端 origin 引用规范 refs/heads/main:refs/heads/main。` }], source: { kind: 'user' } }), { surfaceOp: 'append' })

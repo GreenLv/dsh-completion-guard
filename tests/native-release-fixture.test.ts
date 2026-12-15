@@ -52,7 +52,7 @@ it('runs the actual release fixture with exact-version registry responses, in-fl
     mkdirSync(dirname(anchor), { recursive: true })
     writeFileSync(anchor, JSON.stringify({ name: '@deepseek-ai/dsh', private: true }))
     const link = (target: string, path: string) => symlinkSync(realpathSync(target), path, process.platform === 'win32' ? 'junction' : 'dir')
-    for (const name of ['dsh-session', 'dsh-llm']) link(join(repository, 'node_modules', '@deepseek-ai', name), join(runtimeRoot, 'node_modules', '@deepseek-ai', name))
+    for (const name of ['cordis', 'dsh-session', 'dsh-session-data', 'dsh-session-store', 'dsh-llm']) link(join(repository, 'node_modules', '@deepseek-ai', name), join(runtimeRoot, 'node_modules', '@deepseek-ai', name))
     mkdirSync(join(profileRoot, 'node_modules'), { recursive: true })
     link(repository, join(profileRoot, 'node_modules', 'dsh-completion-guard'))
     const prepareMs = Math.round(performance.now() - started)

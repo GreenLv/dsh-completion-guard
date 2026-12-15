@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { Context } from '@deepseek-ai/cordis'
@@ -10,6 +10,9 @@ import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-loc
 import { ACTIVE_HOST_COHORT_IDS } from '../src/domain/host-lock.js'
 import { RC021_RC3_HOST_PACKAGES } from '../src/domain/rc021-rc3-host.js'
 import { RC021_RC5_HOST_PACKAGES } from '../src/domain/rc021-rc5-host.js'
+
+
+import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
 
 /**
  * rc.3 host behavior controls, exercised through the real rc.3 SDK with no
@@ -73,7 +76,7 @@ describe('rc.3 T0/first-activation across preset and draft-reuse shapes', () => 
     ['research preset session', { agentPreset: 'research' }],
   ])('%s keeps T0 silent and injects the boundary exactly once', async (_label, extra) => {
     const id = `rc3-t0-${Object.values(extra).join('-') || 'plain'}`
-    const session = Session.create(SessionId(id), undefined, headers(id, extra) as never)
+    const session = createTestSession(SessionId(id), undefined, headers(id, extra) as never)
     const ctx = fakeCtx()
     guardApply(ctx)
     const { registered, agent } = guardedAgent(session)
@@ -98,8 +101,8 @@ describe('rc.3 T0/first-activation across preset and draft-reuse shapes', () => 
     // session binds its own activation and never inherits another's.
     const ctx = fakeCtx()
     guardApply(ctx)
-    const first = Session.create(SessionId('rc3-draft-a'), undefined, headers('rc3-draft-a', { agentPreset: 'creator' }) as never)
-    const second = Session.create(SessionId('rc3-draft-b'), undefined, headers('rc3-draft-b', { agentPreset: 'creator' }) as never)
+    const first = createTestSession(SessionId('rc3-draft-a'), undefined, headers('rc3-draft-a', { agentPreset: 'creator' }) as never)
+    const second = createTestSession(SessionId('rc3-draft-b'), undefined, headers('rc3-draft-b', { agentPreset: 'creator' }) as never)
     const a = guardedAgent(first)
     const b = guardedAgent(second)
     startGuard(ctx, a.agent)
@@ -128,7 +131,7 @@ describe('rc.3 T0/first-activation across preset and draft-reuse shapes', () => 
     // rc.3's model listing can rewrite tool and system-prompt capabilities.
     // Whatever update events the host appends, Guard derives no obligations,
     // no evidence and no integrity violations from them.
-    const session = Session.create(SessionId('rc3-toolupdate'), undefined, headers('rc3-toolupdate') as never)
+    const session = createTestSession(SessionId('rc3-toolupdate'), undefined, headers('rc3-toolupdate') as never)
     session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Context Guard protocol boundary: v6.0.0' }], source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: '修改 rc3-update.txt。' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
@@ -147,21 +150,21 @@ describe('rc.3 Guard tool surface survives host updates', () => {
     // The system prompt is host-owned; the Guard-observable contract is that
     // the notice text injected into the session log is not mutated by a
     // snapshot/re-render round trip on the rc.3 SDK.
-    const session = Session.create(SessionId('rc3-sysprompt'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('rc3-sysprompt'), createdAt: 1, cwd: '/work' } as never)
+    const session = createTestSession(SessionId('rc3-sysprompt'), undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('rc3-sysprompt'), createdAt: 1, cwd: '/work' } as never)
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }], source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
     const persisted = (session.snapshotEvents()[0] as { data?: { content?: Array<{ text?: string }> } }).data?.content?.[0]?.text
     expect(persisted).toBe(PROTOCOL_V6_NOTICE)
     // The rc.3 SystemPrompt still constructs on the shared ctx.
     const ctx = new Context()
-    expect(new SystemPrompt(ctx, {})).toBeInstanceOf(SystemPrompt)
+    expect(createTestSystemPrompt(ctx)).toBeInstanceOf(SystemPrompt)
   })
 })
 
 describe('rc.3 cohort advertisement', () => {
-  it('the runtime advertises only the 0.2.2-rc.5 cohort; rc.5/rc.3 refuse below the floor', () => {
-    // Guard 0.13.4 raised the floor to 0.2.2-rc.5. The 0.2.1 graphs are
+  it('the runtime advertises only the 0.3.0-rc.2 cohort; rc.5/rc.3 refuse below the floor', () => {
+    // Guard 0.14.0 raised the floor to 0.3.0-rc.2. The 0.2.1 graphs are
     // historical evidence and no longer advertised or admitted.
-    expect(ACTIVE_HOST_COHORT_IDS).toEqual(['dsh-0.2.2-rc.5'])
+    expect(ACTIVE_HOST_COHORT_IDS).toEqual(['dsh-0.3.0-rc.2'])
     expect(evaluateHostLock(RC021_RC5_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }).status).toBe('unsupported')
     expect(evaluateHostLock(RC021_RC3_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }).status).toBe('unsupported')
   })

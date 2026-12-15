@@ -537,18 +537,28 @@ export interface JobLifecycleRecord {
   }
 }
 
+/** A non-local execution host target as recorded by `workspace-root/change`. */
+export interface CwdHostSelection {
+  id: string
+  cwd: string
+}
+
 /**
- * One committed `working-directory/change` epoch. The immutable Session
- * header keeps the original project directory; each event replaces the
- * EFFECTIVE directory for directory-based operations from its sequence on.
- * Captured targets, paths and receipts keep the meaning of the epoch they
- * were bound in — a later change never re-interprets an older relative path.
+ * One committed `workspace-root/change` epoch. The immutable Session header
+ * keeps the original project directory; each event replaces the EFFECTIVE
+ * local directory for directory-based operations from its sequence on, and
+ * may select a non-local execution host for later tool calls. Captured
+ * targets, paths and receipts keep the meaning of the epoch they were bound
+ * in — a later change never re-interprets an older relative path. A host
+ * switch is a boundary even when the local directory spelling is unchanged.
  */
 export interface CwdEpoch {
-  /** Sequence of the committing `working-directory/change` event. */
+  /** Sequence of the committing `workspace-root/change` event. */
   seq: number
   /** Absolute effective directory from this sequence on. */
   cwd: string
+  /** Non-local execution host selected from this sequence on; absent for the local host. */
+  host?: CwdHostSelection
 }
 
 export interface GuardProjection {
@@ -570,13 +580,16 @@ export interface GuardProjection {
    */
   jobLifecycle?: Map<string, JobLifecycleRecord>
   /**
-   * Committed `working-directory/change` epochs, present only in logs that
-   * carry at least one valid change. Absent means the immutable header cwd
-   * governed the whole log, which keeps pre-0.2.1 derivations byte-stable.
+   * Committed `workspace-root/change` epochs, present only in logs that carry
+   * at least one valid effective change. Absent means the immutable header cwd
+   * governed the whole log, which keeps pre-0.2.1 and frozen legacy
+   * derivations byte-stable.
    */
   cwdEpochs?: CwdEpoch[]
   /** Immutable scope header cwd for epoch receipt replay; absent in unchanged legacy logs. */
   cwdOrigin?: string
+  /** Current non-local execution-host selection; absent while the local host is selected. */
+  cwdHost?: CwdHostSelection
   /**
    * 0.6.0 work units keyed by unit id, and the id of the unit currently
    * receiving captured work. Derived; present only after a v5 boundary.

@@ -18,7 +18,7 @@ function contained(root: string, path: string): boolean {
 /** Bounded protection for the official file/shell tool surface. This is not
  * a sandbox for arbitrary executables or hostile same-owner plugins. */
 export function privateStorageToolDenial(name: string, args: unknown, cwd: string | undefined,
-  roots: readonly string[]): string | undefined {
+  roots: readonly string[], parsePatch?: (input: string) => readonly { path: string; moveTo?: string }[]): string | undefined {
   if (!args || typeof args !== 'object') return undefined
   const a = args as Record<string, unknown>
   const protectedRoots = roots.map(root => { try { return physical(root) } catch { return resolve(root) } })
@@ -35,6 +35,20 @@ export function privateStorageToolDenial(name: string, args: unknown, cwd: strin
     catch { return roots.some(root => contained(resolve(root), resolve(base, path))) }
   }
   const denial = (detail: string) => `[activation_private_storage_protected] ${detail}`
+  if (name === 'apply_patch') {
+    // Use the same grammar as the host, including moves and multi-file patches.
+    // Text scanning would conflate hunk contents with operation headers.
+    const refused = denial('Every patch source and destination must be proven outside Guard private storage.')
+    if (!parsePatch || typeof a.input !== 'string') return refused
+    try {
+      const operations = parsePatch(a.input)
+      if (!operations.length) return refused
+      for (const operation of operations) {
+        const paths = operation.moveTo === undefined ? [operation.path] : [operation.path, operation.moveTo]
+        if (paths.some(path => typeof path !== 'string' || !path || path.includes('\0') || privatePath(path, cwd) !== false)) return refused
+      }
+    } catch { return refused }
+  }
   if (['write', 'edit', 'read', 'read_image'].includes(name) && typeof a.file_path === 'string') {
     // The official file tools carry no directory argument: a relative path is
     // resolved by the host against its current working directory, which is the

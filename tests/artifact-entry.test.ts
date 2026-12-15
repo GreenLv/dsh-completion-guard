@@ -42,7 +42,7 @@ describe('shipped artifact entries', () => {
     const derive = (events: Parameters<typeof domain.deriveProjection>[0]) => domain.deriveProjection(events, { activation: 'always' }, scope, true, host).projection
     const p = derive([
       { seq: 1, type: 'tool/call', data: { callId: 'late', name: 'read', arguments: '{"file_path":"src/a.ts"}' } },
-      { seq: 2, type: 'working-directory/change', data: { cwd: '/work/beta' } },
+      { seq: 2, type: 'workspace-root/change', data: { cwd: '/work/beta' } },
       { seq: 3, type: 'tool/result', data: { message: createToolResultMessage({ callId: 'late' as never, content: [{ type: 'text', text: 'ok' }], isError: false }) } },
     ])
     expect([...p.evidence.values()][0]).toMatchObject({ subjects: ['/work/alpha/src/a.ts'], outcome: 'unknown' })
@@ -54,7 +54,7 @@ describe('shipped artifact entries', () => {
     ]).integrity).toBe('corrupt')
     const orphan = derive([{ seq: 1, type: 'job/settled', data: { ...job, finishedAt: 2, status: 'completed', cause: 'producer', producerReported: true } }])
     expect(orphan.integrity).toBe('valid'); expect(orphan.jobLifecycle?.get('j1')?.registeredAtSeq).toBeUndefined()
-    expect(derive([{ seq: 1, type: 'working-directory/change', data: { cwd: String.raw`\\server\share\中文 空格` } }]).integrity).toBe('valid')
+    expect(derive([{ seq: 1, type: 'workspace-root/change', data: { cwd: String.raw`\\server\share\中文 空格` } }]).integrity).toBe('valid')
   })
 
   it('loads the plugin entry with the loader contract intact', async () => {
@@ -73,13 +73,13 @@ describe('shipped artifact entries', () => {
     const rows = domain.RC021_RC5_HOST_PACKAGES as Array<{ name: string; version?: string; integrity?: string }>
     expect(rows).toHaveLength(47)
     expect(rows.every((row) => row.version && row.integrity?.startsWith('sha512-'))).toBe(true)
-    expect(domain.ACTIVE_HOST_COHORT_ID).toBe('dsh-0.2.2-rc.5')
-    expect(domain.MIN_SUPPORTED_HOST_VERSION).toBe('0.2.2-rc.5')
+    expect(domain.ACTIVE_HOST_COHORT_ID).toBe('dsh-0.3.0-rc.2')
+    expect(domain.MIN_SUPPORTED_HOST_VERSION).toBe('0.3.0-rc.2')
     // The floor-based admission model: the public range is >=, and the
     // validated-versions list is evidence, not an admission whitelist.
-    expect(domain.SUPPORTED_HOST_RANGE).toBe('>=0.2.2-rc.5')
-    expect(domain.HOST_VALIDATED_VERSIONS).toEqual(['0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.5'])
-    expect(domain.LATEST_TESTED_HOST_VERSION).toBe('0.2.2-rc.5')
+    expect(domain.SUPPORTED_HOST_RANGE).toBe('>=0.3.0-rc.2')
+    expect(domain.HOST_VALIDATED_VERSIONS).toEqual(['0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.5', '0.3.0-rc.2'])
+    expect(domain.LATEST_TESTED_HOST_VERSION).toBe('0.3.0-rc.2')
   })
 
   it('evaluates the active cohort from the shipped bytes, provenance included', async () => {
@@ -91,12 +91,12 @@ describe('shipped artifact entries', () => {
       evaluateHostLock: (rows: unknown[], context: unknown) => { status: string; cohortId?: string; auditProvenance?: string; reasonCode?: string }
       selectHostCohort: (rows: unknown[], platform?: string) => { consistent: boolean }
     }
-    // The shipped active cohort is the exact 0.2.2-rc.5 core, accepted on both
+    // The shipped active cohort is the exact 0.3.0-rc.2 core, accepted on both
     // platforms with its registry-derived provenance.
     const evaluation = domain.evaluateHostLock(domain.EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
     expect(evaluation).toMatchObject({
       status: 'supported',
-      cohortId: 'dsh-0.2.2-rc.5-core-v1',
+      cohortId: 'dsh-0.3.0-rc.2-core-v1',
       auditProvenance: 'registry-derived-pending-native-audit',
     })
     const retired = JSON.parse(readFileSync(new URL('../manifests/rc022-rc3-byte-audit.json', import.meta.url), 'utf8'))
@@ -138,7 +138,7 @@ describe('shipped artifact entries', () => {
   })
 
   it('advertises only entry points that exist in the built tree', () => {
-    expect(manifest.version).toBe('0.13.4')
+    expect(manifest.version).toBe('0.14.0')
     expect(manifest.main).toBe('dist/index.js')
     for (const [subpath, target] of Object.entries(manifest.exports)) {
       for (const field of ['types', 'default'] as const) {

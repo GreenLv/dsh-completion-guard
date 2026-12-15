@@ -1,18 +1,21 @@
 import { it, expect } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
 import { createCheckpointTool } from '../../src/tools/checkpoint.js'
 import { createRebindTool } from '../../src/tools/rebind.js'
 import { createProjection } from '../../src/domain/types.js'
 import { captureClause } from '../../src/domain/capture.js'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 
+
+import { createTestSystemPrompt } from '../helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 it('T11 materializes bounded checkpoint and proposal JSON through the real DSH ToolRuntime output contract', async () => {
   const ctx = new Context()
-  new SystemPrompt(ctx, {})
+  createTestSystemPrompt(ctx)
   const runtime = new ToolRuntime(ctx)
-  runtime.setExecutor(new NativeToolExecutor(ctx))
+  runtime.setRoot(new NativeToolRegistry())
   const p = createProjection()
   p.enabled = true
   p.items.set('R1', captureClause('更新演示包', 'm1', 'R1', 1))

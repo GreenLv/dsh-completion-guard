@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { LocalJobRegistry } from '@deepseek-ai/dsh-jobs-local'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId } from '@deepseek-ai/dsh-session'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { deriveProjection } from '../../src/domain/derive.js'
 import { availableBoundaryQualifications } from '../../src/domain/boundary.js'
 import { createBoundaryTool } from '../../src/tools/boundary.js'
 import { createExternalOperationTool } from '../../src/tools/external-operation.js'
 import { readExternalOperation } from '../../src/runtime.js'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 function append(session: Session, type: string, data: unknown, options?: unknown): void {
   ;(session as unknown as { append(type: string, data: unknown, options?: unknown): void }).append(type, data, options)
@@ -68,7 +71,7 @@ describe('typed boundary production sources', () => {
   })
 
   it('round-trips live jobs readback through derive, boundary tool, and persisted replay', async () => {
-    const session = Session.create(SessionId('boundary-external-session'))
+    const session = createTestSession(SessionId('boundary-external-session'))
     append(session, 'command/run', { commandId: 'on', name: 'context-guard', args: 'on', source: { kind: 'user' } })
     const jobs = { get: (id: string) => ({ id, kind: 'bash', label: 'bounded', status: 'running', startedAt: 1, reported: false }) }
     const agent = { id: session.id, session, ctx: { get: (name: string) => name === 'jobs' ? jobs : undefined } } as unknown as Agent

@@ -186,7 +186,7 @@ describe('0.2.2 UI qualification', () => {
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
 
-  it.each(['0.2.2-rc.5'])('requires the original client bytes and a bound live receipt on %s', async hostVersion => {
+  it.each(['0.2.2-rc.5', '0.3.0-rc.2'])('requires the original client bytes and a bound live receipt on %s', async hostVersion => {
     const root = mkdtempSync(join(tmpdir(), 'guard-ui-clients-'))
     try {
       const plan = await createFixture({ home: join(root, 'home'), output: join(root, 'plan.json'),

@@ -1,7 +1,10 @@
 import { expect, it } from 'vitest'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { snapshotSessionEvents } from '../src/domain/session-events.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // CG-083-R5: the fold's per-derive seq index must be scoped to ONE derive
 // call over the exact array that call consumes. The exported derive API does
@@ -10,7 +13,7 @@ import { snapshotSessionEvents } from '../src/domain/session-events.js'
 // contexts included); a genuinely frozen snapshot must stay stable.
 
 function makeEvents(): Array<Record<string, unknown>> {
-  const session = Session.create(SessionId('fold-cache'), undefined, {
+  const session = createTestSession(SessionId('fold-cache'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('fold-cache'), createdAt: 1, cwd: '/work',
   })
   const append = (type: string, data: unknown, surface?: boolean) =>

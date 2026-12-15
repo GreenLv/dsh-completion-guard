@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { CommandRuntime } from '@deepseek-ai/dsh-commands'
 import { createRequire } from 'node:module'
@@ -13,9 +13,12 @@ import { createContextGuardCommand } from '../src/commands/context-guard.js'
 import { predecessorActivationFixture, runPredecessorActivationFixture } from '../scripts/native_upgrade_fixture_v131.mjs'
 import { inject as nativeProbeInject } from '../scripts/native_host_probe_v070.mjs'
 
+
+import { createTestSession } from './helpers/session-factory.js'
+
 const dirs = []
 afterEach(() => { for (const p of dirs.splice(0)) rmSync(p, { recursive: true, force: true }) })
-it.each(['0.13.0', '0.13.1', '0.13.2', '0.13.3'])('binds both modes on every native profile to the executed %s writer and its exact module inventory', version => {
+it.each(['0.13.0', '0.13.1', '0.13.2', '0.13.3', '0.13.4'])('binds both modes on every native profile to the executed %s writer and its exact module inventory', version => {
   const fixture = predecessorActivationFixture(version)
   expect(new Set(fixture.rows.map(row => row.profile))).toEqual(new Set(['web', 'headless', 'desktop']))
   expect(fixture.moduleHashes['dist/domain/index.js']).toMatch(/^[a-f0-9]{64}$/)
@@ -25,8 +28,8 @@ it.each(['0.13.0', '0.13.1', '0.13.2', '0.13.3'])('binds both modes on every nat
   }
 })
 
-it.each([...['0.13.0', '0.13.1', '0.13.2', '0.13.3'].flatMap(version => ['web', 'headless', 'desktop'].flatMap(profile => ['none', 'zstd'].map(compression => [version, profile, compression, false]))),
-  ['0.13.1', 'web', 'none', true], ['0.13.3', 'web', 'zstd', true]])('checks %s predecessor bytes and live state on %s/%s restores (misreport=%s)', async (version, profile, compression, misreport) => {
+it.each([...['0.13.0', '0.13.1', '0.13.2', '0.13.3', '0.13.4'].flatMap(version => ['web', 'headless', 'desktop'].flatMap(profile => ['none', 'zstd'].map(compression => [version, profile, compression, false]))),
+  ['0.13.1', 'web', 'none', true], ['0.13.3', 'web', 'zstd', true], ['0.13.4', 'web', 'zstd', true]])('checks %s predecessor bytes and live state on %s/%s restores (misreport=%s)', async (version, profile, compression, misreport) => {
   const root = mkdtempSync(join(tmpdir(), 'guard-native-upgrade-')); dirs.push(root)
   const require = createRequire(join(process.cwd(), 'package.json'))
   const persistence = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-session-persistence-jsonl')).href)
@@ -59,7 +62,7 @@ it.each([...['0.13.0', '0.13.1', '0.13.2', '0.13.3'].flatMap(version => ['web', 
   const createProbeAgent = async (_ctx, id) => {
     const h = await ctx.sessionPersistence.open(id, 'write')
     handles.set(id, h)
-    const session = Session.create(id, (await h.read()).events, h.header, h.inheritedEventCount)
+    const session = createTestSession(id, (await h.read()).events, h.header, h.inheritedEventCount)
     const binding = domain.readActivationBinding(domain.resolveActivationBindingsRoot(root), domain.sessionBirthIdentity(h.header, h.inheritedEventCount))
     const projection = domain.deriveProjection(session.snapshotEvents(), { activation: binding.mode }, { cwd: root }, true).projection
     if (misreport) projection.enabled = !projection.enabled

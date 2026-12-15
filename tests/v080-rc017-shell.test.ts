@@ -7,7 +7,7 @@ import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-loc
 
 function renderer(apply: typeof bash | typeof pwsh) {
   let tool: { output: { render(args: unknown, value: unknown): Array<{ text: string }> } } | undefined
-  apply({ shell: {}, get: () => undefined, systemPrompt: { section: () => {}, getSectionOrder: () => 0 },
+  apply({ shell: {}, inject: () => undefined, get: () => undefined, systemPrompt: { section: () => {}, getSectionOrder: () => 0 },
     tools: { register: (value: typeof tool) => { tool = value; return () => {} } },
   } as never, { enableRunInBackground: false })
   return (value: unknown) => tool!.output.render({}, value).map(p => p.text).join('\n')

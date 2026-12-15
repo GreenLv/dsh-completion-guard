@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
-import { Session, SessionId, KNOWN_SESSION_EVENT_TYPES } from '@deepseek-ai/dsh-session'
+import { SessionId, KNOWN_SESSION_EVENT_TYPES } from '@deepseek-ai/dsh-session'
 import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
@@ -15,12 +13,17 @@ import { startProbeTurn, appendProbeToolStep, executeProbeTool, finishProbeToolC
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+
+import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 const live=[]
 afterEach(async()=>{while(live.length) await live.pop().fiber.dispose()})
 function fixture() {
- const ctx=new Context(); live.push(ctx); new SystemPrompt(ctx,{})
- const runtime=new ToolRuntime(ctx); runtime.setExecutor(new NativeToolExecutor(ctx))
- const id=SessionId('native-batch-regression');const session=Session.create(id,undefined,{version:4,id,isSeeded:false,createdAt:1,delegationDepth:0})
+ const ctx=new Context(); live.push(ctx); createTestSystemPrompt(ctx)
+ const runtime=new ToolRuntime(ctx); runtime.setRoot(new NativeToolRegistry())
+ const id=SessionId('native-batch-regression');const session=createTestSession(id,undefined,{version:4,id,isSeeded:false,createdAt:1,delegationDepth:0})
  const agent={session,ctx};let effects=0
  runtime.register({name:'write',description:'guarded effect',parameters:{type:'object',properties:{file_path:{type:'string'}},required:['file_path']},
   output:{schema:{type:'object',properties:{status:{type:'string'}},required:['status']},render:(_args,value)=>[{type:'text',text:JSON.stringify(value)}]},

@@ -34,13 +34,13 @@ function archive(manifest: object): Buffer {
 }
 function fixture(mode: 'ok' | 'metadata' | 'archive' | 'missing' | 'nested' | 'scope' = 'ok') {
   const root = mkdtempSync(join(tmpdir(), 'guard-desktop-rebind-')); roots.push(root)
-  const version = '0.2.2-rc.5', aux = '@example/probe-helper'
+  const version = '0.3.0-rc.2', aux = '@example/probe-helper'
   const manifests = [
     { name: '@deepseek-ai/dsh', version },
-    { name: '@deepseek-ai/cordis', version: '4.1.0', dependencies: { [aux]: '1.0.0' } },
+    { name: '@deepseek-ai/cordis', version: '4.2.0', dependencies: { [aux]: '1.0.0' } },
     { name: aux, version: '1.0.0' },
   ]
-  const runtime = { name: '@deepseek-ai/dsh-desktop-runtime', version, dependencies: { '@deepseek-ai/dsh': version, '@deepseek-ai/cordis': '4.1.0' } }
+  const runtime = { name: '@deepseek-ai/dsh-desktop-runtime', version, dependencies: { '@deepseek-ai/dsh': version, '@deepseek-ai/cordis': '4.2.0' } }
   const metadata = { platform: process.platform, arch: process.arch, release: { version, nodeVersion: '24.9.0', pnpmVersion: '11.28.5' }, files: [{ path: 'x', sha256: '0'.repeat(64) }] }
   const files: Record<string, Buffer> = { 'dsh/package.json': Buffer.from(JSON.stringify(runtime)), 'dsh/desktop-runtime.json': Buffer.from(JSON.stringify(metadata)), 'dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js': Buffer.from('') }
   files['dsh/node_modules/@deepseek-ai/cordis/package.json'] = Buffer.from(JSON.stringify(manifests[1]))

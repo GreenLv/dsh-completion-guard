@@ -3,6 +3,7 @@ import { RC021_RC5_HOST_PACKAGES } from './rc021-rc5-host.js'
 import { RC022_RC2_HOST_PACKAGES } from './rc022-rc2-host.js'
 import { RC022_RC3_HOST_PACKAGES } from './rc022-rc3-host.js'
 import { RC022_RC5_HOST_PACKAGES } from './rc022-rc5-host.js'
+import { RC030_RC2_HOST_PACKAGES } from './rc030-rc2-host.js'
 import { createHash } from 'node:crypto'
 import { hostLockDigest, type CapabilityRow, type PackageRow } from './digest.js'
 import { SEMANTIC_ACTIONS, type SemanticAction } from './protocol-manifest.js'
@@ -111,17 +112,19 @@ function defineCohort(
   }
 }
 
-/** rc.5 is the current floor and only active reviewed cohort. Earlier
+/** 0.3.0-rc.2 is the current floor and only active reviewed cohort. Earlier
  * graphs retain their historical identities for migration and refusal. */
-export const ACTIVE_HOST_COHORT_ID = 'dsh-0.2.2-rc.5'
+export const ACTIVE_HOST_COHORT_ID = 'dsh-0.3.0-rc.2'
 export const ACTIVE_HOST_COHORT_IDS: readonly string[] = [ACTIVE_HOST_COHORT_ID]
 
 /** Core-lock/v1 separates optional market identity from the audited critical
  * graphs. Version ordering cannot authorize an unregistered graph, and graph
  * identity is separate from native acceptance of a Guard artifact.
  */
-export const HOST_COHORTS: readonly HostCohort[] = [
-  defineCohort(ACTIVE_HOST_COHORT_ID, ['0.2.2-rc.5'], [], RC022_RC5_HOST_PACKAGES,
+const DEFINED_HOST_COHORTS: readonly HostCohort[] = [
+  defineCohort(ACTIVE_HOST_COHORT_ID, ['0.3.0-rc.2'], [], RC030_RC2_HOST_PACKAGES,
+    'registry-derived-pending-native-audit', ['posix', 'windows']),
+  defineCohort('dsh-0.2.2-rc.5', ['0.2.2-rc.5'], [], RC022_RC5_HOST_PACKAGES,
     'registry-derived-pending-native-audit', ['posix', 'windows']),
   defineCohort('dsh-0.2.2-rc.3', ['0.2.2-rc.3'], [], RC022_RC3_HOST_PACKAGES,
     'registry-derived-pending-native-audit', ['posix', 'windows']),
@@ -134,6 +137,8 @@ export const HOST_COHORTS: readonly HostCohort[] = [
   defineCohort('dsh-0.2.1-rc.3', ['0.2.1-rc.3'], [], RC021_RC3_HOST_PACKAGES,
     'registry-derived-pending-native-audit', ['posix', 'windows']),
 ]
+
+export const HOST_COHORTS: readonly HostCohort[] = DEFINED_HOST_COHORTS
   .filter((cohort) => ACTIVE_HOST_COHORT_IDS.includes(cohort.id))
   .map((cohort) => ({
     ...cohort,
@@ -476,7 +481,7 @@ function inspectPackages(
 export function evaluateGraphDerivedHostLock(rows: readonly PackageRow[], context: HostLockContext = {},
   verifyLockfileSri: (row: PackageRow) => boolean = () => false): HostLockEvaluation {
   const supplied = stableRows(rows.filter((row) => row.name !== 'dshmarket'))
-  const registryNames = new Set(HOST_COHORTS.flatMap((entry) => entry.packages.map((row) => row.name)))
+  const registryNames = new Set(DEFINED_HOST_COHORTS.flatMap((entry) => entry.packages.map((row) => row.name)))
   const unknownFailure = () => ({ digest: '', goalAvailable: false, packages: supplied, capabilities: {} as Record<HostCapabilityId, never>,
     cohortId: 'graph-derived', auditProvenance: 'graph-derived-rebind-pending-native-audit' as const,
     missingPackages: [] as string[], status: 'unsupported' as const, reasonCode: 'host_lock_unknown_package' as const })
@@ -557,7 +562,7 @@ export function evaluateHostLock(rows: readonly PackageRow[], context: HostLockC
     .map((row) => row.name)
     .filter((name) => (counts.get(name) ?? 0) === 0)
     .sort((a, b) => a.localeCompare(b))
-  const registryNames = new Set(HOST_COHORTS.flatMap((entry) => entry.packages.map((row) => row.name)))
+  const registryNames = new Set(DEFINED_HOST_COHORTS.flatMap((entry) => entry.packages.map((row) => row.name)))
   const unknown = supplied.find((row) => !registryNames.has(row.name))
   // The version policy is decided before the graph, and independently of it.
   // Reading the version from the graph when the caller did not name one keeps

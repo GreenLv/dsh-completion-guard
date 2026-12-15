@@ -1,6 +1,5 @@
 import { it, expect } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { ToolRuntime, defineTool } from '@deepseek-ai/dsh-tools'
 import { createCheckpointTool } from '../../src/tools/checkpoint.js'
 import { createRebindTool } from '../../src/tools/rebind.js'
@@ -12,8 +11,12 @@ import { createNativeFileObserver, createNativeGitObserver, createTestReadinessO
 import { createProjection } from '../../src/domain/types.js'
 import { captureClause } from '../../src/domain/capture.js'
 import { GIT_COMMAND_TEMPLATES } from '../../src/domain/git-adapter.js'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 
+
+import { createTestSystemPrompt } from '../helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 /**
  * Every Guard tool through the REAL host registry.
  *
@@ -73,9 +76,9 @@ function guardProjection(options: { withAction?: boolean } = {}) {
 
 function registry(options: { withAction?: boolean } = {}) {
   const ctx = new Context()
-  new SystemPrompt(ctx, {})
+  createTestSystemPrompt(ctx)
   const runtime = new ToolRuntime(ctx)
-  runtime.setExecutor(new NativeToolExecutor(ctx))
+  runtime.setRoot(new NativeToolRegistry())
   const projection = guardProjection(options)
   runtime.register(createCheckpointTool(() => projection, () => {}))
   runtime.register(createRebindTool(() => projection, async () => true))
@@ -98,9 +101,9 @@ it('detects an output-contract violation, so the assertions above can bite', asy
   // Negative control. Without this, a wrong error-code guess would make every
   // case above pass vacuously — which is exactly what the first draft did.
   const ctx = new Context()
-  new SystemPrompt(ctx, {})
+  createTestSystemPrompt(ctx)
   const runtime = new ToolRuntime(ctx)
-  runtime.setExecutor(new NativeToolExecutor(ctx))
+  runtime.setRoot(new NativeToolRegistry())
   runtime.register(defineTool({
     name: 'guard_negative_control',
     description: 'returns a field its declared output schema forbids',
@@ -121,9 +124,9 @@ it('detects an output-contract violation, so the assertions above can bite', asy
 it.each([['incomplete', false], ['observed', true]] as const)(
   'materializes default v6 %s checkpoint feedback through the real ToolRuntime', async (status, certifiable) => {
     const ctx = new Context()
-    new SystemPrompt(ctx, {})
+    createTestSystemPrompt(ctx)
     const runtime = new ToolRuntime(ctx)
-    runtime.setExecutor(new NativeToolExecutor(ctx))
+    runtime.setRoot(new NativeToolRegistry())
     const projection = guardProjection()
     projection.boundaryProtocol = 6
     projection.hostStatus = 'supported'
@@ -152,9 +155,9 @@ it.each([['incomplete', false], ['observed', true]] as const)(
 
 it('reproduces the old checkpoint schema rejection for a default v6 answer', async () => {
   const ctx = new Context()
-  new SystemPrompt(ctx, {})
+  createTestSystemPrompt(ctx)
   const runtime = new ToolRuntime(ctx)
-  runtime.setExecutor(new NativeToolExecutor(ctx))
+  runtime.setRoot(new NativeToolRegistry())
   runtime.register(defineTool({ name: 'old_checkpoint_output_contract', description: 'historical schema repro',
     parameters: {}, output: { schema: { type: 'object', additionalProperties: false,
       properties: { status: { type: 'string', enum: ['certified', 'incomplete', 'unknown'] } } },
@@ -220,9 +223,9 @@ it.each(['resolution', 'effect', 'state'])('retires ordinary %s producer inputs 
 
 it('materializes prepare discovery through the real host registry output contract', async () => {
   const ctx = new Context()
-  new SystemPrompt(ctx, {})
+  createTestSystemPrompt(ctx)
   const runtime = new ToolRuntime(ctx)
-  runtime.setExecutor(new NativeToolExecutor(ctx))
+  runtime.setRoot(new NativeToolRegistry())
   runtime.register(createPrepareTool({
     getProjection: () => guardProjection({ withAction: false }),
     hostCapability: () => ({ status: 'supported' }),
@@ -242,9 +245,9 @@ it('materializes prepare discovery through the real host registry output contrac
 
 it('surfaces a failed refresh as projection_durability_unavailable through the registry', async () => {
   const ctx = new Context()
-  new SystemPrompt(ctx, {})
+  createTestSystemPrompt(ctx)
   const runtime = new ToolRuntime(ctx)
-  runtime.setExecutor(new NativeToolExecutor(ctx))
+  runtime.setRoot(new NativeToolRegistry())
   runtime.register(createPrepareTool({
     getProjection: () => guardProjection(),
     refreshProjection: async () => false,

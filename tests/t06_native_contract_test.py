@@ -91,7 +91,7 @@ class T06Contracts(unittest.TestCase):
                                lambda v:v['gates'][-1].update(id='unknown'),lambda v:v['gates'][-1].update(status='failed')):
                     changed=copy.deepcopy(ext);mutate(changed);self.assertFalse(validator.is_valid(changed))
                 for prefix in (('desktop',) if kind=='desktop' else ('web','headless')):
-                    for version in ('v132', 'v133'):
+                    for version in ('v132', 'v133', 'v134'):
                         gate=prefix+'_'+version+'_predecessor_activation_restore'
                         changed=copy.deepcopy(ext)
                         index=next(i for i,row in enumerate(changed['gates']) if row['id']==gate)

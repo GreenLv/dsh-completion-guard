@@ -145,7 +145,7 @@ it('qualifies the exact real expanded catalog closure', () => {
   const review = (shipped.cohorts?.find(row => row.backendVersion === backendVersion)
     ?? shipped.cohorts?.find(row => row.backendVersion === '0.2.2-rc.2')) as ActivationCatalogReview
   const result = assertActivationCatalogQualification(backend, review)
-  expect(result.packageCount).toBe(23); expect(result.moduleCount).toBe(24)
+  expect(result.packageCount).toBe(25); expect(result.moduleCount).toBe(27)
 })
 
 

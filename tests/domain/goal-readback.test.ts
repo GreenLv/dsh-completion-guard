@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest'
 import type { GoalView } from '@deepseek-ai/dsh-goal'
 import { GoalId } from '@deepseek-ai/dsh-goal'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createRuntime } from '../../src/runtime.js'
 import { decideTurnBoundary } from '../../src/domain/stop-policy.js'
 import { createProjection } from '../../src/domain/types.js'
 import { captureClause } from '../../src/domain/capture.js'
 import { EXPECTED_HOST_PACKAGES, evaluateHostLock } from '../../src/domain/host-lock.js'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 /**
  * Guard's Goal readback against the host's DECLARED GoalView type.
@@ -65,7 +68,7 @@ function view(overrides: Partial<GoalView> = {}): GoalView {
  * mutation.
  */
 function agent(goal: { id: string; revision: number; phase: string } = { id: 'goal-1', revision: 3, phase: 'active' }): Agent {
-  const session = Session.create(SessionId('goal-readback'), undefined, {
+  const session = createTestSession(SessionId('goal-readback'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('goal-readback'), createdAt: 1, cwd: '/work',
   })
   session.append('goal/change', {
@@ -132,7 +135,7 @@ describe('Goal readback against the host GoalView type', () => {
   })
 
   it('reports no goal reference when the log records no goal', () => {
-    const session = Session.create(SessionId('no-goal'), undefined, {
+    const session = createTestSession(SessionId('no-goal'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('no-goal'), createdAt: 1, cwd: '/work',
     })
     const runtime = createRuntime({ session } as unknown as Agent, { activation: 'always' }, HOST_LOCK, () => view())

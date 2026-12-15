@@ -3,13 +3,16 @@ import { realpathSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
-import { cwdEpochsFromEvents, effectiveCwdAt, WORKING_DIRECTORY_CHANGE_EVENT } from '../src/domain/cwd-timeline.js'
+import { cwdEpochsFromEvents, effectiveCwdAt, WORKSPACE_ROOT_CHANGE_EVENT } from '../src/domain/cwd-timeline.js'
 import { captureHostWorkdir, HOST_WORKDIR_PREFIX, hostWorkdirForCall } from '../src/domain/host-workdir.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { snapshotSessionEvents } from '../src/domain/session-events.js'
 import type { DerivedEnvelope } from '../src/domain/types.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 const HOST = evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
 const HOST_WITH_RENDERER = { ...HOST, auditedForegroundRenderers: ['bash' as const] }
@@ -216,10 +219,10 @@ describe('CG021-06: cwd epochs bind evidence identity to the committed timeline'
   it('builds epochs, collapses no-op repeats, and fails closed on an unreadable change', () => {
     const epochs = cwdEpochsFromEvents([
       { seq: 1, type: 'user/message', data: {} },
-      { seq: 2, type: WORKING_DIRECTORY_CHANGE_EVENT, data: { cwd: '/work/other' } },
+      { seq: 2, type: WORKSPACE_ROOT_CHANGE_EVENT, data: { cwd: '/work/other' } },
       // A no-op change to the already-effective directory adds no epoch.
-      { seq: 3, type: WORKING_DIRECTORY_CHANGE_EVENT, data: { cwd: '/work/other' } },
-      { seq: 4, type: WORKING_DIRECTORY_CHANGE_EVENT, data: { cwd: 'D:\\work\\win' } },
+      { seq: 3, type: WORKSPACE_ROOT_CHANGE_EVENT, data: { cwd: '/work/other' } },
+      { seq: 4, type: WORKSPACE_ROOT_CHANGE_EVENT, data: { cwd: 'D:\\work\\win' } },
     ], '/work/repo')
     expect(epochs).toEqual([
       { seq: 2, cwd: '/work/other' },
@@ -234,7 +237,7 @@ describe('CG021-06: cwd epochs bind evidence identity to the committed timeline'
     // derive publishes no cwdEpochs at all for such logs.
     expect(cwdEpochsFromEvents([{ seq: 1, type: 'user/message', data: {} }], '/work/repo')).toEqual([])
     for (const bad of [{ cwd: '' }, { cwd: 7 }, { cwd: 'relative/path' }]) {
-      expect(cwdEpochsFromEvents([{ seq: 1, type: WORKING_DIRECTORY_CHANGE_EVENT, data: bad }], '/work/repo')).toBeUndefined()
+      expect(cwdEpochsFromEvents([{ seq: 1, type: WORKSPACE_ROOT_CHANGE_EVENT, data: bad }], '/work/repo')).toBeUndefined()
     }
   })
 
@@ -244,7 +247,7 @@ describe('CG021-06: cwd epochs bind evidence identity to the committed timeline'
       env('user/message',
         { source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice' }, content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }] }),
       userRoot('修复 src/a.ts 并总结。'),
-      env('working-directory/change', { cwd: '/work/other' }),
+      env('workspace-root/change', { cwd: '/work/other' }),
       userRoot('修复 src/b.ts。'),
     ]
     const { projection } = derive(events)
@@ -262,10 +265,10 @@ describe('CG021-06: cwd epochs bind evidence identity to the committed timeline'
     reset()
     const { projection } = derive([
       userRoot('任务。'),
-      env('working-directory/change', { cwd: 'not-absolute' }),
+      env('workspace-root/change', { cwd: 'not-absolute' }),
     ])
     expect(projection.integrity).toBe('corrupt')
-    expect(projection.integrityViolations).toContain('working_directory_change_invalid')
+    expect(projection.integrityViolations).toContain('workspace_root_change_invalid')
   })
 
   it('emits a v1 receipt inside the header epoch and an epoch-bound v2 receipt after a change', () => {
@@ -273,7 +276,7 @@ describe('CG021-06: cwd epochs bind evidence identity to the committed timeline'
     const changedDir = realpathSync(mkdtempSync(join(tmpdir(), 'rc021-changed-')))
     try {
       const id = SessionId('rc021-workdir')
-      const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: headerDir })
+      const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: headerDir })
       const appendRaw = session.append.bind(session) as unknown as (type: string, data: unknown, options?: unknown) => unknown
       const append = (type: string, data: unknown, surface = false): void => {
         appendRaw(type, data, surface ? { surfaceOp: 'append' } : undefined)
@@ -285,7 +288,8 @@ describe('CG021-06: cwd epochs bind evidence identity to the committed timeline'
         source: { kind: 'user' } }), true)
       const makeExec = (callId: string): unknown => ({ agent: { session }, callId, rootCallId: callId, name: 'bash',
         arguments: { command: 'npm test' }, signal: new AbortController().signal })
-      const policy = { resolve: () => ({ sessionId: id, workspaceRoot: headerDir }) }
+      let policyRoot = headerDir
+      const policy = { resolve: () => ({ sessionId: id, workspaceRoot: policyRoot }) }
       appendRaw('tool/call', { turn: 1, step: 1, callId: 'w1', name: 'bash', arguments: JSON.stringify({ command: 'npm test' }) })
       const v1Receipt = captureHostWorkdir(session, makeExec('w1') as never, HOST_WITH_RENDERER, policy, true)
       appendRaw('user/message', createUserMessage({
@@ -296,7 +300,8 @@ describe('CG021-06: cwd epochs bind evidence identity to the committed timeline'
       expect(v1Receipt?.headerCwd).toBe(headerDir)
       expect(v1Receipt?.effectiveCwd).toBe(headerDir)
       expect(v1Receipt?.originCwd).toBeUndefined()
-      const changeSeq = (appendRaw(WORKING_DIRECTORY_CHANGE_EVENT, { cwd: changedDir }) as { seq: number }).seq
+      const changeSeq = (appendRaw(WORKSPACE_ROOT_CHANGE_EVENT, { cwd: changedDir }) as { seq: number }).seq
+      policyRoot = changedDir
       append('user/message', createUserMessage({ content: [{ type: 'text', text: `再跑一次 npm test。` }],
         source: { kind: 'user' } }), true)
       const args2 = JSON.stringify({ command: 'npm test' })

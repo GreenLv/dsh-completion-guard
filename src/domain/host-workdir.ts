@@ -5,7 +5,9 @@ import type { Session } from '@deepseek-ai/dsh-session'
 import type { ToolExecution } from '@deepseek-ai/dsh-tools'
 import { sessionRefDigest } from './digest.js'
 import { snapshotSessionEvents } from './session-events.js'
-import { cwdEpochsFromEvents, effectiveCwdAt } from './cwd-timeline.js'
+import {
+  cwdEpochsFromEvents, effectiveCwdStateAt, isDirectoryChangeEvent,
+} from './cwd-timeline.js'
 import type { HostLockEvaluation } from './host-lock.js'
 import type { DerivedEnvelope, GuardProjection } from './types.js'
 
@@ -27,10 +29,10 @@ export interface HostWorkdirReceipt {
   hostLockDigest: string
   argumentsSha256: string
   /** v2 only: the immutable Session header cwd (the original project root),
-   * recorded when a `working-directory/change` moved the proposed default
+   * recorded when a `workspace-root/change` moved the proposed default
    * before the call. Execution may still trigger recovery. Absent in v1 receipts, where the two coincide. */
   originCwd?: string
-  /** v2 only: sequence of the governing `working-directory/change`, or -1
+  /** v2 only: sequence of the governing `workspace-root/change`
    * when none precedes the call (then effectiveCwd equals originCwd and a v1
    * receipt is written instead). */
   cwdEpochSeq?: number
@@ -55,7 +57,8 @@ export function sourcedNamedTestRoot(projection: GuardProjection, session: Sessi
     const source = /^m(\d+)(?::|$)/u.exec(item.sourceMessageId)
     const named = /\b(?:npm|pnpm)\s+test\b/iu.exec(item.normalizedText)
     const rootSeq = source ? Number(source[1]) : undefined
-    const scopeCwd = rootSeq !== undefined ? effectiveCwdAt(epochs, headerCwdOf(session), rootSeq) : undefined
+    const rootState = rootSeq !== undefined ? effectiveCwdStateAt(epochs, headerCwdOf(session), rootSeq) : undefined
+    const scopeCwd = rootState && rootState.host === undefined ? rootState.cwd : undefined
     if (item.unitId !== projection.currentUnitId || item.status !== 'pending'
       || item.semanticAction !== 'test' || item.authorityDisposition !== 'executable_now'
       || item.needsReview || item.condition || item.waitAuthorization
@@ -91,6 +94,8 @@ export function captureHostWorkdir(session: Session, exec: Readonly<ToolExecutio
   attestedDefaultRoute: boolean, sourcedRootSeq?: number | null, hostSessionFormatVersion: number = 4): HostWorkdirReceipt | undefined {
   // The standalone domain has no host imports. rc.2 is V4 only; the runtime
   // additionally passes the actual host export, so a changed host is refused.
+  // A call bound to a non-local execution host has no local default directory.
+  if (exec.host !== undefined) return undefined
   if (hostSessionFormatVersion !== 4 || !attestedDefaultRoute || exec.agent?.session !== session || exec.parent !== undefined || exec.rootCallId !== exec.callId
     || sourcedRootSeq === null
     || (exec.name !== 'bash' && exec.name !== 'pwsh') || hostLock.status !== 'supported'
@@ -101,24 +106,14 @@ export function captureHostWorkdir(session: Session, exec: Readonly<ToolExecutio
   const originCwd = typeof header.cwd === 'string' && header.cwd.length > 0 ? header.cwd : undefined
   if (!originCwd || typeof header.id !== 'string') return undefined
   const events = snapshotSessionEvents(session) as DerivedEnvelope[]
-  // The 0.2.1 effective directory travels in `working-directory/change`
-  // events while the sandbox policy keeps resolving the immutable header
-  // project. An unreadable timeline (or an unphysical effective directory)
-  // emits no receipt — the epoch boundary is never guessed.
+  // The effective directory and host selection travel only in
+  // `workspace-root/change` events; legacy `working-directory/change` records
+  // have no switching authority. The sandbox policy resolves the current
+  // directory, so its physical root must match the call epoch's local
+  // directory. An unreadable timeline, selected remote host or unphysical
+  // effective directory emits no receipt.
   const epochs = cwdEpochsFromEvents(events, originCwd)
   if (!epochs) return undefined
-  let policyRoot: string | null = null
-  let policySource: HostWorkdirReceipt['policySource'] = exec.name === 'pwsh' ? 'pwsh-header' : 'bash-policy'
-  if (exec.name === 'bash') {
-    if (!sandboxPolicy) return undefined
-    let resolved: Record<string, unknown>
-    try { resolved = row(sandboxPolicy.resolve({ session })) } catch { return undefined }
-    if (resolved.sessionId !== header.id) return undefined
-    const physical = physicalDirectory(resolved.workspaceRoot)
-    if (!physical || physical !== originCwd) return undefined
-    policyRoot = physical
-    policySource = 'bash-policy'
-  }
   const callId = String(exec.callId)
   const calls = events.filter((event) => event.type === 'tool/call' && row(event.data).callId === callId)
   if (calls.length !== 1) return undefined
@@ -129,8 +124,33 @@ export function captureHostWorkdir(session: Session, exec: Readonly<ToolExecutio
   if (!isDeepStrictEqual(loggedArgs, exec.arguments)) return undefined
   // The effective cwd that governs THIS call, from the epoch timeline rather
   // than the current end-of-log directory.
-  const effective = physicalDirectory(effectiveCwdAt(epochs, originCwd, call.seq))
+  const callState = effectiveCwdStateAt(epochs, originCwd, call.seq)
+  const endState = effectiveCwdStateAt(epochs, originCwd, Number.POSITIVE_INFINITY)
+  if (!callState || !endState || callState.host !== undefined || endState.host !== undefined
+    || endState.cwd !== callState.cwd) return undefined
+  const effective = physicalDirectory(callState.cwd)
   if (!effective) return undefined
+  if (effective !== callState.cwd) return undefined
+  let policyRoot: string | null = null
+  let policySource: HostWorkdirReceipt['policySource'] = exec.name === 'pwsh' ? 'pwsh-header' : 'bash-policy'
+  if (exec.name === 'bash') {
+    if (!sandboxPolicy) return undefined
+    let resolved: Record<string, unknown>
+    try { resolved = row(sandboxPolicy.resolve({ session })) } catch { return undefined }
+    if (resolved.sessionId !== header.id) return undefined
+    const physical = physicalDirectory(resolved.workspaceRoot)
+    if (!physical || physical !== effective) return undefined
+    policyRoot = physical
+    policySource = 'bash-policy'
+  } else if (sandboxPolicy) {
+    // PowerShell historically recorded the header source, but when a scoped
+    // policy is present its current workspace root still must match this epoch.
+    let resolved: Record<string, unknown>
+    try { resolved = row(sandboxPolicy.resolve({ session })) } catch { return undefined }
+    if (resolved.sessionId !== header.id) return undefined
+    const physical = physicalDirectory(resolved.workspaceRoot)
+    if (!physical || physical !== effective) return undefined
+  }
   const roots = events.filter((event) => event.type === 'user/message' && row(row(event.data).source).kind === 'user'
     && event.seq < call.seq)
   const root = sourcedRootSeq === undefined ? roots.at(-1) : roots.find((event) => event.seq === sourcedRootSeq)
@@ -150,7 +170,7 @@ export function captureHostWorkdir(session: Session, exec: Readonly<ToolExecutio
   })
   // A call still inside the header epoch keeps the historical v1 receipt,
   // byte-identical to pre-0.2.1 reads. Only a call under a committed
-  // working-directory change writes the epoch-bound v2 shape.
+  // workspace-root change writes the epoch-bound v2 shape.
   const governingEpoch = [...epochs].reverse().find((epoch) => epoch.seq <= call.seq)
   if (!governingEpoch) {
     return {
@@ -176,7 +196,7 @@ export function hostWorkdirForCall(events: DerivedEnvelope[], call: DerivedEnvel
   const callId = callData.callId
   if (typeof callId !== 'string' || typeof callData.arguments !== 'string') return undefined
   // A pre-execute receipt cannot attest ensure() recovery or a concurrent cd.
-  if (events.some((event) => event.type === 'working-directory/change' && event.seq > call.seq && event.seq < result.seq)) return undefined
+  if (events.some((event) => isDirectoryChangeEvent(event) && event.seq > call.seq && event.seq < result.seq)) return undefined
   const nextAssistant = events.find((event) => event.seq > result.seq
     && (event.type === 'assistant/message' || event.type === 'turn/end'))
   const upperBound = nextAssistant?.seq ?? Number.POSITIVE_INFINITY
@@ -213,18 +233,19 @@ export function hostWorkdirForCall(events: DerivedEnvelope[], call: DerivedEnvel
     if (!originCwd || cwdEpochSeq === undefined) return undefined
     const epochs = cwdEpochsFromEvents(events, originCwd)
     if (!epochs) return undefined
-    if (effectiveCwdAt(epochs, originCwd, call.seq) !== headerCwd) return undefined
+    const callState = effectiveCwdStateAt(epochs, originCwd, call.seq)
+    if (!callState || callState.host !== undefined || callState.cwd !== headerCwd) return undefined
     const governing = [...epochs].reverse().find((epoch) => epoch.seq <= call.seq)
-    if (!governing || governing.seq !== cwdEpochSeq || governing.cwd !== headerCwd) return undefined
+    if (!governing || governing.seq !== cwdEpochSeq || governing.cwd !== headerCwd || governing.host !== undefined) return undefined
     if (receipt.toolName === 'bash') {
-      if (receipt.policySource !== 'bash-policy' || receipt.policyRoot !== originCwd) return undefined
+      if (receipt.policySource !== 'bash-policy' || receipt.policyRoot !== headerCwd) return undefined
     } else if (receipt.toolName !== 'pwsh' || receipt.policySource !== 'pwsh-header' || receipt.policyRoot !== null) return undefined
     return headerCwd
   }
   if (receipt.version !== 1) return undefined
   // v1 was issued only in the immutable header epoch. Even a round trip
   // before the call cannot turn an epoch receipt back into a legacy one.
-  if (events.some((event) => event.type === 'working-directory/change' && event.seq <= call.seq)) return undefined
+  if (events.some((event) => isDirectoryChangeEvent(event) && event.seq <= call.seq)) return undefined
   if (trustedOriginCwd !== undefined && trustedOriginCwd !== headerCwd) return undefined
   if (receipt.toolName === 'bash') {
     if (receipt.policySource !== 'bash-policy' || receipt.policyRoot !== headerCwd) return undefined

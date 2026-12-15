@@ -7,9 +7,23 @@ Each entry describes what changed in that version and what users needed to do wh
 <details>
 <summary>Version index</summary>
 
-[0.13.4](#0134) · [0.13.3](#0133) · [0.13.2](#0132) · [0.13.1](#0131) · [0.13.0](#0130) · [0.12.1](#0121) · [0.12.0](#0120) · [0.11.0](#0110) · [0.10.0](#0100) · [0.9.0](#090) · [0.8.4](#084) · [0.8.3](#083) · [0.8.2](#082) · [0.8.1](#081) · [0.8.0](#080) · [0.7.1](#071---2026-09-22) · [0.7.0](#070---2026-09-21) · [0.6.3](#063---2026-09-18) · [0.6.2](#062---2026-09-16) · [0.6.1](#061-2026-09-15) · [0.6.0](#060---2026-09-14) · [0.5.3](#053---2026-09-14) · [0.5.2](#052---2026-09-11) · [0.5.1](#051---2026-09-10) · [0.5.0](#050---2026-09-10) · [0.4.3](#043---2026-09-08) · [0.4.2](#042---2026-09-07) · [0.4.1-rc.1](#041-rc1---2026-09-04) · [0.4.0](#040---2026-09-02) · [0.3.2](#032---2026-09-01) · [0.3.1](#031---2026-08-31) · [0.3.0](#030---2026-08-31) · [0.2.1](#021---2026-08-28) · [0.2.0](#020---2026-08-28) · [0.1.2](#012---2026-08-27) · [0.1.1](#011---2026-08-27) · [0.1.0](#010---2026-08-27)
+[0.14.0](#0140) · [0.13.4](#0134) · [0.13.3](#0133) · [0.13.2](#0132) · [0.13.1](#0131) · [0.13.0](#0130) · [0.12.1](#0121) · [0.12.0](#0120) · [0.11.0](#0110) · [0.10.0](#0100) · [0.9.0](#090) · [0.8.4](#084) · [0.8.3](#083) · [0.8.2](#082) · [0.8.1](#081) · [0.8.0](#080) · [0.7.1](#071---2026-09-22) · [0.7.0](#070---2026-09-21) · [0.6.3](#063---2026-09-18) · [0.6.2](#062---2026-09-16) · [0.6.1](#061-2026-09-15) · [0.6.0](#060---2026-09-14) · [0.5.3](#053---2026-09-14) · [0.5.2](#052---2026-09-11) · [0.5.1](#051---2026-09-10) · [0.5.0](#050---2026-09-10) · [0.4.3](#043---2026-09-08) · [0.4.2](#042---2026-09-07) · [0.4.1-rc.1](#041-rc1---2026-09-04) · [0.4.0](#040---2026-09-02) · [0.3.2](#032---2026-09-01) · [0.3.1](#031---2026-08-31) · [0.3.0](#030---2026-08-31) · [0.2.1](#021---2026-08-28) · [0.2.0](#020---2026-08-28) · [0.1.2](#012---2026-08-27) · [0.1.1](#011---2026-08-27) · [0.1.0](#010---2026-08-27)
 
 </details>
+
+## 0.14.0
+
+### Changes
+
+- Guard follows workspace changes in DSH 0.3.0-rc.2. Results from another execution host cannot prove that a local task ran.
+- When DSH exposes only `run_code`, a successful outer call cannot prove that a nested action succeeded. Guard refuses to certify Goal completion when it cannot verify the completion tool.
+- Guard checks every source and destination in an `apply_patch` request to protect its private records.
+
+### Upgrading
+
+The minimum DSH version rises from `0.2.2-rc.5` to `0.3.0-rc.2`. Use Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.0` and pnpm `>=11`. Newer DSH versions must pass registry verification with `--rebind-registry`. Signed Desktop builds require separate registration.
+
+Stop session writers and back up your package, settings and [session modes](docs/ACTIVATION_MIGRATION.md) before replacing either package. Use a separate qualified reader if the old host is below the minimum. Update DSH first, then [install Guard](docs/GETTING_STARTED.md). Valid bindings from 0.13.4 and earlier supported releases carry over. [Rebuild and verify the host lock](docs/HOST_LOCK_UPGRADE.md) for each profile before restarting.
 
 ## 0.13.4
 

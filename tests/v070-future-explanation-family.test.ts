@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { Session, SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { renderRecoveryPacket } from '../src/domain/recovery.js'
 import { currentActionBases, decideTurnBoundary } from '../src/domain/stop-policy.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { presentExplanationHead } from '../src/domain/semantics.js'
+
+
+import { createTestSession, restoreTestSession } from './helpers/session-factory.js'
 
 const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }),
   auditedForegroundRenderers: ['bash' as const] }
@@ -15,7 +18,7 @@ const scope = { cwd: '/work', sessionHeader: {
 
 function task(root: string) {
   const id = SessionId('v070-future-explanation')
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
+  const session = createTestSession(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
     source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' } }), { surfaceOp: 'append' })
   session.append('turn/start', { turn: 1 })
@@ -29,7 +32,7 @@ function task(root: string) {
     session.append('step/end', { turn: 1, step: 1 })
     session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
   }
-  const reload = () => Session.fromRestore(id, structuredClone(session.snapshotEvents()) as never,
+  const reload = () => restoreTestSession(id, structuredClone(session.snapshotEvents()) as never,
     { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work' }, SessionLogOffset(0), 'detached')
   return { session, derive, deliver, reload }
 }

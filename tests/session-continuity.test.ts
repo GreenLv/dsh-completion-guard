@@ -253,8 +253,16 @@ it('preserves a 0.13.3 receipt without granting it the expanded locator identity
   const altered = structuredClone(events)
   const block = (altered.at(-1)!.data as any).message.content[0]
   block.text = block.text.replace(certificate.root_locator_identity, 'a'.repeat(64))
+  // A new host lock keeps old certificates stale. Recreate the historical
+  // digest to exercise the same-lock locator verification on these bytes.
+  const historicalLock = { ...lock, digest: certificate.host_lock_digest }
+  const original = deriveProjection(events, { activation: 'always' }, {
+    cwd: '/work', sessionHeader: { id: String(h.session.id), createdAt: 1, version: h.session.header.version, seedLength: 0, delegationDepth: 0 },
+  }, true, historicalLock).projection
+  expect(original.integrityViolations).toEqual([])
+  expect(original.checkpoints.at(-1)?.certificationDigest).toBe(certificate.certification_digest)
   const bad = deriveProjection(altered, { activation: 'always' }, {
     cwd: '/work', sessionHeader: { id: String(h.session.id), createdAt: 1, version: h.session.header.version, seedLength: 0, delegationDepth: 0 },
-  }, true, lock).projection
+  }, true, historicalLock).projection
   expect(bad.integrityViolations).toContain('certificate_replay_mismatch')
 })

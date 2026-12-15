@@ -1,10 +1,13 @@
 import { expect, it, vi } from 'vitest'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import * as deriveModule from '../src/domain/derive.js'
 import type { PrivateLedgerSnapshot } from '../src/domain/private-ledger.js'
 import { createRuntime } from '../src/runtime.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 const HOST_LOCK = evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
 
@@ -17,7 +20,7 @@ const HOST_LOCK = evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', 
 // official host behaves in production.
 
 function newSession(text?: string): Session {
-  const value = Session.create(SessionId('r1-matrix'), undefined, {
+  const value = createTestSession(SessionId('r1-matrix'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('r1-matrix'), createdAt: 1, cwd: '/work',
   })
   if (text) {

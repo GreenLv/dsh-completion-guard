@@ -1,7 +1,13 @@
 # Acceptance contracts and records
 
-The first section defines the checks for Guard 0.13.4. Later sections describe older versions and their evidence. Use the instructions and results for the exact source and package under review.
+The first section lists the checks required for Guard 0.14.0. Earlier releases retain their own requirements and evidence.
 
+
+## 0.14.0 / DSH 0.3.0-rc.2 candidate contract
+
+Verify refusal below the minimum and registry rebinding on a compatible newer test graph. Check the real session and tool services, workspace changes, nested calls, the 0.13.4 upgrade and every applicable active regression. Require CI for the final commit. Test the same frozen package on macOS arm64 and Windows x64 in Web, Headless and signed Desktop. Check installation, repeat installation, locks, startup, restart, market compatibility where present, protected actions and cleanup. Record capability gaps separately.
+
+核验旧版拒绝和模拟高版本重新绑定，检查真实会话及工具服务、工作区切换、嵌套调用、从 0.13.4 升级和全部适用的历史回归。CI 必须对应最终提交。macOS arm64 和 Windows x64 上的 Web、Headless 和签名 Desktop 必须使用同一份冻结包。分别验证安装、重复安装、锁、启动和重启、受保护动作及清理。有市场的入口还要检查兼容性。无法验证的能力单列。
 
 ## 0.13.4 / DSH 0.2.2-rc.5 candidate contract
 

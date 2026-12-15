@@ -64,6 +64,10 @@
       "closure": "The 51 critical packages and 534 JS/JSON modules were compared against registry tarballs; no missing or additional modules. Two signed manifest rewrites remove scripts fields without changing loading semantics or script bytes; no per-row executable supplements are required. This records distribution identity and module closure, not Guard native acceptance.",
       "asarSha256": "14cfd81c9135bf0afb89417543c94f9ecfe09266574452a9b106890c698725ae",
       "carrierSha256": "93e0e6e31a2db74eb2e4905b3c79e339537f2c7cc9c9ff72eac2ff5d226f6780"
+    },
+    "rc030Rc2Acquisition": {
+      "observedDate": "2026-12-15",
+      "method": "Official feeds and SHA-512 verified. macOS arm64 archive ASAR matched the installed, codesign-verified application. For Windows x64 both installer and extracted executable passed offline PE digest, publisher signature and GlobalSign R45 chain checks. Native Windows trust policy and live application acceptance are separate checks. ASAR header digests were verified against each carrier."
     }
   },
   "files": [
@@ -361,6 +365,39 @@
       "pnpmVersion": "11.28.5",
       "desktopManifestSha256": "38ce2c1baf343d76d6f36106dd9f7475655b2e1eb09a63b2e9fd347406a5d78f",
       "buildCommit": "3f85d888b1297107937d9bd5b853f7e733e179a4",
+      "buildDirty": false,
+      "files": []
+    },
+    {
+      "id": "desktop-0.3.0-rc.2-darwin-arm64",
+      "platform": "darwin",
+      "arch": "arm64",
+      "asarHeaderSha256": "ffede7148f60a18561d15a8c03f19e53585a82560328c435c7da5803a3ff6ef8",
+      "releaseUrl": "https://download.deepseek.com/dsh-desk/bin/mac-arm64/stable/deepseek-harness-0.3.0-rc.2-mac-arm64.zip",
+      "releaseSha512": "PxrlZ99uOaPXKTlGDt2Hb0xnGXb79ZYFcna4rgK8+K00Lgj3Hxj3INFmLFMTvbR3wFNM4P3bX2vMWYhGWEPJSQ==",
+      "vendorTeam": "NAN929V4UM",
+      "vendorIdentifier": "com.deepseek.dsh",
+      "version": "0.3.0-rc.2",
+      "runtimeVersion": "0.3.0-rc.2",
+      "pnpmVersion": "11.28.5",
+      "desktopManifestSha256": "3d4db599ce29e9b141b8a88fd3b14b3d574d838a6abe47048727a2e854b0e5de",
+      "buildCommit": "7196f87a0274d73be3e5317f856286ca0487a298",
+      "buildDirty": false,
+      "files": []
+    },
+    {
+      "id": "desktop-0.3.0-rc.2-win32-x64",
+      "platform": "win32",
+      "arch": "x64",
+      "asarHeaderSha256": "3fa076b80b6035306e2cdfb4acd7ec9a3542d633e0705053b8889e5f167a3837",
+      "releaseUrl": "https://download.deepseek.com/dsh-desk/bin/win-x64/stable/deepseek-harness-0.3.0-rc.2-win-x64.exe",
+      "releaseSha512": "NZ65rWC/sdicOeSLc57jshUH9ELEtakAJBkWCgR9IoEXKX/8ovks6DuJlNZ7UOp+ASKtGMRp5a4mC5FLKUQISw==",
+      "vendorPublisher": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd.",
+      "version": "0.3.0-rc.2",
+      "runtimeVersion": "0.3.0-rc.2",
+      "pnpmVersion": "11.28.5",
+      "desktopManifestSha256": "3d4db599ce29e9b141b8a88fd3b14b3d574d838a6abe47048727a2e854b0e5de",
+      "buildCommit": "7196f87a0274d73be3e5317f856286ca0487a298",
       "buildDirty": false,
       "files": []
     }

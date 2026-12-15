@@ -7,26 +7,28 @@ import { tmpdir } from 'node:os'
 import { test } from 'vitest'
 import * as domain from '../src/domain/index.js'
 
-// Exercise the locked rc.5 SDK graph and write only to a temporary session root.
+// Exercise the locked rc.2 SDK graph and write only to a temporary session root.
 const runtime = process.cwd()
 const requireFromRoot = createRequire(join(runtime, 'package.json'))
 async function sdk(name, requireFrom = requireFromRoot) {
   const specifier = `@deepseek-ai/${name}`
   const manifest = requireFrom(`${specifier}/package.json`)
   assert.equal(manifest.name, specifier, `${name} package identity differs`)
-  assert.equal(manifest.version, '0.2.2-rc.5', `${name} package version differs`)
+  assert.equal(manifest.version, '0.3.0-rc.2', `${name} package version differs`)
   return import(pathToFileURL(requireFrom.resolve(specifier)).href)
 }
 const agentLoop = await sdk('dsh-agent-loop')
 const adapter = await sdk('dsh-llm-deepseek')
 const llm = await sdk('dsh-llm')
 const session = await sdk('dsh-session')
+const sessionStore = await sdk('dsh-session-store')
+const sessionData = await sdk('dsh-session-data-persisted')
 const persistence = await sdk('dsh-session-persistence-jsonl')
 const projections = await sdk('dsh-session-projection')
 const agents = await sdk('dsh-agent')
 const prompt = await sdk('dsh-system-prompt')
 const tools = await sdk('dsh-tools')
-const executor = await sdk('dsh-tool-executor-native')
+const registryNative = await sdk('dsh-tool-registry-native')
 const requireFromLoop = createRequire(requireFromRoot.resolve('@deepseek-ai/dsh-agent-loop'))
 const { Context } = await import(pathToFileURL(requireFromLoop.resolve('@deepseek-ai/cordis')).href)
 
@@ -67,12 +69,13 @@ async function inspectTurn(reason, compression) {
   }
   try {
     for (const [plugin, config] of [
-      [session.default, {}],
+      [sessionData.default, {}],
+      [sessionStore.default, {}],
       [projections.default, {}],
       [agents.default, {}],
       [prompt.default, {}],
       [tools.default, {}],
-      [executor, {}],
+      [registryNative, {}],
       [llm.default, {}],
       [persistence.apply, { root, compression }],
       [agentLoop.default, {}],

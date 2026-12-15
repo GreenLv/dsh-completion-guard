@@ -1,26 +1,32 @@
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { AgentRegistry, type Agent } from '@deepseek-ai/dsh-agent'
-import { Session, SessionId, SessionStore } from '@deepseek-ai/dsh-session'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
 import { createScope } from '@deepseek-ai/dsh-scope'
 import { CommandRuntime } from '@deepseek-ai/dsh-commands'
 import { LocalJobRegistry } from '@deepseek-ai/dsh-jobs-local'
 import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
 import { apply, inject, readExternalOperation } from '../src/runtime.js'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 
+
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
+
+
+import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 function host() {
   const ctx = new Context()
   const agents = new AgentRegistry(ctx)
   new SessionStore(ctx)
   new LocalFileSystem(ctx, { cwd: process.cwd(), diffBasisMaxBytes: 10485760 })
-  new SystemPrompt(ctx, {} as never)
+  createTestSystemPrompt(ctx)
   const tools = new ToolRuntime(ctx)
-  tools.setExecutor(new NativeToolExecutor(ctx))
+  tools.setRoot(new NativeToolRegistry())
   new CommandRuntime(ctx)
-  const session = Session.create(SessionId('rc2-owner'))
+  const session = createTestSession(SessionId('rc2-owner'))
   const rawAgent = { id: session.id, session, ctx, status: 'idle', steer: () => {} }
   const scope = createScope(ctx, rawAgent)
   rawAgent.ctx = scope.ctx
@@ -83,7 +89,7 @@ describe('rc.2 real registry initialization and plugin ownership', () => {
     const done = new Promise<{ status: 'completed' }>((resolve) => { settle = resolve })
     const id = jobs.start({ kind: 'bash', owner: h.agent.id, label: 'bounded job', run: () => ({ cancel: () => {}, done }) })
     expect(readExternalOperation(h.ctx, h.agent, id)?.status).toBe('running')
-    const otherSession = Session.create(SessionId('foreign'))
+    const otherSession = createTestSession(SessionId('foreign'))
     const other = { ...h.agent, id: otherSession.id, session: otherSession } as Agent
     expect(readExternalOperation(h.ctx, other, id)).toBeUndefined()
     expect(readExternalOperation(h.ctx, h.agent, 'missing-1')).toBeUndefined()

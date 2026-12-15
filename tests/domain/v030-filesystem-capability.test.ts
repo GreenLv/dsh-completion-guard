@@ -65,7 +65,10 @@ describe('v0.3 pinned filesystem tool capability', () => {
       readStreamMinSize: 256 * 1_024,
     })
 
-    expect(registered.map((tool) => tool.name)).toEqual(['read', 'write', 'edit'])
+    expect(registered.map((tool) => tool.name)).toEqual(['read', 'write', 'edit', 'apply_patch'])
+    expect(registered.find(tool => tool.name === 'apply_patch')?.parameters).toMatchObject({
+      properties: { input: { type: 'string' } },
+    })
     const read = registered.find((tool) => tool.name === 'read')!
     const write = registered.find((tool) => tool.name === 'write')!
     const edit = registered.find((tool) => tool.name === 'edit')!

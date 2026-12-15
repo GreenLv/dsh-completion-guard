@@ -31,8 +31,11 @@ import {
   opensNewUnit, currentUnitHasOpenWork, recordDelegation, unitDescendantIds,
 } from './work-unit.js'
 import { spanClassOf, utf8ByteLength, utf8ByteOffset } from './spans.js'
-import { effectiveCwdAt, isAbsoluteWorkingDirectory, WORKING_DIRECTORY_CHANGE_EVENT } from './cwd-timeline.js'
-import type { CwdEpoch, JobLifecycleRecord } from './types.js'
+import {
+  effectiveCwdStateAt, isAbsoluteWorkingDirectory, isDirectoryChangeEvent, parseWorkspaceRootChange, sameCwdHost,
+  WORKSPACE_ROOT_CHANGE_EVENT,
+} from './cwd-timeline.js'
+import type { CwdEpoch, CwdHostSelection, JobLifecycleRecord } from './types.js'
 import { bindProofV2ToProjection, validateProofManifestV2, type ProofManifestV2 } from './proof.js'
 import { DEFAULT_QUESTION_TOOL_NAMES, deriveTrustedSelections } from './host-selection.js'
 import { observerMethodEvidence } from './observer-method.js'
@@ -44,6 +47,8 @@ import {
 
 interface PendingCall {
   cwdAtCall?: string
+  /** Non-local execution host selected when this call was issued; absent on the local host. */
+  hostAtCall?: CwdHostSelection
   seqAtCall: number
   origin: 'tool/call' | 'tool/ptc-dispatch-start'
   name: string
@@ -1594,13 +1599,15 @@ function refreshRootLocatorContext(
     const source = bySeq.get(ref.seq)
     if (!source || source.type !== 'user/message'
       || asRecord(asRecord(source.data)?.source)?.kind !== 'user') continue
-    // Each root binds the cwd epoch it was captured in. A later
-    // working-directory change never re-interprets an older root's relative
-    // locators, so the locator base is the effective cwd at the root's own
-    // sequence — which equals the immutable header cwd in every pre-0.2.1
-    // log and keeps those root-locator digests byte-stable.
-    const base = effectiveCwdAt(cwdEpochs, scope.cwd, ref.seq)
-    if (!base) continue
+    // Each root binds the cwd epoch it was captured in. A later workspace-root
+    // change never re-interprets an older root's relative locators, so the
+    // locator base is the effective local cwd at the root's own sequence —
+    // which equals the immutable header cwd in every pre-0.2.1 log and keeps
+    // those root-locator digests byte-stable. A root issued while a non-local
+    // execution host is selected has no local locator base.
+    const rootState = effectiveCwdStateAt(cwdEpochs, scope.cwd, ref.seq)
+    if (!rootState || rootState.host !== undefined) continue
+    const base = rootState.cwd
     const flavor = rootLocatorFlavor(base)
     if (!flavor) continue
     const content = asRecord(source.data)?.content
@@ -1644,14 +1651,20 @@ export function deriveProjection(
   let compacted = false
   let enablementTransitioned = false
   let lastCompactionSeq = -1
-  // The effective working directory at the point currently being folded. It
-  // starts as the immutable header cwd and is advanced only by valid
-  // `working-directory/change` events, so every capture below binds the epoch
-  // it actually happened in — and a log without such events derives exactly
-  // as it did before the event type existed.
+  // The effective local working directory and execution-host selection at the
+  // point currently being folded. They start at the immutable header cwd and
+  // the local host, and advance only by valid `workspace-root/change` events.
+  // Legacy `working-directory/change` records have no switching authority.
+  // Every capture below binds the epoch it actually happened in, and a log
+  // without current change events derives exactly as it did before the event
+  // type existed.
   let currentCwd: string | undefined = scope.cwd
+  let currentHost: CwdHostSelection | undefined
   const cwdEpochs: CwdEpoch[] = []
-  const epochScope = (): DeriveScope => ({ ...scope, cwd: currentCwd })
+  const epochScope = (): DeriveScope => ({
+    ...scope,
+    ...(currentHost === undefined && currentCwd !== undefined ? { cwd: currentCwd } : { cwd: undefined }),
+  })
   const pendingCalls = new Map<string, PendingCall>()
   const v5BoundarySeq = sourceEvents.find(event => isProtocolBoundaryNotice(event, PROTOCOL_V5_NOTICE) || isProtocolBoundaryNotice(event, PROTOCOL_V6_NOTICE))?.seq
   const v6BoundarySeq = sourceEvents.find(event => isProtocolBoundaryNotice(event, PROTOCOL_V6_NOTICE))?.seq
@@ -2212,19 +2225,24 @@ export function deriveProjection(
         projection.jobLifecycle.set(jobId, facts)
         break
       }
-      case 'working-directory/change': {
-        // The header keeps the original project; one committed change
-        // re-bases directory-dependent capture from its sequence on. Targets,
-        // paths and receipts already captured keep their epoch's meaning.
-        const cwd = asRecord(event.data)?.cwd
-        if (!isAbsoluteWorkingDirectory(cwd, scope.cwd)) {
+      case WORKSPACE_ROOT_CHANGE_EVENT: {
+        // The header keeps the original project; one committed Host change
+        // re-bases directory-dependent capture from its sequence on and may
+        // select a non-local execution host. A host switch is a boundary even
+        // when the local directory spelling is unchanged. Targets, paths and
+        // receipts already captured keep their epoch's meaning.
+        const change = parseWorkspaceRootChange(event, scope.cwd)
+        if (!change) {
           projection.integrity = 'corrupt'
-          projection.integrityViolations.push('working_directory_change_invalid')
+          projection.integrityViolations.push('workspace_root_change_invalid')
           break
         }
-        if (cwd === currentCwd) break
-        cwdEpochs.push({ seq: event.seq, cwd })
-        currentCwd = cwd
+        if (change.cwd === currentCwd && sameCwdHost(change.host, currentHost)) break
+        cwdEpochs.push({ seq: event.seq, cwd: change.cwd, ...(change.host ? { host: change.host } : {}) })
+        currentCwd = change.cwd
+        currentHost = change.host
+        if (currentHost) projection.cwdHost = currentHost
+        else delete projection.cwdHost
         projection.cwdEpochs = cwdEpochs
         projection.cwdOrigin = scope.cwd
         break
@@ -2234,7 +2252,7 @@ export function deriveProjection(
         const data = asRecord(event.data)
         const callId = String(data?.callId ?? '')
         const call: PendingCall = {
-          cwdAtCall: currentCwd, seqAtCall: event.seq,
+          cwdAtCall: currentCwd, ...(currentHost ? { hostAtCall: currentHost } : {}), seqAtCall: event.seq,
           origin: 'tool/call',
           name: String(data?.name ?? ''),
           arguments: String(data?.arguments ?? ''),
@@ -2299,7 +2317,7 @@ export function deriveProjection(
         const subCallId = String(data?.subCallId ?? '')
         const rawArguments = data?.arguments
         pendingCalls.set(subCallId, {
-          cwdAtCall: currentCwd, seqAtCall: event.seq,
+          cwdAtCall: currentCwd, ...(currentHost ? { hostAtCall: currentHost } : {}), seqAtCall: event.seq,
           origin: 'tool/ptc-dispatch-start',
           name: String(data?.name ?? ''),
           arguments: typeof rawArguments === 'string' ? rawArguments : JSON.stringify(rawArguments ?? ''),
@@ -2341,6 +2359,16 @@ export function deriveProjection(
         }
         if (call.name === 'context_guard_checkpoint') {
           if (hostResultStatus !== 'clean') break
+          // No certificate may be issued during a directory/host change or
+          // from a non-local execution epoch: the trusted local root is not
+          // stable until recovery re-acquires it.
+          if (call.hostAtCall !== undefined
+            || sourceEvents.some((entry) => isDirectoryChangeEvent(entry)
+              && entry.seq > call.seqAtCall && entry.seq < event.seq)) {
+            projection.integrity = 'corrupt'
+            projection.integrityViolations.push('certificate_issued_during_directory_change')
+            break
+          }
           // A checkpoint is restored only when the history already recorded it
           // as certified AND the re-derived evidence still certifies it. Any
           // other combination fails closed; a persisted "incomplete" is never
@@ -2539,6 +2567,7 @@ export function deriveProjection(
         // can race the host's asynchronous ensure(). Keep call-epoch identity,
         // but refuse to infer successful execution in either directory.
         const callArgs = parseArguments(call.arguments)
+        const remoteCall = call.hostAtCall !== undefined
         const absoluteExecution = ['bash', 'pwsh', 'shell'].includes(call.name)
           ? isAbsoluteWorkingDirectory(callArgs.workdir, call.cwdAtCall)
           : isAbsoluteWorkingDirectory(callArgs.file_path, call.cwdAtCall)
@@ -2556,18 +2585,34 @@ export function deriveProjection(
           { seq: event.seq,
             error: hostResultStatus === 'failure'
               ? (asRecord(data?.error) ?? { name: 'HostResultError', code: 'HOST_RESULT_ERROR' }) : undefined,
-            untrusted: hostResultStatus === 'unknown' || cwdRaced,
+            untrusted: hostResultStatus === 'unknown' || cwdRaced || remoteCall,
             meta: data?.meta, textContent },
           epoch,
           `E${String(evidenceCounter).padStart(4, '0')}`,
-          call.cwdAtCall,
+          remoteCall ? undefined : call.cwdAtCall,
           hostLock,
         ), durableConfirmed)
+        // Evidence from an unknown or non-local execution host belongs to that
+        // host's world: it is never local path evidence or a local protected
+        // action authorization. Keep the audit row bounded and unconfirmed.
+        const scopedEvidence = remoteCall ? {
+          ...baseEvidence,
+          outcome: 'unknown' as const,
+          reasonCode: baseEvidence.reasonCode ?? 'remote_execution_host',
+          ...(baseEvidence.processFacts ? {
+            processFacts: {
+              ...baseEvidence.processFacts,
+              outcome: 'unknown' as const,
+              outcomeReason: 'host_result_untrusted' as const,
+              frozenOutcomeConflict: baseEvidence.processFacts.outcome !== 'unknown',
+            },
+          } : {}),
+        } : baseEvidence
         // A delegated subagent's answer is BOUNDED evidence for the unit that
         // asked for it (C04): it is recorded and visible, and it can never
         // close a parent obligation. The flag is set here — by the derivation,
         // from the audited tool identity — never by a caller.
-        const evidence = delegated ? { ...baseEvidence, delegatedSubtask: true as const } : baseEvidence
+        const evidence = delegated ? { ...scopedEvidence, delegatedSubtask: true as const } : scopedEvidence
         projection.evidence.set(evidence.id, evidence)
         if (delegated && call.unitIdAtCall !== undefined && hostResultStatus !== 'unknown') {
           recordDelegation(projection, call.unitIdAtCall, {

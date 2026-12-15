@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { LocalJobRegistry } from '@deepseek-ai/dsh-jobs-local'
 import { AgentRegistry, type Agent } from '@deepseek-ai/dsh-agent'
 import { createScope } from '@deepseek-ai/dsh-scope'
@@ -10,6 +10,9 @@ import { cwdEpochsFromEvents, isAbsoluteWorkingDirectory } from '../src/domain/c
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { readExternalOperation } from '../src/runtime.js'
 import type { DerivedEnvelope } from '../src/domain/types.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }), auditedForegroundRenderers: ['bash', 'pwsh'] as Array<'bash' | 'pwsh'> }
 const HEADER = { version: SESSION_FORMAT_VERSION, id: 'review', createdAt: 1, seedLength: 0, delegationDepth: 0 }
@@ -34,8 +37,8 @@ describe('F-CG0100-01: call identity across late ordinary and PTC returns', () =
             : env(1, 'tool/call', { callId: 'c1', turn: 1, step: 1, name, arguments: JSON.stringify(args) })
           const result = ptc ? env(6, 'tool/ptc-dispatch', { subCallId: 'c1', rootCallId: 'r1', name, content: [{ type: 'text', text: 'ok' }], isError: false })
             : env(6, 'tool/result', { turn: 1, step: 1, message: createToolResultMessage({ callId: 'c1' as never, content: [{ type: 'text', text: 'ok' }], isError: false }) })
-          const control = [...derive([env(0, 'working-directory/change', { cwd: '/work/alpha' }), call, result], '/work/prelude', name === 'pwsh' ? 'windows' : 'posix').evidence.values()][0]!
-          const late = [...derive([call, env(2, 'working-directory/change', { cwd: '/work/beta' }), env(3, 'working-directory/change', { cwd: '/work/alpha' }), env(4, 'working-directory/change', { cwd: '/work/gamma' }), result], '/work/alpha', name === 'pwsh' ? 'windows' : 'posix').evidence.values()][0]!
+          const control = [...derive([env(0, 'workspace-root/change', { cwd: '/work/alpha' }), call, result], '/work/prelude', name === 'pwsh' ? 'windows' : 'posix').evidence.values()][0]!
+          const late = [...derive([call, env(2, 'workspace-root/change', { cwd: '/work/beta' }), env(3, 'workspace-root/change', { cwd: '/work/alpha' }), env(4, 'workspace-root/change', { cwd: '/work/gamma' }), result], '/work/alpha', name === 'pwsh' ? 'windows' : 'posix').evidence.values()][0]!
           expect(late).toBeDefined()
           expect(late.subjects).toEqual(control.subjects)
           expect(late.operations).toEqual(control.operations)
@@ -50,7 +53,7 @@ describe('F-CG0100-01: call identity across late ordinary and PTC returns', () =
   for (const name of ['bash', 'pwsh']) {
     for (const cwd of ['C:\\Work\\中文 空格', '\\\\server.example.com\\share\\Case']) {
       it(`${name} resolves relative workdir with the call's Windows path semantics ${cwd}`, () => {
-        const events = [env(0, 'working-directory/change', { cwd }), env(1, 'tool/call', { callId: 'win', name, arguments: '{"command":"npm test","workdir":"sub"}' }),
+        const events = [env(0, 'workspace-root/change', { cwd }), env(1, 'tool/call', { callId: 'win', name, arguments: '{"command":"npm test","workdir":"sub"}' }),
           env(3, 'tool/result', { message: createToolResultMessage({ callId: 'win' as never, content: [{ type: 'text', text: 'ok' }], isError: false }) })]
         const fact = [...derive(events, 'C:\\original', name === 'pwsh' ? 'windows' : 'posix').evidence.values()][0]!
         expect(fact.subjects).toContain(cwd + '\\sub')
@@ -59,7 +62,7 @@ describe('F-CG0100-01: call identity across late ordinary and PTC returns', () =
     }
     for (const workdir of ['C:relative', '\\root-relative', '/root-relative', null]) {
       it(`${name} refuses ambiguous Windows explicit workdir ${workdir}`, () => {
-        const fact = [...derive([env(0, 'working-directory/change', { cwd: 'C:\\Work' }), env(1, 'tool/call', { callId: 'win', name, arguments: JSON.stringify({ command: 'npm test', workdir }) }),
+        const fact = [...derive([env(0, 'workspace-root/change', { cwd: 'C:\\Work' }), env(1, 'tool/call', { callId: 'win', name, arguments: JSON.stringify({ command: 'npm test', workdir }) }),
           env(2, 'tool/result', { message: createToolResultMessage({ callId: 'win' as never, content: [{ type: 'text', text: 'ok' }], isError: false }) })], 'C:\\original').evidence.values()][0]!
         expect(fact.outcome).toBe('unknown')
       })
@@ -68,7 +71,7 @@ describe('F-CG0100-01: call identity across late ordinary and PTC returns', () =
   it('a native absolute file target is independent of a directory recovery', () => {
     const call = env(1, 'tool/call', { callId: 'abs', name: 'read', arguments: '{"file_path":"/outside/a.ts"}' })
     const result = env(3, 'tool/result', { message: createToolResultMessage({ callId: 'abs' as never, content: [{ type: 'text', text: 'ok' }], isError: false }) })
-    expect([...derive([call, env(2, 'working-directory/change', { cwd: '/work/beta' }), result]).evidence.values()][0]).toMatchObject({ outcome: 'success', subjects: ['/outside/a.ts'] })
+    expect([...derive([call, env(2, 'workspace-root/change', { cwd: '/work/beta' }), result]).evidence.values()][0]).toMatchObject({ outcome: 'success', subjects: ['/outside/a.ts'] })
   })
 })
 
@@ -120,7 +123,7 @@ describe('F-CG0100-02/04: lifecycle field and transition matrix', () => {
         const p = derive(events)
         expect(p.integrity).toBe('valid')
         expect(p.externalOperations.get('j1')?.status).toBe(paired && owner === 'review' ? 'completed' : 'running')
-        const session = Session.create(SessionId('review'))
+        const session = createTestSession(SessionId('review'))
         const agent = { id: session.id, session, ctx: { get: () => undefined } } as unknown as Agent
         expect(readExternalOperation({ get: () => undefined } as never, agent, 'j1', p)?.status).toBe(paired && owner === 'review' ? 'completed' : undefined)
       })
@@ -139,19 +142,19 @@ describe('F-CG0100-02/04: lifecycle field and transition matrix', () => {
   }
   for (const owner of [undefined, 'review', 'foreign', null, 7]) {
     it(`the live registry honors exact owned and official unowned access owner=${owner}`, () => {
-      const session = Session.create(SessionId('review'))
+      const session = createTestSession(SessionId('review'))
       const agent = { id: session.id, session, ctx: { get: () => ({ get: () => ({ id: 'j1', owner, status: 'completed' }) }) } } as unknown as Agent
       expect(readExternalOperation({} as never, agent, 'j1')?.status).toBe(owner === undefined || owner === 'review' ? 'completed' : undefined)
     })
   }
   it('never trusts a foreign row returned by a misbehaving live registry', () => {
-    const session = Session.create(SessionId('review'))
+    const session = createTestSession(SessionId('review'))
     const agent = { id: session.id, session, ctx: { get: () => ({ get: () => ({ id: 'j1', owner: 'foreign', status: 'completed' }) }) } } as unknown as Agent
     expect(readExternalOperation({} as never, agent, 'j1')).toBeUndefined()
   })
   it('the official JobsLocal producer can write a healthy orphan after one registration append failure', async () => {
     const ctx = new Context(); const agents = new AgentRegistry(ctx)
-    const session = Session.create(SessionId('review'))
+    const session = createTestSession(SessionId('review'))
     const raw = { id: session.id, session, ctx, status: 'idle', steer: () => {} }
     raw.ctx = createScope(ctx, raw).ctx
     const agent = raw as unknown as Agent
@@ -191,13 +194,13 @@ describe('F-CG0100-02/04: lifecycle field and transition matrix', () => {
 
 describe('F-CG0100-03: exact absolute cwd spelling, Windows UNC and native boundaries', () => {
   it('retains POSIX double-slash absolute paths under a POSIX header', () => {
-    const events = [env(1, 'working-directory/change', { cwd: '//work' }), env(2, 'working-directory/change', { cwd: '/next' })]
+    const events = [env(1, 'workspace-root/change', { cwd: '//work' }), env(2, 'workspace-root/change', { cwd: '/next' })]
     expect(cwdEpochsFromEvents(events, '/origin')).toEqual([{ seq: 1, cwd: '//work' }, { seq: 2, cwd: '/next' }])
     expect(derive(events, '/origin').integrity).toBe('valid')
   })
   for (const cwd of ['\\\\server.example.com\\share', '\\\\server\\share', '\\\\server\\share\\中文 空格\\Case', 'C:\\Work\\中文 空格', 'd:/Mixed/CASE']) {
     it(`accepts ${cwd} without normalization in both consumers`, () => {
-      const event = env(1, 'working-directory/change', { cwd })
+      const event = env(1, 'workspace-root/change', { cwd })
       expect(cwdEpochsFromEvents([event], 'C:\\original')).toEqual([{ seq: 1, cwd }])
       const p = derive([event], 'C:\\original'); expect(p.integrity).toBe('valid'); expect(p.cwdEpochs).toEqual([{ seq: 1, cwd }])
     })
@@ -205,7 +208,7 @@ describe('F-CG0100-03: exact absolute cwd spelling, Windows UNC and native bound
   for (const cwd of ['C:relative', '\\root-relative', '/root-relative', '\\\\server', '\\\\server\\', '\\\\?\\C:\\device', '\\\\.\\pipe\\x', 'relative', 'C:\\nul\0path']) {
     it(`rejects incomplete or ambiguous Windows cwd ${JSON.stringify(cwd)}`, () => {
       expect(isAbsoluteWorkingDirectory(cwd, 'C:\\original')).toBe(false)
-      const event = env(1, 'working-directory/change', { cwd })
+      const event = env(1, 'workspace-root/change', { cwd })
       expect(cwdEpochsFromEvents([event], 'C:\\original')).toBeUndefined()
       expect(derive([event], 'C:\\original').integrity).toBe('corrupt')
     })

@@ -1,4 +1,21 @@
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepseek-ai/cordis'
+import {
+  checkSessionLog,
+  SessionId,
+  SESSION_FORMAT_VERSION,
+  type Session,
+  type SessionHeader,
+  type SessionId as SessionIdType,
+} from '@deepseek-ai/dsh-session'
+import {
+  ArraySessionData,
+  SessionDataService,
+  type SessionData,
+  type SessionDataCreateOptions,
+  type SessionDataReadOptions,
+  type SessionDataWriteOptions,
+} from '@deepseek-ai/dsh-session-data'
+import { Session as SessionImplementation } from '@deepseek-ai/dsh-session-store'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { createRuntime, handleGuardTurnStopping } from './runtime.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from './domain/host-lock.js'
@@ -7,6 +24,27 @@ import { goalCompletionDenial } from './domain/goal-gate.js'
 import { observeAssistantOutcome } from './domain/stop-policy.js'
 import { sessionCoreSnapshot } from './core-v2/session.js'
 import type { DerivedEnvelope } from './domain/types.js'
+
+class ReplaySessionDataService extends SessionDataService {
+  protected async createData(header: SessionHeader, options: SessionDataCreateOptions): Promise<SessionData> {
+    return new ArraySessionData(
+      checkSessionLog(header.id, header, options.seed, options.inheritedEventCount, 'snapshot'),
+      this,
+    )
+  }
+
+  async open(_id: SessionIdType, _options: SessionDataReadOptions | SessionDataWriteOptions): Promise<never> {
+    throw new Error('raw replay does not open stored sessions')
+  }
+}
+
+function createReplaySession(id: SessionIdType, header: SessionHeader): Session {
+  const context = new Context()
+  const service = new ReplaySessionDataService(context)
+  const log = checkSessionLog(id, header, undefined, undefined, 'snapshot')
+  const data = new ArraySessionData(log, service)
+  return SessionImplementation.fromData(data, { mode: 'create' })
+}
 
 export interface RawReplayInput {
   root: string
@@ -20,7 +58,9 @@ export interface RawReplayInput {
 export async function replayRawV2(input: RawReplayInput): Promise<Record<string, unknown>> {
   const cwd = input.cwd ?? '/work'
   const id = SessionId('raw-v2-replay')
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd })
+  const session = createReplaySession(id, {
+    version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd,
+  })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
     source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6 replay boundary' } }), { surfaceOp: 'append' })
   session.append('turn/start', { turn: 1 })

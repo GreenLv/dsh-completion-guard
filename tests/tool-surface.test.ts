@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { applyWithFixtureActivation as apply } from './activation-fixture.js'
 import { EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 /**
  * Registered tool surface.
@@ -28,7 +31,7 @@ interface RegisteredTool {
 }
 
 function startGuardSession(options: { activation?: 'opt-in' | 'always'; config?: Record<string, unknown> } = {}) {
-  const session = Session.create(SessionId('tool-surface'), undefined, {
+  const session = createTestSession(SessionId('tool-surface'), undefined, {
     version: 4, isSeeded: false, id: SessionId('tool-surface'), createdAt: 1, cwd: '/work',
   })
   const tools: RegisteredTool[] = []
@@ -184,7 +187,7 @@ describe('registered tool surface', () => {
     // pins the observable outcome rather than the inner branch.
     const { tools } = startGuardSession()
     const action = tools.find((tool) => tool.name === 'context_guard_action')!
-    const foreign = Session.create(SessionId('foreign-session'), undefined, {
+    const foreign = createTestSession(SessionId('foreign-session'), undefined, {
       version: 4, isSeeded: false, id: SessionId('foreign-session'), createdAt: 2, cwd: '/elsewhere',
     })
     const result = await (action.execute as (args: unknown, exec: unknown) => Promise<Record<string, unknown>>)(

@@ -111,12 +111,12 @@ describe('F-CG0100-01 frozen 0.9.0 no-cwd-event path evidence', () => {
           ? { subCallId: 'call', rootCallId: 'root', content: [{ type: 'text', text: 'PASS' }], isError: false }
           : { message: { role: 'tool', source: { kind: 'tool', callId: 'call' }, content: [{ type: 'text', text: 'PASS' }], isError: false } } }
         const origin = platform === 'posix' ? '/work/origin' : 'C:\\Origin'
-        const prior = deriveProjection([{ seq: 0, type: 'working-directory/change', data: { cwd } }, call, result],
+        const prior = deriveProjection([{ seq: 0, type: 'workspace-root/change', data: { cwd } }, call, result],
           { activation: 'always' }, { cwd: origin }, true, host).projection
         const path = (platform === 'windows' ? win32 : posix).resolve(cwd, 'sub')
         expect([...prior.evidence.values()][0]?.subjects).toContain(path)
         const moved = platform === 'posix' ? '/work/later' : 'D:\\Later'
-        const inflight = deriveProjection([call, { seq: 2, type: 'working-directory/change', data: { cwd: moved } }, result],
+        const inflight = deriveProjection([call, { seq: 2, type: 'workspace-root/change', data: { cwd: moved } }, result],
           { activation: 'always' }, { cwd }, true, host).projection
         expect([...inflight.evidence.values()][0]).toMatchObject({ subjects: expect.arrayContaining([path]), outcome: 'unknown' })
         // Never let a model-supplied argument opt an unchanged log into the new reader.

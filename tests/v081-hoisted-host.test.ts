@@ -77,7 +77,7 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-vi.mock('../src/domain/rc022-rc5-byte-audit-manifest.js', async (original) => {
+vi.mock('../src/domain/rc030-rc2-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const { hostProgramDigest, hostManifestLoadingDigest } = await import('../src/domain/host-contract-program.js')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
@@ -94,7 +94,7 @@ vi.mock('../src/domain/rc022-rc5-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-// Keep the historical 0.2.2-rc.3 bytes separate from the active rc.5 fixture.
+// Keep the historical 0.2.2-rc.3 bytes separate from the active 0.3.0-rc.2 fixture.
 vi.mock('../src/domain/rc5-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const { hostProgramDigest, hostManifestLoadingDigest } = await import('../src/domain/host-contract-program.js')

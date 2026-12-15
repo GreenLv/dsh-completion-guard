@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { createUserMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
 import { execFileSync } from 'node:child_process'
@@ -14,6 +14,9 @@ import { executableIdentity } from '../src/tools/evidence.js'
 import { EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { deriveProjection, PROTOCOL_V5_NOTICE } from '../src/domain/derive.js'
 import { applyPrivateLedger, readPrivateLedger } from '../src/domain/private-ledger.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // Real production entries over explicit graph roots. Source calls register the
 // same tools, guards and Stop handler as production; onHostLockValidation
@@ -248,7 +251,7 @@ async function publishChain(setup: {
     ? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
     : SHA
   const tgz = await packFixture(root, PACKAGE, VERSION, headSha)
-  const session = Session.create(SessionId('entry-drift'), undefined, {
+  const session = createTestSession(SessionId('entry-drift'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('entry-drift'), createdAt: 1, cwd: root,
   })
   const mountStart = performance.now()

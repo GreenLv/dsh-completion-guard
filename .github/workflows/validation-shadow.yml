@@ -59,7 +59,7 @@ jobs:
           version: 10
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: "24.9.0"
+          node-version: "24.22.3"
           cache: pnpm
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
         with:
@@ -82,7 +82,7 @@ jobs:
     uses: ./.github/workflows/ci-lane.yml
     with:
       runner: macos-latest
-      node-version: "24.9.0"
+      node-version: "24.22.3"
       full_suite: false
       force_full: false
       checkout_ref: ${{ github.event.pull_request.head.sha }}
@@ -94,7 +94,7 @@ jobs:
     uses: ./.github/workflows/ci-lane.yml
     with:
       runner: windows-latest
-      node-version: "24.9.0"
+      node-version: "24.22.3"
       full_suite: false
       force_full: false
       checkout_ref: ${{ github.event.pull_request.head.sha }}

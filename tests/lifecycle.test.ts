@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId, type SessionHeader } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId, type SessionHeader } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { applyWithFixtureActivation as apply } from './activation-fixture.js'
@@ -7,6 +7,9 @@ import { deriveProjection, PROTOCOL_V3_NOTICE, PROTOCOL_V6_NOTICE } from '../src
 import { certifyCheckpoint } from '../src/domain/checkpoint.js'
 import { firstStepGuidanceV6 } from '../src/domain/lifecycle.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // The audited rc.1 active cohort is the test lock (0.5.0 support policy).
 const TEST_HOST_ROWS = EXPECTED_HOST_PACKAGES
@@ -119,7 +122,7 @@ function guardApply(ctx: ReturnType<typeof fakeCtx>, activation?: 'opt-in' | 'al
 describe('A01: fresh empty sessions stay silent at T0', () => {
   for (const activation of [undefined, 'always', 'opt-in'] as const) {
     it(`${activation}: session-start, status, and refresh append nothing and keep the session blank`, () => {
-      const session = Session.create(SessionId(`a01-${activation}`))
+      const session = createTestSession(SessionId(`a01-${activation}`))
       const ctx = fakeCtx()
       guardApply(ctx, activation)
       const { agent } = guardedAgent(session)
@@ -144,7 +147,7 @@ describe('A01: fresh empty sessions stay silent at T0', () => {
   }
 
   it('implicit always: the first real claimed input activates with boundary-first delivery exactly once', async () => {
-    const session = Session.create(SessionId('a01-activation'))
+    const session = createTestSession(SessionId('a01-activation'))
     const ctx = fakeCtx()
     guardApply(ctx)
     const { agent } = guardedAgent(session)
@@ -179,7 +182,7 @@ describe('A01: fresh empty sessions stay silent at T0', () => {
 
 describe('A02: first real input is covered exactly once, including asset-only input', () => {
   it('an image-only first input activates protection but creates no empty contract certificate', async () => {
-    const session = Session.create(SessionId('a02-image-only'))
+    const session = createTestSession(SessionId('a02-image-only'))
     const ctx = fakeCtx()
     guardApply(ctx)
     const { agent } = guardedAgent(session)
@@ -198,7 +201,7 @@ describe('A02: first real input is covered exactly once, including asset-only in
   })
 
   it('a whitespace-only message neither activates nor fabricates a task', async () => {
-    const session = Session.create(SessionId('a02-whitespace'))
+    const session = createTestSession(SessionId('a02-whitespace'))
     const ctx = fakeCtx()
     guardApply(ctx)
     const { agent } = guardedAgent(session)
@@ -213,7 +216,7 @@ describe('A02: first real input is covered exactly once, including asset-only in
 
 describe('A03/A04: rejected, canceled, filtered, and non-root batches never activate', () => {
   it('a rejected step injects nothing and the next legal input still activates', async () => {
-    const session = Session.create(SessionId('a03-reject'))
+    const session = createTestSession(SessionId('a03-reject'))
     const ctx = fakeCtx()
     guardApply(ctx)
     const { agent } = guardedAgent(session)
@@ -231,7 +234,7 @@ describe('A03/A04: rejected, canceled, filtered, and non-root batches never acti
   })
 
   it('plugin, tool, and imported batches do not root-activate; delegated sessions never inject', async () => {
-    const session = Session.create(SessionId('a04-nonroot'))
+    const session = createTestSession(SessionId('a04-nonroot'))
     const ctx = fakeCtx()
     guardApply(ctx)
     const { agent } = guardedAgent(session)
@@ -245,7 +248,7 @@ describe('A03/A04: rejected, canceled, filtered, and non-root batches never acti
     expect(guardNotices(session)).toHaveLength(0)
 
     // A delegated (subagent) session never receives root-conversation injections.
-    const sub = Session.create(SessionId('a04-sub'), undefined, {
+    const sub = createTestSession(SessionId('a04-sub'), undefined, {
       version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('a04-sub'), createdAt: 1, cwd: '/work', origin: 'subagent', delegationDepth: 1,
     })
     const subGuard = guardedAgent(sub)
@@ -257,7 +260,7 @@ describe('A03/A04: rejected, canceled, filtered, and non-root batches never acti
 
 describe('A05: explicit commands, presets, and concurrent sessions', () => {
   it('an explicit off suppresses always until on, and activation never fabricates input', async () => {
-    const session = Session.create(SessionId('a05-off'))
+    const session = createTestSession(SessionId('a05-off'))
     enableCommand(session, 'off')
     const ctx = fakeCtx()
     guardApply(ctx)
@@ -273,8 +276,8 @@ describe('A05: explicit commands, presets, and concurrent sessions', () => {
   it('two concurrent sessions inject independently and never share activation state', async () => {
     const ctx = fakeCtx()
     guardApply(ctx)
-    const first = Session.create(SessionId('a05-s1'))
-    const second = Session.create(SessionId('a05-s2'))
+    const first = createTestSession(SessionId('a05-s1'))
+    const second = createTestSession(SessionId('a05-s2'))
     const agent1 = guardedAgent(first)
     const agent2 = guardedAgent(second)
     startGuard(ctx, agent1.agent, 'new')
@@ -293,7 +296,7 @@ describe('A05: explicit commands, presets, and concurrent sessions', () => {
 
 describe('A06: resume, compaction, and old-session upgrade', () => {
   it('resume delivers recovery at the next entered step without re-injecting the boundary', async () => {
-    const session = Session.create(SessionId('a06-resume'))
+    const session = createTestSession(SessionId('a06-resume'))
     const ctx = fakeCtx()
     guardApply(ctx)
     const { agent, registered } = guardedAgent(session)
@@ -318,7 +321,7 @@ describe('A06: resume, compaction, and old-session upgrade', () => {
   })
 
   it('a pre-0.6 session gains the v5 cut at the first 0.6 write and keeps historical interpretation', async () => {
-    const session = Session.create(SessionId('a06-legacy'))
+    const session = createTestSession(SessionId('a06-legacy'))
     // Old-style T0 notices exist as history from a pre-0.5 session.
     rawAppend(session)('user/message', createUserMessage({
       content: [{ type: 'text', text: PROTOCOL_V3_NOTICE }],
@@ -351,7 +354,7 @@ describe('A06: resume, compaction, and old-session upgrade', () => {
 })
 
 it('does not activate when a downstream pre-step gate filters the claimed root input', async () => {
-  const session = Session.create(SessionId('filtered-root'))
+  const session = createTestSession(SessionId('filtered-root'))
   const ctx = fakeCtx()
   guardApply(ctx)
   const { agent } = guardedAgent(session)
@@ -364,7 +367,7 @@ it('does not activate when a downstream pre-step gate filters the claimed root i
 })
 
 it('explicit opt-in records the v5 boundary ahead of its first protected input', async () => {
-  const session = Session.create(SessionId('opt-in-v4'))
+  const session = createTestSession(SessionId('opt-in-v4'))
   const ctx = fakeCtx()
   guardApply(ctx, 'opt-in')
   const { agent } = guardedAgent(session)
@@ -389,7 +392,7 @@ describe('F06: fork lineage is not delegation', () => {
   const claim = () => createUserMessage({ content: [{ type: 'text', text: '修改 fork-demo.txt 并汇报结果。' }], source: { kind: 'user' } })
 
   it('a plain fork receives boundary and guidance like a root session and forms a work unit', async () => {
-    const session = Session.create(SessionId('f06-fork'), undefined, header('f06-fork', FORK))
+    const session = createTestSession(SessionId('f06-fork'), undefined, header('f06-fork', FORK))
     const ctx = fakeCtx()
     guardApply(ctx)
     const { agent } = guardedAgent(session)
@@ -408,7 +411,7 @@ describe('F06: fork lineage is not delegation', () => {
   it('a seeded fork inheriting the boundary is not injected a second boundary', async () => {
     // Build the parent's durable log through the real loop: its first step
     // carried the boundary and guidance, and the fork inherits those events.
-    const parent = Session.create(SessionId('f06-seed-parent'))
+    const parent = createTestSession(SessionId('f06-seed-parent'))
     const parentCtx = fakeCtx()
     guardApply(parentCtx)
     const { agent: parentAgent } = guardedAgent(parent)
@@ -416,7 +419,7 @@ describe('F06: fork lineage is not delegation', () => {
     const parentStep = await runPreStep(parentCtx, parentAgent, [claim()])
     persistStep(parent, parentStep.messages)
     const seed = parent.snapshotEvents()
-    const session = Session.create(SessionId('f06-seeded-fork'), seed, header('f06-seeded-fork', { ...FORK, isSeeded: true }), seed.length as never)
+    const session = createTestSession(SessionId('f06-seeded-fork'), seed, header('f06-seeded-fork', { ...FORK, isSeeded: true }), seed.length as never)
     const ctx = fakeCtx()
     guardApply(ctx)
     const { agent } = guardedAgent(session)
@@ -433,7 +436,7 @@ describe('F06: fork lineage is not delegation', () => {
     ['a real subagent', SUBAGENT],
     ['contradictory origin=subagent with depth 0', CONTRADICTORY],
   ])('%s receives no root injections and no work units', async (_label, extra) => {
-    const session = Session.create(SessionId('f06-sub'), undefined, header('f06-sub', extra as Record<string, unknown>))
+    const session = createTestSession(SessionId('f06-sub'), undefined, header('f06-sub', extra as Record<string, unknown>))
     const ctx = fakeCtx()
     guardApply(ctx)
     const { agent } = guardedAgent(session)

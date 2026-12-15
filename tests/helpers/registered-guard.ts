@@ -6,11 +6,13 @@ import { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { CommandRuntime } from '@deepseek-ai/dsh-commands'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { apply } from '../../src/runtime.js'
 import { PROTOCOL_V6_NOTICE } from '../../src/domain/derive.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../../src/domain/host-lock.js'
 
+
+import { createTestSession } from './session-factory.js'
 const directories: string[] = []
 afterEach(() => { for (const path of directories.splice(0)) rmSync(path, { force: true, recursive: true }) })
 
@@ -38,7 +40,7 @@ export async function registeredGuard(host?: { agent: Agent; goals?: unknown }, 
   const path = options.path ?? mkdtempSync(join(tmpdir(), 'dcg-registered-'))
   if (!options.path) directories.push(path)
   const id = SessionId('registered')
-  const session = host?.agent.session ?? Session.create(id, undefined, {
+  const session = host?.agent.session ?? createTestSession(id, undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: 1, cwd: '/work',
   })
   const tools = new Map<string, any>(), handlers = new Map<string, (event: any) => any>()

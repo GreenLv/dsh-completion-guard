@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import * as projectionModule from '../src/domain/derive.js'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createUserMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
 import {
   deriveProjection,
@@ -16,6 +16,9 @@ import { appendPrivateLedger, initializePrivateLedger, readPrivateLedger } from 
 import type { PrivateLedgerContext } from '../src/domain/private-ledger.js'
 import { apply } from '../src/runtime.js'
 import type { Agent } from '@deepseek-ai/dsh-agent'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // CG-RC2-003 projection-scaling harness (0.8.3 revision, CG-083-VAL01).
 // Measurement-only: this file is skipped unless DSH_PROJECTION_MEASUREMENT=1
@@ -128,7 +131,7 @@ function appendRootDense(session: Session, count: number): void {
 }
 
 function createSession(root: string, id: string): Session {
-  return Session.create(SessionId(id), undefined, {
+  return createTestSession(SessionId(id), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(id), createdAt: 1, cwd: root,
   })
 }

@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { deriveProjection } from '../../src/domain/derive.js'
 import { hasCurrentCertificate, goalCompletionDenial } from '../../src/domain/goal-gate.js'
@@ -14,6 +14,9 @@ import {
 } from '../../src/domain/proof.js'
 import { evidenceAvailabilityReason } from '../../src/domain/diagnostics.js'
 import { createProjection, type GuardProjection } from '../../src/domain/types.js'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 /**
  * 0.6.0 C09/S09 production chain (F08).
@@ -86,7 +89,7 @@ async function sessionWithReadback(label: string) {
   const other = join(root, 'other.md')
   await writeFile(artifact, 'the report\n')
   await writeFile(other, 'something else\n')
-  const session = Session.create(SessionId(`proof-${label}`), undefined, {
+  const session = createTestSession(SessionId(`proof-${label}`), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(`proof-${label}`), createdAt: 1, cwd: root,
   })
   enable(session)

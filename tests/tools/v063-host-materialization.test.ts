@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
 import { deriveProjection, PROTOCOL_V5_NOTICE } from '../../src/domain/derive.js'
 import { decideTurnBoundary } from '../../src/domain/stop-policy.js'
@@ -8,8 +7,12 @@ import { createPrepareTool } from '../../src/tools/prepare.js'
 import { createBoundaryTool } from '../../src/tools/boundary.js'
 import { authorizeMutationFromProjection } from '../../src/runtime.js'
 import type { DerivedEnvelope, GuardProjection } from '../../src/domain/types.js'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 
+
+import { createTestSystemPrompt } from '../helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 /**
  * 0.6.3 T07: the obligation survives the REAL wiring, not just a direct call.
  *
@@ -52,8 +55,8 @@ function hostTurn(text: string, answer: string): GuardProjection {
 
 function host(): { runtime: ToolRuntime; ctx: Context } {
   const ctx = new Context()
-  new SystemPrompt(ctx, {})
-  return { runtime: (() => { const rt = new ToolRuntime(ctx); rt.setExecutor(new NativeToolExecutor(ctx)); return rt })(), ctx }
+  createTestSystemPrompt(ctx)
+  return { runtime: (() => { const rt = new ToolRuntime(ctx); rt.setRoot(new NativeToolRegistry()); return rt })(), ctx }
 }
 
 /** SDK 0.2.2-rc.1: batch execute — unwrap the sole call's settled result and

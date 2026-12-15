@@ -2,12 +2,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir, homedir } from 'node:os'
 import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import { pathToFileURL } from 'node:url'
 import { Config as ApiKeyConfig, apply as applyApiKey } from '@deepseek-ai/dsh-llm-deepseek-api-key'
 import { AgentRegistry, type Agent } from '@deepseek-ai/dsh-agent'
 import { createScope, scopeTarget } from '@deepseek-ai/dsh-scope'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
-import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { Context } from '@deepseek-ai/cordis'
 import { LlmRuntime } from '@deepseek-ai/dsh-llm'
@@ -19,8 +20,12 @@ import { PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 const { hasLoadedGuardTool, readLiveProtectionSessions } = await import('../scripts/ui-session-host-fixture.mjs')
 import * as observerDomain from '../src/domain/index.js'
 import { EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
 
+
+import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+
+
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 /**
  * RC3-M01: the OFFICIAL rc.3 model-listing path under Guard protection, with
  * no model. The official `ModelListingCache` from `@deepseek-ai/dsh-llm-deepseek`
@@ -62,7 +67,7 @@ function makeTransport() {
     queue,
     push(body: unknown) { queue.push(async () => parseModelListing(body)) },
     pushError(error: Error) { queue.push(async () => { throw error }) },
-    load: async (url: string, _credential: string, signal: AbortSignal) => {
+    load: async (url: string, _headers: Readonly<Record<string, string>>, signal: AbortSignal) => {
       calls.push({ url, signal })
       const next = queue.shift()
       if (!next) throw new Error('transport fixture exhausted')
@@ -100,7 +105,7 @@ describe('RC3-M01: official model listing cache under Guard protection', () => {
     let clock = 1_000_000
     const cache = new ModelListingCache({
       settings: () => undefined,
-      credential: async () => 'test-credential',
+      credential: async () => ({ authorization: 'Bearer test-credential' }),
       load: transport.load,
       now: () => clock,
       info: () => {},
@@ -132,7 +137,7 @@ describe('RC3-M01: official model listing cache under Guard protection', () => {
     let clock = 2_000_000
     const cache = new ModelListingCache({
       settings: () => undefined,
-      credential: async () => 'test-credential',
+      credential: async () => ({ authorization: 'Bearer test-credential' }),
       load: transport.load,
       now: () => clock,
       info: () => {},
@@ -157,7 +162,7 @@ describe('RC3-M01: official model listing cache under Guard protection', () => {
     const gated = new Promise<ModelListing>((resolve) => { releaseLoad = resolve })
     const cache = new ModelListingCache({
       settings: () => undefined,
-      credential: async () => 'test-credential',
+      credential: async () => ({ authorization: 'Bearer test-credential' }),
       load: async () => await gated,
       now: () => 3_000_000,
       info: () => {},
@@ -212,11 +217,14 @@ describe('RC3-M01: official adapter and Guard share one real Cordis request pipe
       ctx.provide('credentials' as never, { resolve: async () => ({ value: credential }) } as never)
       ctx.provide('commands' as never, { register: () => () => {} } as never)
       ctx.provide('sessions' as never, { flush: async () => true } as never)
-      new SystemPrompt(ctx, { includeHarnessIdentity: false, includeRuntimeContext: false } as never)
-      new ToolRuntime(ctx).setExecutor(new NativeToolExecutor(ctx))
+      createTestSystemPrompt(ctx, { includeHarnessIdentity: false, includeRuntimeContext: false })
+      new ToolRuntime(ctx).setRoot(new NativeToolRegistry())
+      const adapter = createRequire(import.meta.resolve('@deepseek-ai/dsh-llm-deepseek-api-key'))
+      const { DeepSeekAuth } = await import(pathToFileURL(adapter.resolve('@deepseek-ai/dsh-deepseek-auth')).href)
+      new DeepSeekAuth(ctx)
       applyApiKey(ctx, ApiKeyConfig({}))
       apply(ctx, { activation: 'always', hostLockPackages: EXPECTED_HOST_PACKAGES, hostLockPlatform: 'posix', hostLockProfile: 'web' }, { privateLedgerRoot: root })
-      const session = Session.create(SessionId('official-listing-shared'), undefined, {
+      const session = createTestSession(SessionId('official-listing-shared'), undefined, {
         version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('official-listing-shared'), createdAt: 1, cwd: '/work',
       })
       // Both the adapter and Guard observe this actual context. Only durability
@@ -234,7 +242,7 @@ describe('RC3-M01: official adapter and Guard share one real Cordis request pipe
       expect(agent.ctx.tools.get('context_guard_checkpoint')).toBeUndefined()
       expect(hasLoadedGuardTool(agent)).toBe(true)
       expect(readLiveProtectionSessions(ctx, observedRows, observerDomain, root)).toEqual([{ id: session.id, live: true, mode: 'always', registeredGuardTool: true }, { id: 'foreign-agent', live: false }])
-      const foreign = { ...raw, id: SessionId('foreign-agent'), session: Session.create(SessionId('foreign-agent')) }
+      const foreign = { ...raw, id: SessionId('foreign-agent'), session: createTestSession(SessionId('foreign-agent')) }
       foreign.ctx = createScope(ctx, foreign).ctx
       expect(hasLoadedGuardTool(foreign)).toBe(false)
       expect(hasLoadedGuardTool({ ...foreign, ctx: agent.ctx })).toBe(false)

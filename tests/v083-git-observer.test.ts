@@ -4,10 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFile as execFileCb } from 'node:child_process'
 import { promisify } from 'node:util'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { createNativeGitObserver } from '../src/tools/observe.js'
 import { NATIVE_GIT_ROOT_PARENT_OID } from '../src/domain/evidence.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // CG-083-BUG02/BUG03 regressions, driven through REAL git repositories:
 //  - a repository's first (parentless) commit is an explicit verified `root`
@@ -31,7 +34,7 @@ function appendResult(session: Session, callId: string, text: string, options?: 
 }
 
 function sessionFor(id: string, cwd: string, rootText?: string): Session {
-  const session = Session.create(SessionId(id), undefined, {
+  const session = createTestSession(SessionId(id), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId(id), createdAt: 1, cwd,
   })
   session.append('command/run', { commandId: 'on' as never, name: 'context-guard', args: 'on', source: { kind: 'user' } })

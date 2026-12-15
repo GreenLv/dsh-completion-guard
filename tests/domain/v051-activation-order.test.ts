@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { deriveProjection, PROTOCOL_V4_NOTICE } from '../../src/domain/derive.js'
+
+
+import { createTestSession } from '../helpers/session-factory.js'
 
 /**
  * Activation order is the user's choice, not a contract the guard may assume.
@@ -13,7 +16,7 @@ import { deriveProjection, PROTOCOL_V4_NOTICE } from '../../src/domain/derive.js
  * either order when the history is the session's own.
  */
 const enabledFirstOrAfter = (goalFirst: boolean) => {
-  const session = Session.create(SessionId('activation-order'), undefined, {
+  const session = createTestSession(SessionId('activation-order'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('activation-order'), createdAt: 1, cwd: '/work/repo',
   })
   const enable = () => {

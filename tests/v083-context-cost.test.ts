@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, Session, SessionId } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { apply, PROTOCOL_CORRECTION_NOTICE } from '../src/runtime.js'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
@@ -11,13 +11,16 @@ import { createEvidenceTool } from '../src/tools/evidence.js'
 import { createCheckpointTool } from '../src/tools/checkpoint.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 
+
+import { createTestSession } from './helpers/session-factory.js'
+
 const size = (value: unknown): { characters: number; utf8_bytes: number } => {
   const text = typeof value === 'string' ? value : JSON.stringify(value)
   return { characters: text.length, utf8_bytes: Buffer.byteLength(text) }
 }
 const HOST = evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' })
 function fixture(text: string) {
-  const session = Session.create(SessionId('context-cost'), undefined, {
+  const session = createTestSession(SessionId('context-cost'), undefined, {
     version: SESSION_FORMAT_VERSION, isSeeded: false, id: SessionId('context-cost'), createdAt: 1, cwd: '/fixture',
   })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],

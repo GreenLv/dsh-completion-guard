@@ -2,7 +2,7 @@
 
 This supplement checks whether an installed Guard refuses a protected mock publish when a nearer package scope changes the current dependency route. It exercises Web and Headless separately in real DSH host processes without a model request. The runner accepts an already frozen Guard tgz; it does not pack or publish Guard.
 
-The current driver is bound to the reviewed DSH `0.2.2-rc.5` cohort on both profiles. Its preflight rejects other selections before starting a host. Earlier warm-run records retain their original driver and subject.
+The current driver is bound to the reviewed DSH `0.3.0-rc.2` cohort on both profiles. Its preflight rejects other selections before starting a host. Earlier warm-run records retain their original driver and subject.
 
 The source checkout must be clean and match the full source commit embedded in the tgz. Supply the tgz's SHA-256, a physical official DSH runtime root, and the driver digest. The runner plans a new fixture within explicit file, byte, directory, link, and resolution budgets. It copies each physical file once and remaps internal links to their physical targets inside the fixture. It rejects unsafe or dangling links, cycles, changed bytes, and unavailable link capabilities before proceeding. The v2 copy inventory binds directories, file bytes, and remapped link topology; it does not establish runtime graph equivalence. Each profile's actual graph and host lock are checked after installation.
 
@@ -14,7 +14,7 @@ python -c "import sys; from pathlib import Path; sys.path.insert(0, 'scripts'); 
 
 Calculate the digest on each host from its actual checkout bytes; line-ending conversion can produce different digests across checkouts.
 
-Run `scripts/native_warm_acceptance.py` with `--repo-root`, `--runtime-root`, `--artifact`, `--artifact-sha256`, `--source-commit`, `--driver-sha256`, and an unused external `--output`. First add `--preflight`. Use a different unused output path when running without `--preflight`; an existing result is never overwritten. The Web and Headless cohort defaults to `dsh-0.2.2-rc.5-core-v1`; this driver accepts only that cohort.
+Run `scripts/native_warm_acceptance.py` with `--repo-root`, `--runtime-root`, `--artifact`, `--artifact-sha256`, `--source-commit`, `--driver-sha256`, and an unused external `--output`. First add `--preflight`. Use a different unused output path when running without `--preflight`; an existing result is never overwritten. The Web and Headless cohort defaults to `dsh-0.3.0-rc.2-core-v1`; this driver accepts only that cohort.
 
 The host's patch format cannot replace an entry's `name`. The runner therefore disables the installed Guard entry and inserts one wrapper. It checks the actual composed entries for one disabled original and one active wrapper. For the existing host-lock consumer only, it constructs a read-only view with the independently verified wrapper id and name replaced by the consumer's expected names; the wrapper's actual configuration lines are preserved. The wrapper imports the installed Guard and supplies only a local registry response, a counter-only publish effect, and an audit observer. It does not supply a fixed host lock.
 

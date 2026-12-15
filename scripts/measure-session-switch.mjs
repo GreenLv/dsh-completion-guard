@@ -23,7 +23,7 @@ export const DOM = Object.freeze({ row: '[data-row-key][role="treeitem"]', flow:
 // The reviewed 0.2.2 client modules implement row selection,
 // history/loading/error state and the contenteditable composer. Check the
 // code the host resolves, separately from its CLI version and the live DOM.
-const modern = ['0.2.2-rc.5']
+const modern = ['0.2.2-rc.5', '0.3.0-rc.2']
 export const reviewedFrontends = Object.freeze(['0.2.1-rc.2', '0.2.1-rc.3', '0.2.2-rc.1', ...modern])
 const webDigests = Object.freeze({
   workspace: '3ff4116dc91b7dc5cc57e7672e0d7935f992b339be3444a7a72992df218765ba',
@@ -42,11 +42,28 @@ const winDesktopDigests = Object.freeze({
   chat: '8f2ed1c092f54fa720424c65fbf18b838d12edc6e73f4fa1e212a1b688934105',
   conversation: '2c3c39fddb37df9ee1168c279259aebb7cf484651a7e978ce9baaaf24d142a60',
 })
+// 0.3.0-rc.2 uses the same component selectors with new signed and Web assets.
+const webRc030 = Object.freeze({
+  workspace: '72586b2d0f3f15abe8565846eea854ba69efc78662b6bbc2f05e1b385b3340ce',
+  chat: 'e5d7810390247698b94119560f46708b095d2c3901925c7118b583634f322e7a',
+  conversation: '6bc8a50d7032c42eca5ba2b16b73777a5cf3624fb1586ee1b98f0df95b623d53',
+})
+const macDesktopRc030 = Object.freeze({
+  workspace: 'b5c00064f5a96696260143fc978324aa9e8855e874fd8244adc0e853f6f8f5b3',
+  chat: '7051910a863415f02b3839ac418d8cc813d6c83175f3b8ac34976bc2e51320dd',
+  conversation: '1fc987c406148b4a356c459fb24d198d72ee31e5018e4d13c96a622f1512815e',
+})
+const winDesktopRc030 = Object.freeze({
+  workspace: 'b8a77e44b833d2d5893201fdef8ffb3b210eb227032f72b946c3fd86eb466227',
+  chat: '53c73560432b4f0ba854239e4ce0056199e5d73d7484e1cc9a6d5c4358951273',
+  conversation: 'd1d427a7d8012fca7f5f6757a1ecaa0d3547576217cbbf8903b2f7010591481b',
+})
 function reviewedClient(version, surface = 'web') {
   refuse(surface === 'web' || surface === 'desktop', 3, 'unsupported UI surface')
-  if (surface !== 'desktop' || version !== '0.2.2-rc.5') return { digests: webDigests, selectors: DOM }
-  if (process.platform === 'darwin') return { digests: macDesktopDigests, selectors: { ...DOM, loading: '.tnXGgG_hint', error: '.tnXGgG_openError' } }
-  if (process.platform === 'win32') return { digests: winDesktopDigests, selectors: { ...DOM, loading: '.V4vHZW_hint', error: '.V4vHZW_openError' } }
+  const current = version === '0.3.0-rc.2'
+  if (surface !== 'desktop' || !modern.includes(version)) return { digests: current ? webRc030 : webDigests, selectors: DOM }
+  if (process.platform === 'darwin') return { digests: current ? macDesktopRc030 : macDesktopDigests, selectors: { ...DOM, loading: '.tnXGgG_hint', error: '.tnXGgG_openError' } }
+  if (process.platform === 'win32') return { digests: current ? winDesktopRc030 : winDesktopDigests, selectors: { ...DOM, loading: '.V4vHZW_hint', error: '.V4vHZW_openError' } }
   throw new DriverError(3, 'unreviewed Desktop platform')
 }
 function checkFrontendReceipt(version, receipt, surface) {

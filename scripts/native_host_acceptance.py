@@ -40,7 +40,7 @@ PROBE_V070_CASES = {
     "v070_goal_adoption_current_closure", "v070_explicit_release_minimum",
     "v070_history_compaction_restart", "v090_activation_birth_restore_adoption",
     "v070_archive043_git_chain", "v070_archive044_pending_followup",
-    "v131_predecessor_activation_restore", "v132_predecessor_activation_restore", "v133_predecessor_activation_restore",
+    "v131_predecessor_activation_restore", "v132_predecessor_activation_restore", "v133_predecessor_activation_restore", "v134_predecessor_activation_restore",
 }
 ACTIVATION_ASSERTIONS = frozenset({
     'birth_source', 'birth_t0', 'birth_bound', 'birth_mode',
@@ -57,6 +57,7 @@ PROBE_V070_DRIVER_FILES = (
     "../tests/fixtures/upgrade/legacy-0.13.1-activation.json",
     "../tests/fixtures/upgrade/legacy-0.13.2-activation.json",
     "../tests/fixtures/upgrade/legacy-0.13.3-activation.json",
+    "../tests/fixtures/upgrade/legacy-0.13.4-activation.json",
 )
 
 
@@ -455,10 +456,10 @@ def http_json(origin: str, path: str, method: str = "GET", request_origin: str |
         return exc.code, {}
 
 
-# Original cases: 12 opens/resumes; incident pairs: 12; two predecessor restores: 8.
-# Keep each open's 90s bound plus 360s for storage, local Git and cleanup.
-# This is an aggregate budget, not permission to extend a tool timeout.
-INITIAL_V070_TIMEOUT = 32 * 90 + 360
+# Retain the existing 3240s aggregate budget and account for the 0.13.4
+# fixture's two modes, each resumed twice, at 90s per additional resume.
+# Individual tool and restart limits stay unchanged.
+INITIAL_V070_TIMEOUT = 3240 + 2 * 2 * 90
 RESTART_TIMEOUT = 90
 RESTART_V070_TIMEOUT = 180
 

@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { deriveProjection, PROTOCOL_V6_NOTICE } from '../src/domain/derive.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 import { currentActionBases } from '../src/domain/stop-policy.js'
+
+
+import { createTestSession } from './helpers/session-factory.js'
 
 // Expectations were independently frozen before inspecting the repaired parser.
 function project(text: string) {
   const id = SessionId('explanation-source-holdout')
   const header = { version: SESSION_FORMAT_VERSION, isSeeded: false, id,
     createdAt: 1, cwd: '/work' } as const
-  const session = Session.create(id, undefined, header)
+  const session = createTestSession(id, undefined, header)
   session.append('user/message', createUserMessage({
     content: [{ type: 'text', text: PROTOCOL_V6_NOTICE }],
     source: { kind: 'context-guard', plugin: 'context-guard', form: 'notice', summary: 'v6' },
