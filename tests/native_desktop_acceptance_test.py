@@ -148,6 +148,24 @@ class StrictNoopDiagnosticTests(unittest.TestCase):
                              ["desktop_acceptance", "desktop_diagnostic_export"])
             self.assertTrue(temporary.exists())
 
+    def test_desktop_preflight_keeps_fixture_on_unknown_child_state(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            temporary = Path(directory) / "owned"
+            temporary.mkdir()
+            archive = Path(directory) / "app.asar"
+            archive.touch()
+            with mock.patch.object(self.module, "carrier", return_value=archive), \
+                    mock.patch.object(self.module, "assert_slot_available"), \
+                    mock.patch.object(self.module.host, "preflight_execution_access"), \
+                    mock.patch.object(self.module.host, "preflight_link_access"), \
+                    mock.patch.object(self.module.host, "host_temporary_root", return_value=temporary), \
+                    mock.patch.object(self.module.host, "run_host_command",
+                                      side_effect=subprocess.TimeoutExpired("carrier", 120)), \
+                    self.assertRaises(subprocess.TimeoutExpired):
+                self.module.preflight_desktop_inputs(Path(directory), archive, "0.3.0-rc.2")
+            self.assertTrue(temporary.is_dir())
+
     def test_desktop_command_timeout_retains_fixture_for_unknown_children(self):
         import tempfile
         for error in (subprocess.TimeoutExpired("node", 120), NATIVE.NativeTimeout("unknown child")):

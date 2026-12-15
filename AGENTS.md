@@ -161,6 +161,32 @@ node scripts/release-pack.mjs --source . --output-dir <outside-repository-dir>
   record the changed input or demonstrated corrected external condition before
   starting a new run. A fresh output path alone is not a correction.
 
+### Rehearse startup before freezing a package
+
+After changing host startup, preset selection, session creation or the Desktop
+handshake, run the affected entry on a clean local commit before packing.
+Run both when they share the changed path. Other changes need no startup drill.
+
+For DSH 0.3.0-rc.2, replace the placeholders below. Use the audited installation
+directory for Headless and the signed app's physical archive for Desktop.
+Choose a new output file outside the checkout for each host. Run the input
+check first, then repeat that command without `--preflight` to start the host.
+
+```text
+python scripts/native_acceptance.py --startup headless --source-commit <full-HEAD> --runtime-root <DSH-root> --headless-cohort dsh-0.3.0-rc.2-core-v1 --output <headless.json> --preflight
+python scripts/native_acceptance.py --startup desktop --source-commit <full-HEAD> --runtime-root <app.asar> --desktop-cohort 0.3.0-rc.2 --output <desktop.json> --preflight
+```
+
+The input check starts no host and writes no result. The drill opens one
+synthetic session in an isolated profile, waits for it to become idle, disposes
+it and checks exit and cleanup. Desktop also requires the signed backend's
+ready handshake and shutdown acknowledgement. Check the `dsh-native-startup/v1`
+result for the failed stage and cleanup status. Preserve the result and
+investigate any retained fixture before retrying.
+
+The drill installs no Guard, opens no GUI and requests no model. Keep the
+final macOS and Windows acceptance runs on the same frozen package.
+
 ## Release identity and authorization
 
 - GitHub Release display titles use `DCG <version>` without a feature subtitle;

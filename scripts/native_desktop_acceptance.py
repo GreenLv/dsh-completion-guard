@@ -10,7 +10,6 @@ import os
 import platform
 import secrets
 import signal
-import shutil
 import socket
 import stat
 import subprocess
@@ -261,6 +260,7 @@ def preflight_desktop_inputs(root: Path, archive: Path, version: str) -> None:
     host.preflight_execution_access()
     host.preflight_link_access()
     temporary = host.host_temporary_root()
+    unsafe = False
     try:
         environment = host.isolated_environment(temporary)
         environment["ELECTRON_RUN_AS_NODE"] = "1"
@@ -274,8 +274,11 @@ def preflight_desktop_inputs(root: Path, archive: Path, version: str) -> None:
                                    "--profile-root", str(profile)))
         if graph["status"] != "supported" or graph["host_version"]["version"] != version:
             raise RuntimeError("Desktop declared cohort does not match its audited archive")
+    except BaseException as error:
+        unsafe = host.unknown_child_state(error)
+        raise
     finally:
-        shutil.rmtree(temporary)
+        host.remove_owned_host_temporary(temporary, unsafe=unsafe)
 
 
 def desktop_acceptance(api: Any, root: Path, artifact: Path, digest: str,

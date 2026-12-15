@@ -153,7 +153,7 @@ export function createDesktopHostProtocol({ child, ports = listeningPorts, onFat
 
 export async function runCli(argv = process.argv.slice(2)) {
   const [mode, archive, profile, output, marketNonce, marketExpectedVersion, extra, oldWorkspace, newWorkspace] = argv
-  if (!['init', 'probe', 'host', 'audit-resolution', 'audit-config', 'audit-control', 'audit-cache', 'audit-resolution-compare'].includes(mode) || !archive || !profile) throw Error('Desktop driver inputs missing')
+  if (!['init', 'probe', 'startup-probe', 'host', 'audit-resolution', 'audit-config', 'audit-control', 'audit-cache', 'audit-resolution-compare'].includes(mode) || !archive || !profile) throw Error('Desktop driver inputs missing')
   const runtime = join(archive, 'dsh')
   const anchor = join(runtime, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
   const resources = dirname(archive)
@@ -164,6 +164,13 @@ export async function runCli(argv = process.argv.slice(2)) {
   if (mode === 'init') {
     const { PROFILE_TEMPLATES } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-official-bundles')).href)
     await boot.initProfile(profile, PROFILE_TEMPLATES.web.bundles)
+  } else if (mode === 'startup-probe') {
+    if (!output) throw Error('Desktop startup probe patch missing')
+    const patchFile = join(profile, 'cordis.patch.yml')
+    const patches = existsSync(patchFile) ? boot.loadOverlayPatches('dsh', patchFile) : []
+    patches.push({ id: 'goal-round-driver', disabled: true })
+    patches.push(JSON.parse(readFileSync(output, 'utf8')))
+    writeFileSync(patchFile, JSON.stringify(patches))
   } else if (mode === 'probe') {
     const patchFile = join(profile, 'cordis.patch.yml')
     const patches = boot.loadOverlayPatches('dsh', patchFile)

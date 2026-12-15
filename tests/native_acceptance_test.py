@@ -1560,5 +1560,211 @@ class HostBoundEntrypointTests(unittest.TestCase):
         create.assert_not_called()
 
 
+
+class StartupDrillTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("native_startup", SCRIPT.with_name("native_startup.py"))
+        assert spec and spec.loader
+        cls.startup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.startup)
+
+    def test_startup_preflight_checks_inputs_only_and_keeps_artifact_modes_separate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "startup.json"
+            args = ["--startup", "headless", "--headless-cohort", "core", "--runtime-root", folder,
+                    "--output", str(output), "--source-commit", "a" * 40, "--repo-root", str(SCRIPT.parents[1])]
+            with mock.patch.object(NATIVE, "verify_exact_source") as verify, \
+                    mock.patch.object(NATIVE, "portable_acceptance") as package, \
+                    mock.patch.object(self.startup, "preflight_startup_inputs", return_value="0.3.0-rc.2") as inputs, \
+                    mock.patch.object(NATIVE.importlib.util, "module_from_spec", return_value=self.startup), \
+                    mock.patch.object(NATIVE.importlib.util, "spec_from_file_location") as spec, \
+                    mock.patch.object(self.startup, "startup_command") as start, \
+                    contextlib.redirect_stdout(io.StringIO()) as stdout:
+                self.assertEqual(NATIVE.main([*args, "--preflight"]), 0)
+                verify.assert_called_once()
+                inputs.assert_called_once()
+                start.assert_not_called()
+                package.assert_not_called()
+                self.assertIn("startup_not_run", stdout.getvalue())
+                self.assertFalse(output.exists())
+            for extra in (["--startup", "desktop"], ["--gate-profile", "portable_artifact"],
+                          ["--transfer-receipt", str(output)], ["--recover-transfer"], ["--t06"],
+                          ["--artifact", "stale.tgz"], ["--artifact-sha256", "f" * 64],
+                          ["--target-headless-profile", folder], ["--web-market-version", "none"],
+                          ["--desktop-cohort", "other"]):
+                with self.subTest(extra=extra), contextlib.redirect_stderr(io.StringIO()), \
+                        self.assertRaises(SystemExit):
+                    NATIVE.main(args + extra)
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                NATIVE.main(args[2:])
+            self.assertFalse(output.exists())
+
+    def test_startup_probe_and_desktop_driver_strict_validation(self):
+        module = self.startup
+        nonce, digest, pid = "ab" * 12, "c" * 64, 4242
+        probe = {"schema": module.PROBE_SCHEMA, "nonce": nonce, "pid": pid, "mode": "headless",
+                 "profile": "headless", "status": "passed", "real_model_request": False,
+                 "cleanup": "passed", "error_code": None, "driver_sha256": digest}
+        self.assertTrue(module.validate_startup_probe(probe, nonce, pid, "headless", digest))
+        for change in ({"nonce": "cd" * 12}, {"pid": pid + 1}, {"pid": True},
+                       {"mode": "desktop"}, {"profile": "desktop"}, {"schema": "wrong"},
+                       {"status": "failed"}, {"cleanup": "failed"}, {"error_code": "STARTUP_FAILED"},
+                       {"real_model_request": True}, {"driver_sha256": "d" * 64}, {"extra": 1}):
+            with self.subTest(change=change):
+                self.assertFalse(module.validate_startup_probe({**probe, **change}, nonce, pid, "headless", digest))
+        driver = {"schema": module.DRIVER_SCHEMA, "ready": True, "fatal": False,
+                  "shutdown_acknowledged": True, "exit_code": 0, "signal": None, "pid": 9001}
+        self.assertTrue(module.validate_desktop_driver(driver, 9000))
+        for change in ({"ready": False}, {"fatal": True}, {"shutdown_acknowledged": False},
+                       {"exit_code": 1}, {"signal": "SIGTERM"}, {"pid": 9000},
+                       {"pid": 0}, {"schema": "wrong"}, {"extra": 1}):
+            with self.subTest(change=change):
+                self.assertFalse(module.validate_desktop_driver({**driver, **change}, 9000))
+
+    def test_startup_probe_uses_real_create_probe_agent_idle_and_cleanup(self):
+        probe = SCRIPT.with_name("native_startup_probe.mjs").resolve().as_uri()
+        code = f"""
+            import {{ apply }} from {json.dumps(probe)};
+            import assert from 'node:assert/strict';
+            import {{ existsSync, mkdirSync, readFileSync }} from 'node:fs';
+            const root = process.argv[1];
+            const nonce = 'ab'.repeat(12), digest = 'c'.repeat(64);
+            const make = (mode, behavior) => {{
+                const calls = [];
+                let ready, exitCode = null, context;
+                const handle = {{
+                    agent: {{ whenIdle: async () => {{ calls.push('idle'); if (behavior === 'idle-fail') {{ const e = new Error('private'); e.code = 'PRESET_FAILED'; throw e; }} }} }},
+                    dispose: async () => {{ calls.push('dispose'); if (behavior === 'dispose-fail') throw new Error('private cleanup'); }},
+                }};
+                const presets = {{ list: async () => {{ calls.push('list'); return []; }},
+                    resolve: async () => {{ throw new Error('must not resolve'); }},
+                    mount: async () => {{ throw new Error('must not mount'); }} }};
+                context = {{
+                    effect: fn => fn(),
+                    appReady: {{ onReady: fn => {{ ready = fn; return () => {{}}; }} }},
+                    get: name => name === 'agentPresets' ? (mode === 'headless' ? presets : undefined)
+                        : name === 'appExit' ? code => {{ exitCode = code; }} : undefined,
+                    agents: {{ create: async options => {{
+                        assert.equal('agentPreset' in options.meta, false);
+                        calls.push('create');
+                        if (behavior === 'create-fail') {{ const e = new Error('private'); e.code = 'AGENT_FAILED'; throw e; }}
+                        return handle;
+                    }} }},
+                }};
+                const output = root + '/' + mode + '-' + behavior + '.probe';
+                mkdirSync(root, {{ recursive: true }});
+                apply(context, {{ nonce, mode, profile: mode, workRoot: root, output, driverSha256: digest }});
+                return {{ ready, output, calls, exit: () => exitCode }};
+            }};
+            let h = make('headless', 'pass');
+            await h.ready();
+            const receipt = JSON.parse(readFileSync(h.output + '.' + process.pid + '.json', 'utf8'));
+            assert.equal(receipt.schema, 'dsh-native-startup-probe/v1');
+            assert.equal(receipt.status, 'passed');
+            assert.equal(receipt.cleanup, 'passed');
+            assert.equal(receipt.real_model_request, false);
+            assert.equal(receipt.pid, process.pid);
+            assert.equal(receipt.nonce, nonce);
+            assert.equal(h.exit(), 0);
+            assert.deepEqual(h.calls, ['list', 'create', 'idle', 'dispose']);
+            h = make('headless', 'create-fail');
+            await h.ready();
+            let failed = JSON.parse(readFileSync(h.output + '.' + process.pid + '.json', 'utf8'));
+            assert.equal(failed.status, 'failed');
+            assert.equal(failed.error_code, 'STARTUP_PROBE_FAILED');
+            assert.equal(failed.cleanup, 'passed');
+            assert.equal(h.exit(), 1);
+            h = make('headless', 'dispose-fail');
+            await h.ready();
+            failed = JSON.parse(readFileSync(h.output + '.' + process.pid + '.json', 'utf8'));
+            assert.equal(failed.status, 'failed');
+            assert.equal(failed.error_code, 'STARTUP_CLEANUP_FAILED');
+            assert.equal(failed.cleanup, 'failed');
+            h = make('desktop', 'pass');
+            await h.ready();
+            assert.equal(h.exit(), null);
+            assert.equal(existsSync(h.output + '.' + process.pid + '.json'), true);
+            process.stdout.write('startup_probe_paths_passed');
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            value = subprocess.check_output(
+                ["node", "--input-type=module", "-e", code, directory], text=True)
+        self.assertEqual(value, "startup_probe_paths_passed")
+
+    def test_startup_session_and_host_lifecycle(self):
+        module = self.startup
+        for mode in ("headless", "desktop"):
+            cases = ["pass", "timeout", "missing", "wrong-pid", "failed-dispose", "bad-exit", "bad-nonce"]
+            if mode == "desktop":
+                cases += ["no-ready", "no-shutdown", "lost-driver", "listener"]
+            for case in cases:
+                with self.subTest(mode=mode, case=case), tempfile.TemporaryDirectory() as folder:
+                    owned = Path(folder) / "host"
+                    owned.mkdir()
+                    process = mock.Mock(pid=1234)
+                    process.poll.return_value = 0
+                    slot = mock.Mock(side_effect=[None, OSError("private") if case == "listener" else None])
+
+                    def launch(argv, **kwargs):
+                        self.assertEqual(kwargs["env"]["DSH_HOME"], str(owned / "dsh"))
+                        self.assertNotIn("OPENAI_API_KEY", kwargs["env"])
+                        patch = json.loads((owned / "startup.patch.json").read_text(encoding="utf-8"))
+                        pid = process.pid
+                        if mode == "headless":
+                            self.assertEqual(argv[2:5], ["--profile", "headless", "--patch"])
+                            self.assertIn({"id": "headless-runner", "disabled": True}, patch)
+                            self.assertIn({"id": "goal-round-driver", "disabled": True}, patch)
+                            patch = patch[0]
+                        else:
+                            self.assertEqual(argv[2], "host")
+                            pid += 1
+                            driver = dict(schema=module.DRIVER_SCHEMA, pid=pid, fatal=False, ready=case != "no-ready",
+                                          shutdown_acknowledged=case != "no-shutdown", exit_code=0, signal=None)
+                            if case != "lost-driver":
+                                (owned / "desktop.driver.json").write_text(json.dumps(driver), encoding="utf-8")
+                        config = patch["insert"][0]["config"]
+                        self.assertEqual(config["profile"], mode)
+                        receipt = dict(schema=module.PROBE_SCHEMA, pid=pid, profile=mode, mode=mode,
+                                       status="passed", nonce=config["nonce"] if case != "bad-nonce" else "invalid",
+                                       real_model_request=False, driver_sha256=config["driverSha256"],
+                                       cleanup="failed" if case == "failed-dispose" else "passed", error_code=None)
+                        if case != "missing":
+                            Path(f"{config['output']}.{pid + (case == 'wrong-pid')}.json").write_text(
+                                json.dumps(receipt), encoding="utf-8")
+                        process.wait.return_value = int(case == "bad-exit")
+                        if case == "timeout":
+                            process.wait.side_effect = subprocess.TimeoutExpired("private", 1)
+                        return process
+
+                    with mock.patch.object(module, "preflight_startup_inputs", return_value="0.3.0-rc.2"), \
+                            mock.patch.object(module.host, "host_temporary_root", return_value=owned), \
+                            mock.patch.object(module.host, "discover_owned_hosts", return_value={}), \
+                            mock.patch.object(module.desktop, "assert_slot_available", slot), \
+                            mock.patch.object(module.desktop, "carrier", return_value=Path("test")), \
+                            mock.patch.object(module.host, "run_host_command") as helper, \
+                            mock.patch.object(module.subprocess, "Popen", side_effect=launch):
+                        result = module.rehearse(SCRIPT.parents[1], Path(folder), mode, "cohort", "a" * 40)
+                    if mode == "desktop":
+                        self.assertEqual([c.args[5] for c in helper.call_args_list], ["init", "startup-probe"])
+                    self.assertIs(result["full_acceptance"], False)
+                    self.assertNotIn(folder, json.dumps(result))
+                    self.assertNotIn("private", json.dumps(result))
+                    self.assertEqual(result["status"], "passed" if case == "pass" else "failed", result)
+                    retained = case in ("timeout", "missing", "failed-dispose", "lost-driver", "no-shutdown", "listener")
+                    self.assertEqual(owned.exists(), retained, result)
+                    self.assertEqual(result["cleanup"]["status"], "failed" if retained else "passed")
+
+    def test_startup_preflight_rejects_unqualified_platform_and_goal_version(self):
+        module = self.startup
+        for platforms, versions in ((["windows"], ["v"]), (["posix"], ["other"])):
+            row = {"acceptedPlatforms": platforms, "supportedGoalVersions": versions}
+            with mock.patch.object(module.platform, "system", return_value="Darwin"), \
+                    mock.patch.object(module.host, "preflight_host_inputs",
+                                      return_value=({"version": "v"}, {"headless": row})), \
+                    self.assertRaises(RuntimeError):
+                module.preflight_startup_inputs(SCRIPT.parents[1], Path("runtime"), "headless", "id")
+
+
 if __name__ == "__main__":
     unittest.main()

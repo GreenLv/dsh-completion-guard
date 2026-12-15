@@ -405,8 +405,57 @@ def recover_transfer(args: argparse.Namespace) -> None:
     write_result(args.transfer_receipt, transfer_receipt(result, args.transport_url))
 
 
+def startup_main(argv: Sequence[str]) -> int:
+    """Keep source-only arguments and receipts out of the artifact protocol."""
+    parser = argparse.ArgumentParser(description="Rehearse one isolated host before packing.", allow_abbrev=False)
+    parser.add_argument("--startup", required=True, action="append", choices=("headless", "desktop"))
+    parser.add_argument("--runtime-root", required=True, type=Path)
+    parser.add_argument("--repo-root", type=Path, default=Path.cwd())
+    parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--preflight", action="store_true", help="only check inputs and execution access")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--headless-cohort", metavar="CORE_ID")
+    group.add_argument("--desktop-cohort", metavar="DSH_VERSION")
+    args = parser.parse_args(argv)
+    if len(args.startup) != 1:
+        parser.error("select one startup mode")
+    mode = args.startup[0]
+    cohort = args.headless_cohort if mode == "headless" else args.desktop_cohort
+    if not cohort or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}", cohort):
+        parser.error(f"--startup {mode} requires a valid --{mode}-cohort")
+    root = args.repo_root.resolve()
+    if root != Path(__file__).resolve().parents[1]:
+        parser.error("run the startup driver from the source checkout being tested")
+    output = args.output.absolute()
+    try:
+        check_output_path(output, root)
+        verify_exact_source(root, args.source_commit)
+        resolve_executable("node")
+        spec = importlib.util.spec_from_file_location("native_startup", root / "scripts/native_startup.py")
+        assert spec and spec.loader
+        startup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(startup)
+        result = startup.rehearse(root, args.runtime_root.resolve(), mode, cohort,
+                                  args.source_commit, args.preflight)
+        if args.preflight:
+            if result["status"] != "passed":
+                parser.error(json.dumps(result["failure"]))
+            print("native_preflight=passed; input_checks_only; startup_not_run; acceptance_not_run")
+            return 0
+        write_result(output, result)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        parser.error(str(exc))
+    print(f"native_startup={result['status']}; acceptance_not_run")
+    return 0 if result["status"] == "passed" else 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    argv = sys.argv[1:] if argv is None else argv
+    if any(arg.partition("=")[0] == "--startup" for arg in argv):
+        return startup_main(argv)
+    parser = argparse.ArgumentParser(description=__doc__, epilog=(
+        "For a source-only rehearsal, see --startup headless --help or --startup desktop --help."))
     parser.add_argument("--artifact", type=Path, required=True)
     parser.add_argument("--artifact-sha256", required=True)
     parser.add_argument("--source-commit", required=True)

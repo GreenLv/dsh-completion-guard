@@ -461,6 +461,8 @@
       "id": "native_acceptance_infrastructure",
       "paths": [
         "scripts/native_acceptance.py",
+        "scripts/native_startup.py",
+        "scripts/native_startup_probe.mjs",
         "scripts/native_host_acceptance.py",
         "scripts/native_host_probe.mjs",
         "scripts/native_host_probe_v070.mjs",
