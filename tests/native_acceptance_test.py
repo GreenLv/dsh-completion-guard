@@ -1344,13 +1344,153 @@ class HostBoundEntrypointTests(unittest.TestCase):
                 create: async options => {{ assert.equal(options.meta.agentPreset, 'standard'); await options.setup(agentCtx); events.push('create'); return handle; }},
                 resume: async options => {{ assert.equal(options.resumeSessionId, 'fixture'); await options.setup(agentCtx); events.push('resume'); return handle; }}
             }} }};
-            await createProbeAgent(ctx, 'fixture', '/work');
-            await createProbeAgent(ctx, 'fixture', '/work', true);
+            await createProbeAgent(ctx, 'fixture', '/work', false, 'web');
+            await createProbeAgent(ctx, 'fixture', '/work', true, 'web');
             assert.deepEqual(events, ['mount', 'create', 'idle', 'mount', 'resume', 'idle']);
             process.stdout.write('preset_lifecycle_passed');
         """
         value = subprocess.check_output(["node", "--input-type=module", "-e", code], text=True)
         self.assertEqual(value, 'preset_lifecycle_passed')
+
+    def test_native_factory_headless_empty_registry_uses_no_preset_on_create_and_resume(self):
+        probe = SCRIPT.with_name("native_host_probe.mjs").resolve().as_uri()
+        code = f"""
+            import {{ createProbeAgent }} from {json.dumps(probe)};
+            import assert from 'node:assert/strict';
+            for (const resume of [false, true]) {{
+                const events = [];
+                let listCalls = 0, resolveCalls = 0, mountCalls = 0;
+                const agentCtx = {{}};
+                const presets = {{
+                    list: async () => {{ listCalls++; return []; }},
+                    resolve: async () => {{ resolveCalls++; throw new Error('Unknown agent preset'); }},
+                    mount: async () => {{ mountCalls++; }},
+                }};
+                const handle = {{ agent: {{ whenIdle: async () => events.push('idle') }} }};
+                const ctx = {{ get: name => name === 'agentPresets' ? presets : undefined, agents: {{
+                    create: async options => {{
+                        assert.deepEqual(options.meta, {{ cwd: '/work' }});
+                        assert.equal(options.setup, undefined);
+                        events.push('create');
+                        return handle;
+                    }},
+                    resume: async options => {{
+                        assert.equal(options.resumeSessionId, 'fixture');
+                        assert.equal(options.setup, undefined);
+                        events.push('resume');
+                        return handle;
+                    }},
+                }} }};
+                await createProbeAgent(ctx, 'fixture', '/work', resume, 'headless');
+                assert.equal(listCalls, 1);
+                assert.equal(resolveCalls, 0);
+                assert.equal(mountCalls, 0);
+                assert.deepEqual(events, [resume ? 'resume' : 'create', 'idle']);
+            }}
+            process.stdout.write('headless_empty_lifecycle_passed');
+        """
+        value = subprocess.check_output(["node", "--input-type=module", "-e", code], text=True)
+        self.assertEqual(value, 'headless_empty_lifecycle_passed')
+
+    def test_native_factory_headless_nonempty_and_other_profiles_resolve_strictly(self):
+        probe = SCRIPT.with_name("native_host_probe.mjs").resolve().as_uri()
+        code = f"""
+            import {{ createProbeAgent }} from {json.dumps(probe)};
+            import assert from 'node:assert/strict';
+            for (const [profile, listed, expectList] of [['headless', [{{ id: 'standard' }}], 2], ['web', [], 0], ['desktop', [], 0]]) {{
+                const events = [];
+                let listCalls = 0, resolveCalls = 0, mountCalls = 0;
+                const agentCtx = {{}};
+                const presets = {{
+                    list: async () => {{ listCalls++; return listed; }},
+                    resolve: async id => {{ resolveCalls++; return {{ id }}; }},
+                    mount: async (ctx, id) => {{
+                        assert.equal(ctx, agentCtx);
+                        assert.equal(id, 'standard');
+                        mountCalls++;
+                        events.push('mount');
+                    }},
+                }};
+                const handle = {{ agent: {{ whenIdle: async () => events.push('idle') }} }};
+                const ctx = {{ get: name => name === 'agentPresets' ? presets : undefined, agents: {{
+                    create: async options => {{
+                        assert.equal(options.meta.agentPreset, 'standard');
+                        await options.setup(agentCtx);
+                        events.push('create');
+                        return handle;
+                    }},
+                    resume: async options => {{
+                        assert.equal(options.resumeSessionId, 'fixture');
+                        await options.setup(agentCtx);
+                        events.push('resume');
+                        return handle;
+                    }},
+                }} }};
+                await createProbeAgent(ctx, 'fixture', '/work', false, profile);
+                await createProbeAgent(ctx, 'fixture', '/work', true, profile);
+                assert.equal(listCalls, expectList);
+                assert.equal(resolveCalls, 2);
+                assert.equal(mountCalls, 2);
+                assert.deepEqual(events, ['mount', 'create', 'idle', 'mount', 'resume', 'idle']);
+            }}
+            process.stdout.write('strict_preset_profiles_passed');
+        """
+        value = subprocess.check_output(["node", "--input-type=module", "-e", code], text=True)
+        self.assertEqual(value, 'strict_preset_profiles_passed')
+
+    def test_native_factory_preset_list_and_resolve_errors_are_not_swallowed(self):
+        probe = SCRIPT.with_name("native_host_probe.mjs").resolve().as_uri()
+        code = f"""
+            import {{ createProbeAgent }} from {json.dumps(probe)};
+            import assert from 'node:assert/strict';
+            const makeCtx = (presets, calls) => ({{
+                get: name => name === 'agentPresets' ? presets : undefined,
+                agents: {{
+                    create: async () => {{ calls.create++; throw new Error('unexpected create'); }},
+                    resume: async () => {{ calls.create++; throw new Error('unexpected resume'); }},
+                }},
+            }});
+            {{
+                const calls = {{ create: 0, resolve: 0, mount: 0 }};
+                const failure = new Error('list failed');
+                const presets = {{
+                    list: async () => {{ throw failure; }},
+                    resolve: async () => {{ calls.resolve++; return {{ id: 'standard' }}; }},
+                    mount: async () => {{ calls.mount++; }},
+                }};
+                await assert.rejects(createProbeAgent(makeCtx(presets, calls), 'fixture', '/work', false, 'headless'),
+                    error => error === failure);
+                assert.deepEqual(calls, {{ create: 0, resolve: 0, mount: 0 }});
+            }}
+            {{
+                const calls = {{ create: 0, resolve: 0, mount: 0 }};
+                const presets = {{
+                    list: async () => undefined,
+                    resolve: async () => {{ calls.resolve++; return {{ id: 'standard' }}; }},
+                    mount: async () => {{ calls.mount++; }},
+                }};
+                await assert.rejects(createProbeAgent(makeCtx(presets, calls), 'fixture', '/work', false, 'headless'),
+                    /agent preset registry list must be an array/);
+                assert.deepEqual(calls, {{ create: 0, resolve: 0, mount: 0 }});
+            }}
+            for (const profile of ['headless', 'web', 'desktop']) {{
+                const calls = {{ create: 0, resolve: 0, mount: 0 }};
+                const failure = new Error('Unknown agent preset');
+                const presets = {{
+                    list: async () => profile === 'headless' ? [{{ id: 'standard' }}] : [],
+                    resolve: async () => {{ calls.resolve++; throw failure; }},
+                    mount: async () => {{ calls.mount++; }},
+                }};
+                await assert.rejects(createProbeAgent(makeCtx(presets, calls), 'fixture', '/work', false, profile),
+                    error => error === failure);
+                assert.equal(calls.resolve, 1);
+                assert.equal(calls.mount, 0);
+                assert.equal(calls.create, 0);
+            }}
+            process.stdout.write('preset_errors_propagated');
+        """
+        value = subprocess.check_output(["node", "--input-type=module", "-e", code], text=True)
+        self.assertEqual(value, 'preset_errors_propagated')
 
     def test_native_probe_reads_folded_binding_details_with_snapshot(self):
         probe = SCRIPT.with_name("native_host_probe.mjs").resolve().as_uri()

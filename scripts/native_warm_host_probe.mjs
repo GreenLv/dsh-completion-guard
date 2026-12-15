@@ -59,7 +59,7 @@ export function apply(ctx,config) {
       async function makeTicket(label) {
         current='prepare_'+label
         const id=randomBytes(12).toString('hex')
-        const handle=await createProbeAgent(ctx,SessionId(`native-warm-${config.nonce}-${id}`),config.workRoot)
+        const handle=await createProbeAgent(ctx,SessionId(`native-warm-${config.nonce}-${id}`),config.workRoot,false,config.profile)
         handles.push(handle)
         const agent=handle.agent,session=agent.session
         assert.ok(registered.every(name=>agent.ctx.tools.get(name,agent)),'Guard tools missing')

@@ -59,7 +59,9 @@ it.each([...['0.13.0', '0.13.1', '0.13.2', '0.13.3', '0.13.4'].flatMap(version =
   // API chain. Actual Agent/Guard loading remains a separate native gate.
   const adapter = { sessionPersistence: ctx.sessionPersistence, sessions: { flush: save },
     get commands() { return probeContext.commands } }
-  const createProbeAgent = async (_ctx, id) => {
+  const createProbeAgent = async (_ctx, id, _workRoot, resume, passedProfile) => {
+    expect(resume).toBe(true)
+    expect(passedProfile).toBe(profile)
     const h = await ctx.sessionPersistence.open(id, 'write')
     handles.set(id, h)
     const session = createTestSession(id, (await h.read()).events, h.header, h.inheritedEventCount)

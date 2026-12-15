@@ -31,6 +31,7 @@
  * the actual collection timing and separately verify host-lock and loading. */
 import { createRequire } from 'node:module'
 import { execFileSync, spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { createWriteStream, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -39,12 +40,124 @@ import { isDeepStrictEqual } from 'node:util'
 import { captureOfficialResolution, checkControlPlacement, classifyWorkspaceCache, compareGuardConfiguration,
   compareNonGuardConfiguration, compareResolution, configurationShape, sealResolution, verifyResolution } from './native_profile_preservation.mjs'
 
-const [mode, archive, profile, output, marketNonce, marketExpectedVersion, extra, oldWorkspace, newWorkspace] = process.argv.slice(2)
-if (!['init', 'probe', 'host', 'audit-resolution', 'audit-config', 'audit-control', 'audit-cache', 'audit-resolution-compare'].includes(mode) || !archive || !profile) throw Error('Desktop driver inputs missing')
-const runtime = join(archive, 'dsh')
-const anchor = join(runtime, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
-const resources = dirname(archive)
-if (mode !== 'host') {
+const DESKTOP_READY_URL = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/$/
+
+export function desktopReadyPort(url) {
+  if (typeof url !== 'string') return null
+  const match = DESKTOP_READY_URL.exec(url)
+  if (!match) return null
+  const port = Number(match[1])
+  return Number.isInteger(port) && port > 0 && port <= 65535 ? port : null
+}
+
+/** One-time per-child Desktop parent authentication and ready validation. */
+export function createDesktopHostProtocol({ child, ports = listeningPorts, onFatal, onReady, onShutdownComplete } = {}) {
+  let started = false
+  let authDispatched = false
+  let handoffSettled = false
+  let handoff = false
+  let pendingReady = null
+  let ready = false
+  let readyPort = null
+  let shutdown = false
+  let fatal = false
+  let secret = null
+
+  const fail = () => {
+    if (fatal) return
+    fatal = true
+    pendingReady = null
+    secret = null
+    onFatal?.()
+  }
+
+  const processReady = message => {
+    if (fatal) return
+    if (ready) { fail(); return }
+    const port = desktopReadyPort(message?.url)
+    if (port === null) { fail(); return }
+    let listening
+    try { listening = ports(child.pid) } catch { fail(); return }
+    if (!Array.isArray(listening) || !listening.includes(port)) { fail(); return }
+    ready = true
+    readyPort = port
+    onReady?.(port)
+  }
+
+  const handleReady = message => {
+    if (fatal) return
+    if (ready || pendingReady) { fail(); return }
+    if (!authDispatched) { fail(); return }
+    if (!handoff) {
+      if (handoffSettled) { fail(); return }
+      pendingReady = message
+      return
+    }
+    processReady(message)
+  }
+
+  const sendAuth = () => {
+    authDispatched = true
+    const value = randomBytes(32).toString('base64url')
+    secret = value
+    const settled = error => {
+      if (fatal) return
+      if (handoffSettled) { fail(); return }
+      handoffSettled = true
+      if (error) { fail(); return }
+      handoff = true
+      if (pendingReady) {
+        const message = pendingReady
+        pendingReady = null
+        processReady(message)
+      }
+    }
+    try {
+      child.send({ type: 'desktop-auth', secret: value }, settled)
+    } catch {
+      fail()
+    }
+  }
+
+  const handleStarting = message => {
+    if (fatal) return
+    if (started || authDispatched || handoffSettled || ready || pendingReady) { fail(); return }
+    if (typeof message.runId !== 'string' || message.runId.length === 0) { fail(); return }
+    started = true
+    sendAuth()
+  }
+
+  const handleMessage = message => {
+    if (message?.type === 'shutdown-complete') {
+      shutdown = true
+      onShutdownComplete?.()
+      return
+    }
+    if (fatal) return
+    if (message?.type === 'starting') { handleStarting(message); return }
+    if (message?.type === 'ready') { handleReady(message); return }
+    if (message?.type === 'fatal') { fail(); return }
+  }
+
+  return {
+    handleMessage,
+    fail,
+    clearSecret() { secret = null },
+    get ready() { return ready },
+    get readyPort() { return readyPort },
+    get authSecret() { return secret },
+    get fatal() { return fatal },
+    get shutdown() { return shutdown },
+  }
+}
+
+export async function runCli(argv = process.argv.slice(2)) {
+  const [mode, archive, profile, output, marketNonce, marketExpectedVersion, extra, oldWorkspace, newWorkspace] = argv
+  if (!['init', 'probe', 'host', 'audit-resolution', 'audit-config', 'audit-control', 'audit-cache', 'audit-resolution-compare'].includes(mode) || !archive || !profile) throw Error('Desktop driver inputs missing')
+  const runtime = join(archive, 'dsh')
+  const anchor = join(runtime, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
+  const resources = dirname(archive)
+  if (mode !== 'host') {
   const require = createRequire(anchor)
   const bootModule = require.resolve('@deepseek-ai/dsh-app-boot')
   const boot = await import(pathToFileURL(bootModule).href)
@@ -124,91 +237,69 @@ if (mode !== 'host') {
       process.exitCode = 1
     }
   }
-} else {
-  if (!output) throw Error('Desktop host output missing')
-  const executable = process.platform === 'darwin'
-    ? join(dirname(resources), 'MacOS', 'DeepSeek Harness')
-    : join(dirname(resources), 'DeepSeek Harness.exe')
-  const support = join(resources, 'runtime')
-  const log = createWriteStream(output + '.host.log', { flags: 'wx', mode: 0o600 })
-  const child = spawn(executable, ['--expose-internals',
-    join(runtime, 'node_modules', '@deepseek-ai', 'dsh-desktop-host', 'lib', 'index.js'),
-    runtime, profile, join(support, 'primary-runtime'), join(support, 'pnpm', 'bin', 'pnpm.mjs'), join(support, 'bin')],
-  { cwd: profile, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] })
-  child.stdout.pipe(log, { end: false }); child.stderr.pipe(log, { end: false })
-  let ready = false, shutdown = false, fatal = false, exit, stopping = false
-  const closed = new Promise(resolve => child.once('exit', (code, signal) => { exit = { code, signal }; resolve() }))
-  child.on('error', () => { fatal = true })
-  child.on('message', message => {
-    if (message?.type === 'ready') ready = true
-    if (message?.type === 'fatal') fatal = true
-    if (message?.type === 'shutdown-complete') shutdown = true
-    // Authenticated URLs and platform credentials never enter the annex.
-  })
-  const stop = async () => {
-    if (stopping) return
-    stopping = true
-    if (child.connected) child.send({ type: 'shutdown' })
-    await Promise.race([closed, delay(20_000, undefined, { ref: false })])
-    if (!exit) { child.kill(); await Promise.race([closed, delay(5_000, undefined, { ref: false })]) }
-    if (!exit) { child.kill('SIGKILL'); await closed }
-  }
-  process.once('SIGTERM', () => { void stop() })
-  process.once('SIGINT', () => { void stop() })
-  // Real-market observation (desktop-market-coexistence/v1): while the owned
-  // backend runs, discover its own loopback TCP listeners by PID and read the
-  // market's versioned capabilities route over real HTTP. This observes the
-  // actual loaded market instance of THIS backend; a missing, disabled or
-  // broken market simply never matches and the receipt records not_observed.
-  // Guarded by explicit argv so the existing desktop v2 run is unchanged.
-  const marketObservation = marketNonce && marketExpectedVersion ? observeMarket(child) : null
-  async function observeMarket(child) {
-    const observation = { schema: 'dsh-desktop-market-observation/v1', nonce: marketNonce,
-      expected_market_version: marketExpectedVersion, child_pid: child.pid, status: 'not_observed' }
-    try {
-      const deadline = Date.now() + 120_000
-      while (!exit && !fatal && !stopping && Date.now() < deadline) {
-        if (ready) {
-          const ports = listeningPorts(child.pid)
-          for (const port of ports.slice(0, 64)) {
-            const payload = await capabilitiesPayload(port)
-            if (!payload) continue
-            if (payload.schema !== 'dsh-market/update-api/v1' || payload.apiVersion !== 1
-              || payload.marketVersion !== marketExpectedVersion
-              || payload.profile !== 'desktop' || payload.runtime !== 'desktop'
-              || String(payload.bootId ?? '').split('-')[0] !== String(child.pid)) continue
-            observation.status = 'observed'
-            observation.port = port
-            observation.observed_at = new Date().toISOString()
-            observation.capabilities = payload
-            break
-          }
-          if (observation.status === 'observed') break
-        }
-        await delay(1000, undefined, { ref: false })
+  } else {
+    if (!output) throw Error('Desktop host output missing')
+    const executable = process.platform === 'darwin'
+      ? join(dirname(resources), 'MacOS', 'DeepSeek Harness')
+      : join(dirname(resources), 'DeepSeek Harness.exe')
+    const support = join(resources, 'runtime')
+    const log = createWriteStream(output + '.host.log', { flags: 'wx', mode: 0o600 })
+    const child = spawn(executable, ['--expose-internals',
+      join(runtime, 'node_modules', '@deepseek-ai', 'dsh-desktop-host', 'lib', 'index.js'),
+      runtime, profile, join(support, 'primary-runtime'), join(support, 'pnpm', 'bin', 'pnpm.mjs'), join(support, 'bin')],
+    { cwd: profile, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] })
+    child.stdout.pipe(log, { end: false }); child.stderr.pipe(log, { end: false })
+    let exit, stopping = false
+    const closed = new Promise(resolve => child.once('exit', (code, signal) => { exit = { code, signal }; resolve() }))
+    let stopPromise
+    const stop = () => stopPromise ??= (async () => {
+      stopping = true
+      if (child.connected) {
+        try { child.send({ type: 'shutdown' }) } catch { /* channel already closed */ }
       }
-    } catch (error) {
-      observation.error = String(error?.message ?? error).slice(0, 300)
+      await Promise.race([closed, delay(20_000, undefined, { ref: false })])
+      if (!exit) { child.kill(); await Promise.race([closed, delay(5_000, undefined, { ref: false })]) }
+      if (!exit) { child.kill('SIGKILL'); await closed }
+    })()
+    const protocol = createDesktopHostProtocol({
+      child,
+      onFatal: () => { void stop() },
+    })
+    const startupTimer = setTimeout(() => { if (!protocol.ready) protocol.fail() }, 90_000)
+    child.on('error', () => protocol.fail())
+    child.on('message', message => protocol.handleMessage(message))
+    process.once('SIGTERM', () => { void stop() })
+    process.once('SIGINT', () => { void stop() })
+    // Real-market observation (desktop-market-coexistence/v1): while the owned
+    // backend runs, read the market's versioned capabilities route over real
+    // HTTP on the single ready URL port proven to be owned by this PID. This
+    // observes the actual loaded market instance of THIS backend; a missing,
+    // disabled or broken market simply never matches and the receipt records
+    // not_observed. Guarded by explicit argv so the existing desktop v2 run is
+    // unchanged.
+    const marketObservation = marketNonce && marketExpectedVersion
+      ? observeDesktopMarket({ child, output, nonce: marketNonce, expectedVersion: marketExpectedVersion,
+        protocol, stopped: () => Boolean(exit) || stopping })
+      : null
+    try {
+      const deadline = Date.now() + 480_000
+      while (!exit && !protocol.fatal && !stopping && Date.now() < deadline) {
+        const receipts = (await import('node:fs')).readdirSync(dirname(output))
+          .filter(name => name.startsWith(output.split(/[\\/]/).at(-1) + '.probe.') && name.endsWith('.json'))
+        if (protocol.ready && receipts.length && (!marketObservation || existsSync(output + '.market.json'))) break
+        await delay(250)
+      }
+    } finally {
+      clearTimeout(startupTimer)
+      if (marketObservation && !existsSync(output + '.market.json')) await marketObservation
+      await stop(); log.end()
+      protocol.clearSecret()
+      writeFileSync(output + '.driver.json', JSON.stringify({ schema: 'dsh-desktop-driver/v1',
+        ready: protocol.ready, fatal: protocol.fatal, shutdown_acknowledged: protocol.shutdown,
+        exit_code: exit?.code ?? null, signal: exit?.signal ?? null, pid: child.pid }), { flag: 'wx', mode: 0o600 })
     }
-    writeFileSync(output + '.market.json', JSON.stringify(observation), { flag: 'wx', mode: 0o600 })
-    return observation
+    if (!protocol.ready || protocol.fatal || !protocol.shutdown || exit?.code !== 0) process.exitCode = 1
   }
-  try {
-    const deadline = Date.now() + 480_000
-    while (!exit && !fatal && !stopping && Date.now() < deadline) {
-      const receipts = (await import('node:fs')).readdirSync(dirname(output))
-        .filter(name => name.startsWith(output.split(/[\\/]/).at(-1) + '.probe.') && name.endsWith('.json'))
-      if (ready && receipts.length && (!marketObservation || existsSync(output + '.market.json'))) break
-      await delay(250)
-    }
-  } finally {
-    if (marketObservation && !existsSync(output + '.market.json')) await marketObservation
-    await stop(); log.end()
-    writeFileSync(output + '.driver.json', JSON.stringify({ schema: 'dsh-desktop-driver/v1',
-      ready, fatal, shutdown_acknowledged: shutdown, exit_code: exit?.code ?? null,
-      signal: exit?.signal ?? null, pid: child.pid }), { flag: 'wx', mode: 0o600 })
-  }
-  if (!ready || fatal || !shutdown || exit?.code !== 0) process.exitCode = 1
 }
 
 /** Loopback TCP ports this exact child process is listening on. OS process
@@ -237,10 +328,11 @@ function listeningPorts(pid) {
 /** Read the market's versioned capabilities route over real loopback HTTP.
  * Returns the parsed payload only when the endpoint answers JSON; any other
  * answer (wrong port, non-market listener, proxy interference) is undefined. */
-async function capabilitiesPayload(port) {
+export async function capabilitiesPayload(port, secret) {
   try {
     const response = await fetch(`http://127.0.0.1:${port}/dsh-market/api/v1/capabilities`,
-      { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(1500), redirect: 'error' })
+      { headers: { accept: 'application/json', cookie: `dsh-desktop-session=${secret}` },
+        signal: AbortSignal.timeout(1500), redirect: 'error' })
     if (!response.ok) return undefined
     const text = await response.text()
     if (text.length > 65536) return undefined
@@ -249,3 +341,42 @@ async function capabilitiesPayload(port) {
     return undefined
   }
 }
+
+export async function observeDesktopMarket({ child, output, nonce, expectedVersion, protocol,
+  ports = listeningPorts, payloadFor = capabilitiesPayload, timeoutMs = 120_000, pollMs = 1000, stopped = () => false }) {
+  const observation = { schema: 'dsh-desktop-market-observation/v1', nonce,
+    expected_market_version: expectedVersion, child_pid: child.pid, status: 'not_observed' }
+  try {
+    const deadline = Date.now() + timeoutMs
+    while (!stopped() && !protocol.fatal && Date.now() < deadline) {
+      const port = protocol.readyPort
+      const secret = protocol.authSecret
+      if (Number.isInteger(port) && port > 0 && port <= 65535 && typeof secret === 'string') {
+        // A process may stop listening after readiness. Recheck ownership
+        // immediately before each authenticated request.
+        if (!ports(child.pid).includes(port)) break
+        const payload = await payloadFor(port, secret)
+        if (!stopped() && !protocol.fatal && payload && payload.schema === 'dsh-market/update-api/v1' && payload.apiVersion === 1
+          && payload.marketVersion === expectedVersion
+          && payload.profile === 'desktop' && payload.runtime === 'desktop'
+          && typeof payload.bootId === 'string' && !payload.bootId.includes(secret)
+          && payload.bootId.split('-')[0] === String(child.pid)) {
+          observation.status = 'observed'
+          observation.port = port
+          observation.observed_at = new Date().toISOString()
+          const { schema, apiVersion, marketVersion, profile, runtime, bootId } = payload
+          observation.capabilities = { schema, apiVersion, marketVersion, profile, runtime, bootId }
+          break
+        }
+      }
+      await delay(pollMs, undefined, { ref: false })
+    }
+  } catch {
+    observation.error = 'capabilities_request_failed'
+  }
+  writeFileSync(output + '.market.json', JSON.stringify(observation), { flag: 'wx', mode: 0o600 })
+  return observation
+}
+
+const entry = process.argv[1]
+if (entry && resolve(entry) === fileURLToPath(import.meta.url)) await runCli()

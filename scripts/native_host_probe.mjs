@@ -15,10 +15,16 @@ export function runtimeRequire(runtimeRoot) {
   return createRequire(realpathSync(join(runtimeRoot, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')))
 }
 
-export async function createProbeAgent(ctx, sessionId, workRoot, resume = false) {
+export async function createProbeAgent(ctx, sessionId, workRoot, resume = false, profile) {
   const presets = ctx.get('agentPresets')
-  const preset = presets ? (await presets.resolve('standard')).id : undefined
-  const setup = presets ? async agentCtx => { await presets.mount(agentCtx, preset) } : undefined
+  let activePresets = presets
+  if (presets && profile === 'headless') {
+    const listed = await presets.list()
+    assert.ok(Array.isArray(listed), 'agent preset registry list must be an array')
+    if (listed.length === 0) activePresets = undefined
+  }
+  const preset = activePresets ? (await activePresets.resolve('standard')).id : undefined
+  const setup = activePresets ? async agentCtx => { await activePresets.mount(agentCtx, preset) } : undefined
   const handle = resume
     ? await ctx.agents.resume({ resumeSessionId: sessionId, setup })
     : await ctx.agents.create({ sessionId, meta: { cwd: workRoot, ...(preset ? { agentPreset: preset } : {}) }, setup })
@@ -212,13 +218,13 @@ export function apply(ctx, config) {
         assert.equal(prior.driver_sha256, driverDigest)
         clarifiedItemId = prior.clarified_item_id
         await check('persisted_restart_resume', async () => {
-          handle = await createProbeAgent(ctx, sessionId, config.workRoot, true)
+          handle = await createProbeAgent(ctx, sessionId, config.workRoot, true, config.profile)
           assert.equal((await call('context_guard_checkpoint', { bindings: [] })).status, 'incomplete')
           assert.equal((await readProbeItem(call, await call('context_guard_checkpoint', { bindings: [], item_ids: [clarifiedItemId] }), clarifiedItemId)).status, 'passed')
         })
         return
       }
-      handle = await createProbeAgent(ctx, sessionId, config.workRoot)
+      handle = await createProbeAgent(ctx, sessionId, config.workRoot, false, config.profile)
       await check('nonempty_test_certificate', async () => {
         assert.equal(handle.agent.session.snapshotEvents().filter(event => event.type === 'user/message').length, 0)
         await root('Run pnpm test.')
@@ -346,7 +352,7 @@ export function apply(ctx, config) {
         handle.agent.session.append('compaction/summary', { compactionId: 'native', summary: [], shadowedRange: { start: 0, end: 0 }, shadowedSeqs: [], shadowedTokenCount: 0, provider: 'native-driver', model: 'none' })
         assert.equal(await ctx.sessions.flush(handle.agent.session), true)
         await handle.dispose()
-        handle = await createProbeAgent(ctx, sessionId, config.workRoot, true)
+        handle = await createProbeAgent(ctx, sessionId, config.workRoot, true, config.profile)
         assert.equal((await readProbeItem(call, await call('context_guard_checkpoint', { bindings: [], item_ids: [clarifiedItemId] }), clarifiedItemId)).status, 'passed')
         assert.equal((await call('context_guard_checkpoint', { bindings: [] })).status, 'incomplete')
       })

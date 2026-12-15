@@ -64,7 +64,7 @@ export async function runPredecessorActivationFixture({ ctx, config, domain, Ses
     const path = domain.activationBindingPath(modeRoot, identity.id)
     writeFileSync(path, row.binding, { flag: 'wx', mode: 0o600 })
     for (let i = 0; i < 2; i++) {
-      const handle = await timed('open_predecessor_upgrade', () => createProbeAgent(ctx, id, config.workRoot, true))
+      const handle = await timed('open_predecessor_upgrade', () => createProbeAgent(ctx, id, config.workRoot, true, config.profile))
       try {
         const session = handle.agent.session
         // The probe declares the root command service. The Agent's scoped

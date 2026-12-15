@@ -209,7 +209,7 @@ export function apply(ctx, config) {
     const sessionFor = label => SessionId(`guard-native-${config.nonce}-${label}`)
     const open = async (label, resume = false) => {
       if (handle) await progress.timed('dispose_previous', () => handle.dispose())
-      handle = await progress.timed('open_' + label.replaceAll('-', '_'), () => createProbeAgent(ctx, sessionFor(label), config.workRoot, resume))
+      handle = await progress.timed('open_' + label.replaceAll('-', '_'), () => createProbeAgent(ctx, sessionFor(label), config.workRoot, resume, config.profile))
       ordinal = 0
       assertProbePrecondition('guard_tools_registered',
         ['context_guard_checkpoint', 'context_guard_observe_test_readiness', 'context_guard_observe_git', 'context_guard_action'].every(name =>

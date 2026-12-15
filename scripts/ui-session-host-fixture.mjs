@@ -63,7 +63,7 @@ export function apply(ctx, config) {
         const prior = verifyObservationInput({ plan: fixture, priorBytes: readFileSync(config.output), seedReceiptSha256: config.seedReceiptSha256, packageManifest, producerSha256, probeSha256, agents: ctx.agents, domain })
         sessions.push(...prior.sessions)
       } else for (const planned of fixture.sessions) {
-        const handle = await createProbeAgent(ctx, planned.id, fixture.cwd)
+        const handle = await createProbeAgent(ctx, planned.id, fixture.cwd, false, fixture.surface ?? 'web')
         try {
           const agent = handle.agent, session = agent.session
           const binding = domain.readActivationBinding(domain.resolveActivationBindingsRoot(fixture.home, homedir()), domain.sessionBirthIdentity(session.header, session.inheritedEventCount))
