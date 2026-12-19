@@ -80,13 +80,13 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-vi.mock('../src/domain/rc030-rc2-byte-audit-manifest.js', async (original) => {
+vi.mock('../src/domain/rc030-rc4-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
   const source = await original<{ default: { packages: Array<Record<string, unknown>> } }>()
   return { default: { ...source.default, packages: source.default.packages.map((p) => ({
     ...p, sha256: '0'.repeat(64), tarball: '',
-    // Guard 0.14.0 uses the 0.3.0-rc.2 graph for current admission.
+    // Guard 0.15.0 uses the 0.3.0-rc.4 graph for current admission.
     modules: {
       'package.json': createHash('sha256').update(canonicalManifest(p.name as string, p.version as string)).digest('hex'),
       'lib/index.js': auditedModuleDigest,

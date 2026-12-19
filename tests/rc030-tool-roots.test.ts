@@ -9,7 +9,7 @@ import { type Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/ds
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
 import { ToolRuntime, defineTool } from '@deepseek-ai/dsh-tools'
 import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
+import { NativeToolRegistry, apply as applyNativeRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 import { PtcToolRegistry } from '@deepseek-ai/dsh-tool-registry-ptc'
 import { apply as applyPinnedGoalTool } from '@deepseek-ai/dsh-tool-goal'
 import { createScope } from '@deepseek-ai/dsh-scope'
@@ -144,6 +144,34 @@ function textOf(result: { content?: Array<{ type: string; text?: string }> }): s
 }
 
 describe('rc.030 tool roots and Goal', () => {
+  it.each([
+    { allow: undefined, checkpoint: true, goal: true },
+    { allow: [], checkpoint: false, goal: false },
+    { allow: ['context_guard_checkpoint'], checkpoint: true, goal: false },
+    { allow: ['update_goal'], checkpoint: false, goal: true },
+  ])('respects the rc.4 native tool allowlist $allow for Guard and Goal', async ({ allow, checkpoint, goal }) => {
+    const { ctx, tools } = await composeBase()
+    try {
+      applyNativeRegistry(ctx, allow === undefined ? {} : { allow })
+      ctx.provide('goals', createGoalService({ id: 'allow-goal' }).service as never)
+      apply(ctx, { activation: 'opt-in' }, guardSeams(true))
+      await applyPinnedGoalTool(ctx as never, {})
+      const agent = agentFor(ctx, seedSession('rc4-allow', 'allow-goal'))
+      await ctx.agents.register(agent)
+      const names = tools.getAll(agent).map(tool => tool.name)
+      const declarations = ToolStep.capture(tools, agent).declarations.map(tool => tool.name)
+      if (allow !== undefined) expect(names).toEqual(allow)
+      for (const [name, visible] of [['context_guard_checkpoint', checkpoint], ['update_goal', goal]] as const) {
+        expect(names.includes(name)).toBe(visible)
+        expect(declarations.includes(name)).toBe(visible)
+        expect(Boolean(tools.get(name, agent))).toBe(visible)
+      }
+      expect(hasPinnedUpdateGoalTool(agent)).toBe(goal)
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
   it('verifies the real pinned update_goal on the native root and fails closed on a PTC root', async () => {
     const native = await composeBase()
     native.tools.setRoot(new NativeToolRegistry())
@@ -199,7 +227,7 @@ describe('rc.030 tool roots and Goal', () => {
       execute: async () => ({ count: 1 }),
     }))
 
-    // Actual rc.2 visibility: the PTC root exposes only its program entry.
+    // Actual rc.4 visibility: the PTC root exposes only its program entry.
     expect(ptcBase.tools.get('update_goal', ptcAgent)).toBeUndefined()
     expect(ptcBase.tools.getAll(ptcAgent).map(tool => tool.name)).toEqual(['run_code'])
     expect(ToolStep.capture(ptcBase.tools, ptcAgent).declarations.map(tool => tool.name)).toEqual(['run_code'])

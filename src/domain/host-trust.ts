@@ -1,13 +1,6 @@
 import { createHash } from 'node:crypto'
 import { gunzipSync } from 'node:zlib'
-import rc2Baseline from './byte-audit-manifest.js'
-import rc3Baseline from './rc3-byte-audit-manifest.js'
-import rc5Baseline from './rc5-byte-audit-manifest.js'
-import rc022rc1Baseline from './rc022-rc1-byte-audit-manifest.js'
-import rc022rc2Baseline from './rc022-rc2-byte-audit-manifest.js'
-import rc022rc3Baseline from './rc022-rc3-byte-audit-manifest.js'
-import rc022rc5Baseline from './rc022-rc5-byte-audit-manifest.js'
-import rc030rc2Baseline from './rc030-rc2-byte-audit-manifest.js'
+import { auditedManifestFor } from './audited-cohort-selection.js'
 import type { ByteAuditManifest } from './byte-audit-manifest.js'
 import type { PackageRow } from './digest.js'
 import { mkdirSync, readFileSync, writeFileSync, lstatSync, realpathSync, existsSync } from 'node:fs'
@@ -75,37 +68,9 @@ function readReceipt(profileRoot: string | undefined, trust: HostRebindTrust): C
     return receipt
   } catch (error) { if (error instanceof HostTrustError) throw error; return fail('host_trust_contract_receipt_missing') }
 }
-/** The reviewed executable-byte baseline for one acquired graph. The rc.3
- * and rc.5 cohorts' lib bytes are byte-identical to rc.2 but their package
- * manifests carry rewritten version/dependency fields, so the baseline must
- * match the ACQUIRED versions or every loading digest would spuriously
- * drift. All baselines come from the same audited-manifest schema. The
- * 0.2.2-rc.1 graph changed real bytes (executor split, batch tool execution,
- * official-bundle constants move), so it is its own reference; the 0.2.2-rc.2
- * graph changed further real bytes (session batch append, tool error
- * identity, working-directory access waterfall, sandbox-policy session
- * grants, jobs error codes), so it is its own reference; the 0.2.2-rc.3
- * graph rewrites the package manifests and changes the
- * dsh-official-bundles bytes (chat-export session import), so it is its own
- * historical reference. The default for new graphs is 0.3.0-rc.2. The
- * pre-floor rows stay as historical evidence sources and the retained rc.1
- * graph stays its own reference, never an alias. */
+/** Use the same version-specific bytes for trust acquisition and runtime checks. */
 function baselineFor(rows: readonly { name?: string; version?: string }[]): ByteAuditManifest {
-  // Exact pre-floor graphs retain their own references; no receipt can
-  // bypass the separate current floor. Everything else — including future
-  // versions above the floor — starts from the 0.3.0-rc.2 baseline and must
-  // qualify against it or fail closed on the byte mismatch.
-  switch (rows.find((row) => row.name === '@deepseek-ai/dsh')?.version) {
-    case '0.2.1-rc.2': return rc2Baseline
-    case '0.2.1-rc.3': return rc3Baseline
-    case '0.2.1-rc.5': return rc5Baseline
-    case '0.2.2-rc.1': return rc022rc1Baseline
-    case '0.2.2-rc.2': return rc022rc2Baseline
-    case '0.2.2-rc.3': return rc022rc3Baseline
-    case '0.2.2-rc.5': return rc022rc5Baseline
-    case '0.3.0-rc.2': return rc030rc2Baseline
-    default: return rc030rc2Baseline
-  }
+  return auditedManifestFor(rows.find(row => row.name === '@deepseek-ai/dsh')?.version)
 }
 /** Validate generator-issued operator-owned authority. The descriptor cannot
  * assert compatibility: changed bytes require the independently issued cache

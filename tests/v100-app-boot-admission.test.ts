@@ -16,7 +16,7 @@ function loadAppBoot(): { evaluatePluginCompatibility: (manifest: unknown, exemp
   const shellEnv = createRequire(producer.resolve('@deepseek-ai/dsh-shell-env'))
   const entry = shellEnv.resolve('@deepseek-ai/dsh-app-boot')
   const actual = JSON.parse(readFileSync(shellEnv.resolve('@deepseek-ai/dsh-app-boot/package.json'), 'utf8'))
-  // The installed build baseline moved to 0.3.0-rc.2; every audited cohort
+  // The installed build baseline moved to 0.3.0-rc.4; every audited cohort
   // stays a legitimate pin source, so select the manifest matching the
   // resolved version (older rows remain historical evidence).
   const rc2Audit = JSON.parse(readFileSync(new URL('../manifests/rc021-rc2-byte-audit.json', import.meta.url), 'utf8')) as {
@@ -28,8 +28,8 @@ function loadAppBoot(): { evaluatePluginCompatibility: (manifest: unknown, exemp
   const rc022rc2Audit = JSON.parse(readFileSync(new URL('../manifests/rc022-rc2-byte-audit.json', import.meta.url), 'utf8')) as typeof rc2Audit
   const rc022rc3Audit = JSON.parse(readFileSync(new URL('../manifests/rc022-rc3-byte-audit.json', import.meta.url), 'utf8')) as typeof rc2Audit
   const rc022rc5Audit = JSON.parse(readFileSync(new URL('../manifests/rc022-rc5-byte-audit.json', import.meta.url), 'utf8')) as typeof rc2Audit
-  const rc030rc2Audit = JSON.parse(readFileSync(new URL('../manifests/rc030-rc2-byte-audit.json', import.meta.url), 'utf8')) as typeof rc2Audit
-  const audit = actual.version === '0.3.0-rc.2' ? rc030rc2Audit
+  const rc030rc4Audit = JSON.parse(readFileSync(new URL('../manifests/rc030-rc4-byte-audit.json', import.meta.url), 'utf8')) as typeof rc2Audit
+  const audit = actual.version === '0.3.0-rc.4' ? rc030rc4Audit
     : actual.version === '0.2.2-rc.5' ? rc022rc5Audit
     : actual.version === '0.2.2-rc.3' ? rc022rc3Audit
     : actual.version === '0.2.2-rc.2' ? rc022rc2Audit
@@ -51,29 +51,29 @@ const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.
   peerDependencies: Record<string, string>
 }
 
-describe('CG021-07: official app-boot admission over the 0.3.0-rc.2 floor', () => {
+describe('CG021-07: official app-boot admission over the 0.3.0-rc.4 floor', () => {
   const { evaluatePluginCompatibility } = loadAppBoot()
 
   it('keeps the shipped dual-layer declaration consistent', () => {
-    expect(manifest.engines.dsh).toBe('>=0.3.0-rc.2')
-    expect(manifest.dsh.engines.dsh).toBe('>=0.3.0-rc.2')
-    expect(manifest.peerDependencies['@deepseek-ai/cordis']).toBe('>=4.2.0')
+    expect(manifest.engines.dsh).toBe('>=0.3.0-rc.4')
+    expect(manifest.dsh.engines.dsh).toBe('>=0.3.0-rc.4')
+    expect(manifest.peerDependencies['@deepseek-ai/cordis']).toBe('>=4.2.1')
     for (const [name, range] of Object.entries(manifest.peerDependencies)) {
       if (name === '@deepseek-ai/cordis') continue
-      expect(range, name).toBe('>=0.3.0-rc.2')
+      expect(range, name).toBe('>=0.3.0-rc.4')
     }
   })
 
   it('admits the floor, later RCs, stable and future versions through the REAL consumer', () => {
-    for (const version of ['0.3.0-rc.2', '0.3.0-rc.2+build.7', '0.3.0-rc.10', '0.3.0', '0.3.1-rc.1', '0.3.1', '0.4.0-rc.1', '1.0.0']) {
+    for (const version of ['0.3.0-rc.4', '0.3.0-rc.4+build.7', '0.3.0-rc.10', '0.3.0', '0.3.1-rc.1', '0.3.1', '0.4.0-rc.1', '1.0.0']) {
       expect(evaluatePluginCompatibility(manifest, {}, version), version).toBeUndefined()
     }
   })
 
-  it('refuses 0.3.0-rc.1 and earlier hosts with the declared engines range', () => {
-    for (const version of ['0.2.0-rc.2', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.2+build.7', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.0', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.2+build.7', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2-rc.5+build.7', '0.2.2-rc.10', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.2.2-alpha.3', '0.2.2-beta.1', '0.3.0-alpha.3', '0.3.0-beta.1', '0.3.0-rc.0', '0.3.0-rc.1', '0.3.0-rc.1+build.7']) {
+  it('refuses 0.3.0-rc.3 and earlier hosts with the declared engines range', () => {
+    for (const version of ['0.2.0-rc.2', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.2+build.7', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.0', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.2+build.7', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2-rc.5+build.7', '0.2.2-rc.10', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.2.2-alpha.3', '0.2.2-beta.1', '0.3.0-alpha.3', '0.3.0-beta.1', '0.3.0-rc.0', '0.3.0-rc.1', '0.3.0-rc.1+build.7', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.3+build.7']) {
       const issue = evaluatePluginCompatibility(manifest, {}, version)
-      expect(issue, version).toMatchObject({ requirements: { 'engines.dsh': '>=0.3.0-rc.2' }, exempted: false })
+      expect(issue, version).toMatchObject({ requirements: { 'engines.dsh': '>=0.3.0-rc.4' }, exempted: false })
     }
   })
 
@@ -90,22 +90,15 @@ describe('CG021-07: official app-boot admission over the 0.3.0-rc.2 floor', () =
     // The v134 matrix stays frozen 0.13.4 evidence; the current manifest
     // floor is checked directly below without rewriting the archive.
     expect(matrix.range).toBe('>=0.2.2-rc.5')
-    expect(semverPackage.version).toBe(matrix.semver_version)
+    expect(matrix.semver_version).toBe('7.8.5')
     for (const row of matrix.cases) {
       expect(semver.satisfies(row.version, matrix.range), row.version).toBe(row.plain_satisfies)
       expect(semver.satisfies(row.version, matrix.range, { includePrerelease: true }), row.version).toBe(row.includePrerelease_true)
     }
-    const currentCases = [
-      { version: '0.3.0-rc.1', plain_satisfies: false, includePrerelease_true: false },
-      { version: '0.3.0-rc.2', plain_satisfies: true, includePrerelease_true: true },
-      { version: '0.3.0-rc.10', plain_satisfies: true, includePrerelease_true: true },
-      { version: '0.3.0', plain_satisfies: true, includePrerelease_true: true },
-      { version: '0.3.1-rc.1', plain_satisfies: false, includePrerelease_true: true },
-      { version: '0.3.1', plain_satisfies: true, includePrerelease_true: true },
-      { version: '0.4.0-rc.1', plain_satisfies: false, includePrerelease_true: true },
-      { version: '1.0.0', plain_satisfies: true, includePrerelease_true: true },
-    ]
-    for (const row of currentCases) {
+    const current = JSON.parse(readFileSync(new URL('../benchmarks/incidents/acceptance/semver-matrix-v150.json', import.meta.url), 'utf8')) as typeof matrix
+    expect(current.range).toBe(manifest.engines.dsh)
+    expect(semverPackage.version).toBe(current.semver_version)
+    for (const row of current.cases) {
       expect(semver.satisfies(row.version, manifest.engines.dsh), row.version).toBe(row.plain_satisfies)
       expect(semver.satisfies(row.version, manifest.engines.dsh, { includePrerelease: true }), row.version).toBe(row.includePrerelease_true)
       expect(evaluatePluginCompatibility(manifest, {}, row.version) === undefined, row.version).toBe(row.includePrerelease_true)
@@ -119,9 +112,9 @@ describe('CG021-07: official app-boot admission over the 0.3.0-rc.2 floor', () =
 
   it('without top-level engines the dsh peers decide; workspace peer ranges refer to the running runtime', () => {
     const { engines: _engines, ...peersOnly } = manifest
-    expect(evaluatePluginCompatibility(peersOnly, {}, '0.3.0-rc.2')).toBeUndefined()
+    expect(evaluatePluginCompatibility(peersOnly, {}, '0.3.0-rc.4')).toBeUndefined()
     const below = evaluatePluginCompatibility(peersOnly, {}, '0.2.1-rc.1')
-    expect(below?.requirements).toMatchObject({ '@deepseek-ai/dsh-session': '>=0.3.0-rc.2' })
+    expect(below?.requirements).toMatchObject({ '@deepseek-ai/dsh-session': '>=0.3.0-rc.4' })
     // The peers-only surface accepts workspace ranges the way production
     // carriers emit them: they resolve against the CURRENT runtime — i.e. a
     // workspace peer always satisfies whatever runtime is running, which is
@@ -140,16 +133,16 @@ describe('CG021-07: official app-boot admission over the 0.3.0-rc.2 floor', () =
     // manifest: a consumer that only reads the top-level field must not be
     // silently stricter or looser than one reading the nested one.
     const strictNested = { ...manifest, dsh: { ...manifest.dsh, engines: { dsh: '>=9.9.9' } } }
-    expect(evaluatePluginCompatibility(strictNested, {}, '0.3.0-rc.2')).toBeUndefined()
+    expect(evaluatePluginCompatibility(strictNested, {}, '0.3.0-rc.4')).toBeUndefined()
     const strictTop = { ...manifest, engines: { ...manifest.engines, dsh: '>=9.9.9' } }
-    expect(evaluatePluginCompatibility(strictTop, {}, '0.3.0-rc.2')?.requirements['engines.dsh']).toBe('>=9.9.9')
+    expect(evaluatePluginCompatibility(strictTop, {}, '0.3.0-rc.4')?.requirements['engines.dsh']).toBe('>=9.9.9')
   })
 
   it('a nested-only declaration still admits through the peers at the floor', () => {
     const nestedOnly = { ...manifest, engines: { node: manifest.engines.node } }
     delete (nestedOnly as Record<string, unknown>).engines
     ;(nestedOnly as Record<string, unknown>).dsh = manifest.dsh
-    expect(evaluatePluginCompatibility(nestedOnly, {}, '0.3.0-rc.2')).toBeUndefined()
+    expect(evaluatePluginCompatibility(nestedOnly, {}, '0.3.0-rc.4')).toBeUndefined()
     expect(evaluatePluginCompatibility(nestedOnly, {}, '0.2.1-rc.1')).toBeDefined()
   })
 })

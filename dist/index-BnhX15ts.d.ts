@@ -1812,10 +1812,10 @@ declare function authorityCaptureCounts(blocks: readonly AuthorityBlock[]): Reco
 declare function currentContractDigest(projection: GuardProjection): string;
 //#endregion
 //#region src/domain/host-version.d.ts
-/** Guard 0.14.0 requires DSH >=0.3.0-rc.2. A version above the floor
+/** Guard 0.15.0 requires DSH >=0.3.0-rc.4. A version above the floor
 * still needs its own package graph, installed bytes and capability checks.
 * Historical records remain readable independently of host admission. */
-declare const MIN_SUPPORTED_HOST_VERSION = "0.3.0-rc.2";
+declare const MIN_SUPPORTED_HOST_VERSION = "0.3.0-rc.4";
 declare const SUPPORTED_HOST_RANGE: string;
 /** Versions with recorded first-hand host evidence. This is an EVIDENCE
 * ledger, NOT an admission whitelist: a missing row never refuses a
@@ -1851,8 +1851,8 @@ interface HostVersionDecision {
 /** Decide the version-policy half of host support. Never a substitute for the graph lock. */
 declare function evaluateMinimumHostVersion(version: string, minimum?: string): HostVersionDecision;
 /** Version admission: at or above the floor by strict SemVer precedence
-* (prerelease-aware; build metadata ignored). `0.3.0-rc.1` and every
-* earlier version stay below the floor; `0.3.0-rc.2`, later patch/minor
+* (prerelease-aware; build metadata ignored). `0.3.0-rc.3` and every
+* earlier version stay below the floor; `0.3.0-rc.4`, later patch/minor
 * RCs and releases all admit without an upper bound. */
 declare function satisfiesSupportedHostRange(version: string): boolean;
 //#endregion
@@ -1898,9 +1898,9 @@ interface HostCohort {
   packages: PackageRow[];
   capabilities: CapabilityRow[];
 }
-/** 0.3.0-rc.2 is the current floor and only active reviewed cohort. Earlier
+/** 0.3.0-rc.4 is the current floor and only active reviewed cohort. Earlier
 * graphs retain their historical identities for migration and refusal. */
-declare const ACTIVE_HOST_COHORT_ID = "dsh-0.3.0-rc.2";
+declare const ACTIVE_HOST_COHORT_ID = "dsh-0.3.0-rc.4";
 declare const ACTIVE_HOST_COHORT_IDS: readonly string[];
 declare const HOST_COHORTS: readonly HostCohort[];
 /**

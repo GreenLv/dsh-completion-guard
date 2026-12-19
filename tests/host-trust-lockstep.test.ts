@@ -9,23 +9,23 @@ const state = vi.hoisted(() => ({ probe: vi.fn((_archives: unknown, _targets: st
 vi.mock('../src/domain/host-contract-probe.js', async original => ({
   ...await original<typeof import('../src/domain/host-contract-probe.js')>(), runHostContractProbe: state.probe,
 }))
-vi.mock('../src/domain/rc030-rc2-byte-audit-manifest.js', async () => {
+vi.mock('../src/domain/rc030-rc4-byte-audit-manifest.js', async () => {
   const { createHash } = await import('node:crypto')
   const { hostManifestLoadingDigest } = await import('../src/domain/host-contract-program.js')
   const source = 'export const fixture = true\n'
   const manifests = [
-    { name: '@deepseek-ai/dsh', version: '0.3.0-rc.2', type: 'module', exports: { import: './lib/index.js', default: './lib/index.js' },
-      dependencies: { '@deepseek-ai/dsh-session': '0.3.0-rc.2', 'fixture-external': '1.0.0' } },
-    { name: '@deepseek-ai/dsh-session', version: '0.3.0-rc.2', type: 'module', exports: { '.': './lib/index.js' } },
+    { name: '@deepseek-ai/dsh', version: '0.3.0-rc.4', type: 'module', exports: { import: './lib/index.js', default: './lib/index.js' },
+      dependencies: { '@deepseek-ai/dsh-session': '0.3.0-rc.4', 'fixture-external': '1.0.0' } },
+    { name: '@deepseek-ai/dsh-session', version: '0.3.0-rc.4', type: 'module', exports: { '.': './lib/index.js' } },
   ]
-  return { default: { schema: 'dsh-host-byte-audit/v1', hostVersion: '0.3.0-rc.2', upstreamCommit: '0'.repeat(40), auditedPlatforms: [],
+  return { default: { schema: 'dsh-host-byte-audit/v1', hostVersion: '0.3.0-rc.4', upstreamCommit: '0'.repeat(40), auditedPlatforms: [],
     packages: manifests.map(manifest => ({ name: manifest.name, version: manifest.version, integrity: '', tarball: '', sha256: '',
       loadingDigest: hostManifestLoadingDigest(JSON.stringify(manifest)),
       modules: { 'package.json': createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),
         'lib/index.js': createHash('sha256').update(source).digest('hex') } })) } }
 })
 vi.mock('../src/domain/rc022-rc5-byte-audit-manifest.js', async () => {
-  const { default: current } = await import('../src/domain/rc030-rc2-byte-audit-manifest.js')
+  const { default: current } = await import('../src/domain/rc030-rc4-byte-audit-manifest.js')
   const { createHash } = await import('node:crypto')
   const digest = createHash('sha256').update('export const legacy = true\n').digest('hex')
   return { default: { ...current, packages: current.packages.map(p => ({
@@ -53,9 +53,9 @@ function fixture(change?: 'legacy' | 'external' | 'extra' | 'exports' | 'edge-ve
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'host-lockstep-'))); roots.push(root)
   const source = Buffer.from(change === 'legacy' ? 'export const legacy = true\n' : 'export const fixture = true\n')
   const manifests = [
-    { name: '@deepseek-ai/dsh', version: '0.3.0-rc.3', type: 'module', exports: { import: './lib/index.js', default: './lib/index.js' },
-      dependencies: { '@deepseek-ai/dsh-session': '0.3.0-rc.3', 'fixture-external': change === 'external' ? '2.0.0' : '1.0.0' } },
-    { name: '@deepseek-ai/dsh-session', version: '0.3.0-rc.3', type: 'module', exports: { '.': './lib/index.js' } },
+    { name: '@deepseek-ai/dsh', version: '0.3.0-rc.5', type: 'module', exports: { import: './lib/index.js', default: './lib/index.js' },
+      dependencies: { '@deepseek-ai/dsh-session': '0.3.0-rc.5', 'fixture-external': change === 'external' ? '2.0.0' : '1.0.0' } },
+    { name: '@deepseek-ai/dsh-session', version: '0.3.0-rc.5', type: 'module', exports: { '.': './lib/index.js' } },
     { name: 'fixture-external', version: change === 'external' ? '2.0.0' : '1.0.0', type: 'module', exports: { '.': './lib/index.js' } },
   ]
   if (change === 'exports') manifests[0].exports = { default: './lib/index.js', import: './lib/index.js' }

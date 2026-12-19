@@ -24,7 +24,7 @@ afterEach(async () => { await yieldToEventLoop() })
 
 /** Copies fixture SDK dependencies into the probe stage, never loads SDK code
  * in the oracle process. Registry provenance is tested at acquisition separately. */
-const SDK_VERSION = '0.3.0-rc.2'
+const SDK_VERSION = '0.3.0-rc.4'
 function sdkArchives(targets: string[] = ['@deepseek-ai/dsh-session']): ProbeArchive[] {
   const archives: ProbeArchive[] = [], seen = new Set<string>()
   const rootAnchor = join(process.cwd(), 'package.json')

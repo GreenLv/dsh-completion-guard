@@ -68,6 +68,10 @@
     "rc030Rc2Acquisition": {
       "observedDate": "2026-12-15",
       "method": "Official feeds and SHA-512 verified. macOS arm64 archive ASAR matched the installed, codesign-verified application. For Windows x64 both installer and extracted executable passed offline PE digest, publisher signature and GlobalSign R45 chain checks. Native Windows trust policy and live application acceptance are separate checks. ASAR header digests were verified against each carrier."
+    },
+    "rc030Rc4Acquisition": {
+      "observedDate": "2026-12-19",
+      "method": "Official updater feeds and signed installations. The macOS archive matched the published SHA-512 and contained the installed codesign-verified ASAR. On Windows the installed carrier and retained installer passed Authenticode verification. Both signed header digests matched the measured ASAR headers. The build commit identifies the signed distribution independently of the public source tag."
     }
   },
   "files": [
@@ -398,6 +402,39 @@
       "pnpmVersion": "11.28.5",
       "desktopManifestSha256": "3d4db599ce29e9b141b8a88fd3b14b3d574d838a6abe47048727a2e854b0e5de",
       "buildCommit": "7196f87a0274d73be3e5317f856286ca0487a298",
+      "buildDirty": false,
+      "files": []
+    },
+    {
+      "id": "desktop-0.3.0-rc.4-darwin-arm64",
+      "platform": "darwin",
+      "arch": "arm64",
+      "asarHeaderSha256": "4e02333787d29b69c8c53cf631bb1ef79ec77ca86945971d1c97ab491c532ac7",
+      "releaseUrl": "https://download.deepseek.com/dsh-desk/bin/mac-arm64/stable/deepseek-harness-0.3.0-rc.4-mac-arm64.zip",
+      "releaseSha512": "Jv8PsgtnZiYK8AdRPThtv7eBHoZ2ewbrVJAvWgKTM8rfs13jCSgZvlvB4sGpnICOUkJrj0ZrYV0OgdsUYrYOwA==",
+      "vendorTeam": "NAN929V4UM",
+      "vendorIdentifier": "com.deepseek.dsh",
+      "version": "0.3.0-rc.4",
+      "runtimeVersion": "0.3.0-rc.4",
+      "pnpmVersion": "11.28.5",
+      "desktopManifestSha256": "4fbf74b56e7f6cf169c7b86b16f22c747d78de1f526d9ac91bb56cd040efdeaf",
+      "buildCommit": "63fc956a03bd0f5959dc06614651ee8016a6b53e",
+      "buildDirty": false,
+      "files": []
+    },
+    {
+      "id": "desktop-0.3.0-rc.4-win32-x64",
+      "platform": "win32",
+      "arch": "x64",
+      "asarHeaderSha256": "500035c8506ae07a8ab07832f8a200f9726707cd41928e821332f510cd3b838f",
+      "releaseUrl": "https://download.deepseek.com/dsh-desk/bin/win-x64/stable/deepseek-harness-0.3.0-rc.4-win-x64.exe",
+      "releaseSha512": "v17xQYa8xEJT+McY7D4PJmrMO/Rz+R2h447gAtECY1OVO8AWh10tzFqEKc9I43Xhi7uU5r9MXpazyGZEAhls2A==",
+      "vendorPublisher": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd.",
+      "version": "0.3.0-rc.4",
+      "runtimeVersion": "0.3.0-rc.4",
+      "pnpmVersion": "11.28.5",
+      "desktopManifestSha256": "4fbf74b56e7f6cf169c7b86b16f22c747d78de1f526d9ac91bb56cd040efdeaf",
+      "buildCommit": "63fc956a03bd0f5959dc06614651ee8016a6b53e",
       "buildDirty": false,
       "files": []
     }

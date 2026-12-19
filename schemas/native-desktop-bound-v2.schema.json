@@ -110,8 +110,8 @@
     },
     "gates": {
       "type": "array",
-      "minItems": 34,
-      "maxItems": 34,
+      "minItems": 35,
+      "maxItems": 35,
       "items": {
         "type": "object",
         "required": [
@@ -159,7 +159,8 @@
               "desktop_v131_predecessor_activation_restore",
               "desktop_v132_predecessor_activation_restore",
               "desktop_v133_predecessor_activation_restore",
-              "desktop_v134_predecessor_activation_restore"
+              "desktop_v134_predecessor_activation_restore",
+              "desktop_v140_predecessor_activation_restore"
             ]
           },
           "required": {

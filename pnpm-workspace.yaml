@@ -71,8 +71,10 @@ minimumReleaseAgeExclude:
   - '@deepseek-ai/dsh-util-time@0.2.2-rc.2'
 
 # F10 security floors inside the dependents' declared ranges (no incompatible
-# force): vite advisories are fixed in 7.3.7+; source-map-js in 1.2.2+.
+# force): vite advisories are fixed in 7.3.8+; source-map-js in 1.2.2+.
 # Drop these floors when the vitest line raises its own minimums.
 overrides:
-  vite: '>=7.3.7 <8'
+  vite: '>=7.3.8 <8'
   source-map-js: ^1.2.2
+  '@deepseek-ai/dsh-app-boot>semver': '>=7.8.6 <8'
+  'ajv>fast-uri': '>=3.1.9 <4'

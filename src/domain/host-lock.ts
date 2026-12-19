@@ -4,6 +4,7 @@ import { RC022_RC2_HOST_PACKAGES } from './rc022-rc2-host.js'
 import { RC022_RC3_HOST_PACKAGES } from './rc022-rc3-host.js'
 import { RC022_RC5_HOST_PACKAGES } from './rc022-rc5-host.js'
 import { RC030_RC2_HOST_PACKAGES } from './rc030-rc2-host.js'
+import { RC030_RC4_HOST_PACKAGES } from './rc030-rc4-host.js'
 import { createHash } from 'node:crypto'
 import { hostLockDigest, type CapabilityRow, type PackageRow } from './digest.js'
 import { SEMANTIC_ACTIONS, type SemanticAction } from './protocol-manifest.js'
@@ -112,9 +113,9 @@ function defineCohort(
   }
 }
 
-/** 0.3.0-rc.2 is the current floor and only active reviewed cohort. Earlier
+/** 0.3.0-rc.4 is the current floor and only active reviewed cohort. Earlier
  * graphs retain their historical identities for migration and refusal. */
-export const ACTIVE_HOST_COHORT_ID = 'dsh-0.3.0-rc.2'
+export const ACTIVE_HOST_COHORT_ID = 'dsh-0.3.0-rc.4'
 export const ACTIVE_HOST_COHORT_IDS: readonly string[] = [ACTIVE_HOST_COHORT_ID]
 
 /** Core-lock/v1 separates optional market identity from the audited critical
@@ -122,7 +123,9 @@ export const ACTIVE_HOST_COHORT_IDS: readonly string[] = [ACTIVE_HOST_COHORT_ID]
  * identity is separate from native acceptance of a Guard artifact.
  */
 const DEFINED_HOST_COHORTS: readonly HostCohort[] = [
-  defineCohort(ACTIVE_HOST_COHORT_ID, ['0.3.0-rc.2'], [], RC030_RC2_HOST_PACKAGES,
+  defineCohort(ACTIVE_HOST_COHORT_ID, ['0.3.0-rc.4'], [], RC030_RC4_HOST_PACKAGES,
+    'registry-derived-pending-native-audit', ['posix', 'windows']),
+  defineCohort('dsh-0.3.0-rc.2', ['0.3.0-rc.2'], [], RC030_RC2_HOST_PACKAGES,
     'registry-derived-pending-native-audit', ['posix', 'windows']),
   defineCohort('dsh-0.2.2-rc.5', ['0.2.2-rc.5'], [], RC022_RC5_HOST_PACKAGES,
     'registry-derived-pending-native-audit', ['posix', 'windows']),

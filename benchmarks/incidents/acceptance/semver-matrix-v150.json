@@ -1,0 +1,97 @@
+{
+  "range": ">=0.3.0-rc.4",
+  "semver_version": "7.8.6",
+  "note": "Guard 0.15.0 development checks with the SemVer implementation resolved by DSH 0.3.0-rc.4 app-boot.",
+  "cases": [
+    {
+      "version": "0.2.2-rc.5",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.2.3",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.3.0-alpha.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.3.0-rc.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.3.0-rc.2",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.3.0-rc.3",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.3.0-rc.4",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.3.0-rc.2+build.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": false
+    },
+    {
+      "version": "0.3.0-rc.4+build.1",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.3.0-rc.5",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.3.0-rc.10",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.3.0",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.3.1-rc.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.4.0-alpha.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.3.1",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.4.0-rc.1",
+      "plain_satisfies": false,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "0.4.0",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    },
+    {
+      "version": "1.0.0",
+      "plain_satisfies": true,
+      "includePrerelease_true": true
+    }
+  ]
+}

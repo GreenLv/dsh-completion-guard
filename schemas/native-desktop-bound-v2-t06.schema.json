@@ -110,8 +110,8 @@
     },
     "gates": {
       "type": "array",
-      "minItems": 35,
-      "maxItems": 35,
+      "minItems": 36,
+      "maxItems": 36,
       "items": {
         "type": "object",
         "required": [
@@ -160,7 +160,8 @@
               "desktop_v131_predecessor_activation_restore",
               "desktop_v132_predecessor_activation_restore",
               "desktop_v133_predecessor_activation_restore",
-              "desktop_v134_predecessor_activation_restore"
+              "desktop_v134_predecessor_activation_restore",
+              "desktop_v140_predecessor_activation_restore"
             ]
           },
           "required": {
@@ -700,6 +701,21 @@
             "properties": {
               "id": {
                 "const": "desktop_v134_predecessor_activation_restore"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "const": "desktop_v140_predecessor_activation_restore"
               }
             }
           },

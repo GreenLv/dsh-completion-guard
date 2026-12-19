@@ -6,6 +6,12 @@ required CI job `dependency-scan`). This page is the maintenance contract for th
 本仓库通过失败关闭的依赖告警门禁（`scripts/audit_dependencies.py`，必需 CI job
 `dependency-scan`）检查依赖公告。本文是该门禁的维护说明。
 
+## 0.15.0 / 2026-12-19
+
+The development lockfile now uses Vite 7.3.8, semver 7.8.6 and fast-uri 3.1.9. The dependency scan passed without exceptions for 0.15.0. These changes affect the test environment. They do not replace dependencies inside a signed DSH installation.
+
+本版开发环境将 Vite 升至 7.3.8、semver 升至 7.8.6、fast-uri 升至 3.1.9。依赖扫描通过，未使用任何例外。签名 DSH 安装包内的依赖仍由宿主管理。
+
 ## 0.14.0 / 2026-12-15
 
 Guard 0.14.0 requires DSH `>=0.3.0-rc.2`. The dependency scan was reviewed for this release and reports no high or critical findings. Only the development chain has `fast-uri@3.1.8` with two moderate and two low findings. Those remain visible in CI and are non-blocking under the policy below. The earlier Undici exceptions for Guard 0.13.4 and older releases do not carry forward to 0.14.0. Other high or critical findings and failed scans still block release.

@@ -1,7 +1,13 @@
 # Acceptance contracts and records
 
-The first section lists the checks required for Guard 0.14.0. Earlier releases retain their own requirements and evidence.
+The first section lists the checks required for Guard 0.15.0. Earlier releases retain their own requirements and evidence.
 
+
+## 0.15.0 / DSH 0.3.0-rc.4 candidate contract
+
+Verify refusal of older hosts, including rc.2 and rc.3, and verify the actual packages and tool routes on rc.4. Exercise Bash with and without a description, verify tool filtering, and restore Guard 0.14.0 sessions in plain and zstd formats. Run each applicable active historical regression before release. Bind CI to the release commit and test one frozen package in macOS arm64 and Windows x64 Web, Headless and signed Desktop. Check installation, repeat installation, locks, startup, restart, protected actions and cleanup. For Desktop, check market install, removal and reinstallation with lock renewal. For Web and Headless, verify refusal and recovery when dependency resolution changes after startup.
+
+检查 rc.4 实际加载的依赖与工具，确认 rc.2、rc.3 和更早宿主均被拒绝。Bash 同时测试带描述和省略描述的调用，检查工具过滤行为，并用普通和 zstd 日志恢复 Guard 0.14.0 会话。发版前逐案验证当前历史错误库的适用条目。CI 对应发布提交，macOS arm64 和 Windows x64 的 Web、Headless 与签名 Desktop 使用同一份冻结包，检查安装、重复安装、宿主锁、启动和重启、受保护动作及清理。Desktop 检查市场的安装、移除、重装和宿主锁更新。Web 和 Headless 检查启动后依赖解析变化时的拒绝与恢复。
 
 ## 0.14.0 / DSH 0.3.0-rc.2 candidate contract
 

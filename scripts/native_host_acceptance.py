@@ -41,6 +41,7 @@ PROBE_V070_CASES = {
     "v070_history_compaction_restart", "v090_activation_birth_restore_adoption",
     "v070_archive043_git_chain", "v070_archive044_pending_followup",
     "v131_predecessor_activation_restore", "v132_predecessor_activation_restore", "v133_predecessor_activation_restore", "v134_predecessor_activation_restore",
+    "v140_predecessor_activation_restore",
 }
 ACTIVATION_ASSERTIONS = frozenset({
     'birth_source', 'birth_t0', 'birth_bound', 'birth_mode',
@@ -58,6 +59,7 @@ PROBE_V070_DRIVER_FILES = (
     "../tests/fixtures/upgrade/legacy-0.13.2-activation.json",
     "../tests/fixtures/upgrade/legacy-0.13.3-activation.json",
     "../tests/fixtures/upgrade/legacy-0.13.4-activation.json",
+    "../tests/fixtures/upgrade/legacy-0.14.0-activation.json",
 )
 
 
@@ -456,10 +458,10 @@ def http_json(origin: str, path: str, method: str = "GET", request_origin: str |
         return exc.code, {}
 
 
-# Retain the existing 3240s aggregate budget and account for the 0.13.4
+# Retain the existing 3600s aggregate budget and account for the 0.14.0
 # fixture's two modes, each resumed twice, at 90s per additional resume.
 # Individual tool and restart limits stay unchanged.
-INITIAL_V070_TIMEOUT = 3240 + 2 * 2 * 90
+INITIAL_V070_TIMEOUT = 3600 + 2 * 2 * 90
 RESTART_TIMEOUT = 90
 RESTART_V070_TIMEOUT = 180
 

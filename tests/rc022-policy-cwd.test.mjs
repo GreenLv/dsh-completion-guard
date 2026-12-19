@@ -33,7 +33,7 @@ it('uses rc1 initialized working-directory and sandbox policy while binding the 
   expect(receipt).toMatchObject({effectiveCwd:root,headerCwd:root,policyRoot:root,policySource:'bash-policy'})
   await ctx.workingDirectory.set(agent,other);expect(await ctx.workingDirectory.ensure(agent)).toBe(other)
   expect(ctx.sandboxPolicy.resolve({session}).workspaceRoot).toBe(other)
-  // 0.3.0-rc.2: the service records `workspace-root/change`; legacy
+  // 0.3.0-rc.4: the service records `workspace-root/change`; legacy
   // `working-directory/change` no longer moves the host or the policy root.
   expect(session.snapshotEvents().some(event=>event.type==='workspace-root/change'&&event.data?.cwd===other)).toBe(true)
   const roots=writableRoots(ctx.sandboxPolicy.resolve({session}));expect(roots).toContain(other);expect(roots).not.toContain(root)

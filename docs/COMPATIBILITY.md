@@ -2,11 +2,17 @@
 
 Start with the requirements for your Guard version. The host lock then checks the packages and code the profile actually loads. A version number can meet the minimum while the installation still fails these checks. Follow the [setup guide](GETTING_STARTED.md) for the current install steps.
 
+## 0.15.0 on DSH 0.3.0-rc.4 and later
+
+Guard requires DSH `>=0.3.0-rc.4`, Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.1` and pnpm `>=11`. Only the 55 packages in `dsh-0.3.0-rc.4-core-v1`, including Cordis 4.2.1, have a built-in review. Newer hosts can use [registry verification](HOST_LOCK_UPGRADE.md) to check the actual files, dependencies and behavior. A changed program can require further review. Each signed Desktop build also needs its own distribution record. [Preserve session modes](ACTIVATION_MIGRATION.md) before replacing the installation.
+
+Guard 要求 DSH `>=0.3.0-rc.4`、Node.js `^24.22.3 || >=26.13.1`、Cordis `>=4.2.1` 和 pnpm `>=11`。预先核验的组合仅包含 `dsh-0.3.0-rc.4-core-v1` 中的 55 个包，其中 Cordis 为 4.2.1。更高版本可按[重建宿主锁的步骤](HOST_LOCK_UPGRADE.md)对照官方归档复核实际加载的文件、依赖和行为。程序有变化时可能需要进一步审查。签名 Desktop 安装包还须逐个平台和版本登记。替换安装前请[保存已有会话的启用模式](ACTIVATION_MIGRATION.md)。
+
 ## 0.14.0 on DSH 0.3.0-rc.2 and later
 
-Guard requires DSH `>=0.3.0-rc.2`, Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.0` and pnpm `>=11`. Only the 55 packages in `dsh-0.3.0-rc.2-core-v1`, including Cordis 4.2.0, have a built-in review. Newer hosts can use [registry verification](HOST_LOCK_UPGRADE.md) to check the actual files, dependencies and behavior. A changed program can require further review. Each signed Desktop build also needs its own distribution record. [Preserve session modes](ACTIVATION_MIGRATION.md) before replacing the installation.
+Guard 0.14.0 required DSH `>=0.3.0-rc.2`, Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.0` and pnpm `>=11`. Its built-in review covered the 55-package `dsh-0.3.0-rc.2-core-v1` package set. For the install and migration instructions published with 0.14.0, use its [compatibility guide](https://github.com/GreenLv/dsh-completion-guard/blob/v0.14.0/docs/COMPATIBILITY.md).
 
-Guard 要求 DSH `>=0.3.0-rc.2`、Node.js `^24.22.3 || >=26.13.1`、Cordis `>=4.2.0` 和 pnpm `>=11`。预先核验的组合仅包含 `dsh-0.3.0-rc.2-core-v1` 中的 55 个包，其中 Cordis 为 4.2.0。更高版本可按[重建宿主锁的步骤](HOST_LOCK_UPGRADE.md)对照官方归档复核实际加载的文件、依赖和行为。程序有变化时可能需要进一步审查。签名 Desktop 安装包还须逐个平台和版本登记。替换安装前请[保存已有会话的启用模式](ACTIVATION_MIGRATION.md)。
+Guard 0.14.0 要求 DSH `>=0.3.0-rc.2`、Node.js `^24.22.3 || >=26.13.1`、Cordis `>=4.2.0` 和 pnpm `>=11`，预先核验的是含 55 个包的 `dsh-0.3.0-rc.2-core-v1`。安装与迁移步骤请参照该版本发布时的[兼容性指南](https://github.com/GreenLv/dsh-completion-guard/blob/v0.14.0/docs/COMPATIBILITY.md)。
 
 ## 0.13.4 on DSH 0.2.2-rc.5 and later
 

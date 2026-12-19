@@ -74,6 +74,15 @@ function importsFromSource(source, file) {
   function visit(node) {
     let value, bucket, lane = 'import'
     if (ts.isIdentifier(node) && node.text === 'require' && !(ts.isCallExpression(node.parent) && node.parent.expression === node)) throw new Error(`unsupported require reference: ${file}`)
+    // DSH reads its version through createRequire(import.meta.url)('../package.json').
+    // Treat the resulting read as an edge from this file, and refuse other bases.
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'createRequire') {
+      const call = node.parent
+      if (node.arguments.length !== 1 || node.arguments[0].getText(ast) !== 'import.meta.url'
+        || !ts.isCallExpression(call) || call.expression !== node || call.arguments.length !== 1
+        || !ts.isStringLiteral(call.arguments[0])) throw new Error(`unsupported createRequire: ${file}`)
+      requires.push({ specifier: call.arguments[0].text, lane: 'require' })
+    }
     if (ts.isImportDeclaration(node) && node.moduleSpecifier) { value = node.moduleSpecifier; bucket = imports }
     else if (ts.isExportDeclaration(node) && node.moduleSpecifier) { value = node.moduleSpecifier; bucket = exports }
     else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) { value = node.arguments[0]; bucket = dynamic }
@@ -109,6 +118,7 @@ function walkModule(packageName, path) {
   modules.set(key, { key, package: packageName, path, sha256: createHash('sha256').update(bytes).digest('hex'), edges: new Map() })
   const source = bytes.toString('utf8')
   const packageNameForRelative = packageName
+  if (file.endsWith('.json')) { JSON.parse(source); return }
   const specifiers = importsFromSource(source, file)
   for (const { specifier, lane } of specifiers) {
     if (builtinModules.includes(specifier) || specifier.startsWith('node:')) continue

@@ -33,6 +33,7 @@ PROBE_V070_CASES = {
     "v070_history_compaction_restart", "v090_activation_birth_restore_adoption",
     "v070_archive043_git_chain", "v070_archive044_pending_followup",
     "v131_predecessor_activation_restore", "v132_predecessor_activation_restore", "v133_predecessor_activation_restore", "v134_predecessor_activation_restore",
+    "v140_predecessor_activation_restore",
 }
 WEB_GATES = {
     "web_package_parity", "web_strict_second_noop", "web_host_lock_readback",

@@ -25,6 +25,13 @@ function inventory(root, prefix = 'dist') {
 }
 const moduleHashes = inventory(directory)
 const published = {
+  '0.14.0': {
+    sourceCommit: '831582ba2fe25995db6595a9e781e42d5013c375',
+    sha256: 'b199dd8f70a5ff38078bdd5cad6b0e03422a14076ab5be0f57e7d7f66bfd9ff6',
+    sdkRc: 'rc2',
+    sdkLine: '0.3.0',
+    candidateId: '150',
+  },
   '0.13.4': {
     sourceCommit: 'e5825355bf5dcd235f162f6ab5596543a9f49900',
     sha256: 'fe6c61f7cf2eb3c8d0f86f34902755e3d31b9537c093b69d4cd40eef2f4adeed',
@@ -65,8 +72,9 @@ if (predecessorIdentity) {
 const old = await import(pathToFileURL(join(directory, 'domain/index.js')).href)
 const sdk = createRequire(resolve(anchor))
 const sdkRc = predecessorIdentity?.sdkRc ?? 'rc1'
-const sdkVersion = `0.2.2-rc.${sdkRc.slice(2)}`
-const audited = JSON.parse(readFileSync(new URL(`../manifests/rc022-${sdkRc}-byte-audit.json`, import.meta.url), 'utf8'))
+const sdkLine = predecessorIdentity?.sdkLine ?? '0.2.2'
+const sdkVersion = `${sdkLine}-rc.${sdkRc.slice(2)}`
+const audited = JSON.parse(readFileSync(new URL(`../manifests/rc${sdkLine.replaceAll('.', '')}-${sdkRc}-byte-audit.json`, import.meta.url), 'utf8'))
 const sdkModules = {}
 for (const name of ['@deepseek-ai/dsh-session', '@deepseek-ai/dsh-session-persistence-jsonl', '@deepseek-ai/dsh-llm']) {
   const base = dirname(sdk.resolve(`${name}/package.json`))

@@ -7,6 +7,7 @@ See the [current installation guide](docs/GETTING_STARTED.md) and [acceptance re
 <details>
 <summary>Highlights by version</summary>
 
+- [0.15.0](#0150) · DSH 0.3.0-rc.4 support and session upgrade from Guard 0.14.0
 - [0.14.0](#0140) · DSH 0.3.0-rc.2 support and separate checks for local and remote work
 - [0.13.4](#0134) · Pause a Goal from its original session
 - [0.13.3](#0133) · Use DSH 0.2.2-rc.5 or keep a verified rc.3 installation
@@ -47,6 +48,24 @@ See the [current installation guide](docs/GETTING_STARTED.md) and [acceptance re
 - [0.1.0](#010---2026-08-27) · Track user requirements and check evidence before completing a Goal
 
 </details>
+
+## 0.15.0
+
+### Changes
+
+**Guard 0.15.0 raises the minimum DeepSeek Harness version to `0.3.0-rc.4`.** Upgrade DSH first if you are on rc.3 or earlier.
+
+- Guard checks the rc.4 packages loaded by Web and Headless, and verifies the official signed Desktop build for each platform separately.
+- rc.4 can run Bash calls that omit the description. Guard continues to check the command, its working directory, and its recorded result before using it as evidence.
+- When you upgrade from Guard 0.14.0, sessions with valid activation bindings keep their mode. For other old sessions, migrate only when you can verify the previous mode.
+
+### Upgrading
+
+Use Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.1` and pnpm `>=11`.
+
+1. Stop the processes that write session data and save the old installation and settings before replacing DSH or Guard. Follow the [migration guide](docs/ACTIVATION_MIGRATION.md) if you have old sessions.
+2. Update DSH if needed, then [install Guard](docs/GETTING_STARTED.md). Review Cordis dependencies in each profile if the qualification check reports multiple copies.
+3. [Rebuild and verify the host lock](docs/HOST_LOCK_UPGRADE.md) for every profile you use. Complete any required session-mode migration before restarting. Later DSH versions require their own package checks, and signed Desktop builds require their own distribution records.
 
 ## 0.14.0
 

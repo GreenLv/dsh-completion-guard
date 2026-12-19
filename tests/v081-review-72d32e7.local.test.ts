@@ -67,7 +67,7 @@ vi.mock('../src/domain/rc5-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-// Keep the historical 0.2.2-rc.3 bytes separate from the active 0.3.0-rc.2 fixture.
+// Keep the historical 0.2.2-rc.3 bytes separate from the active 0.3.0-rc.4 fixture.
 vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
@@ -82,7 +82,7 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-vi.mock('../src/domain/rc030-rc2-byte-audit-manifest.js', async (original) => {
+vi.mock('../src/domain/rc030-rc4-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
   const source = await original<{ default: { packages: Array<Record<string, unknown>> } }>()

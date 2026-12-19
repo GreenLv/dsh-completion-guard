@@ -6,13 +6,13 @@
 
 Use the profile you actually run: Web, Headless or Desktop. For an existing profile, first prepare the new package separately and run its read-only [managed-block check](HOST_LOCK_UPGRADE.md) before stopping the host or changing dependencies. A fresh profile has no existing block to inspect. Then stop the relevant host/session writers. If this installation has old Guard sessions, preserve the old package and effective mode sources, then check retained bindings and prepare any needed inventory and migration receipt using [the migration guide](ACTIVATION_MIGRATION.md) **before replacing DSH or Guard**. Empty old sessions count too. The migration toolkit can run from a separately prepared package directory while the old package stays installed.
 
-With no old Guard sessions, there is no old-mode adoption step. Use DSH `>=0.3.0-rc.2`, install Guard, and complete the installation checks before startup. Requires Node.js `^24.22.3 || >=26.13.1`, pnpm `>=11` and a qualified Cordis `>=4.2.0` installation. Do not load both `dsh-context-guard` and `dsh-completion-guard` in one profile; the internal entry ID remains `context-guard`.
+With no old Guard sessions, there is no old-mode adoption step. Use DSH `>=0.3.0-rc.4`, install Guard, and complete the installation checks before startup. Requires Node.js `^24.22.3 || >=26.13.1`, pnpm `>=11` and a qualified Cordis `>=4.2.1` installation. Do not load both `dsh-context-guard` and `dsh-completion-guard` in one profile; the internal entry ID remains `context-guard`.
 
 ## 安装前
 
 先确认实际使用的 Web、Headless 或 Desktop profile。已有 profile 须先另行准备新版工具，按[宿主锁指南](HOST_LOCK_UPGRADE.md)只读检查受管块，再停止宿主或更改依赖；全新 profile 没有旧块需要检查。之后停止相应宿主与会话写者。如果已有旧 Guard 会话，替换 DSH 或 Guard **之前**，按[迁移指南](ACTIVATION_MIGRATION.md)保留旧包、核验有效模式来源，核对保留的绑定，并按需冻结会话库存、准备迁移收据。旧空会话也需要清点。迁移工具可以从另行准备的包目录运行，旧包此时仍留在原安装位置。
 
-没有旧 Guard 会话时，不需要旧模式 adoption。先确认 DSH 版本达到 `0.3.0-rc.2`，再安装 Guard，完成安装核验后启动。需要 Node.js `^24.22.3 || >=26.13.1`、pnpm `>=11` 及通过资格验证的 Cordis `>=4.2.0`。同一 profile 不要同时加载 `dsh-context-guard` 和 `dsh-completion-guard`，内部条目 ID 仍是 `context-guard`。
+没有旧 Guard 会话时，不需要旧模式 adoption。先确认 DSH 版本达到 `0.3.0-rc.4`，再安装 Guard，完成安装核验后启动。需要 Node.js `^24.22.3 || >=26.13.1`、pnpm `>=11` 及通过资格验证的 Cordis `>=4.2.1`。同一 profile 不要同时加载 `dsh-context-guard` 和 `dsh-completion-guard`，内部条目 ID 仍是 `context-guard`。
 
 ## Web installation / Web 安装
 
@@ -21,7 +21,7 @@ Keep the host stopped through these steps. Substitute the actual absolute runtim
 以下步骤期间保持宿主停止，将目录替换为实际绝对路径。`inject` 会把锁写入 profile 的 `cordis.patch.yml`，执行前先备份。`inspect`、`inject` 和 `verify-dump` 三条宿主锁检查都须返回 `status: "supported"`；非零退出或其他状态都不能继续启动。该状态要求不适用于 `dsh plugin add`。
 
 ```sh
-dsh plugin --profile web add dsh-completion-guard@0.14.0
+dsh plugin --profile web add dsh-completion-guard@0.15.0
 
 DSH_RUNTIME_ROOT=/absolute/path/to/.dsh-runtime
 DSH_PROFILE_ROOT=/absolute/path/to/.dsh/profiles/web
@@ -32,9 +32,9 @@ GUARD_HOST_LOCK="$DSH_PROFILE_ROOT/node_modules/.bin/dsh-completion-guard-host-l
 dsh --profile web --dump-config | "$GUARD_HOST_LOCK" verify-dump --runtime-root "$DSH_RUNTIME_ROOT" --profile-root "$DSH_PROFILE_ROOT" --dump-config -
 ```
 
-Guard prequalifies DSH `0.3.0-rc.2` with Cordis `4.2.0` and the 55-package `dsh-0.3.0-rc.2-core-v1` graph. Upgrade `0.3.0-rc.1` or any earlier host before installing Guard 0.14.0. Signed Desktop builds are registered separately. A later compatible host requires `--rebind-registry` on the three lock commands; it checks official archives and qualifies changed programs before rebuilding the lock. See [compatible-version rebinding](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions). Changes to DSH, Guard or the profile location require fresh checks. An ordinary market-only update does not require reinjection; installing or removing the Desktop market does.
+Guard prequalifies DSH `0.3.0-rc.4` with Cordis `4.2.1` and the 55-package `dsh-0.3.0-rc.4-core-v1` graph. Upgrade `0.3.0-rc.3` or any earlier host before installing Guard 0.15.0. Signed Desktop builds are registered separately. A later compatible host requires `--rebind-registry` on the three lock commands; it checks official archives and qualifies changed programs before rebuilding the lock. See [compatible-version rebinding](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions). Changes to DSH, Guard or the profile location require fresh checks. An ordinary market-only update does not require reinjection; installing or removing the Desktop market does.
 
-Guard 已核对 DSH `0.3.0-rc.2` 与 Cordis `4.2.0` 的组合，预先核验的依赖组合为包含 55 个包的 `dsh-0.3.0-rc.2-core-v1`。使用 `0.3.0-rc.1` 或更早版本时，请先升级宿主，再安装 Guard 0.14.0。签名 Desktop 安装包另行登记。更新的兼容宿主需要在三条锁命令中添加 `--rebind-registry`，核对官方归档并验证变化的程序后重建锁，见[兼容版本重绑定](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)。DSH、Guard 或 profile 路径变化后需要重新检查。仅 market 的普通更新不需重新注入，Desktop 市场的安装或移除则需要。
+Guard 已核对 DSH `0.3.0-rc.4` 与 Cordis `4.2.1` 的组合，预先核验的依赖组合为包含 55 个包的 `dsh-0.3.0-rc.4-core-v1`。使用 `0.3.0-rc.3` 或更早版本时，请先升级宿主，再安装 Guard 0.15.0。签名 Desktop 安装包另行登记。更新的兼容宿主需要在三条锁命令中添加 `--rebind-registry`，核对官方归档并验证变化的程序后重建锁，见[兼容版本重绑定](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)。DSH、Guard 或 profile 路径变化后需要重新检查。仅 market 的普通更新不需重新注入，Desktop 市场的安装或移除则需要。
 
 ### Windows, Headless and Desktop / 其他入口
 
@@ -101,9 +101,9 @@ Use a custom `DSH_HOME` instead of the default `.dsh` directory when configured.
 
 Copyable configuration prompt / 可复制配置提示词：
 
-> Use dsh-completion-guard 0.14.0's default always mode for future new root sessions while preserving old modes. Find the cordis.patch.yml for the Web, Headless or Desktop profile I actually use. First verify that old-session mode migration is complete for the authorized scope; keep exclusions and unknown sources pending. Back up the file, then remove only the activation field from the existing context-guard config, or leave it absent. Preserve bindings, all other settings and host-lock fields. Do not rewrite bindings or restart DSH. Show the path and exact diff, and report any lock or migration checks remaining before restart.
+> Use dsh-completion-guard 0.15.0's default always mode for future new root sessions while preserving old modes. Find the cordis.patch.yml for the Web, Headless or Desktop profile I actually use. First verify that old-session mode migration is complete for the authorized scope; keep exclusions and unknown sources pending. Back up the file, then remove only the activation field from the existing context-guard config, or leave it absent. Preserve bindings, all other settings and host-lock fields. Do not rewrite bindings or restart DSH. Show the path and exact diff, and report any lock or migration checks remaining before restart.
 
-> 让后续新根会话使用 dsh-completion-guard 0.14.0 的默认 always，保留旧模式。找到我实际使用的 Web、Headless 或 Desktop profile 的 cordis.patch.yml；先确认授权范围内的旧会话模式迁移已通过，排除项和来源未知项继续待处理。备份配置后，仅删除原 context-guard config 下的 activation 字段；原本没有该字段则保留不填。保留绑定、其他配置和宿主锁字段，不重写绑定，不重启 DSH。报告文件路径、精确差异，以及重启前尚缺的锁或迁移核验。
+> 让后续新根会话使用 dsh-completion-guard 0.15.0 的默认 always，保留旧模式。找到我实际使用的 Web、Headless 或 Desktop profile 的 cordis.patch.yml；先确认授权范围内的旧会话模式迁移已通过，排除项和来源未知项继续待处理。备份配置后，仅删除原 context-guard config 下的 activation 字段；原本没有该字段则保留不填。保留绑定、其他配置和宿主锁字段，不重写绑定，不重启 DSH。报告文件路径、精确差异，以及重启前尚缺的锁或迁移核验。
 
 ## Completion policies
 
