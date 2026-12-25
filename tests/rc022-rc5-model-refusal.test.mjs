@@ -14,7 +14,7 @@ async function sdk(name, requireFrom = requireFromRoot) {
   const specifier = `@deepseek-ai/${name}`
   const manifest = requireFrom(`${specifier}/package.json`)
   assert.equal(manifest.name, specifier, `${name} package identity differs`)
-  assert.equal(manifest.version, '0.3.0-rc.4', `${name} package version differs`)
+  assert.equal(manifest.version, '0.3.0-rc.5', `${name} package version differs`)
   return import(pathToFileURL(requireFrom.resolve(specifier)).href)
 }
 const agentLoop = await sdk('dsh-agent-loop')

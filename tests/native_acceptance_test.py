@@ -737,15 +737,15 @@ class HostBoundEntrypointTests(unittest.TestCase):
         manifest = json.loads(
             (Path(__file__).parents[1] / "manifests" / "supported-host.v1.json").read_text(encoding="utf-8"))
         cohorts = manifest["cohorts"]
-        self.assertEqual([cohort["id"] for cohort in cohorts], ["dsh-0.3.0-rc.4-core-v1"])
-        retired = "dsh-0.3.0-rc.2-core-v1"
+        self.assertEqual([cohort["id"] for cohort in cohorts], ["dsh-0.3.0-rc.5-core-v1"])
+        retired = "dsh-0.3.0-rc.4-core-v1"
         self.assertEqual(manifest["historicalCohorts"][0]["id"], retired)
         with self.assertRaisesRegex(RuntimeError, "unknown or ambiguous"):
-            self.host.select_target_cohorts(cohorts, "0.3.0-rc.2", {"web": retired, "headless": retired})
+            self.host.select_target_cohorts(cohorts, "0.3.0-rc.4", {"web": retired, "headless": retired})
         active = cohorts[0]
         launcher = [row for row in active["packages"] if row["name"] == "@deepseek-ai/dsh"]
         self.assertEqual(len(launcher), 1, "the launcher row must be unique for version lookup")
-        self.assertEqual(launcher[0]["version"], "0.3.0-rc.4")
+        self.assertEqual(launcher[0]["version"], "0.3.0-rc.5")
 
         targets = {"web": active["id"], "headless": active["id"]}
         chosen = self.host.select_target_cohorts(cohorts, launcher[0]["version"], targets)
@@ -762,7 +762,7 @@ class HostBoundEntrypointTests(unittest.TestCase):
         manifest = json.loads((Path(__file__).parents[1] / "manifests" / "supported-host.v1.json").read_text(encoding="utf-8"))
         # Historical rows retain their identities without reopening admission.
         self.assertEqual([row["id"] for row in manifest["historicalCohorts"]],
-                         ["dsh-0.3.0-rc.2-core-v1", "dsh-0.2.2-rc.5-core-v1", "dsh-0.2.2-rc.3-core-v1", "dsh-0.2.2-rc.2-core-v1", "dsh-0.2.2-rc.1-core-v1", "dsh-0.2.1-rc.5-core-v1", "dsh-0.2.1-rc.3-core-v1", "dsh-0.2.1-rc.2-core-v1"])
+                         ["dsh-0.3.0-rc.4-core-v1", "dsh-0.3.0-rc.2-core-v1", "dsh-0.2.2-rc.5-core-v1", "dsh-0.2.2-rc.3-core-v1", "dsh-0.2.2-rc.2-core-v1", "dsh-0.2.2-rc.1-core-v1", "dsh-0.2.1-rc.5-core-v1", "dsh-0.2.1-rc.3-core-v1", "dsh-0.2.1-rc.2-core-v1"])
         for historical in manifest["historicalCohorts"]:
             targets = {"web": historical["id"], "headless": historical["id"]}
             version = next(row["version"] for row in historical["packages"] if row["name"] == "@deepseek-ai/dsh")
@@ -1035,8 +1035,8 @@ class HostBoundEntrypointTests(unittest.TestCase):
             row["stage"] = "/private/token"
             path.write_text(json.dumps(row))
             self.assertIsNone(self.host.safe_probe_progress(*args))
-        # Only the initial phase gains the 0.14.0 fixture (two resumes per mode).
-        self.assertEqual(self.host.INITIAL_V070_TIMEOUT, 3600 + 4 * 90)
+        # Only the initial phase gains the 0.15.0 fixture (two resumes per mode).
+        self.assertEqual(self.host.INITIAL_V070_TIMEOUT, 3960 + 4 * 90)
         self.assertGreaterEqual(self.host.RESTART_V070_TIMEOUT, 90 + 30 + 60)
         self.assertEqual(self.host.RESTART_V070_TIMEOUT, 180)
         self.assertEqual(self.host.RESTART_TIMEOUT, 90)
@@ -1208,7 +1208,7 @@ class HostBoundEntrypointTests(unittest.TestCase):
         self.assertFalse(validate({**receipt, "schema": "dsh-native-host-probe/v1"}))
         self.assertFalse(validate({**receipt, "cases": cases[:-1]}))
         self.assertFalse(validate({**receipt, "cases": cases + [cases[0]]}))
-        for predecessor in ("v132_predecessor_activation_restore", "v133_predecessor_activation_restore", "v134_predecessor_activation_restore", "v140_predecessor_activation_restore"):
+        for predecessor in ("v132_predecessor_activation_restore", "v133_predecessor_activation_restore", "v134_predecessor_activation_restore", "v140_predecessor_activation_restore", "v150_predecessor_activation_restore"):
             without_predecessor = [row for row in cases if row["id"] != predecessor]
             self.assertEqual(len(without_predecessor), len(cases) - 1)
             self.assertFalse(validate({**receipt, "cases": without_predecessor}))
@@ -1228,7 +1228,7 @@ class HostBoundEntrypointTests(unittest.TestCase):
         script = (SCRIPT.parent / "native_host_probe_v070.mjs").read_text(encoding="utf-8")
         checks = re.findall(r"await check\('(v\d+_predecessor_activation_restore)', async \(\) => \{(.*?)\n\s*\}\)", script, re.S)
         expected = {f"v{case}_predecessor_activation_restore": version for case, version in (
-            ("131", "0.13.1"), ("132", "0.13.2"), ("133", "0.13.3"), ("134", "0.13.4"), ("140", "0.14.0")
+            ("131", "0.13.1"), ("132", "0.13.2"), ("133", "0.13.3"), ("134", "0.13.4"), ("140", "0.14.0"), ("150", "0.15.0")
         )}
         self.assertEqual({name for name, _ in checks}, set(expected))
         self.assertEqual(len(checks), len(expected))
@@ -1579,7 +1579,7 @@ class StartupDrillTests(unittest.TestCase):
                     "--output", str(output), "--source-commit", "a" * 40, "--repo-root", str(SCRIPT.parents[1])]
             with mock.patch.object(NATIVE, "verify_exact_source") as verify, \
                     mock.patch.object(NATIVE, "portable_acceptance") as package, \
-                    mock.patch.object(self.startup, "preflight_startup_inputs", return_value="0.3.0-rc.4") as inputs, \
+                    mock.patch.object(self.startup, "preflight_startup_inputs", return_value="0.3.0-rc.5") as inputs, \
                     mock.patch.object(NATIVE.importlib.util, "module_from_spec", return_value=self.startup), \
                     mock.patch.object(NATIVE.importlib.util, "spec_from_file_location") as spec, \
                     mock.patch.object(self.startup, "startup_command") as start, \
@@ -1740,7 +1740,7 @@ class StartupDrillTests(unittest.TestCase):
                             process.wait.side_effect = subprocess.TimeoutExpired("private", 1)
                         return process
 
-                    with mock.patch.object(module, "preflight_startup_inputs", return_value="0.3.0-rc.4"), \
+                    with mock.patch.object(module, "preflight_startup_inputs", return_value="0.3.0-rc.5"), \
                             mock.patch.object(module.host, "host_temporary_root", return_value=owned), \
                             mock.patch.object(module.host, "discover_owned_hosts", return_value={}), \
                             mock.patch.object(module.desktop, "assert_slot_available", slot), \

@@ -100,14 +100,20 @@ export function isWholeTaskCompletionClaim(text: string): boolean {
   if (CONDITIONAL.test(normalized)) return false
   if (CONTINUATION.test(normalized)) return false
   if (looksQuotedOrExemplary(normalized)) return false
-  if (PARTIAL_ONLY.test(normalized) && !WHOLE_COMPLETION_EN.test(normalized) && !WHOLE_COMPLETION_ZH.test(normalized)) return false
+  // Remove only the future event and the noun it qualifies. A separate
+  // completion assertion in the same report must remain visible.
+  const assertion = normalized
+    .replace(/(?:等待|等到|等|待|一旦|在)[^，。！？；,;!?\n]{0,48}?(?:完成|结束|做完)(?:(?:并|且|、)[^，。！？；,;!?\n]{1,24}?)?(?:之|以)?后/gu, ' ')
+    .replace(/(?:已|已经)完成(?:的)?(?:记录|列表|条目)/gu, ' ')
+  const whole = WHOLE_COMPLETION_EN.test(normalized) || WHOLE_COMPLETION_ZH.test(assertion)
+  if (PARTIAL_ONLY.test(normalized) && !whole) return false
   // A leading bare completion title makes the title authoritative: a clean
   // summary is a whole-task claim, a dirty summary (continuation, negation,
   // conditional, partial step) is not — and must not fall through to the
   // full-text patterns that could re-match a summary's own "已经完成".
   const firstLine = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)[0] ?? ''
   if (BARE_COMPLETION.test(normalizeTitleLine(firstLine))) return leadingBareCompletionClaim(text)
-  return BARE_COMPLETION.test(normalized) || WHOLE_COMPLETION_EN.test(normalized) || WHOLE_COMPLETION_ZH.test(normalized)
+  return BARE_COMPLETION.test(normalized) || whole
 }
 
 // A leading run of presentation decoration (emoji, checkmarks, bullets, dash

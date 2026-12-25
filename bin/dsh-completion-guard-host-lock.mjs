@@ -149,6 +149,7 @@ try {
     option('--profile-root'),
     packageManifest.version,
     trust,
+    command !== 'inject',
   )
   if (profile !== undefined && active.profileKind !== profile) {
     throw new Error(`profile mismatch: requested ${profile}, resolved ${active.profileKind}`)
@@ -204,8 +205,13 @@ try {
   const safeMember = member && /^[A-Za-z0-9_@./+-]+$/u.test(member) && !member.startsWith('/') && !member.split('/').includes('..') ? member : undefined
   const phase = /^package [^:]+: (metadata|archive) request failed$/u.exec(raw)?.[1]
   const detail = match ? { package: match[1], ...(safeMember ? { member: safeMember } : {}), ...(phase ? { phase } : {}) } : undefined
+  const recovery = code === 'host_lock_version_below_minimum' ? 'upgrade_host'
+    : code === 'host_trust_registry_unavailable' || code === 'host_contract_probe_timeout' ? 'check_registry_connection'
+      : !hasFlag('--rebind-registry') && ['host_lock_version_mismatch', 'desktop_runtime_unqualified',
+        'host_trust_contract_receipt_missing', 'host_trust_contract_binding_mismatch'].includes(code)
+        ? 'inspect_with_rebind_registry' : undefined
   process.exitCode = 1
-  try { await writeOutput(process.stderr, `${JSON.stringify({ status: 'unavailable', reason_code: code, ...(detail ? { detail } : {}) })}\n`) } catch { /* A closed diagnostic pipe still fails. */ }
+  try { await writeOutput(process.stderr, `${JSON.stringify({ status: 'unavailable', reason_code: code, ...(detail ? { detail } : {}), ...(recovery ? { next_action: recovery } : {}) })}\n`) } catch { /* A closed diagnostic pipe still fails. */ }
 }
 
 }

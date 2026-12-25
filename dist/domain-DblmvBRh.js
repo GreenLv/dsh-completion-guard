@@ -13029,6 +13029,1348 @@ var rc030_rc4_byte_audit_default = {
 var rc030_rc4_byte_audit_manifest_default = rc030_rc4_byte_audit_default;
 
 //#endregion
+//#region manifests/rc030-rc5-byte-audit.json
+var rc030_rc5_byte_audit_default = {
+	schema: "dsh-host-byte-audit/v1",
+	hostVersion: "0.3.0-rc.5",
+	upstreamCommit: "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+	auditedPlatforms: [],
+	packages: [
+		{
+			"name": "@deepseek-ai/cordis",
+			"version": "4.2.1",
+			"integrity": "sha512-Rjk4v00CUpqyKhH9jdvK+Y8nPLQs249EiCz363d+rApBuGsPGTreV6zP3UAsS+7D2MAmwhT4S6kk20S2Pv8Irw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/cordis/-/cordis-4.2.1.tgz",
+			"sha256": "45b08bbc4ecdc78a7b78260dbedefd1c82d338720fb64eef9db2502fd07060ec",
+			"modules": {
+				"bin.js": "cf84978c7e4165bf090b0d50c34c1986d06577f2ada27c902660783a142c3f81",
+				"lib/index.js": "29cb37b11d6eda370d8feae82f45a13c2f0b2f886a084e8da67984cb81f55212",
+				"package.json": "5095d0c895aea88171ba646dff7c1d26d0fb8c8f15794ba9f7c9c932ba5d8c6a"
+			},
+			"programs": {
+				"bin.js": "c4ee390e978fc564ad126ab7bb718aa0f5aec2c20a823ccbbb3bb0bf526d03a1",
+				"lib/index.js": "f7acf7507c7754cffd5102fe460204a7fb1a890f58561272b34693250c8c7204"
+			},
+			"loadingDigest": "2e5cddba6dd9538b4a8f90cb07f2acd9050f527dda562f8135047ddb1c0821ed"
+		},
+		{
+			"name": "@deepseek-ai/dsh",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-EhmlJGikusfAdsk1JNXL6xZB56KL534ABYAzPFAX+/iRoiJuWrFE1ODtIp3goasOMCK6bVOShf0CNhHvO3K85g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.3.0-rc.5.tgz",
+			"sha256": "ddae093cb441714092e8c32693771e16dbaafdf4a736d9c63be2389371b247d7",
+			"modules": {
+				"docs/persistence-schema.json": "4aac71549162cf0370ade1d3cdb1ae47e6fb8ef08b0a27265b4c4f3d72379981",
+				"lib/bin-W6I3O0EG.js": "2bd4d727edb90f1cd333a524685292ef1c7a874986bbd0543deb984e3d0d7002",
+				"lib/bin.js": "d35e3bd512c438ff509e4b0d0a39fc63d07076d340ea9d6a2a848c3a7c7e74ce",
+				"lib/dump-config-BIgqN_wN.js": "4951d26d13c876441bbbc64b70b0ec30603cb02dcadfb7a46bfd9223c9b2db2f",
+				"lib/dump-config-DV6RfqSc.js": "c395210020f6cac0a9de4e01e227202925da4b193e74e4f72afbedd29ffea727",
+				"lib/dump-config-schema-Cr7ybnze.js": "ae04f53fbd654dddd26f741bec14c3ce2524a315c6357503f505f7febd424eab",
+				"lib/plugin-Faq1Np55.js": "ed6269544dfee139ba8e4f653ae06b68401a0b0066fb2bd650fcf08bd9e77018",
+				"lib/profile-boot-CNviJeja.js": "7c882bae3a49075290d18406abaad00e1a4ac8c4225c610db4028d51aada4a81",
+				"lib/profile-boot.js": "efa76c2a5a607adf80264a627fce1c2778569420c4035dd1a8d7ee27712f30fb",
+				"package.json": "fe1647c581a684e0ed0ae5b7ac223965cf57720957a98107286a88c3d83a6399"
+			},
+			"programs": {
+				"lib/bin-W6I3O0EG.js": "5d476399344e569988e51dda093e84bf6c0c7a0715ea92bebc409090667833da",
+				"lib/bin.js": "4497e925384d5832b74323d89523e236fbcfde622a58d28a33e8c0d9c9e09a8b",
+				"lib/dump-config-BIgqN_wN.js": "75ce780e65dca967281022d7f2cfd8c1724297190ba5a55f6e727d1952ecf592",
+				"lib/dump-config-DV6RfqSc.js": "4035d63d0b654126f1eeab062b5b2415015ff747842b0f85f4a5283fe4341423",
+				"lib/dump-config-schema-Cr7ybnze.js": "9966e3d5462493d0e375ebdd2a7b5cf47784eab6a509cb8ec5bbe23b0bbd2861",
+				"lib/plugin-Faq1Np55.js": "b88d3fde9a0758926fd0924e8b54379d22b3be0f39a6c5dddeca3cbc2cd0c2b5",
+				"lib/profile-boot-CNviJeja.js": "fb4ffe6a0e1b13baf2c679fecccaaa66cd2f8e00c00ca2e551ba3e621778bc77",
+				"lib/profile-boot.js": "c1a4db8a350ca9817ff3a1162e082dda1192d795d7ac7d8442d1952fb0443ed8"
+			},
+			"loadingDigest": "61a019ed4b74ed9cfdd4250a4dd31f3ed6465c0ae2d1c2551b82f64db3d72b6a"
+		},
+		{
+			"name": "@deepseek-ai/dsh-agent",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-e7ay/AGmPghlki4a804U9KniInDOXXTdDxsOVuSMuZoycOGyJaU31lf+2nIU/iJUaQOOp8alYtnbkbYXipYnNA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-agent/-/dsh-agent-0.3.0-rc.5.tgz",
+			"sha256": "09d979b260be5867406a3b03bd0dc4be0b99ca08c6bd600411b8f7f1725653da",
+			"modules": {
+				"lib/index.js": "337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587",
+				"lib/types/archive-admission.js": "d42fbc10fbf357f1343d4c57eab55d3c7a6bd53fe20a29469cf0b1b67e55c4dd",
+				"lib/types/consumed-work.js": "4885975ce300e45f94f5e0bea0e6e894185aca807284108ae3e9c1306b0e9f09",
+				"lib/types/dispatch.js": "8705abc54fa4f4676fd3caf1945fd52cfbba80dbd35ec36968d6b20c6affd54c",
+				"lib/types/index.js": "eca90e06a10ec0cc78f3eeab5fbd9f161e89f8efadeba3ad9f71759172ce8ccf",
+				"lib/types/model-selection.js": "4f593ca17478479d01c5b1f4f7d6e5e408de56c5cc69732e973a7c4ae41002c7",
+				"lib/types/projection.js": "abb4b9fa43f9a22c4e0c26937dd4a706a35af226023c778a6a840f9dae917d6e",
+				"lib/types/runtime-types.js": "72347f43fb79c35cff8565b6428c6d7b96a78267cf8994ea3ffd0830a83a21d2",
+				"lib/types/types.js": "f4ef7228255d5f64ba546ed2a2b6be63601b77c7b58ac3a58a74f4e8f970cb30",
+				"locale/de.json": "af50e2a09d6579312e1a99e22d29fcb9add4b8ae4b28f04e75bc03b808a11792",
+				"locale/en.json": "c6c65a47ec5536cc9e08146aad920229d0af584deb5d78876c0299d5927dc3cf",
+				"locale/es.json": "b668943b66bf9770cf02d5e466c3260083c9b82a2bd5f246894d241fdbfeb4c0",
+				"locale/fr.json": "e55503cfdd6cd57a1f6eefe95c0f3f511d01d3c6a42c24430f803dd4229c337d",
+				"locale/ja.json": "ad27451ad8ad171b36036777aaa78d262dda198b1538e1634145823ab8cc6e1d",
+				"locale/pt.json": "c1a332aad791f09a91548905c986010e5c98575f646ff7d9d99440cf6b5d791d",
+				"locale/ru.json": "466ed7c7f5dd9de44e82ef749ef123dbe268e2558721000dc52f53fbc33ddc96",
+				"locale/zh.json": "46aa2bef292d2bd277af584c8df8e98716284f289fa83293ae2a6db83c6e9cc1",
+				"package.json": "c84e2f180c56d690ebdbb562333ba735460caa5a84cebd5d81dac02189e9b44e"
+			},
+			"programs": {
+				"lib/index.js": "a37e24781a95b6804925bb124a3738cc16432790f961f3532d5a34e9ce031dfc",
+				"lib/types/archive-admission.js": "0a416ad4ab32c0320bff23688f5e0a6ad0e9f59229eacd4cd726466d7554ef26",
+				"lib/types/consumed-work.js": "6dbf33670e45a9dae991b4346a0a336f8c25d231c27e48f33d2190a2e148a466",
+				"lib/types/dispatch.js": "4e062d94a9a9022154c74b9f86222326bf6b4141897807c93542d1a223802311",
+				"lib/types/index.js": "06ebb4be2f98577e3457ea33cab9a3a75b3c49c606c877fae5260cf28b79fba0",
+				"lib/types/model-selection.js": "9f99a061e168d53bd26e2dff69be1bf79031405e39b0c57309b525d94fd14665",
+				"lib/types/projection.js": "42702ee02beab61f03e147092cf0c666d425579149ea994815012fee7e2bb9d3",
+				"lib/types/runtime-types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "ee3e3deac2db58f36c06cbc58b2e6edcc569499b1b5f268b54a25d835163d00f"
+		},
+		{
+			"name": "@deepseek-ai/dsh-agent-loop",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-IG0OGTmOt0qLpsbk755ogQpMasDw0e0O6zpgkBga/4mnvPDbRhWKZFlKaFKjaNpMw+nYO/ja6mNm8spQvwdZmg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-agent-loop/-/dsh-agent-loop-0.3.0-rc.5.tgz",
+			"sha256": "114ced2b6c12447d06f453abd70691e61678e76d511defd13d835d9b36b09bab",
+			"modules": {
+				"lib/index.js": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0",
+				"locale/de.json": "3ef123c2ab010e535383b886392d43caf047fe06dc2872e4816279847088b917",
+				"locale/en.json": "623bd21dbacb0ab21a2330cfe3f65ecdb8c0c144532d3a46082dbf08875073fd",
+				"locale/es.json": "d101ea63c1994ae1fc8b756c78788935d3836af6453ec102a06af1f24d42c212",
+				"locale/fr.json": "0baed1861fb50e1c45e59d68c15aa81fdd195400dcc11aa889d0c0127753d5a7",
+				"locale/ja.json": "895e00ee34130abe0efeeb54e09ab9d57ebb89f0a426ee77ba27406d2cb798f8",
+				"locale/pt.json": "d9b522607522896a6a1f90f284c47501483d5b68d3e138475b4b02c1158b2682",
+				"locale/ru.json": "5eab4ae19dc5a043e660800a97f3bc79938bf94e1aa297cab3ace5abd78cd11c",
+				"locale/zh.json": "4640bf1aa06b93d73759094420d93afe75777658c77fe5c5ab57f47d73937ce0",
+				"package.json": "24cc85321cdaf433673418525e37ca0efc4deabf7cfe3139babdee4a2453d68d"
+			},
+			"programs": { "lib/index.js": "1e03828d375d6ad43431f5624f31d78995a2514992f9ef439499c29a26b80958" },
+			"loadingDigest": "609ebcf06bdde6e3e51c352f546b8950f54f7ed1d81b007832eb025cc3c2cfa7"
+		},
+		{
+			"name": "@deepseek-ai/dsh-app-boot",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-BNvcq/LVU/PAugBTa5eff8OJiVTOOqVTGfJSM3X3g8QMe/1wE/M55EwnZmdrTWCtZ4kscaZPS1fRMQUo+ZGZ/A==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-app-boot/-/dsh-app-boot-0.3.0-rc.5.tgz",
+			"sha256": "26f31c6423438d3b4f225ed35670a0e5459fbee2e9a01e7a45a812a7d7b64630",
+			"modules": {
+				"lib/index.js": "97f6fdd5beb6eaa9765ed113c090ce3385f23e0891748ea167237cd9799efbfe",
+				"lib/worker/profile-resolution-bootstrap.js": "7c1300e08ddf6aabec0bda64f9ad91fb1feedb748ce51d3b1c0ab2f06427f390",
+				"package.json": "4ff5e6873b2dfad8c71b5d7989535f3ddd40e5b54ddc69fe8c3dcb01af4adeab"
+			},
+			"programs": {
+				"lib/index.js": "a65c620d318ff7f5cc601269eb514f3b54b604d702ede8d54a291f2fcb89130a",
+				"lib/worker/profile-resolution-bootstrap.js": "e1e5ba78773b9f38da5866d05a4da0123e1ad4d73f6426652b83d7e6a6cd6eab"
+			},
+			"loadingDigest": "5fcfe140dbd6f7a8664980b09b59a40f5aedad8bb7d728028c2484b4988d17af"
+		},
+		{
+			"name": "@deepseek-ai/dsh-attachment",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-/Nkqs5gzGrERF9qNorkKZBL72EkDMKRxNxxIqbqgTuYo7XjFkm4tkWKfpYvIsd4gRN0N41RR5vA9zsNvkJcjWg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-attachment/-/dsh-attachment-0.3.0-rc.5.tgz",
+			"sha256": "8b670e949e4e71dc349fc7d2adfff839570d3188da9ed5d56fd61a369b1207ac",
+			"modules": {
+				"lib/index.js": "a907ea308b044feabad64dec7910b8a067d4a1c42f8932a5a60e1dad256037af",
+				"lib/types/admission.js": "e4afabe831d34e00d96416bf902a77bb3cbe3754769b09b0d14142466a340684",
+				"lib/types/brand.js": "5481fe7d3a244f161d54dc7646612fd7654401782d3f0d5fd657247480f6747d",
+				"lib/types/error.js": "acb793c331633848a9d4eff68025114d0f817c5eaf5bf79d776a686beef64851",
+				"lib/types/index.js": "cccac6641af860ea6761892ae3e4288b1c8d1361441a1bec17106583dd44ebd1",
+				"lib/types/request-projection.js": "864e5f461517b9f024c9015534f8b9e0521bfbea22ffa8684c53ab806d82be34",
+				"lib/types/types.js": "9a08e59bd2b21a42126b01c3598b057bb5d3be987c200562800e29806e10e50d",
+				"package.json": "ca612ba151382c69e5171442064946017ed0d324b5fd89be0dd335407b916068"
+			},
+			"programs": {
+				"lib/index.js": "0cf6fd1fcf949c22e1c12b2fb56b2fd6b692f380e176f291a2a137394bc98e40",
+				"lib/types/admission.js": "ff7bb33a61e5b1800aaaa1c9c716a0bc30e48dae7f0b94742480ec40fadfc292",
+				"lib/types/brand.js": "219810967eac99fa85fcd3132a30f6298ee9b663c0c1473cdca6bd901aecddfe",
+				"lib/types/error.js": "79e007b0b3654e816d4f726752fc3b3fb74695728a13c5f65b502b42e139fef6",
+				"lib/types/index.js": "c76a9e2fbd92dd22131f925bffff8cd1713c7bc2b651592b76515f63e499337b",
+				"lib/types/request-projection.js": "6593491d10795551f45bae9ee8e315cd48bc3521018d8608408825452da57ce5",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "5bc5979fc7c9f74f767337eacf60151e9385d866e386f5947324dbd9c23f4c20"
+		},
+		{
+			"name": "@deepseek-ai/dsh-base",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-AVTzOqU1GWU3thMulMHW+N9sO7EQ6JiAEBjhGcgkrpPLLi5/9H6RKMBg6/g+IvL1NDwEetV5mHPLD5+TyAdwXg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-base/-/dsh-base-0.3.0-rc.5.tgz",
+			"sha256": "269c39965ebd11bb431fe02ef787fe7d90fce5757563685420d9faa01207dd90",
+			"modules": {
+				"lib/index.js": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+				"package.json": "5db6d97d4da0aa5b4f5def20bdc2ac17136c5a56ebd4bfe3a892c9695825042e"
+			},
+			"programs": { "lib/index.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8" },
+			"loadingDigest": "cafcbda11de181b74b6a81433672a90489313b5361df82521274b3b2e26c425d"
+		},
+		{
+			"name": "@deepseek-ai/dsh-bash-local",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-7oMLz4mA8wJyWQF/BdtAqnyoiIMTejkg18/LVE0dgQj2nh2Uu2yFe/W9Uevk1SvXzMvLpw6pvgBKJjgMxNw4Vw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-bash-local/-/dsh-bash-local-0.3.0-rc.5.tgz",
+			"sha256": "5b6560673d78cc62fc85bea4c81ea6863f0c4c4c7b6363f7eaeb503cced07af3",
+			"modules": {
+				"lib/index.js": "b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d",
+				"locale/de.json": "6bc5123fe77b5cfbcadfaf5fe49fa17d50e3ddaa206fcf43c7ca2a086ab90c1e",
+				"locale/en.json": "69b6f75b364658c4c2052991f9ecb9a9b60ae74541464f4552f6b5e54c2566c0",
+				"locale/es.json": "9067506bb0272638b71fe9bbbed0ce698d14fa1343978693c35d69fb65c5cf4f",
+				"locale/fr.json": "9205b5eb3c0369dec02642f2e0fa234323f00533f26faa6034c7b5e2f1cc3616",
+				"locale/ja.json": "99b5a50efa069a417ce19ea0fced00ed9abf5e8ee1c96dfaa8b7f71886b59866",
+				"locale/pt.json": "043b28a4fe3494c989fecedc3b87862d11ab805bad905eeff2bf86069dbb2a06",
+				"locale/ru.json": "a7e7fcd47aab583543a08e4100f51a382af3add795f4cfb3fb84ec1f1c19fe7c",
+				"locale/zh.json": "ca731bda2457b5e3a7cf14b6dccbaba1830ed06a7d948c874533ed09061cac10",
+				"package.json": "934c3ad45cc538788916aacf27a3d1b3e69775d2466f9b4651b93134a304a92c"
+			},
+			"programs": { "lib/index.js": "7092da85d8e1f4f80147daf31379a424a505d2547b373bae56f05dfc4846427f" },
+			"loadingDigest": "044a6f852bacf4ddaf80d8839378710f5cc32521ebc0921ec4caca3126421f19"
+		},
+		{
+			"name": "@deepseek-ai/dsh-bash-sandbox",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-nJ2hx6Z2YUfx+yIWJT6MMGlNy92z6ihzjGM+b/+LqR99dUozz2VgwgdaDnY+wEB7FGvLNpIiNMfgZTeRY3yjug==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-bash-sandbox/-/dsh-bash-sandbox-0.3.0-rc.5.tgz",
+			"sha256": "1337ae017e0948bc96f4ae654cf05a16ebc172882d4ad9546ef17e135f237d59",
+			"modules": {
+				"lib/index.js": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
+				"locale/de.json": "02af2c65936f2afdcb3aa6218f2deb5fbbfce0862dd924dc8db29550c0571efa",
+				"locale/en.json": "f74279a8d08d3edf805527c6de49c51e732f7d0865643b62fabb453e861b803c",
+				"locale/es.json": "9da0c2fb73b3b77e7515952c0bc4b783afafdb8baf1077ab35b9318784deeadb",
+				"locale/fr.json": "adc4285b0d2cf452cf075cc132896bc74abc3a9d29316ad33af967351a638a14",
+				"locale/ja.json": "86264215fc8d94f3e872a0118582c7e4314784c6a39bf7d91f486cfd955fb2bb",
+				"locale/pt.json": "5bee5276deb5f8128509d66db2bfc171f2f6177e69f95aa841d2ed2c59ec0b09",
+				"locale/ru.json": "7328ce36bd29116bb35aa43bd37ae2c4c2e1c50164804e80c6709c884e4f7159",
+				"locale/zh.json": "29bf5a5e4397902c0aaf4c387101dd41e68a68a23e9f06e05fdd3dc8f496e2d5",
+				"package.json": "9d0136a1ca7ba1b91c68eb9194ab47be028df500dafd5b648bf9e79823951977"
+			},
+			"programs": { "lib/index.js": "007bc497922220ffe1723faaa96bd367356c81558c1b50b81c1c0601bff281ab" },
+			"loadingDigest": "abbc8fabac3d09b183eabb1aefa4a6288423f6bcf333fb872221f0704976fdc2"
+		},
+		{
+			"name": "@deepseek-ai/dsh-commands",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-oneRwxgd91zcWOyVQd0h1fu1zBr1wndgd0iQUEKMNCSZF8xJdxeqt9275YlrG4yYQc22yYwrtcAs34Tls2eRfA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-commands/-/dsh-commands-0.3.0-rc.5.tgz",
+			"sha256": "c22d4d0ccdf76aa99b713f41784c8607f44a9fd84df5e1a1183d2e99a65e975e",
+			"modules": {
+				"lib/index.js": "a2dac35e18b2ff827655000101da45b5e363372765f94e89b9a4d31c91401f3e",
+				"lib/typert.host.js": "4e4e91887f3e5c79650912ca97865ca955ce73ef3c009e8f5300be77e03ca905",
+				"lib/typert.remote-client.js": "f317056b4e54dcaea1f20f125bb091a60dbf2fb5aa46274bda0d646473d810d6",
+				"lib/types/brand.js": "1ae5818dd0dc56f21ff29ba65c92ff977ff7f8d336688ea06b314c278a473698",
+				"lib/types/builtin.js": "b4edc7c4bb6ee763fbf95c233ff931567443547ff6f84c0669b52d05274007b5",
+				"lib/types/index.js": "93c9eedbfccb02c6cd1c860a447a43794d37126f217ce02d490a9a1a7307e946",
+				"lib/types/types.js": "06f43511aa44249a435d74bf2b168bc767460930d874764c69add444510579b3",
+				"locale/de.json": "1373840d5cbad5daa1d275cf582b719ebd2b75eb310a922d4ffc7968f9065ae7",
+				"locale/en.json": "5f8ebe08efa8d103018d0874237eddeb907af7d9cb59b582068546c6f975ebba",
+				"locale/es.json": "b95d0ac15a5ca2b0da8be147653a11e1a81fa591a790fb0d50cb15b489969d8c",
+				"locale/fr.json": "e420b9dcacb8969e22afa416312c8b7eef9c444a2641e943d04c75cd52d0b47e",
+				"locale/ja.json": "b3b5dd5e6b51fc4d6f6bb7abc0baf2c88a65f75c2f5d74ad802cef6807c690f4",
+				"locale/pt.json": "08ecd80dcedffcff36b1a7d94d74eaddb74fbd27a62983cfa87db165b2fdddac",
+				"locale/ru.json": "295e7c3924b45aab136568d5e150064bd518707ed542b5680f80eb0155c2e1f0",
+				"locale/zh.json": "0a8fb9c8dafa116fc94361d3027cc0edf9119d160a903b5fffb5228ee1ca5675",
+				"package.json": "17105e7c643d746e10715139f44e13b23a5745483f2644c7b5bddad9392a7aa3"
+			},
+			"programs": {
+				"lib/index.js": "ab19af3bfacc8e12b491f2f45f2f7fc6a6a59d3c8dab9a54a22c16de684a911c",
+				"lib/typert.host.js": "5f68f8fa76d9d8161e0cb79d112e4ed8b95ffda87613b4c3f047d37b51f6c75b",
+				"lib/typert.remote-client.js": "51739c9135ea1874874e4b299be6226d89536ad465f09dc34e5edbc75aba7d60",
+				"lib/types/brand.js": "3892c532b1fcdaefadef5093c73d5b6bb6f718d1befee5ad68b1f8c66a9d817a",
+				"lib/types/builtin.js": "08640b8c33acc44c6d31aac1f9121e0f4abf44a0949ba3cb997441fe7078e40b",
+				"lib/types/index.js": "571a7683d58f18a883d184235638c23a1083c37d0ddaf24d4c6405acaa9865b1",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "e9ad951ce39c1f112216ef1c9b580c4a3bfed3953a98fad76f64041dcd4f2d7d"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-z4hw2MdSYpo7tcjjQIGd+XdWDA5ROZnIEZk6SSAdRwCm84SpDCcH2DV1Z0qQK8MWWpwlrh02LGP84OAJuHVa2g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs/-/dsh-fs-0.3.0-rc.5.tgz",
+			"sha256": "8f8712caee68b62acb7255dfefccd907367ebc751f40cab87ccf9a5aa05b2154",
+			"modules": {
+				"lib/index.js": "6697c2de19caa9f98d2149207974be33bfed9c21fd83ac06869a66d0e7c2188d",
+				"package.json": "5c787cea8acff11b816a2fce06e50f20321e04bbaa4e68ce88cf43ec1c2ad7fb"
+			},
+			"programs": { "lib/index.js": "d2f14518191c631a608e6b5be6efedfbc2f4868f0d70f5c1f2c9aa8c65ad31fe" },
+			"loadingDigest": "ced908c24aa4ba9794532c40f72934981df43cc0a7728de92dca384546916281"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs-local",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-dWVRmVO1Xe7K40m0YLvBGSAuU45x21etHViq/a3gwQLngsrqEyjfxFZhg/paa+ENVjSsOaY9o2dzy+3I+NP0Ag==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs-local/-/dsh-fs-local-0.3.0-rc.5.tgz",
+			"sha256": "043ff8e3cf43ace2ba2005f1cab002dc1fbbbd372589d4519461d02498837ef2",
+			"modules": {
+				"lib/index.js": "d2d6173d9eb1ede8e6d88361291e80e031e2897ceb659a3ab59ca36bcf74ffc8",
+				"locale/de.json": "bfb6c6bf383ecbdeb3f4893e78ad56b69ad7b417ce5835e125fc5aad1a74f631",
+				"locale/en.json": "9d42a9b46868a33f7838ad8f2c44104133c4bf7af9724b7d0ddb345cba5f6b01",
+				"locale/es.json": "f0a5367fc560d7a6c44715b0a466e487459f2d82431f44ab097bec7201f46ef9",
+				"locale/fr.json": "16283efee47679ca627ceaf1952ff91ee9475f667c781dcc1ce17268736e66a2",
+				"locale/ja.json": "31be1c7690e41465cbe62b5f6da6e1eb1ee2252ea9458cfe9ed9f515a483fd6d",
+				"locale/pt.json": "0e781de2b506d1646e618ae8154b38a22aeff5e57506100549e7e243c23f641c",
+				"locale/ru.json": "58423d3a8011845a64aa24f83f8e24a5edabcf4dffb0816f5b16d1ff23b115f1",
+				"locale/zh.json": "c695e6e7567c088d2ac8a9f1af43a2bce8c7d0edbeec5e8e7a285c98e253dc74",
+				"package.json": "d2b851ece31c15b957e157ccbb260f0a6f64c7e0424bc532d32542b228b0eb5c"
+			},
+			"programs": { "lib/index.js": "507be24c429c0dbf6b9c73c89edddb875d6da3d2d76c47b8336d7ed1500948b4" },
+			"loadingDigest": "3f50e1657ed085d10142ae79efcee8d18e62f08f03e17546a1a2519a33eddbcb"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs-observation-policy",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-DyNlCTIjxEtyBixbkx7KtkvkO/umIS+aJBMXgyoc+M3D666XGOV/tZGCbI/IRSvxbAB45bnNwwRHS5aD6Q++Jg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs-observation-policy/-/dsh-fs-observation-policy-0.3.0-rc.5.tgz",
+			"sha256": "61d91cabc3b1ab746d2f1267b7a1e4368cea35aa00288b56547a042bf4dd4844",
+			"modules": {
+				"lib/index.js": "f4268f8f10f1137eb84ff4c01ef87bb924f4bffa0457e6f69d6e271ae9083b11",
+				"locale/de.json": "d0f72535a36415356c1798163fee6d148732e7d92358a89bdfb244e6ad221ff7",
+				"locale/en.json": "ed51379c69d552a5e31d446435f0654983fc7207a51e3d921d4709f077f95b7b",
+				"locale/es.json": "77394307a5bde6f8c7f6282e50a0b62b5ee9c51e3b3de10e7dfaa50204a7bf46",
+				"locale/fr.json": "823ad873e1b56c6b818b971cbcfbd7621957b575891e26284231e050e86b8788",
+				"locale/ja.json": "9e7a194760b1d78d310a3683541c948d793bff6eb4d138349dd37b5b5740e7a9",
+				"locale/pt.json": "5a723ddc90a4a8b54c55fae1e6d3cd46d8ddc75f2ad63c8f01ef9cbdebf59e78",
+				"locale/ru.json": "0c6af1de99f6dd409f625271236fa6f7981655b3118b84eaf8d1a25e5fdc59bf",
+				"locale/zh.json": "cea0bfbbeb6b428a9343b265fe6e69055c6e5534a1aa3c818b1f96fc6070000a",
+				"package.json": "7470d98ea4a1a74adfb737a324f138518798e32f50cab01ac603c178faeb674a"
+			},
+			"programs": { "lib/index.js": "347176bfe92359bce772a2f2e6d709cd0d32ec969459aecf577f7e3f106217e5" },
+			"loadingDigest": "d2a2344b81edc21f7d9d13c40e5cfb70a941e50bdf43a7d445a787016b1e3ec6"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs-patch",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-DVSn0zjQ9Bs5utGfhAXJ+rFlEu4DptqptSYDhPEuNnUIEG8VyuyYnrqAMqJVP0WE2XZtTHlNCFdsM6llpC0h7g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs-patch/-/dsh-fs-patch-0.3.0-rc.5.tgz",
+			"sha256": "252cd0d7db1164e2751a7f547bc19e8b7c14f216b1f2bee0184503f5db259e0f",
+			"modules": {
+				"lib/index.js": "c70df243ca6524ef1f2209736a4c1b4609b683f35ff6f031d35c22397379ca8a",
+				"package.json": "d8bffc6c33830a2831450ed3309c69b7e3ff4191248ca3cda1704b747faa6349"
+			},
+			"programs": { "lib/index.js": "6ce5219b48d0502c071c566af92bf1741da48f700fb459a8370847cf849f3595" },
+			"loadingDigest": "ede8f84d8301cce997dfe8e173a96675a1103fefe42a13e8bc11b5f80f2de66e"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs-sandbox",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-lx3tQanGXHgU798P/dB9J52nclPNejSLlOeUd537leNp0aWPYYRordt/PePZ3eptq9ePSi15XYTDK37b6YSlEw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs-sandbox/-/dsh-fs-sandbox-0.3.0-rc.5.tgz",
+			"sha256": "0f6051af452736bb400d3d05260e14bacf8ff8aac85e8cb82ee6e8f1c8cadff2",
+			"modules": {
+				"lib/index.js": "e0a22cbb4cbd04c10f2b2ca6b223c9956afcd32fdfe0d0b83959a34de8c6841a",
+				"locale/de.json": "6d09edc6a2cbc51fa9a6bdf983538dc4f05b39f83c0b7233893c245faeebd5de",
+				"locale/en.json": "6de64de5afeaee205ff143905b7483687f529b1af6e01e8f38fb17ea0e782222",
+				"locale/es.json": "31215dd561ebbfa0a02e870fadff28ee3c54797f8b6e77b4d37a04ae51c44e8c",
+				"locale/fr.json": "dee89c4898e245b764893ef33185f69416806de864649d12cf59eff71faebeab",
+				"locale/ja.json": "e2c9d3ec31242f1e08ef61ed0a528abf78e9be36dd7ab5d8c208af8fa6647ff9",
+				"locale/pt.json": "e79e55fbfffbb80f433d2b006e5b5ff9271e00554a9bbed42d8fadb02060752e",
+				"locale/ru.json": "97ac4bf72a608c84f58d23dc723bcf83f13e1f0671bc5651ab0ed9f2ed27c6df",
+				"locale/zh.json": "af95aeb350bfb289b5d3d978c9d524ac88f10af0afe5e54b323bb356b570c2e2",
+				"package.json": "17dfc1e70f28a6fbe5bbca8886e6e7f6a18786f466de2f9abc2e31a7fc6fc54f"
+			},
+			"programs": { "lib/index.js": "3749a85290d86c7204d3938c5f9aaa7a9de8b161c74f5dbe18fb868b5655a155" },
+			"loadingDigest": "343e134b03ffdb2d20bc044b334fcf5735ea535d27fda6874b832a17e25e8050"
+		},
+		{
+			"name": "@deepseek-ai/dsh-goal",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-bIJZs4z8Q+EmtTDE1UvfWopmGkxe+IwfFxcHP3OdwuAgZRgh8KiuNGLWWb0stEHQsD45EcHjV//ZlVD35bjV2g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-goal/-/dsh-goal-0.3.0-rc.5.tgz",
+			"sha256": "4cdf5dcf632d93c0b86ac5592265b267dd6b7b0437ed4bc78b2add23d1cac93c",
+			"modules": {
+				"lib/index.js": "20524a6c3f9b746484f64fd507022e7b67f381870d17058b72789df94444cc29",
+				"lib/typert.host.js": "cc70c4b6a36b02f875336f3e50e2592b12af64e73036179abae2a2e10b434d38",
+				"lib/typert.remote-client.js": "15605042c932c5c5679c9a35f41180f3efab5aa80316ddb68843599c2d93f7b2",
+				"lib/types/client.js": "4aba033a3236db59a8413dc50ac0640890afe381f5abb93b7bf565b7185e5e8d",
+				"lib/types/domain.js": "4e60898de0faed31865df162479770e0d77cffe654528cef7720ca6c5be419af",
+				"lib/types/fold.js": "58c5c6f03728ab7182f5c23e041232f5a06d097f1b5aaead564482114fb916b4",
+				"lib/types/index.js": "00eac129d2184f237fdd8aff253e2bdd7f592520d7fb2d23489682cdba13859e",
+				"lib/types/runtime.js": "bcd3205b4cd717b00ae81c70622481a80a08e8ded21c6f9bcd4c9c9218e5ae27",
+				"lib/types/types.js": "956a9ec9381a09458c283fba5deb4b8b695be6e078e49bbc94d1aa4e586cd32c",
+				"locale/de.json": "08c25ce992bfbcbc2db4a213baf37b49d878b3186577f2825da92a53e838cbd2",
+				"locale/en.json": "e06682291a5b6fad6d17ea8302f40925ace971a35c6a089e46c959f8820e2e8b",
+				"locale/es.json": "125c937e89b4977f7389ff8629a30a7f9307aa62cdc84df598ed6fb949330fae",
+				"locale/fr.json": "a9b885bebdf5513b772cb6e196c83f5f6503cbbfad099131abdc94a86eaa80a6",
+				"locale/ja.json": "b77ec744b54b78716f6b22c175a76457f94a5e313469fedbf884bd91726522fe",
+				"locale/pt.json": "cdf34bf9afc003ee961031a15283a45c3448f3810542846c284d76d189ba6066",
+				"locale/ru.json": "f67598d07163c4c120391dd959199b1ba256c6c4944a92f0310ba9e02d3d9e7d",
+				"locale/zh.json": "6b55a7f101b214a4a3db8899197f45a6da1dce608547413a22e23f59fecf71d5",
+				"package.json": "dbe977539e81673d821889ac83934c54af9841b760338735f7e2293483551d28"
+			},
+			"programs": {
+				"lib/index.js": "33926da907bab02da90c34770749eba11545d784cc3c75a5598fe58eb87f34dd",
+				"lib/typert.host.js": "25b31a576b4ca9e71fbb15d15d431da533801b137d50520545e1f48a98bb4914",
+				"lib/typert.remote-client.js": "825e48db808a558f4b08083b2addc318b0ebcd4f8f46dbadc4065c00f636c791",
+				"lib/types/client.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/domain.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/fold.js": "6f7142fb2f77172721fcbf4428ed75e9f9dbaff0e27d2dc2ae7e9cd7e3c110b4",
+				"lib/types/index.js": "d8015ac23fbcaed5220432c91fff6d872c8a194b45eda7e6fb9b8bc7ce505674",
+				"lib/types/runtime.js": "056d5c05c63fa8b51bfa74fd4efc26929f2e239b214f90ca6c9b576390da2f76",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "618426e92168a370f1401c026a487a99e766061275023285260d32f23fa207d1"
+		},
+		{
+			"name": "@deepseek-ai/dsh-goal-round-driver",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-BC4WZhkHF8ThKEgVyq7mCIf255rLdrNy9y1/qte770FoLr+cUQXueITP8Np9YpMCdSCZ03pN9ZOXURU8Cw6n2g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-goal-round-driver/-/dsh-goal-round-driver-0.3.0-rc.5.tgz",
+			"sha256": "efee54b4097c1ccdc9f46dfff59f29aec8713f24dc23e26e0aa421b131089101",
+			"modules": {
+				"lib/index.js": "8c56696eaac68e61a38b1068ea0f0dff976440e72b49ef4814fbea93c8b48b0c",
+				"locale/de.json": "eee8b1bda0342d51221f3319962278d4426c31f5e5bc169e3cee9a80e25332ed",
+				"locale/en.json": "ed8dac74f367173685ff1abb9070787d0142949c84f58ccd212a84c32dc0d73f",
+				"locale/es.json": "fb6b60e704230dc728c1cc4e175652c1103601f89c4be4efaf4546108c8275ca",
+				"locale/fr.json": "8af42f6723ed6e103b97e7e63a50644434d1d634da42325e91916377140738b0",
+				"locale/ja.json": "e0de0bc4785cf9d0578d4a92fc5813cbdceb99e70ed9841e0a7c2b156e50d605",
+				"locale/pt.json": "e1c10d068bef749b1493170b231dfb5e6d4b6c6aac2aee9e3f5577f3340298d8",
+				"locale/ru.json": "35aa0d4fc4c4caa5f67049471c1b810253c4577d08fa3f1f73db5ea952359f10",
+				"locale/zh.json": "94c08744fc2fd682333781b846c6b3fd16057700f32edf12a0dbea8b3c4be6e3",
+				"package.json": "6c70c3a46ed2bf01a1f0a0cbddc95d7656b4f0496165dc3973443360781a0f59"
+			},
+			"programs": { "lib/index.js": "701f82682d645e07bf843f91923182c6b6f358b79e6d477b6cfabedf75074799" },
+			"loadingDigest": "235d027b1e61280bbc9badcf76b1bddaf0c1d9d1eec6a38b59aad4d138a0ba6e"
+		},
+		{
+			"name": "@deepseek-ai/dsh-headless",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-yhS4SYWOixzYtgI+PWTyE6dxertgDVeZdaZDlN+mbJ5M3Etdzhyh8bHDjYtnTE6JiOQ90zHmRemeW6cP9QtF6g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-headless/-/dsh-headless-0.3.0-rc.5.tgz",
+			"sha256": "e8a4ce91b83cbc200a9d834a780ffb45a61fbc40ba5c634669cee1c8c3c7807f",
+			"modules": {
+				"lib/index.js": "8619bc14be16802b67f674e6e3c481036f62b4dc553dce86204260726d1dd903",
+				"lib/json-stream-Dc3g2Bl1.js": "b3855e7169b03abf0d747dc672c7ee6a39be4cb019ddb2ba51433a308c093db1",
+				"lib/startup.js": "b1974e90a1385549bdcb083ab000577c894125923c381930da49209ae1255a58",
+				"locale/de.json": "8cd835e1a011ec64d7e32bf5b60f6fc6fe31a633e2ac285d55b429353247003e",
+				"locale/en.json": "70018020739c36facdba19e43f78877bca4d45f1a951bb7aaaae36a26ef7a5c2",
+				"locale/es.json": "42192644310bafb4dfe61c872d45c416c2843890c6528df3c0d329d93f07915e",
+				"locale/fr.json": "6534867888805a4ea79dbebcfc4e268e905de355ae9afacf53142f3bb95ccaf8",
+				"locale/ja.json": "0b870de87e40127ce2d8bbec564cd1b952653bc946bf99c09d644c1edccf4dbc",
+				"locale/pt.json": "d2a6718fe81c52d636ec8e370a2ba42fcaf53f6f4e0d5a1bba1a17774cdacea3",
+				"locale/ru.json": "e8e27cac6b132a5d1c4702243a62b826054d669bbb438de54d3ede9b710e373c",
+				"locale/zh.json": "a13c06b247c4dd75030cf6c8fe39bfe3b307e01e0545f4e4bd33da0ba95bc3d6",
+				"package.json": "222bd767c67187bbc58d4986e6f1a34c8c351f44e0df00819f2b230a6c8ccfc6"
+			},
+			"programs": {
+				"lib/index.js": "e464c0de95d4d206fdba51a29a23b750e77d8cbb3c5d88ed8bcae3bc868c18c3",
+				"lib/json-stream-Dc3g2Bl1.js": "6625fd20b72c3e3b5cb10a3fa898c35101eb3f26d5433e7ce01b0c36f20afb6e",
+				"lib/startup.js": "e3555367f839ac103c81759cd0d5ee0ff7a573251ae73cb2ed85765b392041c9"
+			},
+			"loadingDigest": "543234cafc73257fd6e2003fafce9525d4a95d8ff04062986991317351034f20"
+		},
+		{
+			"name": "@deepseek-ai/dsh-host-plugin-inventory",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-7ijMIpKoc2IiTWtTYuGO48qJp/3+YXeOqySwvf3moyczTjU+tl2Nmz49dNHmiS8e7dQN8wH9SQ5aK0WFDV56LA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-host-plugin-inventory/-/dsh-host-plugin-inventory-0.3.0-rc.5.tgz",
+			"sha256": "4e9c0b54d88210c2089ce8b3c2ffacd1f2c99727b675f092eee1f3ca8ac4f656",
+			"modules": {
+				"lib/index.js": "274f7c75e90ae662f5e8bcf6f97a6c92566d07336ed3d733620dc7cccb78b0d7",
+				"lib/typert.host.js": "6d32e0c264e8fee1cb929515b0b8da7780ab283eab0577014d21099942e0e820",
+				"lib/typert.remote-client.js": "3fb91f88a7afe057ee914a71ffa5d647e6b18f49ec4cc7c719e9e16a948d64ba",
+				"lib/types/index.js": "0fe1051faec657204a0468b60021ea8dfe48b76ebbb3f95b9b916177a372b0e2",
+				"lib/types/types.js": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2",
+				"locale/de.json": "e16207ae401d0049221affc63745c41ac85ca019dee74f833a61e051909d7849",
+				"locale/en.json": "c16579da05f8f8330e03c6437901628685cf5d58873bad987c83f5c8771bda3d",
+				"locale/es.json": "81ce166a9d1865778087448d88c1011a519b60e9486c24f31739a46f7e86d098",
+				"locale/fr.json": "7de4d425a1e2342eb1b7b1db139392e9279152e10dd0277ce342bf04bf1e7dfb",
+				"locale/ja.json": "b6a5e5a08cc3fb6a707203e904ca095f75f230f6f5bb5e9ce60935c9df6bef14",
+				"locale/pt.json": "8dfee960f4fe201607b28687900c25dd828e85568ae8fbcbba8f1ebfa3a2471e",
+				"locale/ru.json": "5a55cf0c28ef7616e9c4d6afa7761bfd0dd8530571e4bddeeb40cca1a6ca76cf",
+				"locale/zh.json": "d1b18974f7f16a666d3bcf5ce0fe3ac15d96ccc655bafaa909bf05964c0c9b84",
+				"package.json": "b3c4b3bffa19ea6708d1e975e58579ede88da356c620717df0172368da4fb4d4"
+			},
+			"programs": {
+				"lib/index.js": "51e20bfad54d3a217ca4597608a12835b74f14acd78bd60cc3c941c163564c1c",
+				"lib/typert.host.js": "23480c6d0bc9d3f5badae7bc21eced2500f23ea5ee10a8b85b00955c145953fb",
+				"lib/typert.remote-client.js": "c2b573ffa2cf617686bf2d9f24f79876497063aef8e7a95db1aa7dcde72889da",
+				"lib/types/index.js": "9d0d82ae84b321adeb4bcbd217dd89f9e1c68ae4f331bf1c6781bf7896655dfc",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "6ea0080a355da1c530deeea35e3d41a78355dcfc48ea44fbf0e2a3b9c42b89b1"
+		},
+		{
+			"name": "@deepseek-ai/dsh-host-webserver",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-nLFyCG0JuNPPmr+4Up2Btp5WwtHYRaf5/KFDXp0eNvHboXP+4o2sWtZ1QSy5AJuF7FlM0fLdXC92aB21THlj5A==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-host-webserver/-/dsh-host-webserver-0.3.0-rc.5.tgz",
+			"sha256": "2b5d7b224a66dca6e0366590b8a96d8e7e005d2b2d61d2d39a80fda4c26d1fc2",
+			"modules": {
+				"lib/index.js": "1f2c83e5326a20fa635e222bb2f2bd1e01335927c0754e08627f8df51f7602b1",
+				"locale/de.json": "8dcdc7faf93cf094c79a4af232ef2c10ebe25daa1f9c3bb5b2ce04de0782be96",
+				"locale/en.json": "ac266b30653884433cefa579038d25827a16b9ed1e2528b8234ffdd3e17ef87a",
+				"locale/es.json": "04045a5d5f7d400603a1d7766b487e2a2f5c05ac702288907f384f863b1c5183",
+				"locale/fr.json": "286056e566c03452e23b3e5c69c84b169253c40936e4ee50d00401fb283b963c",
+				"locale/ja.json": "63bb5a00b6146b941a96c8a93d3134ea239141e4b92923cac5bfb606d1a6320a",
+				"locale/pt.json": "0ba39bf6e80738ccf4c2c5c3f8fa6a3077ec71387f13d2be6442e10f1d840bde",
+				"locale/ru.json": "f2f11d154570ced8354e76817cde4c2ddff31a0e5e05f10138cbff017919ff3d",
+				"locale/zh.json": "6fc489ad3d9bae4d24ce9ad05fffbcc5cd70d6f1d33bd314bcbd2e04bfdf6c36",
+				"package.json": "e072f56bd73b42847fe8abe82d2482aefba95680a03aca482c246c1784dec7a7"
+			},
+			"programs": { "lib/index.js": "080d1686692d95d8485d7d028f2f2d25521344c7cbeaf62263fb071e9f9d233d" },
+			"loadingDigest": "ee41d71bbddf98b73be5901b4def3986d78374be2d920c8dcd4d7a6ee0cc8902"
+		},
+		{
+			"name": "@deepseek-ai/dsh-jobs",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-RnLsbooNP7KfDqlj8u9smFYaYHbCZUrHVGbuo6ZTx2ajcObJjmfLbKHg8HNw8DRodiOSmSxUS9FpcK1qioriFg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-jobs/-/dsh-jobs-0.3.0-rc.5.tgz",
+			"sha256": "d41b04c9b95acb243debd664593e552df7f49c718a78a879b8c6871c379409f5",
+			"modules": {
+				"lib/index.js": "40ee765cbae121eeb33fe642f1c10fdbfd99bafc030c2897dcbb6726e522fc23",
+				"lib/types/archive-admission.js": "bd07b6e184331641ca4f9720c2405097b27040efe23d1eaaa1c68dc351ccc718",
+				"lib/types/brand.js": "856768a9d2204ffd2d608e4e48d2798cb4eb597f8a45daa7023e8e395bb340ac",
+				"lib/types/error.js": "2b9ce4e6ce83e9c15a13c7545ae1ccba19aed39468e3212719e52a1c604e2a5f",
+				"lib/types/index.js": "f99c034ffd44b1b5e04807f01ecfef685ce71c18aa4e85304110227c02c6415c",
+				"lib/types/types.js": "50001b5fecac12326246e95f5c974ac9993d8607800721339aec1fd0ca415794",
+				"lib/types/view.js": "a83eb92b29b5f9f747211fd0cc66d44dff47784f77a2b32f96d0d6f8fdf7b4e0",
+				"package.json": "e7e19fdab0ababcc7576b20f0ae300a425706110b83ac66e0f4e6f3d75c10e1d"
+			},
+			"programs": {
+				"lib/index.js": "cdb509313e6e3efc078dd162e74f5dda0a9c25e18142f5af19a06956c595102d",
+				"lib/types/archive-admission.js": "23fee40642c845c02f2498329ee3367908665129d1772c8171d8f59fb32a6055",
+				"lib/types/brand.js": "d09800469dda7b6b692aa47d0001e3013928b753878244488195986307002d67",
+				"lib/types/error.js": "54edc43a8f8a0f791fd450ea3d9ee348bc8e8bbe4e4e20ad05ed36c3449e6333",
+				"lib/types/index.js": "751c6e6a4a229403a2069b57f43d3e714e369c7d1f3c29c6f9b974f095cfcff7",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/view.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "25eaaceccf8ebf47eb07d69b0f6c3fe4c9ca9dc37e6412b81af4a42301e64b5d"
+		},
+		{
+			"name": "@deepseek-ai/dsh-jobs-local",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-evUEEtuAm17ftY8qhxmeWSoTDmR55vg/HlD0qSZ/IykWk6sGBiFMupY8DvAe4dWFRuVQLw+MTId7MGvY/dXDMw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-jobs-local/-/dsh-jobs-local-0.3.0-rc.5.tgz",
+			"sha256": "c589434e4611c6f232422420c84f46f826586a3c77823ebeb6eae37a49996045",
+			"modules": {
+				"lib/index.js": "025488230a7e6d361b90448bd9f18d1105f50d4e74308791cf0c3cb8dfc90f28",
+				"locale/de.json": "3fce155f847fead708e0137fe10698d21b86c971f9af7fe63f1474cc1ed70fee",
+				"locale/en.json": "36793a69c91552933f06f696ff8f1ab9db0c73ccc89be8e91cf115484907eaaa",
+				"locale/es.json": "69eaa26df5278b53df1f998bfec664e0a2c430880451d5d4a45b4c7c2d74e524",
+				"locale/fr.json": "87d03732c17e8e477445af4725c60b370f94642e4ab73f53cbd004cbf8fec073",
+				"locale/ja.json": "11bc8c415e8a9e50f3260d3f0587918df9afac5ae2a47a96c03396b99b9173be",
+				"locale/pt.json": "03db10c6a539d11f815928e72d4b2981618c4e511871f19cbe4686891609e697",
+				"locale/ru.json": "ae087c9dde6eb32586db40539288e9343a222806ae0f6a30584554284b1fc50c",
+				"locale/zh.json": "3e67862596bfc235708f696ecab88dd1868f7772d4af40612d7904f8d6c9b917",
+				"package.json": "41387aa997605ed118e9b4477591f7b07b46e503d713f02d4c78af1ba5bcd462"
+			},
+			"programs": { "lib/index.js": "5d184a424f2694b3f79c7df3acfff99f0d07ecf66e092d297af7a06657e8bb9c" },
+			"loadingDigest": "2686899b37218f7a86ffd67f0c7a931eb2fd76cef5854d6a811eda3779f7e7c2"
+		},
+		{
+			"name": "@deepseek-ai/dsh-llm",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-1R7/+EMRlpr8ejVh0uwpzZl0z8qNSlJt3PSRQ7mD74ov6hB4RdPryIXaWy5QGaJI2jJJrgGDcVTI3rH1HHOXZw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-llm/-/dsh-llm-0.3.0-rc.5.tgz",
+			"sha256": "31da64646342ff1d80c5ab94a0af78d62dbdffcf83beb2daf38af1a85e5db912",
+			"modules": {
+				"lib/index.js": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac",
+				"lib/typert.host.js": "dc11e0d74258aee1260e8065cb716712ea9288ff7a2671fc9f12406bfaaeddfa",
+				"lib/typert.remote-client.js": "39c3cf539f11a94ef18b25315cc826f95712784d02a689108fe3eefcd0e669a2",
+				"lib/types/adapter-failure.js": "f9b821324b8013886f083976cb74d62f96f38de9a34e611383eeca2eca1acc44",
+				"lib/types/assembler.js": "35a4754ab854055942b9142934c595c3e6358a717947daa2d8d89847aef988f7",
+				"lib/types/assistant-stream.js": "7e0cc96a4d60aed34381b552f9cb4549d70df36dbd28c0630da4cd93fa44b7a1",
+				"lib/types/attribution.js": "77d35a4ce66b4087041ff5566c4d6078d931cbf426dc1fc6e0eadad5bca3c5d6",
+				"lib/types/brand.js": "b165fb4f09b2bb103bc95b39bbe7f49fddcf6d932242d666c43331c77c608542",
+				"lib/types/call-config.js": "170f3ce7c7136b93087e2f5d50faa8b69815894ec3ebdf26c36d57e4c7a17a03",
+				"lib/types/content.js": "9f31afc79d92211336e8fa870ab87ad0897aa0e6b5724f0de005f54305587cec",
+				"lib/types/error.js": "f6d9cacd5ab3f464a76a99493b0d6d5cc9229c0ed8e5c27531eb2a4149bf5987",
+				"lib/types/index.js": "1de5deb08e7cea03a662c53d753856c377ce15d1ee4489648c416defb8bc62c7",
+				"lib/types/message.js": "60ebdbc9c236000f746876db8e4379285f48ad925e63b43c3b381c96bc480f26",
+				"lib/types/request-images.js": "18984f73834683efcfe80c7db71e3fa03eed8db2e7e388d8de93e1cc984f3628",
+				"lib/types/retry-policy.js": "d084459a954cb80b89dd7fead47aa0b7382a631ed57ced1c458a2778336ec6c1",
+				"lib/types/types.js": "14106d660103de2db746964fbb5be90c5eb2a7ff736779e2501e9faff956cbf5",
+				"locale/de.json": "ef8d484fa753c0a9031c03d217f297ed5e7ddbd0c84442b80a4c8b5636c00abf",
+				"locale/en.json": "e791c79da2f5f24d98e39f118b76a26be6b3114e588acb58ad5bfe9d8dfcbd2f",
+				"locale/es.json": "c6c365e71cb4807f130cfc358ca9446f3b2523592d4097c00b9a04679d5b4d3a",
+				"locale/fr.json": "13914d9e4e3c99454a411b94845bad70450b54724e44152a8e38dc764b65e905",
+				"locale/ja.json": "bf36db57094dce13479e80803ef82a7d264bffb0b7185c85a1759b4e062ac1c6",
+				"locale/pt.json": "100db590b784d53deef4a0b829af69a1fb60eda61aa18ad6ac59e2e1ec016b40",
+				"locale/ru.json": "0479e8a1c2cfddbe7f60a05021d3bbb56ef84be3f03a4005a9e9485a0a2be157",
+				"locale/zh.json": "84b323d718b48a1d8350c9bf85c58de9b407c421a574d4e778a96f5681fdf113",
+				"package.json": "61170dfedffc88c8a5fa8d7e6f6bf89ab65929da53f2c21ba08ae5572e0187e1"
+			},
+			"programs": {
+				"lib/index.js": "5c0a3e96f6e72675902e4a397cf1be89468c9742360afed9c2ad1cd48d8d41eb",
+				"lib/typert.host.js": "7b87269f1c2c28d6030ca1cf38a20f24e2adfc925e0da2dd5dd1309169f1e661",
+				"lib/typert.remote-client.js": "11b73a50ab5ba6ef73719a9ac74d811021441668f7113eb1acd72383c936d209",
+				"lib/types/adapter-failure.js": "8cef0fc9eadab9537c51e6202b06f2c2e2e6e62e2ce5167a8e391c5e997ab716",
+				"lib/types/assembler.js": "f8318a579e1276a37823faec87dc8d2fe04822cd59da62615f6c6197b856b787",
+				"lib/types/assistant-stream.js": "cfc1dd13092d98758e4fc42729e738d36ea087eca6780df5e7bd1bf5f7bd86fe",
+				"lib/types/attribution.js": "9df6f49b1459f8e6b51827438611e212c9350feeff16607b7a970563ab11ffa2",
+				"lib/types/brand.js": "74738a90eff8875d2a07900769f7fc3fb7ebfdd0ad2cc59696a35da1d5181392",
+				"lib/types/call-config.js": "2cd854c3b1ba061f29c8de2f1ee49ddd112b2948e2c5b35cf53de782a70c8c9f",
+				"lib/types/content.js": "0d8f52150ba764b0d5e5fd79bd662df6ba97a69fa4c0ecb93bd019261debc268",
+				"lib/types/error.js": "1ca46b4370b474333301ee74c5f384c1c50a1e07a990e772ccb35f4aa4821c6d",
+				"lib/types/index.js": "f3dc61e59f0dd503dbc9a755e54bc6ed90ee828fb6735ca6444d417927c7d103",
+				"lib/types/message.js": "d8a4e28860b04fea0f8aa3543ff964e22b9d6e1d6a058adec88c001df5b6372c",
+				"lib/types/request-images.js": "5b9379b7b7706d0b96cde33d211dc11f553300c44567d92bfa861e8c8461fa04",
+				"lib/types/retry-policy.js": "44167f52d76488e78c533261c0a04f135739fb5e4f1f46b437c0339f0697b389",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "d9ecc3d042077e8c0db1307f6c3872798296ac875e22699a27f4ae5e7cc4ae34"
+		},
+		{
+			"name": "@deepseek-ai/dsh-official-bundles",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-cnqa04jN/UVv3fNrL+FMVIuQF5NJo72rT8hS1U553jjBN6yxaAqFm4NmTNwwtGzlj03ZU12UMLKUrZ+zxZBgTg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-official-bundles/-/dsh-official-bundles-0.3.0-rc.5.tgz",
+			"sha256": "37d4069688710c7fdf96796dbbdf74f5279a680176bf2e434b27b18525f89ddc",
+			"modules": {
+				"lib/index.js": "b2e24f93a3b30f88cab11e77310c938b9d78cece253090b21c6d37fe6dd6afb1",
+				"package.json": "403e1e372312b25aedeaeb52b1fb74344725d8726906c55ec9aa4230f2bc80a7"
+			},
+			"programs": { "lib/index.js": "daa3ea3edf30abc15e4dedf1927c301aae3b772271319632bd549bfe53e9e2cb" },
+			"loadingDigest": "222ebacc8a3d67aa9d2e5aa2ed381d06eaa6bea1ab96fcf0963aeac9cd464506"
+		},
+		{
+			"name": "@deepseek-ai/dsh-plugin-manager",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-b3XHRCRnbNfIinSc2N934VLJvOs1+p20OJpCue3r61AABcMHqbjEZ6Zw+4gG7m70ZcFraXNJUivzpNx7u6WA1Q==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-plugin-manager/-/dsh-plugin-manager-0.3.0-rc.5.tgz",
+			"sha256": "0d598253c8c015a9a5748cdbfc1aa9c8608d59db059ce978d281076c90d4d22b",
+			"modules": {
+				"lib/index.js": "38c364fab0d24b29609878cd1d0538cee4c73482ef28947c763a5dd0a1080aca",
+				"lib/typert.host.js": "59253901ccc0375cc5ffd47c4cabe43ac4f8de72c2d6b9534814589b9d1a0621",
+				"lib/typert.remote-client.js": "81ab4a1889a27b532ab4b24712ebf95ef9fcf8a048c9ae4b7069f62c3517894c",
+				"lib/types/build-approval.js": "5ffe2262501c630063e4b6d364172af7ed0c3264b753a47795b23dd7b76be963",
+				"lib/types/bundle-detail.js": "3d175a7bd42608e29d681d829b85ec288feb64d1a8fb49cb959d3b12dc5215dc",
+				"lib/types/catalog.js": "7c2fa448bf42c84c2f0ec4d2719ac060cd31fb71c7390f95f8254ee416c370ba",
+				"lib/types/diagnostic.js": "53b3636fc7aadd46fc1faeb7c01531150cda82d66dcafadacdc2c12ca1d1e477",
+				"lib/types/error.js": "d8afef0e3e8dc3f0746c54f07ede40653d9eac0ce4a0ec6f63346b92f45ba3fb",
+				"lib/types/failure.js": "55d33bddce5a545f821902bbefa6a58053715227f2922d8d7451b6c5b7ab44a4",
+				"lib/types/git-transport.js": "280e1137d10eaa64385c31ccaa0515da1faa86fd6c3e14670643dea7dea95e21",
+				"lib/types/github-connection.js": "b998f95e854e948c78c61546ff51b9c3af3cfb1c0faab78d2f15a55d5a7460cc",
+				"lib/types/grammar.js": "ec72652387c9f40bf105c9ed74ba8e00029172c355cd9bd8f1ee82f5ec8d6e3b",
+				"lib/types/index.js": "dbfbce1f56183d0cdacc600395642343c6b18d5094cc268983e39e591c3e9944",
+				"lib/types/install-failure.js": "c9436f33805b361650ac3cb221b85eb3969028f37aa6e85e1627d38d4aa7089b",
+				"lib/types/install-spec.js": "9f56a95f0f289fa45dd2178ace8e0a1ee7a46c222714bf5636652c61ffe098bd",
+				"lib/types/official-install-target.js": "2356f3c2b0182260de9351d83fc3bb6a982ea82c1d049c27408e24a009155fd2",
+				"lib/types/operations.js": "323d44253a48103e889360204f4a37cc03846c3a6a9b56057fc2d11b2986b545",
+				"lib/types/patch.js": "8ef0de60d03c8cbfc132b8560118e1cb817345381f072c9cad215f2654702626",
+				"lib/types/plugin-reference.js": "fa3e07ad495e7be748bd9b9b06f848d8d756a907ec51209d77976d3a697b810d",
+				"lib/types/registry.js": "f72a3422efb4b59fed27d35480071bf8b6738434c6ee0ac7133e2a738720a2a5",
+				"lib/types/run-tree.js": "3e65f458bd298dd2d3a8e3b48b30d771bb8e60a097bc2e6e924dad647f953e4b",
+				"lib/types/tools.js": "6140003629f35014c669419aefd130a366bfec8275bb16a5dce498533d2a10dd",
+				"lib/types/types.js": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2",
+				"lib/types/versions.js": "2aadf5119e3095e097fd22629a90de012b7a3ea97a355c00c791ae1a96613b54",
+				"locale/de.json": "b50ca256cb331297a8fcfdee476825bcc5adb4ad1d496dbfd2044a52fe987c67",
+				"locale/en.json": "3c1623fd609cc381a0a21b94e9ab786d266da3349bc3e4f1d7ccb7fbc8e14856",
+				"locale/es.json": "a0ec8103fa783763cada0729a0c8845719d9fde18ac35a648593160bece9c9cc",
+				"locale/fr.json": "cd3dd0453635009511b3238502d5a9df901c2d34c0b1c4e339e73f79f9903c83",
+				"locale/ja.json": "5e4cdf220f25000f2c83e64eb4239b21336218251cda8979d97b33fbf1bba18b",
+				"locale/pt.json": "add611dec700699d31300d4ea9e9505ab1295b83dfa033c4b07ae0bb6faa5d15",
+				"locale/ru.json": "cf49804ddf19e2fd77df16be6a154e90f38f5c3edb8ecd922909d516fed8928f",
+				"locale/tools/de.json": "4aed81b006cd1bed8a54ecb6eccc2c30d93faa0a68b1e940ec2c3d6c3a226d81",
+				"locale/tools/en.json": "e87ed08a92fa10143a7a78e78dfa8c18a69ba063bd8f36e673091b2d8604c27b",
+				"locale/tools/es.json": "b2a2c038166fb7304a39573bd1a61215b55b90edaaed808c093fe39b4fac870a",
+				"locale/tools/fr.json": "52434601b1de9dace6160a0e1bc75a9049b452ca945e6a7aff24d65393e4941c",
+				"locale/tools/ja.json": "2d8e33eea996477c898175647a902cb9b1af619c7d55341fcb55699aaa227f0a",
+				"locale/tools/pt.json": "749f5074e9ded9d980f91b8f7969c88136ccb3aeccb7b7962c73dc8a97ef0d1e",
+				"locale/tools/ru.json": "5237bcc3f399530cfe591594bafe5711e8ddd22897de9b12cc5853bd4b25b8df",
+				"locale/tools/zh.json": "e52cac2c66ca2f93bafe6c83fc8393d0f2c51e67c4c6dd3ac438859bac772763",
+				"locale/zh.json": "a3ea0911b464439523eb61b04c68abf6d10f50e7cc5b05e600423e40788a4cb3",
+				"package.json": "8c5fbffd2127a84f5ad225a11bb72108266fe1e3b08b30782f6ed2f06a6ce851"
+			},
+			"programs": {
+				"lib/index.js": "5424dd4852aba5ee378825fc8009aeb4219ef59c2e014c28fd5940e974491832",
+				"lib/typert.host.js": "b746598e802b9bd605990e9f78c61d54f0b3aaeb170c6e11ef155ae6c2e902f9",
+				"lib/typert.remote-client.js": "5dfdf450e8d9639f18fab8ce1d15ce83f3b7ff37fd3520260b8b66ec33d3d6eb",
+				"lib/types/build-approval.js": "2249f7968470551a5b09ecf28f2d1ba823a196d2fad9db8fe273bded95b6dda1",
+				"lib/types/bundle-detail.js": "e775dab3347dadc36aea7cece18f515a603616858782c7728f8d82b5adba3f6a",
+				"lib/types/catalog.js": "1c823f1396de52d87e5e9f709590c16aee0a2e28159775a9b3294900cd4c1b3d",
+				"lib/types/diagnostic.js": "71aa4e154525b8213fb9007e4e5b7df42dce9f76df2ea8e168c068e4fec46298",
+				"lib/types/error.js": "485169035d3c0f1826e875023414c88de6cec0dac37bec0984c259adb6414390",
+				"lib/types/failure.js": "7572802aeeed1c689370dcbe1edd4eefdff451a9bd78310a7f27c02ffa3b891f",
+				"lib/types/git-transport.js": "923f45224cbc3762aa4a77e65ea93066c7343b463d19b1a9db8c21cc3ab52a79",
+				"lib/types/github-connection.js": "c9e43b8d2514c6647bc5afe5bbc11e9df37162a288b98995dc572557a227aa45",
+				"lib/types/grammar.js": "cb18eac60e7ce6e40adfb8314d15ecb05a27446c898cba31024698eb9da502d9",
+				"lib/types/index.js": "6e654610bfda3fb11aa69e833c10269105d80cbb2881a350b2bad137bd26f350",
+				"lib/types/install-failure.js": "dc5db07cd2ec75a22672a23e2d9e2e7c9b2ca30585053e4f82ffd8a3c7bad874",
+				"lib/types/install-spec.js": "d90481e5bac10eb591587dffe39678a25a8e2df25122e660a7d585ce39fc7d24",
+				"lib/types/official-install-target.js": "e5b800562124477d7a15d2cc94884d982e28a68a7ac2b8b923bf14e5c94859ae",
+				"lib/types/operations.js": "d4ebb3efcd226c8eed5a74bb10991616a3cf83b4aecec272130ed39790d755cb",
+				"lib/types/patch.js": "0e8809bc914aa5cd596a18908aece0473ecc26a1f0533e93305d3c588218a033",
+				"lib/types/plugin-reference.js": "bb57dae53847a3453a07ad48809c256a8a2c53e97db0da0bf17d29eae26522ba",
+				"lib/types/registry.js": "54edbcc3e9071a234adc674ad4eadf17f7bd47cd8f0c3482960dfee1f5ae3140",
+				"lib/types/run-tree.js": "f8be76dc4b9890935c4db2e636774c0a2f30576beedb1c2fcf636d86f68903f5",
+				"lib/types/tools.js": "efe1cb496db7a9d5fe784a0dacf0c46c2d5aa98812b9946e8194cac3fce518bd",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/versions.js": "4770a7008f64f8720e7f1f2512ed42f6ae159889b5479514ef84ab4240fbad39"
+			},
+			"loadingDigest": "6b2f9a3a02f69f68e41819fe19e196292154956c4a337970ab342f0626ff392f"
+		},
+		{
+			"name": "@deepseek-ai/dsh-ptc-runtime",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-npQABi20BzdkzQTHe0Tfc9alwaEYoCTLzcTNF7c+6QEzOibwERKJIrNjLw320rIFXkBgAIPYaDwAqP04wiMrrQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-ptc-runtime/-/dsh-ptc-runtime-0.3.0-rc.5.tgz",
+			"sha256": "1b7c9cc6ce866561b6fd07284ce2bae4606d8cb4507fa414101f6d75e4de8825",
+			"modules": {
+				"lib/index.js": "57b7c93153a5bd3be1527616c1f079bc33e6db4c84aae9fb21f4481671961b9a",
+				"package.json": "633638bc8d41170b13da8a6fbc6867927a103ae92ec2cdf2ea941f30e08d1c28"
+			},
+			"programs": { "lib/index.js": "de0ffe34671d74bcc0555e176d5b896a7f3438dc54fe72370f89b9b251fe4991" },
+			"loadingDigest": "9536c6f9fa737f701c0322112c14a939d3c60bb8bf7e595e353423da5313a394"
+		},
+		{
+			"name": "@deepseek-ai/dsh-pwsh-local",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-/xnA8P9lNGYW/B4801urEmpltNWuacu1mYE0LQHvA+c7x+Sh7Z7X7TkuzaNk7wmXr19iTCjzrepoe2OTh642ng==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-pwsh-local/-/dsh-pwsh-local-0.3.0-rc.5.tgz",
+			"sha256": "906baff6571ae46f1778ef927f7bf7410d76d2bbdb82798033f8e08e4d8d853d",
+			"modules": {
+				"lib/index.js": "efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd",
+				"locale/de.json": "85d180ef2be78ad03b4fae3824659203c5fc3388dd04097a84f6361f1b6ae044",
+				"locale/en.json": "79287b97f2773db967ae0a212d269a1100856f0191aa384319acafdfcfe62f6c",
+				"locale/es.json": "8738cf3c2bf7fcedfabbb001ab1fb6e5c6e75d151fdcd32fd408f035485ea29b",
+				"locale/fr.json": "135f40c715a0fa2a5fa0c66aeba475d9180ac808dfaf24dad4ead1df95b196fe",
+				"locale/ja.json": "df242ad0277ea49057139ca8d4ee74c85c2deeb78a4ab11abe293a0a82595374",
+				"locale/pt.json": "14bd4b78abcf90a040d69dc4e97009bd8c9992a272d2f99b6857f476312a1673",
+				"locale/ru.json": "2e9d2ac3a27f949fe5efadf03e840689e81fc2501d49f7e040d64db8b078ccfd",
+				"locale/zh.json": "e09942536dd47bc149f1fb519eea4d495c4bd78a246a103115130628a94d1c80",
+				"package.json": "6acdaab1d7aca3fb5056507d47867b471e5bc4c0a76701e010c4ce60ac668403"
+			},
+			"programs": { "lib/index.js": "7260004a79f6dbfad032292ff646a554e9e5adfba68e0f25ee6a3a7318f87245" },
+			"loadingDigest": "84a9cd78969d2b68b51bde18a54886710fd7deb009e423549369509911827297"
+		},
+		{
+			"name": "@deepseek-ai/dsh-pwsh-sandbox",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-+SAkhmQTm1mxIjTDPvwamQvA/thKev1t3FQZSayf8ijYLy01awwROMcJjDbU76LPeMcx7E+Td8veISCTA88Rrg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-pwsh-sandbox/-/dsh-pwsh-sandbox-0.3.0-rc.5.tgz",
+			"sha256": "5f341d4d41912448e7ad069f39b292fe600e4e2f2bf584d6be58d98be0df91c5",
+			"modules": {
+				"lib/index.js": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783",
+				"locale/de.json": "0278f91a4cedc25f7c9fe726d80d7323862aac3eca3447752fd91e6709f4c430",
+				"locale/en.json": "8a0fbfa0fd6192746150fcc54f9303d292493706a438d7b172ed086e1e13f7d6",
+				"locale/es.json": "67b8f6fb49cbe94e5c2465f4b5bba6b7de0e8c08b7b7dfccd00b140cbad1a42d",
+				"locale/fr.json": "d0bda81544015f50012e0e7f9846d88346243365c402f0b9faad9d4b6fefb1a7",
+				"locale/ja.json": "cb3adcc982f854e2eacd8286538a9f4352ad0779c69f3ac95f84f6c9a71596f3",
+				"locale/pt.json": "f909f8c62da6457112631b13b69b67cbfb704f03332480fc3269a317bc51a4c3",
+				"locale/ru.json": "40b0eb2007e78bb1322517ec43f10a8edb3272d194e7c7627e345724d5aaed5a",
+				"locale/zh.json": "f4bbba766e96ab4ccf29d8014345f544f911bae3a9150ba34c0dba67736c5330",
+				"package.json": "955ee1edfb4601a301eeef1633e7932afb59a410fa16dbaf8485ebba1a0595cb"
+			},
+			"programs": { "lib/index.js": "23755f4bc2a1797364c319e7a7954998925e39eaaa7e3bb223c7b15544a826bb" },
+			"loadingDigest": "833d430e95f8bc2502a9ae3db03cd25a9d0b7299ac68362e13623c1355331670"
+		},
+		{
+			"name": "@deepseek-ai/dsh-sandbox",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-+WphfOss/xQ//9xK7EZzI3rAb1F0gMvb1UWCe6NU0eS6kxZjnN2DkHT7F0prcjO1y7qZZG3LjClUjLWWDVuPZQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-sandbox/-/dsh-sandbox-0.3.0-rc.5.tgz",
+			"sha256": "83db1dca6784836e36b0ad860fef1ebbfb13979b6c133c1c46c15ed3f5b09f2e",
+			"modules": {
+				"lib/index.js": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
+				"package.json": "de9548db49d0f927316adf2e3538ebf90df3011fd9e2d7b75d574c1c6abba784"
+			},
+			"programs": { "lib/index.js": "88dfec7c9fc9b1c9ca4c2754ac9027a4c2a6e7b1687c79969f8ed098e96a1855" },
+			"loadingDigest": "b6568dd1376b7da2b484ec3a4c0724539ece5ef1fa4f25a9b825ef73ddfb5964"
+		},
+		{
+			"name": "@deepseek-ai/dsh-sandbox-policy",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-6JyrmwYWyeiRU5pZWMGJS6gaMzTbO0/hbHhN1jQjGotd+cbgegAxSUnkEyqfVrJwd1x9A2SXzLehQ/QIITZe5Q==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-sandbox-policy/-/dsh-sandbox-policy-0.3.0-rc.5.tgz",
+			"sha256": "e8728ced54d83ebce5fecb529571b694114d0bcf86cad37331ac28d2a4d309bc",
+			"modules": {
+				"lib/index.js": "0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5",
+				"locale/de.json": "54264980f0feafe0872ee1a9a0dba54c4a9b88416f9a5b6ff8c27aa881d35788",
+				"locale/en.json": "a7f4e8c7cbe53690d2b0626494bc6c010e6d239eaa871666547d562f5f824001",
+				"locale/es.json": "4edbdb2e11c558c3e05538570c3525cc6a4021b7c876c089d862888e5dc54a1a",
+				"locale/fr.json": "dfc458c94d06d039bb36426307c5787b191933a96f9297ec77b748953cd01f36",
+				"locale/ja.json": "a0114025e7780765c54e8430d9958c2824ec435fd829063e71b7112ef1e2f380",
+				"locale/pt.json": "d713d04d71c7baa69ed372450dc4e1cc7f938c2e3eaa6459f171a1a4a545b6b0",
+				"locale/ru.json": "479a9697c43fa73d3a8795ba45aaade3638d6ee7d1309be2e7a98b0eb43e3102",
+				"locale/zh.json": "f450c9e09799ab5e5eae37b2591d44a607a91251a2db69b528f36d3dbede707b",
+				"package.json": "99542188d0ef78132fb9955cd379c18ee171b63cba18f067058427cf09b30e84"
+			},
+			"programs": { "lib/index.js": "5d83996db9af86020df568540a310c25ae893da61aadeb5061fd693f4f758d77" },
+			"loadingDigest": "580ab58e0b6df056928ee29b2f132faca3472d68a7349761270f6d22404304bc"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-Qn2SGaDokCDoc5AFVG3UqkYDPHTvgLxRlGg7kTRXn5uypunW97nafHK3HHEwKER8Yib/MBmGtRB3uhCVgPOb2Q==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session/-/dsh-session-0.3.0-rc.5.tgz",
+			"sha256": "c18b0fe14b9a44194336b9b1cd2b646640f12a882b33f8f683fe0ab9d32fe77b",
+			"modules": {
+				"lib/index.js": "ccaca187d20608386bd1d1d0e6b6dbff0b34d78350d99f53abd126e551cc43f1",
+				"lib/types/fork-error.js": "c7695dc1a139ee108bf94cd92ea876fe417e23ddeedfa4388457ae27b3db4ffe",
+				"lib/types/fork.js": "72ca7ae2cce506eb607e565f2e6b15fc6e3c2663de8403f79e37fc3a469e34cf",
+				"lib/types/index.js": "eb0e019cfc2e05f7408febb84db9670b2e313743dfe379d0fb6411d761f30dcb",
+				"lib/types/known-event-types.js": "a76402e1b67c2366879c80576e136af83612f674c9010bc383d889035ad21368",
+				"lib/types/repair.js": "ee2e02d4e924bf01af621c38c27e030b89eaa8e0abfdf801a6220eca95aa2038",
+				"lib/types/seq-ranges.js": "68a127c76affa98edeeb50e302eb43f154f4d24f7d04cb95ba8b323e88f3d09e",
+				"lib/types/session.js": "0218f95bc21edcf1b05a22eb4fda153a5bced9423b54691663f81dfae14bc8fe",
+				"lib/types/store.js": "8e95b981a77e409af936ebf997e43243bc0668f2d4ca734542fc367b8b763dbf",
+				"lib/types/surface.js": "e1e0490f5454f86182066b8bfff40556d1f54c810a8a2ddbd20a5d5364819add",
+				"lib/types/types.js": "de8dfd263c36e6f856efbf74828d2eca7482040c846fe663a0f6bbf63de051f0",
+				"lib/types/validation.js": "9de2209eceb61c4a56f9c87a82192bd48fb14a2a2ebea1e8a304465d3f148f37",
+				"package.json": "c960e5527c0318ffe5bd18ab97159d4675c25a81df6054e8f0f94e7c758a5d13"
+			},
+			"programs": {
+				"lib/index.js": "6ddcc09ca1fb8be0ef983a58ef228b148702681958972471daf8f2d8a233bf6e",
+				"lib/types/fork-error.js": "d058cfc7ad56c2cd7608963e0218f734ddbcf4ac6b27d444f7fe512b0a94223c",
+				"lib/types/fork.js": "3e0864827e6549c55671f223ad42f155edaf4fef0268b2a203db7c60b15c7199",
+				"lib/types/index.js": "05588528bc5919b675daa58cec9bf6845b1545c2d1bd891e7b9d859adff716f2",
+				"lib/types/known-event-types.js": "da7025dbfb00cec79b883b45b7559c7d94e43478b2239d020a4c0f03d0196af1",
+				"lib/types/repair.js": "05ccaf6d1fa81e8715a34a8d82317e91f714a399067dadd83230c3a84d8f1b20",
+				"lib/types/seq-ranges.js": "89edd0f398abfac359eba0130c9b1f525a363c48a656d34edabd9f9aaea8499d",
+				"lib/types/session.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/store.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/surface.js": "188195c13ef1b4d1c057ef8e5fb22ab06b2f48b58b45dee752a96198deea4eec",
+				"lib/types/types.js": "a586f4ef56935a3c35b54810379d8e3bcd204465b81014849ac52ac5b466e35b",
+				"lib/types/validation.js": "b6cfd8e186bd6acd25539a06c86da6ade42edd1f6c11f76712b88e71f6664ef1"
+			},
+			"loadingDigest": "98c770e031534682aa968a00b1e2fa9671c5b1b8e9744344d8696e31e15aaeda"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-data",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-H5PR1hLBsAclqNi0MR/92mcbNQolcITNV3IADeWmmAia2I8H0cGdWssVKkevn/NOrc2jalgAFiUqRVe6fgokqg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-data/-/dsh-session-data-0.3.0-rc.5.tgz",
+			"sha256": "4b1c7aa38a8e913523fb43400724ec5294088db681d45637b1c9f1508c2d2983",
+			"modules": {
+				"lib/index.js": "9b8cf5a5573b11192bcbda982bb88677b44f72a306d4b573f4fbfc9da640bed7",
+				"package.json": "78aef763de93465af487f2c80777193dee64fdf6133c8f0abda4982929e4c980"
+			},
+			"programs": { "lib/index.js": "2f820215c5e58129ff316a10ba1c0f018088e5ae44ee56a4560c0368576097b0" },
+			"loadingDigest": "048e6ab237f188c6f7e64ea82214fafc29fb852ae4d68525d9ef1693621706b6"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-data-persisted",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-kY349tCKOMZYMpnt13lcLiZawa6sk6a34Hsw0F6dCrIEUsloHlAYxZ+Td1PSWN0bYOi4/IVA/SVaW5//PqouSw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-data-persisted/-/dsh-session-data-persisted-0.3.0-rc.5.tgz",
+			"sha256": "63ab48464a7f6c2ee8c495b0e77753a44259f5fc4f3ab7e7a2c449b93df5e0e8",
+			"modules": {
+				"lib/index.js": "b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5",
+				"locale/de.json": "bc033730657ff991408f38e6978e57bedd909d415fe06e9c4ca162b8e122c642",
+				"locale/en.json": "d8b7b08005e5cd2ec59ea19098dae1953f9c7501f0f20fb63fed18afde8c135c",
+				"locale/es.json": "c152914c65be7197840ed2ac0504b6351632d9067e839ad6cc47d6345b0bc339",
+				"locale/fr.json": "3a79830cacd03d2abf9bc5ea3eb10b590d6c5087bfd1585605bec51f760dd0f2",
+				"locale/ja.json": "6470aea38e3bf5061b18f4b0ec0a443905f7c7883bfab97b7e5a0092c3445705",
+				"locale/pt.json": "b397c6e8820c3012d6a74a12b40d3513cd0df80a2c70d3c83284ad3ac3f3e42b",
+				"locale/ru.json": "f8cb7dcc9f8d614720e94803f4cbcccab11080736ce8cc5390e2a67d889d9f76",
+				"locale/zh.json": "9ce50a612949846d9e4ea66ff1d6b23e44b1374fb437cfd539cacf3dad7daa8b",
+				"package.json": "ba710426f940441603f355571e756b83dc08a43be0f2fa7773e5901ef54de408"
+			},
+			"programs": { "lib/index.js": "d460954e9a09e1b0334cf292d198960cf809dfa813868936b74238a9d0e18ea7" },
+			"loadingDigest": "0ef6c34a24790d89822f56b1ba4ea7aa496c6c47f066fbe0ec4d230704c1882d"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-format-v3-to-v4",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-qduOmHqYpxuzEcrLU0WBnsE0WYYvdHDDP77W74P8TcuLpUED8elPMy89nh0KorHOn/UJBdn84njYxh4xR1PEAA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-format-v3-to-v4/-/dsh-session-format-v3-to-v4-0.3.0-rc.5.tgz",
+			"sha256": "282e25960e0dcaff23cb4ef1f3797fb83e3e6690db08329d5c392d1ff875455c",
+			"modules": {
+				"lib/index.js": "9e643199d522a4fb729fe512fe60216c49cc9066ac7829590ddf27d2264e4817",
+				"package.json": "67a51adead35969f6ba7e8357e9d7f7de2e84d97723b8a149a3c316a46e9f149"
+			},
+			"programs": { "lib/index.js": "64340118a28db3ced0e81defeb9283edef5120f71ea020c567b8099f57c6116c" },
+			"loadingDigest": "f7a091d0d4f4d9ed30b47125a4256112f6f57e0455630016b6a842b0ff14cb4f"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-persistence",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-lmUsoT9ZHOgYg8FAks7PT5MNGjjVulxlgDpYZoZblCqFiP7oGLHCbLFhauMduViJiyqOIhTDl8Kft84DO4OYcQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-persistence/-/dsh-session-persistence-0.3.0-rc.5.tgz",
+			"sha256": "9861a16d93b68655ed90d173908cecffaedebcdd3311696991e8883bfa2a81aa",
+			"modules": {
+				"lib/index.js": "cc0b6d3a224133af611b428d5a49020e300f86c3b4ba28037aeb219029bde3eb",
+				"package.json": "b171a64f722569e23818b3f17e8d17bd3bef5a14535f51dc30df9dfc97f35425"
+			},
+			"programs": { "lib/index.js": "9ba15ebd7b22c52163c672b518e0ea1a2a2c23662695cc932e1f3726cdd51154" },
+			"loadingDigest": "3f1783e6525c135002ff9285b2251db30a5365ae0c7383dbd8814ef2d223a344"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-persistence-jsonl",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-wWavWFnEn7uvAzOdLLSVBxhyuZc4aNgmJsbma9E8iu8PGYsUyOCio4ynnKg8pv2JSb4FqhaZXND4ehYJlREJeA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-persistence-jsonl/-/dsh-session-persistence-jsonl-0.3.0-rc.5.tgz",
+			"sha256": "f964aedb17cc0e25ebc3726fd5f30e7c0de33c1c48b88a9c73100a81def0b6f1",
+			"modules": {
+				"lib/index.js": "062bedf05da1c2963f1549e2dcdff875cee774e92aeef1493078df1309a3ff05",
+				"lib/worker.cjs": "3dafae3b76d6ac43096aa5a7ed7a7657762ed2bc57ed837ea39d2fdaba79f3de",
+				"locale/de.json": "513f194372a1a4d1197ff36c073e5be275c73da0381dba30444fc00a1cff4426",
+				"locale/en.json": "42954c226713cf426aad6999000f1e92c03c766e78dfb266931dd84bfae94a8b",
+				"locale/es.json": "e4c251120fdbcdb2f14dacee79587a81a9a664eeeadb7d0610a2fd181ef8ca08",
+				"locale/fr.json": "218a88172c9602a5e4fb7cb9ee0f99967da551f65c8c64eb7c64f6c2156a62f8",
+				"locale/ja.json": "04a12ccf50280430a84b19c9dbb0815741503f127ea01e5ae9e3e0b734da9647",
+				"locale/pt.json": "81c25f5b97f0fa918fea6c2c37ae36a33399d2aa59161b8d130844df0e6924c3",
+				"locale/ru.json": "7b6a32cc346dda2397f93182b32a1f620830db54243255736fcfac14369ab4cf",
+				"locale/zh.json": "35bc0cb94928be56b65e04758ab21b240160385d9046698f54c84dba3f4f51e5",
+				"package.json": "628de7cbb6aadea4620cb5b122702fb92995b7727aa659b7d8437bb48c7461b0"
+			},
+			"programs": {
+				"lib/index.js": "d36ca6e124d3e5c17296fa15660f14b74fc8dfe11bd2068a56dc90f35239302a",
+				"lib/worker.cjs": "7690e4c7b85bade4fe75e8b747f8492a122ab9d7a770d6db82d23356ace14347"
+			},
+			"loadingDigest": "40321f90b35bba76d059844b002ef1daf76f3ac77ee7e542b45c67feda029569"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-projection",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-eHRA1VTRUJ4YG/Tu+06Fdh1htV0LpaKSB+Dv0Uir3Cn/auJzD2HrD2MZ0YuW5KEgJKq/9iedqmUhd0Dn0Wnw7w==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-projection/-/dsh-session-projection-0.3.0-rc.5.tgz",
+			"sha256": "61ccad2b7cf58cd07406f28323354eda0621aaa5bbdb137848bbcb06f2469dff",
+			"modules": {
+				"lib/index.js": "f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad",
+				"lib/types/index.js": "291e812a202f6dcab8a6b03c222d484a6b3e5cdae11375f5f07654646becb252",
+				"lib/types/types.js": "d6b9f7a57fe4dacd7b1a6403a34e6cd1ccd088c2e024e02cbf577166faca6ffb",
+				"locale/de.json": "30d9cb09022cc88c89f9c26900fad006a130b9f68538db6797e55e867779e97b",
+				"locale/en.json": "b2291152e4c6893bfdaeb54684da9051279a02991147442753f39ca06410a408",
+				"locale/es.json": "77f6278d57bdabb945298786082fa48ac37094438248f7b200caee08efabe931",
+				"locale/fr.json": "985c24e083bab36daac6e3482d14a07e13d176c30269de8bb3538cc92509fe0c",
+				"locale/ja.json": "70c9315f5802b8bb4d1ff4a634ecbde21952fa643de7a1650a13810b9bc254af",
+				"locale/pt.json": "54d417ef2e6da3d7918b9bc69970325da3253d0bee2e31fe29a037a3bde5c54b",
+				"locale/ru.json": "e3082f46031929065a25f5409ba6006a7851d6f5323f553aa34acd2ef6de1405",
+				"locale/zh.json": "04926d4f04844f0c8876ae866ba30b73e11b7bdec36077505aa50eb49d86645f",
+				"package.json": "348df0ae94b619d0163302306637d9e7b29fd2832fa7593146d79a04d43f76b7"
+			},
+			"programs": {
+				"lib/index.js": "ff9b573c2d13072c7772abcf1bc5ad864382d00ad701b360d2c8b029ff8d3e42",
+				"lib/types/index.js": "93fa28d6abf1f393eee7e118e3ed7c4aa4df7ee3d580a125c2889a0dfb17cfb6",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "846ff7959c393be2066be761ff5c819ce0cf2a963467fb3552e6f67959f6352b"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-projection-cache",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-MquAm7kd1lo7K/s+t7vUv1mGHXOx47QGx0yOOZ15f3scN7jPjbQo3IEDaDxUIPj+c77/Pio28+E4NuO56x90AA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-projection-cache/-/dsh-session-projection-cache-0.3.0-rc.5.tgz",
+			"sha256": "e13b40166e0c5ae64ebac74d54ec6186cf2f4a64131afd78a1060d0a23ea29a7",
+			"modules": {
+				"lib/index.js": "f8054923ffc58b347aa92b78084ac7573fa605d73da6e775649dc8d294b14f63",
+				"locale/de.json": "3671435cd49d74678eec8fa1be12390450e182f545b216e4c7f80111c7e100eb",
+				"locale/en.json": "80cf67ef9bc0ee7e41314ff72dcbf90e0ed6595a1cfb33f9387886ea19800b57",
+				"locale/es.json": "4c860a69c4433c95d95746cd31128c6ee4e50d534db9e17ec0cbef4d22166875",
+				"locale/fr.json": "3afd7b735bf927ad1cec5d2c6a4c9e1d466b15d6a2beb597f1efae7ac68e0845",
+				"locale/ja.json": "71b6a2538b0e8539c607c54c2c32f6ed200b6d9cea188afa244676fd1b67dffe",
+				"locale/pt.json": "a5f514d2ea8175f787145591456b834bdce390be3463ec88cba9ff4cbfb2bf4f",
+				"locale/ru.json": "d8f12b672d980e19e8be6eb939cee7b5d4a2179cf5c93a3319f4c3c18dc2d5e6",
+				"locale/zh.json": "ec17f39ff8a9a4eb67e57db5780a12154bfe3ec0c3c7cd7b15250b3fa203e786",
+				"package.json": "6471103819e0941a4338bbf3bf1d42e4da5afa642f50bc819293cdf12bad7619"
+			},
+			"programs": { "lib/index.js": "11f756837cd23ec6e943dc7b395d2311e0b990b28d1ace139172bef861c319c5" },
+			"loadingDigest": "77f9493610b663200ead111e107797973210cad104ce58615fac4dbb0e562051"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-store",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-GGwj9OJCOYoA5x2vY2ftJpshze1zuKzYEux2+w1h19JiwjrQsAiKFPFjUoovj/A1h5iND/xcDiRuzWnVF3Usdg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-store/-/dsh-session-store-0.3.0-rc.5.tgz",
+			"sha256": "eb0019836cb3cfe0c64f6fb516c1990f9bcd2339526268d85ce3a1e5a0aeb7f4",
+			"modules": {
+				"lib/index.js": "38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451",
+				"locale/de.json": "8187d4ef073ba7f2cdcfb47c31225e943489db53f1c07da9621731f3948dcb42",
+				"locale/en.json": "b201655c72e1dc61d393b46dae7bf5cb45463b8f94b2db390c98dc6f78210e28",
+				"locale/es.json": "5c5372f5b30af2ded8523a6c62bb4035cae6ad8f3a77d3df4c4f710329e2890f",
+				"locale/fr.json": "83dc8e3c8757bda2871b46cabca57393b8c8f337bda956616faccd1f811b7cef",
+				"locale/ja.json": "6ac8a9e9d326b0f15fe9be991bf9de332fc1d2da9e94d1956569ea15a9048eae",
+				"locale/pt.json": "fa9bbd95c41f757f027db0832bd8e4b5af36aec30f667fc6e46fafe185168273",
+				"locale/ru.json": "6d5c34bdd25f5d18058639924977c55b4091a59b1a99d139ee3a0ec169de0930",
+				"locale/zh.json": "705afb5363274b498b805fb013311970793f9fc355dc1ad13995e69dc5a31ecf",
+				"package.json": "8939248283dd5aa34f32cd503eed9f277f538bfed067413675978283062b9ef8"
+			},
+			"programs": { "lib/index.js": "6cb5b87e47844b6b6ac1a983aa83d4f704ade4a42f6417434aa0e37aa4f06462" },
+			"loadingDigest": "79504b0b830946274e53f5b47dc60e70111fbb7f52dce60a00fa67027e9e06f4"
+		},
+		{
+			"name": "@deepseek-ai/dsh-shell",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-qgpBokHIGeHq7cRx14MRMlKgEEMxlY3h9qg0Rq3jzZ7JbAKmsjqvfwOpPuu4jOxmmDBTfJmVLlSjgu77Oriysw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-shell/-/dsh-shell-0.3.0-rc.5.tgz",
+			"sha256": "aed8663b639943c84ccae6139e6357353060498bce3c4b99908cecbca1e89a65",
+			"modules": {
+				"lib/index.js": "258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665",
+				"package.json": "4dd51ca3c96bd0913df6229a823cd67e2c8db05f6ab95262b11eec438456a0fb"
+			},
+			"programs": { "lib/index.js": "459f4f4372a00d29e4d82ed7a56ea204ee8125b59c64ca42a20c13f102d5bbcc" },
+			"loadingDigest": "dea5443dd8fea1fc6ef61f45a36e8cd9c3beed5a25a66ebd5f4a2ab47993f240"
+		},
+		{
+			"name": "@deepseek-ai/dsh-shell-env",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-7sWURzn+qipJAXRAV1CX+bBfVV8a6MxgoPyVIeRG0ingqYJA2e4xMAkqBqX10iPPQBisuTzWVWJUsKATkMNE9w==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-shell-env/-/dsh-shell-env-0.3.0-rc.5.tgz",
+			"sha256": "e411936623d9d7f6f709976eb67ab0b845d242db684f70160becf110e3e7f370",
+			"modules": {
+				"lib/index.js": "47028c8ca515b5d31989ac269d2051c9f63250d64573b1b6a70e00c3304ec047",
+				"locale/de.json": "cedbe637cf822d2b6e2e88309389a2cee61e5950e88d915335ab7aecc87ff070",
+				"locale/en.json": "a580afbee33c696acbf55c8c20933b17289f45de40300f5182d2c9bd11a9a3fc",
+				"locale/es.json": "c65c5649c280438a4ffcb3da38a9390071f20def74f68800c00839113ac05cfa",
+				"locale/fr.json": "4654cc0769bb83b794f377ffb1e3f9818687d5719ac52eb75f50e3e25d798d2a",
+				"locale/ja.json": "a0117b59ca758a678492d8f25649bb7f033d16ae659994ccda4527cb3ae9924e",
+				"locale/pt.json": "2056633d9dc83f3db956ce62ba72edb7ef5a7113483431d1f7ace80f0f3a5033",
+				"locale/ru.json": "5430f9c3cc2b6af0c4d45162d57d15a7f40dbab0343e64ca2a101a6dbca98aea",
+				"locale/zh.json": "7770be6a8b7cfb49bd6078801c0bb1366e2ed257782eda050e3acf9eb80af37a",
+				"package.json": "a66acc428e5ef6cbc78b9290989dc160a1304225fad3cdfe677540be51beeae7"
+			},
+			"programs": { "lib/index.js": "31d3bf0962757c486391754d3b99b856408a16c63b6c94de3e50312f4539db0f" },
+			"loadingDigest": "a6333844909d1d3b03e9b1b2e2ea58adc3650176c603c1c8620f6d80a377d362"
+		},
+		{
+			"name": "@deepseek-ai/dsh-subprocess-local",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-Y1CSTsvYB684arGWtwzQ3tRwfN1NHHga4iVXSDhiKwZ8kUx1oXbQjkuMl7FDAf4DsqOSjePrzYR61b1HPQI+qw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-subprocess-local/-/dsh-subprocess-local-0.3.0-rc.5.tgz",
+			"sha256": "e1e7ddbb8d8272a6bb78f486eaa7f83bed26518be2540402fd7cff0943db797d",
+			"modules": {
+				"lib/index.js": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a",
+				"lib/output.js": "9a37c9634fa471b50e0f422c7ae9ca838f4e1eead85fefb018f6674f48d3ff97",
+				"lib/runner-launch-2f_K_dxk.js": "eb9c3d153c60f17299ed253e1e8d40f2c5f532662a39e04e798931c9c32716c2",
+				"lib/runner.js": "4b9dbddd35985d0d6d64722c52d3a6fc02940e7642478a81c7060efe82036e18",
+				"locale/de.json": "c3cff46f5f5cc745b2730164e39b1dbd8c01ce62e37315a368d3ccec22716436",
+				"locale/en.json": "06bacd3af14eb50d1a4bdd63dd18e57188a6da43bbb4dcfbb43bcf3d566d3163",
+				"locale/es.json": "55536426cac719a34c9fc077ec0969dcab075d8c6a57ce2c4b39f823f42b14dc",
+				"locale/fr.json": "44f3e45774ea88bd92c5a95262b9ad350b0b809aff8cb304669b71c0883d10f3",
+				"locale/ja.json": "7ef20b81a2be3761e86c263eba4c265a717270a9d9ba4389bd4848a96be1e11c",
+				"locale/pt.json": "509e91115a11ebe20516415498a60207b0c52f431f016cb132370fe9e8bc81fa",
+				"locale/ru.json": "c67252e0f6c902897ed0bf400dc6be87be61eca44ad089bdd7b7e8b8caa1f9b6",
+				"locale/zh.json": "e8c1329cd69b2a75aded5dad32f4c4008e3f96922e9e4c952afa4cfb5eec793b",
+				"package.json": "99d3927644662e1eec504fd946e286ce39262b2c3f6abd12859cf60dc5e1f9be",
+				"scripts/ensure-spawn-helper.mjs": "ca5509febf1e6ec1356df121835ebe5ed2f9cace4bdc2ba6d83d41c7e45e0f1b"
+			},
+			"programs": {
+				"lib/index.js": "980b0aa2ea5e7fb210da37970a88a5e1f9f02ddb4b77b070addd1313ec01d2a5",
+				"lib/output.js": "0549131b46ceca23cadd6febe9776b05aac4422e4b0896e4a8d13a6434e76be8",
+				"lib/runner-launch-2f_K_dxk.js": "55286ae91ee3d7071519d7d13f970219f35213b31c82257df4eb4589870583f8",
+				"lib/runner.js": "62b751290c621d7ccd45ecf9ed39b6bd87a8b6b0e21bc1f6e866ebcd980b106c",
+				"scripts/ensure-spawn-helper.mjs": "029255dea2faa10541345ddeb1e55748c27e058aea3d43c0bfb6cf47a6ae954e"
+			},
+			"loadingDigest": "fda99d27b5ee60a88b6c2811f43253df4e977cb984bff6f2d4f28067443a643b"
+		},
+		{
+			"name": "@deepseek-ai/dsh-system-prompt",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-qP6WlyJG8BUeff0HtKSXWLhRWJQQFIRKzXmsnVK3f/xfx0BXvXvY2jXQL0dBvg42nHkvSjZYPLhgqpo1cHMK5g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-system-prompt/-/dsh-system-prompt-0.3.0-rc.5.tgz",
+			"sha256": "c629b2fa53a3e7fd2d6f5cc96dd5be0a8722ad6d41f1262fb2b88976e3798cd5",
+			"modules": {
+				"lib/index.js": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+				"locale/de.json": "ea2fae1db67d547821290506bca0dd59f03e06ccf3d0b35f8ac7ebdfe694b379",
+				"locale/en.json": "aca3560997e0aa9f35cc25a4459b96a38ce245fbdb41b83694807c1db001231c",
+				"locale/es.json": "808e86aabe004a54a33d7a95c7bbb0ad40d5f1fc90eb1de2cd0d631fa563d533",
+				"locale/fr.json": "baee2ce4d073ef62912e3d99c063c77145ce335a0c60a3f73592e785aaa92672",
+				"locale/ja.json": "5579f4e8b6365145e3d0ec94bdb64a613411d223c7f4d6d93c582fba74e431af",
+				"locale/pt.json": "1db1437ca68c03996d6705bc5a50796bf383b21083cd071d6ae4d0ecf01083b4",
+				"locale/ru.json": "5de2770c4a517cda6a2a1f45632dfe7cd35bc3a30dce2a7fa34a73e08e48b918",
+				"locale/zh.json": "4c296e6b74ff61fb30e175d723485d247121292ee06094993c9ea9fba96ba25c",
+				"package.json": "aab763a3253762333a1e9ce691d523d46d8e93264cf5f9d6eb9b79f7d4636567"
+			},
+			"programs": { "lib/index.js": "1da53fe9da58f1bc7d807b537862728e131befa42ce5b5b70e9447d00e2c1f73" },
+			"loadingDigest": "dff4cec0c4c7a30d63e32d10d6c96ff867179c1361b6a66590032c15b7f2c3b0"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-bash",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-S/2ycZO5qoSwgjt5r75oTSeVh03BX3md1HNbP/nQcQKHfZjic53ZG+MY2PPrPBAK0sI1oITCvMyIFXB4XBfQIQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-bash/-/dsh-tool-bash-0.3.0-rc.5.tgz",
+			"sha256": "523c0b15281b98e798e875d7556043f76d528160f5ebf5e041603617e9ef77d5",
+			"modules": {
+				"lib/index.js": "83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b",
+				"locale/de.json": "1e6b02dabf1a6413e583cbb408541fc74e58924fde944c36c89fbf2481fbc512",
+				"locale/en.json": "024728de2890c931e3f06286648f5033b318e741c653ca37e78487f17aaa8d72",
+				"locale/es.json": "9542933eb553ff22915524dc911f3207a9e5f533848b6a6c250585021f675c64",
+				"locale/fr.json": "88430e06ec83bd9f021b0659ee685e9dcecd1de1cfd6ffc29bc844be28f7509d",
+				"locale/ja.json": "34d5c386b547b8b7acc1ef459b40377c8bc247104a3973e7b107f6894b6d9d41",
+				"locale/pt.json": "630c209775c32361e888470cf54c8bf7bb9b9412cda4b2157c8646ec5a19351d",
+				"locale/ru.json": "14b1f5d524b31edd9fc21aa9c07cf631efeeedf63ed6f74ab04da7589bfd0820",
+				"locale/zh.json": "e350dccf742589873b196d5fe4034d86f3a5ce004e632649e16cbbb616555aad",
+				"package.json": "fa9b4469f52cdd4fb99f29cbd76ba7675daf82a8d3122b4b70aa40b9e04ff8e4"
+			},
+			"programs": { "lib/index.js": "e75f45be93c527cdede40cde9a98776871dc286e20037b4c2db6687b6339ec8b" },
+			"loadingDigest": "68b8859fe69e1ed48496ff2e687b31344052c25e5019af129ea9d0aa88395e04"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-fs",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-r8w991ccPC4syMJ4fjE7sbjXknLrLUl/a6vyk91bY3O7fuJsNL004KMJ788EjQBlX04K9AAKK+J/SJ/Q9w6T1g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-fs/-/dsh-tool-fs-0.3.0-rc.5.tgz",
+			"sha256": "2ee5ecc4f7497df4f8a9369b15225e6fcc2f5ee3cc54547a8b8f72a5fba6cba6",
+			"modules": {
+				"lib/index.js": "5a3c2acc67bd3df07f1ed5eb67b5ca1bfdb4cf9764ae094e65367310709b9b36",
+				"locale/de.json": "8c253f33ae4ff55a96f3ff4bc611ce69842898e8d7fb06bce3c4b3ae322a89c9",
+				"locale/en.json": "a87b4bdd867e4daea1597c7cb811c6f72e3636d564d71bca24aeeb6aca2e8adb",
+				"locale/es.json": "0ea2f9c0c1d78ffe03b38f6a5bd9736a62c062edf154750cd6e1e4bfbfb21620",
+				"locale/fr.json": "78416664ff9d32146122dc05b7dd25d377dcaaac6ac85cd6b28bc85a51be18d2",
+				"locale/ja.json": "993319f95c4574303d7deee761b005abf6809875cde710f5f0fc261fbd7ecac5",
+				"locale/pt.json": "42a2782d217e08488d5ff2d2b5b59f276b00de8569538fdf614eddac78af2102",
+				"locale/ru.json": "559a5871bf64973837a07f78f4b9d98e503fc90adadfaa63a3ed0a20ddd56f69",
+				"locale/zh.json": "f3c62df21828e8358237cb7db674ef61c2139793083137bfd6b24dba920297de",
+				"package.json": "1b43744152865365a8d0154e0e7ad007b9f7865a731c31859c334ba9f21ec643"
+			},
+			"programs": { "lib/index.js": "db9a6a82d74415cd71c221101be1e52b262378d0fc20cdb57e28974f3fa84849" },
+			"loadingDigest": "0bced809e46027c01f1dcf47e2e7363641bd5dfbeb8fa0988d17ca6528d1cda6"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-goal",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-eyi8YxbeMIJaugawv19Kl4kyawGKTcj9rmZZyOycg68wuYdNX1aJES8AQ7SkGL2cMS6DdR1nTgfIuq7K1IhiDA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-goal/-/dsh-tool-goal-0.3.0-rc.5.tgz",
+			"sha256": "20c4520f0c7d6e5205c0817e0ace0f84320e41eab62eaedd9c4f9b6dc7791595",
+			"modules": {
+				"lib/index.js": "fe3615ab14e7f188a3d469cb33efedeaf393f61669306e4ef586d9554244f647",
+				"locale/de.json": "cb243191358bd884601b5a5713834482404ea8f7c83a79a8278e13724ff4bfdb",
+				"locale/en.json": "627e67bd93ed5fdcd78778f5566bd8ea3378ed38950025bb0e490f000128924a",
+				"locale/es.json": "d96c0297971b8bd1cdf8c2df430632beaca0e26f3a190d4e3d9f86927a5a05b6",
+				"locale/fr.json": "448a84c38e573e4eda3dd0d4de268a2c32f20346fd52353049f195be1bb22f56",
+				"locale/ja.json": "59a413270911d0e3a60e09c568b00df30a6a637588c3e5142bc2b077de5cd4a4",
+				"locale/pt.json": "195269cde856e88b97ad1a103925fdc9d807d245786f5e0a37803b9fb53fea65",
+				"locale/ru.json": "32f1988dbd3a80537a14e188c4b2c6c99ae75427206c1914a8d1c1178b607d0a",
+				"locale/zh.json": "812548da0c193e0aa94803ca032bfed92a53fc508b42ff9be1665782bea6bb5f",
+				"package.json": "b473bc169cfb7cfb39d4893b7cbaf5de7f3e8401d8b17fb91633ca1fa49a0fa6"
+			},
+			"programs": { "lib/index.js": "a05fed682de336612a9432e83c4897dc3b30c3547c67095dc08e601347eeebec" },
+			"loadingDigest": "459e932f96c74491ecce7d0984eb2218e7ff1d92c60c074b769fa5175ea1ddb7"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-jobs",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-LH4YqK8exkptdiAzy37S5cnUHH2RYsGxyV88bpwCejz9zc5rCftNCu+kLtPe89iF+3nJRlrzHGGlDN4N0jQBOQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-jobs/-/dsh-tool-jobs-0.3.0-rc.5.tgz",
+			"sha256": "3fe6b88e925aef16b1a0e8f21356db295f6341977e0ca44d7349ccc1ab4fbf23",
+			"modules": {
+				"lib/index.js": "15e8d3656ea3b50d8c0e30c2f98d0f7e5727dfb58d27c80df7a14119f040b67c",
+				"locale/de.json": "6ab6473da6fe000ff18e8a8415fb6745762d59e23623b1729c5837412beb4d90",
+				"locale/en.json": "b808d2e652d4c4776849e195800561f62a84edb42691be32de82bc1040041f88",
+				"locale/es.json": "973b97d1b3d8c8ca8cb062e490301f4e8fa7e38ae32fb8a57944c322c1e60e43",
+				"locale/fr.json": "35dbcca64739e4539aabee092d6a584a0389700a389102597b66aff576e2acc5",
+				"locale/ja.json": "2b3247732f6f13b1836454010a7c5c1ee0ead87419ab7c4af2b60adb8c472755",
+				"locale/pt.json": "4280f2e5c7a6a6af395baaadf3e53dd8ef811c15f88b4a4acce9dba3afef9c49",
+				"locale/ru.json": "fc3c6f1a958d661bc935bb63add391247be2ac30a7544ec277d3b8530a9e423e",
+				"locale/zh.json": "12ad315dfa6964c4ff9f9dce9201fdcfa930d8db9134616ca706a1e460f79578",
+				"package.json": "d9ffcc50e4b5fec561268a4ecbdc35d4245cd296c6628a1b588e307ed14c3dde"
+			},
+			"programs": { "lib/index.js": "f1d7c7bc82af2176cb8091702ad2ecea9fc8f64b295e3ecaf705d9b8fcdce054" },
+			"loadingDigest": "5ea3f47a9399d53189cf9eb5590d2ad969df359e929322bd04bfb06f6f05ea61"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-pwsh",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-vCmvQRY14sF1Tuiulk98/zVPBRfTuxPVL4AjrP6oZmVbBrec4rW0gxce4aBarmpHG5Ke44d7bt4Fqqi3RtL6Yg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-pwsh/-/dsh-tool-pwsh-0.3.0-rc.5.tgz",
+			"sha256": "cc8fd1a5210e1f94a3ca4459b7ffb56e6f96b0a91dc67e9dec1a0ae76ea13a68",
+			"modules": {
+				"lib/index.js": "f993dd07252de4ef348ec9940b826159bcc5bd615a69802766332eb9889f646d",
+				"locale/de.json": "b89f0062d6a46aae7d0cb7cc0fd4f09f27962c09ca452ddd9aa7ab85b480a4f8",
+				"locale/en.json": "c2b98f8ca857b119c7a204272acd65b58dce7f6e7d0e397925110a4ce42e20cc",
+				"locale/es.json": "105196e9b28e04ad5aecddc6a94208c9abf4f113c534bdf6ca9ef421b1487f08",
+				"locale/fr.json": "d78e6d77e7f5dc6a68467a4a5acc953c9edf76298ed137ceff251c8c8ea442a6",
+				"locale/ja.json": "bf3314941549aa22eb0d44b0cd31e50ae423e3338332bf53ccd78126650b90cd",
+				"locale/pt.json": "ef412d763f05f4030208fad5c47a9e3d04fd95a7685a7e6acf32d0061b7597ec",
+				"locale/ru.json": "69f75553c37c9ca42d80c4b1fe5eb499ba73e540f10a468712ddd486620b47fa",
+				"locale/zh.json": "79df94a9ef398da0598be336ccbe65751429e9c3754c5c21b77cfac80bc0ba36",
+				"package.json": "3a109c263fe4a75fd5acec893a47fb4396d84673f2cc6c936c968212717dc7f2"
+			},
+			"programs": { "lib/index.js": "e026ee742a6cad4d05789ad308ce61f53663fdb1297c5cf4dc7e5a551acd3203" },
+			"loadingDigest": "113c61102ae3210127e62bf28bd68ee931ccb1266bf24f00aaddb4b32630e1db"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-registry-native",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-RZMQMNHfL0a+QuDrQrygH3mphGkCfOMLDVzWFe27r0GCXZBaWytcO3dKpcvPczOWKvkjMRYKvSGjsfI3aDE0GQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-registry-native/-/dsh-tool-registry-native-0.3.0-rc.5.tgz",
+			"sha256": "009ed31acb4ab61961c09fc423455ad97bab908b824c27094766dd4d42683239",
+			"modules": {
+				"lib/index.js": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a",
+				"locale/de.json": "9d93de2b42f2ad4b620051715045c440ecddada3bd4a07f912767d9719f6a0b0",
+				"locale/en.json": "704df1882f8c8c671a7ff0d5956c6f414cd88a5896920da5f5614764870fc2cf",
+				"locale/es.json": "5146850dcf6d2a8c3050b68e2bd92542e3e8ec84e296c06eb0b646363a5742b3",
+				"locale/fr.json": "276f207e736e4be7304024f4dc59097ce9f3809c329acac0f0278b64a57e50fd",
+				"locale/ja.json": "21d38e062f4ed97573266385d48e0e3f04e84326e3a56b6482ecb9e06a9ebb6c",
+				"locale/pt.json": "9fda513c8e452e3c5814aeaf8a169794434e43ada76cc1d46af458dd166320a3",
+				"locale/ru.json": "e7e2ead2132e04610a08b2bae3f4e967775e82415e78487bd1d6a22432093f50",
+				"locale/zh.json": "8654a0630b22b72db877fa73cbb803bfd5e707532fbabf6fe9bfed06fd5f5121",
+				"package.json": "e72918f5efaf9f000b02e0d580b29e7fb702593b34a1f9ba2d3bcd83f3dcdf97"
+			},
+			"programs": { "lib/index.js": "ef44250cb877770d33fddf09da6377fe518143bf6bb1581cc948935953701411" },
+			"loadingDigest": "47fa4ea400344f16365b164fa8ba245cc122c64b2e2ed2e3fbf5db5460de5d68"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-registry-ptc",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-uzq+rkRJXaF322+3jplpyObbF9UTXn2ze/pW0+PYFKt8WcZxOhWEn6jgndHV0C5V5X8n++5Td99vAe6LNRWH0g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-registry-ptc/-/dsh-tool-registry-ptc-0.3.0-rc.5.tgz",
+			"sha256": "cd485dd553db6bd4320a985e4e4681efa41c314da13dc2f8d6a003622cd25eeb",
+			"modules": {
+				"lib/index.js": "db4acbe7220ab4b9dbff6b7ecf1865b70a6ea78221a23edb01cb46db00667f4c",
+				"lib/types/client.js": "e4bbdf229c3e9013990617f1a64f9cacdc2dc6f3af34f9098f82223e5f2d3cae",
+				"lib/types/config.js": "9f6f2e84d3ac5d539b66c60bc9df0e5471b53b69c2f4aa595a0bf318a3608071",
+				"lib/types/errors.js": "fc782b00ce54bab0bd9f9fe85bd25429883864412a3ffd679b62b7dd99e0d64c",
+				"lib/types/index.js": "c77762ab3a0a5d0242ddac634a1fc14bf137ecad604a60471b78fde7ebc6cdb8",
+				"lib/types/program-images.js": "a38b44d7c0b41348c384f83ce71b07c4fca316bb1e94f158f3d15e1a512c5080",
+				"lib/types/ptc-calls.js": "563c6732c3ba8c1d839c9dbf5e45571f0092f36d82308d05374f20c0b7d24a5f",
+				"lib/types/ptc.js": "f3854a3229d3b3a48c11815ca5dee2a1c21e0f2d1e78db1e87fd0557e881a577",
+				"lib/types/runtime-types.js": "381a4eb6da1ef4914a59593130d8fc9314d3896df3ba686af54c34cd61bcaec7",
+				"lib/types/ts-types.js": "b0d7f602d62cdd5a8335ebb6fb127b7820854480f34ffd6a53e7f88f283ec1bf",
+				"lib/types/types.js": "2ba8fc39cc001c2735d1055d63d27ce66ac3acb7638c4d3f52451e55e4b144f2",
+				"locale/de.json": "998be691225a60a99c4a25c0225797a9e61717937e37515c6f2024f47d66d84d",
+				"locale/en.json": "229fccd7be2275dfc9cb3ad2d3ea0e2615f6aa7b10f5ae303718a782b47cca4e",
+				"locale/es.json": "9ed3f849299edd0041f399996941aa83c28c04a47e5fb417bb94c07dbf632079",
+				"locale/fr.json": "3dbaf13ce165ebe34773018d2b6b94b31694363e5ca0a6a823b3c112fb596a88",
+				"locale/ja.json": "543cd76aca55f9511f2ff42c1978f3453bdfc69b2af0c610ebc50c09adc60191",
+				"locale/pt.json": "03d888f97c487a2893a9020311e3c5a1252d2f93a9fa6b3fb0b2981813b1b027",
+				"locale/ru.json": "19a4aabbe897423de810002c47412404dca6e1f6a4397bde1ca08699730ee485",
+				"locale/zh.json": "d4eab5af11289714d3c42edfee49693a2d38e570d49cae9b2d848df7517d821a",
+				"package.json": "a35c72730a4883829ad1e1e79769ce6ba8313152257ef7fbf6ae8f6ed297b6df"
+			},
+			"programs": {
+				"lib/index.js": "dbe1781b265808fee2faeb1505202cbf302c4768100a79ec9bac3f61306d2b64",
+				"lib/types/client.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/config.js": "ffea12f7899ccf32ec76aefae6bbce0091d14cafde2c41cc9ed3044bdcf3ded7",
+				"lib/types/errors.js": "1771eae0115c6000b0d511a826c67f12244ecb651ef1f706caafb3a75174d4f0",
+				"lib/types/index.js": "32be69f6823888f8a40ea95a9aee83bf0d1a81cc179f8a9dde97f35e9f73aef1",
+				"lib/types/program-images.js": "7b997a66625f0b49dca04cd26ca92ef6b72a8a01f579c683854972e6a5989cc6",
+				"lib/types/ptc-calls.js": "fc17528115e85bc72733d6b8355df21f8350b3707bc9fd688015d8d07cd90f03",
+				"lib/types/ptc.js": "f633cf1f74bd9a931484b74e0cdc354faf6540c92e09ca4044994e7b1bd9d5fb",
+				"lib/types/runtime-types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/ts-types.js": "b1ba126c746842714ce549201e755cc0580d1814a592324d340478b7f3e58f3f",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "7ff48cbcf39412fb41fa6d690b0233627ab720390470377542aae2d65db3f51a"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tools",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-Wfqyj5m2mWCYvYNu7CG1We/3y3gHqnWzof0PD1NF5I2T7xKUowCIZjJkdJLQhxP6GjIusCGI8akvPUIJ+Y4z1g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tools/-/dsh-tools-0.3.0-rc.5.tgz",
+			"sha256": "62fdbf1e37ee98ccfdfb2f9e86c25dba0f93fed29df64c6895f17a04b67cf415",
+			"modules": {
+				"lib/index.js": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2",
+				"lib/pipeline.js": "1ff5520b9aac026466be0c5db91837eb6c76bce73e79b461871d9a77e0cb35e7",
+				"lib/shared-DQyaYz78.js": "163e5775bcdec353b2a5065e8adcb2f2fdcc24cb9b1c65c852693f2c73fe77a8",
+				"locale/de.json": "d387d542a571d2931098fc3452cd0ca23da658bd1fa1192cc4711df9729c28aa",
+				"locale/en.json": "e5702c5d44298301f0814ea45d93b9787ff945784be8ef7a4d90307bb4113054",
+				"locale/es.json": "86db48381394e6071e3cb9e304bd374c90701766a273b5028dea524b415f4c6a",
+				"locale/fr.json": "8a45d98961e02550b2d62c568970a42dd5dd7b82dac09c7c6e056001c4bcdcbd",
+				"locale/ja.json": "a54fb0d4c672a3db980c203944b4739f58e54565ce6448f203209cde28901a36",
+				"locale/pt.json": "2ee5ba96a3b8cc978ef547e2b63436e95f7d13ab2eee5b24018ce4917e13c093",
+				"locale/ru.json": "33f7a69acbdc9243cbee73c6b655effd20d3f97475d266ef6c3ecf76b5407361",
+				"locale/zh.json": "fee882a7a8482ac683f6f0cf12c053637684dac59c9ae1cc86bd5f044862cbdc",
+				"package.json": "947aa12224f0991f3840fae3572c35802bb8ec22dc614326442d57a94b6e3ab4"
+			},
+			"programs": {
+				"lib/index.js": "316e46d2554546df5f8fc79d2b04122ca29003ec0aaef44e0fcf24c1aa11d3f5",
+				"lib/pipeline.js": "d163b95be7c0a0df021f1277f1753658e69ace085fac5a267ef4eb82cf090ada",
+				"lib/shared-DQyaYz78.js": "aac2c6699ec98968c0cce89ac697565d28d80f82471d71d8ade0b7a4aa4fc81e"
+			},
+			"loadingDigest": "1508f866de234c9293b35a2fbec1f87b7b7bcbfc696900fae6e1418caf7f906b"
+		},
+		{
+			"name": "@deepseek-ai/dsh-user-approval",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-eqOkWThECJ50quAvJxLaZnpgljhKKuEDcEOieMvlaAQVn9olHfMrr6Kya943Wqgdj3rJqYTCGRBDThuQ1RyO9Q==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-user-approval/-/dsh-user-approval-0.3.0-rc.5.tgz",
+			"sha256": "7ad3dee139d0333a5d17687bc01e111550375482410a5e38b7ec4d42ec7d982e",
+			"modules": {
+				"lib/index.js": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d",
+				"lib/types/index.js": "32f9ddb4f9655b3940f82b3185a19f0a856d02a27cebcab4f0faea04c9de30d7",
+				"lib/types/types.js": "525e6f38c039c0b20c6d071bfe06799e8fbc41b2af2ce8db7b1feb3faebad75f",
+				"locale/de.json": "bc53487fb19490ac6fa9d22e3f6373622a143832f5cd26d2fa93e6e72143f2e9",
+				"locale/en.json": "f83d9ad967cb3e6174a4424dc5fca9849dbe68f2057ceaf0e4926b389bce1f7b",
+				"locale/es.json": "96676bdff8f06111806575dcc41e0f11805648f583ecd6791d8b71e01f7614f2",
+				"locale/fr.json": "9f3093bf44606dda23b5f579a4004fdd6e851b2113cbad315556d4911b658639",
+				"locale/ja.json": "8d358d9e9f19133c976c260e3a6e5f7914361ff13531b9deb9385107245c8d24",
+				"locale/pt.json": "1b505635c9c54e75b084febc4704199e520cdbb313ef6bd97bd1465358744aa9",
+				"locale/ru.json": "0998e2129e4facd2d3f1663977fb1fbcf5d8ef0568bbc40f30152a58bd66dcda",
+				"locale/zh.json": "c09baf56ed75193106e8430a857f463019b43130b65ba00d910ef43e105d503b",
+				"package.json": "3e487e15a6949c56dc51da2cef4e4abeb648680d30159fbe12c5bd2dba89530c"
+			},
+			"programs": {
+				"lib/index.js": "587c4c5bfae51c982fbeb2e641f8b2b05268cebac70808b504e5fb35e7daa258",
+				"lib/types/index.js": "64fce9c4490e4aa54b3c59dfb69b64e7323a324937a4939de3fe2f831f3bd8c7",
+				"lib/types/types.js": "59c2241ede0957a0d4e93789fff530e3fc3eb5f358267346777eaf82a7fe0058"
+			},
+			"loadingDigest": "539715c5069970e23751e36e20a16af453ed6b45f9702df5e83e02c8384688ae"
+		},
+		{
+			"name": "@deepseek-ai/dsh-util-values",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-oHKYU5YQ3Ua6CEA5IqTuXFmT5PHtgFNq9HvK/yxM1kOxeZfe5eUTxGX5jcAAamK7ARdw5Ty1IKwvpeE9B9qJLg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-util-values/-/dsh-util-values-0.3.0-rc.5.tgz",
+			"sha256": "c8b9f49f1a0b43341a9b3f76464a6a2e9957332fc1d4d23d18d0edc2e60eb41d",
+			"modules": {
+				"lib/index.js": "f0a19f9dea540d84f3c6048c35468d6530150d75e507f21aad66aec85f6d255f",
+				"package.json": "518b54c48bed3febce35d22fcce9766fb6eb050d3419eb94a9fff15daf6cdea8"
+			},
+			"programs": { "lib/index.js": "4ca233f52bb43149a87552b7df403c09d3d44ec79ea84b381a0c0b4a091ce95d" },
+			"loadingDigest": "40518c9aab919c4c710fb4f7b62c6343234d8b22b34dec6a300b733f28a381b2"
+		},
+		{
+			"name": "@deepseek-ai/dsh-web-app",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-JemuDKSComVIIXJWHf5Ob54e4heliCSAlYpRGWG/lR6awnV/YzOXZJm/34OJK6gU0/WnVVakZwM8rxwcbO3sbQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-web-app/-/dsh-web-app-0.3.0-rc.5.tgz",
+			"sha256": "f08de42e2a7488c6e782a6c99763d3bf8308bd3c729e3991c71e19a790a5b484",
+			"modules": {
+				"lib/index.js": "9b86e3c0311c8124cbe54495614604444a4778b95ae214b372802cf4ca67440c",
+				"lib/public-url-D_dMK-yI.js": "5e3afc38412dca3f3601e3328b7914a41d3cd7ebc6b0873777c2ae88bf82e9bf",
+				"lib/startup.js": "7b908c0194231691e39a346323d60dab9a7add78a3435a89d60a0e5b6fab87f4",
+				"locale/de.json": "d02e9355c80b6d92dd38761f4d569051f8b55e2e8569bae21a43fd382716aa67",
+				"locale/en.json": "fb54a52d363b9326f7a766f404a34caa8beaf5b3a0002f7455ae2ccd73b62a13",
+				"locale/es.json": "6a26dc8a8b7448633927953faf1269562a4029c491a3296c5038f059fb0db569",
+				"locale/fr.json": "0032a8098a27492a5e97f4beb3f3e5e51112f9462a5d10b03cfa7d8fff0cdb53",
+				"locale/ja.json": "64d805f887b978f02438979d4408fa6d791a8669bea64e4f97b2bb7ca88f2c24",
+				"locale/pt.json": "242c0801c8a0157b112bb16faa41e6510e9b839151b6670566c4dc1e126bf322",
+				"locale/ru.json": "30308efd30b8709f599e46bb1db48d4e50676db4e7195545bb4df678e011c293",
+				"locale/startup/de.json": "7581250966ae4cecd13fd5a7da980f98def5185459a174494ffb912de0653afb",
+				"locale/startup/en.json": "1215423a99cf15ca80d3cc5bdd1d1c796eaf541ff33f7a1e7f48ad4a8a214fd4",
+				"locale/startup/es.json": "bc19fd3b7362d6f423c451282ef502e434c642007f665292ce8f067330110982",
+				"locale/startup/fr.json": "4c7c49cbbbe8846a84bcf87460825f55c16a26862717151d70e8a22b66398b66",
+				"locale/startup/ja.json": "4dd62e3fb18337ed557bbbe75404800bb0cd1b3225975297546884ac4ebc973f",
+				"locale/startup/pt.json": "62902b0002eb676d3bc34101cfd2262f804d98ca2cd7fafacb52dd40a490f8c3",
+				"locale/startup/ru.json": "17e4b40005af7b26a0f170d8eaaeff52698adf58a0fda52183404f1041182aeb",
+				"locale/startup/zh.json": "2d774916a08b3c7d5ce21269c31b8388d07b2068a27b7c5876330a7523ee09c4",
+				"locale/zh.json": "5620c558d8f6bb2b58ad4f8f910f3920a645e304f9203522a96a1a676b52dbca",
+				"package.json": "e4e0ae7cd0f8465b90d1eabefc3301c728dbb72e884dd57aab166424eceb274d"
+			},
+			"programs": {
+				"lib/index.js": "7f9822ca0f1d6b7e63f5c11f112c53dd9aec7795acec926234ce2f2b0478ab74",
+				"lib/public-url-D_dMK-yI.js": "caf355c89e5766bbcce58ff2fe9f79f24e3935d0123389af16b379ecc56f56c3",
+				"lib/startup.js": "d99475172ed37413f843d0e975c9a034f8b1a2be064c35db216df16494784afb"
+			},
+			"loadingDigest": "8bd9c47be231a6e6a3bb3d69a8eb8b788379d29f080f9e7b68a81b58f9ab8d19"
+		},
+		{
+			"name": "@deepseek-ai/dsh-working-directory",
+			"version": "0.3.0-rc.5",
+			"integrity": "sha512-ynAsN1F/w8MkOudHg0VO42v9qBN0i0JSjaP3CBehqATI1606BqQB5TVqQadUgaZQ+xVDrKhi7ZnbcdpaWlGiIA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-working-directory/-/dsh-working-directory-0.3.0-rc.5.tgz",
+			"sha256": "1a9d8177647396be71b47c76c1b2ca1d07756766b61c7541f8309876df5a5054",
+			"modules": {
+				"lib/index.js": "551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8",
+				"lib/types/error.js": "cdc317fb369ea7d7c51d3fff19b846df147e3e579fe3dbf5c26d45e22e8692ae",
+				"lib/types/index.js": "719ea816c006c75240ba1d439f4c88387e94f671c05545d4d78ff339bdfc2e57",
+				"lib/types/types.js": "4559062b3c0c404699b6e8ace1352ecea112536d79bf00194b4c607adb777638",
+				"locale/de.json": "4d12bcb9f997beceee0ff6b7cf08fff65fbe9fa9c1ee01665f6db255d1cdfef9",
+				"locale/en.json": "7b8f58d0771df40b6ccb828e7131f8bff119838d85002e83b43c73736d05aa0d",
+				"locale/es.json": "9be80a5ff99bab4c668051c4c3e83ba073b15cf6e3be42a27aaefaf7af92519b",
+				"locale/fr.json": "d81d0d0570579800ac94c022e786b65aa22e9b4837b891b669ab1ee9f8cdec28",
+				"locale/ja.json": "619f32b873cbcb0acb26631d3ae9bc8bb9b5dc82402293592b29d13c37e68115",
+				"locale/pt.json": "6a0715c02593be6f8b2c9e6c9db9e586f99055106a8cc155e71bb683802f64e1",
+				"locale/ru.json": "b211695ed5d256bfa250458805245ba98aba01204a6a02a5d9df2c3fba2d1910",
+				"locale/zh.json": "e78d8af362d8f5c1110a9618dca312b81ba3a910d831effccd267150ad3769ee",
+				"package.json": "173c4943fce7c67f020dfba033516a37864e4004682ea6b8db87f1e12afdb66a"
+			},
+			"programs": {
+				"lib/index.js": "6a702b1413c7f13b8431ebfaaacbe79c30d536c8cffc92f5ff2eb1611972c9b1",
+				"lib/types/error.js": "31c84bce1a26bb6a4184e2cdac08271baa670adb16e654305722cd263f34d1a8",
+				"lib/types/index.js": "539786111ffa636bf47072356df535a8ca53f68a853090ca2c85f0a2bdd20c2a",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "e222ff2f6c2d29da54b5e0ede47efea79b872eba2a471b77fe7697d7baa96b7f"
+		}
+	]
+};
+
+//#endregion
+//#region src/domain/rc030-rc5-byte-audit-manifest.ts
+/** Registry-authenticated 0.3.0-rc.5 bytes, independently retained from older hosts. */
+var rc030_rc5_byte_audit_manifest_default = rc030_rc5_byte_audit_default;
+
+//#endregion
 //#region src/domain/audited-cohort-selection.ts
 /** Each audited release retains its own module and manifest digests.
 * Only the current baseline supplies expectations for unlisted graphs. */
@@ -13041,15 +14383,16 @@ const AUDITED_HOST_MANIFESTS = [
 	rc022_rc3_byte_audit_manifest_default,
 	rc022_rc5_byte_audit_manifest_default,
 	rc030_rc2_byte_audit_manifest_default,
-	rc030_rc4_byte_audit_manifest_default
+	rc030_rc4_byte_audit_manifest_default,
+	rc030_rc5_byte_audit_manifest_default
 ];
 /** The audited manifest whose hostVersion matches, defaulting to the
-* 0.3.0-rc.4 baseline for callers whose graph version is not one of the
+* 0.3.0-rc.5 baseline for callers whose graph version is not one of the
 * audited releases (those fail closed downstream on the version mismatch).
 * The rows below the current floor remain available as historical
 * evidence sources; they never reopen admission. */
 function auditedManifestFor(version$1) {
-	return AUDITED_HOST_MANIFESTS.find((manifest) => manifest.hostVersion === version$1) ?? rc030_rc4_byte_audit_manifest_default;
+	return AUDITED_HOST_MANIFESTS.find((manifest) => manifest.hostVersion === version$1) ?? rc030_rc5_byte_audit_manifest_default;
 }
 /** True when the version has a registered audited manifest. */
 function hasAuditedManifest(version$1) {
@@ -15604,6 +16947,15 @@ const RC030_RC4_HOST_PACKAGES = rc030_rc4_byte_audit_manifest_default.packages.m
 }));
 
 //#endregion
+//#region src/domain/rc030-rc5-host.ts
+/** Exact published 0.3.0-rc.5 core identities. Native acceptance is separate. */
+const RC030_RC5_HOST_PACKAGES = rc030_rc5_byte_audit_manifest_default.packages.map(({ name, version: version$1, integrity }) => ({
+	name,
+	version: version$1,
+	integrity
+}));
+
+//#endregion
 //#region src/domain/digest.ts
 /**
 * Digest v3 canonical manifest derivation for Context Guard certificates.
@@ -15937,10 +17289,10 @@ function hostLockDigest(manifest) {
 	}
 	const rawPackages = manifest.packages;
 	if (rawPackages !== void 0 && !Array.isArray(rawPackages)) throw new DigestError("packages must be a list or absent");
-	const packages$11 = rawPackages ?? [];
-	const names = packages$11.map((p) => expectString(p.name, "package.name"));
+	const packages$12 = rawPackages ?? [];
+	const names = packages$12.map((p) => expectString(p.name, "package.name"));
 	if (new Set(names).size !== names.length) throw new DigestError("duplicate package rows");
-	for (const pkg of [...packages$11].sort((a, b) => byUtf8(a.name, b.name))) {
+	for (const pkg of [...packages$12].sort((a, b) => byUtf8(a.name, b.name))) {
 		requireExactKeys(pkg, PACKAGE_KEYS, "package row");
 		for (const label of ["version", "integrity"]) {
 			const value = pkg[label];
@@ -16766,10 +18118,10 @@ function validateActionManifest() {
 
 //#endregion
 //#region src/domain/host-version.ts
-/** Guard 0.15.0 requires DSH >=0.3.0-rc.4. A version above the floor
+/** Guard 0.15.1 requires DSH >=0.3.0-rc.5. A version above the floor
 * still needs its own package graph, installed bytes and capability checks.
 * Historical records remain readable independently of host admission. */
-const MIN_SUPPORTED_HOST_VERSION = "0.3.0-rc.4";
+const MIN_SUPPORTED_HOST_VERSION = "0.3.0-rc.5";
 const SUPPORTED_HOST_RANGE = `>=${MIN_SUPPORTED_HOST_VERSION}`;
 /** Versions with recorded first-hand host evidence. This is an EVIDENCE
 * ledger, NOT an admission whitelist: a missing row never refuses a
@@ -16787,7 +18139,8 @@ const HOST_VALIDATED_VERSIONS = [
 	"0.2.2-rc.3",
 	"0.2.2-rc.5",
 	"0.3.0-rc.2",
-	"0.3.0-rc.4"
+	"0.3.0-rc.4",
+	"0.3.0-rc.5"
 ];
 /** Historical alias retained for evidence-list readers; the admission rule is
 * the floor above, never this list. */
@@ -16870,8 +18223,8 @@ function evaluateMinimumHostVersion(version$1, minimum = MIN_SUPPORTED_HOST_VERS
 	};
 }
 /** Version admission: at or above the floor by strict SemVer precedence
-* (prerelease-aware; build metadata ignored). `0.3.0-rc.3` and every
-* earlier version stay below the floor; `0.3.0-rc.4`, later patch/minor
+* (prerelease-aware; build metadata ignored). `0.3.0-rc.4` and every
+* earlier version stay below the floor; `0.3.0-rc.5`, later patch/minor
 * RCs and releases all admit without an upper bound. */
 function satisfiesSupportedHostRange(version$1) {
 	const parsed = parseHostVersion(version$1.trim());
@@ -16975,15 +18328,15 @@ const AUDITED_CAPABILITY_ROWS = [
 		}
 	}))
 ];
-function defineCohort(id, supportedGoalVersions, auditedPlatforms$9, packages$11, auditProvenance = "native-audited", acceptedPlatforms = auditedPlatforms$9) {
+function defineCohort(id, supportedGoalVersions, auditedPlatforms$10, packages$12, auditProvenance = "native-audited", acceptedPlatforms = auditedPlatforms$10) {
 	return {
 		id,
 		manifestVersion: 1,
 		supportedGoalVersions,
-		auditedPlatforms: auditedPlatforms$9,
+		auditedPlatforms: auditedPlatforms$10,
 		acceptedPlatforms,
 		auditProvenance,
-		packages: packages$11,
+		packages: packages$12,
 		capabilities: [
 			{
 				name: "host_cohort",
@@ -17003,16 +18356,17 @@ function defineCohort(id, supportedGoalVersions, auditedPlatforms$9, packages$11
 		]
 	};
 }
-/** 0.3.0-rc.4 is the current floor and only active reviewed cohort. Earlier
+/** 0.3.0-rc.5 is the current floor and only active reviewed cohort. Earlier
 * graphs retain their historical identities for migration and refusal. */
-const ACTIVE_HOST_COHORT_ID = "dsh-0.3.0-rc.4";
+const ACTIVE_HOST_COHORT_ID = "dsh-0.3.0-rc.5";
 const ACTIVE_HOST_COHORT_IDS = [ACTIVE_HOST_COHORT_ID];
 /** Core-lock/v1 separates optional market identity from the audited critical
 * graphs. Version ordering cannot authorize an unregistered graph, and graph
 * identity is separate from native acceptance of a Guard artifact.
 */
 const DEFINED_HOST_COHORTS = [
-	defineCohort(ACTIVE_HOST_COHORT_ID, ["0.3.0-rc.4"], [], RC030_RC4_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
+	defineCohort(ACTIVE_HOST_COHORT_ID, ["0.3.0-rc.5"], [], RC030_RC5_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
+	defineCohort("dsh-0.3.0-rc.4", ["0.3.0-rc.4"], [], RC030_RC4_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
 	defineCohort("dsh-0.3.0-rc.2", ["0.3.0-rc.2"], [], RC030_RC2_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
 	defineCohort("dsh-0.2.2-rc.5", ["0.2.2-rc.5"], [], RC022_RC5_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
 	defineCohort("dsh-0.2.2-rc.3", ["0.2.2-rc.3"], [], RC022_RC3_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
@@ -17339,7 +18693,7 @@ function evaluateGraphDerivedHostLock(rows, context = {}, verifyLockfileSri = ()
 	};
 }
 function capabilityEvaluations(rows, cohort) {
-	return Object.fromEntries(Object.entries(HOST_CAPABILITY_PACKAGE_GROUPS).map(([id, packages$11]) => [id, statusForPackages(id, rows, packages$11, cohort)]));
+	return Object.fromEntries(Object.entries(HOST_CAPABILITY_PACKAGE_GROUPS).map(([id, packages$12]) => [id, statusForPackages(id, rows, packages$12, cohort)]));
 }
 function cohortForEvaluation(evaluation) {
 	return evaluation.derivedCohort ?? HOST_COHORTS.find((cohort) => cohort.id === evaluation.cohortId) ?? HOST_COHORTS[0];
@@ -17359,7 +18713,7 @@ function evaluateHostLock(rows, context = {}) {
 	const registryNames = new Set(DEFINED_HOST_COHORTS.flatMap((entry) => entry.packages.map((row$3) => row$3.name)));
 	const unknown = supplied.find((row$3) => !registryNames.has(row$3.name));
 	const hostVersionValue = context.hostVersion ?? hostVersionFromPackages(supplied);
-	const hostVersion$9 = hostVersionValue === void 0 ? void 0 : evaluateMinimumHostVersion(hostVersionValue);
+	const hostVersion$10 = hostVersionValue === void 0 ? void 0 : evaluateMinimumHostVersion(hostVersionValue);
 	const baseResult = {
 		digest: digest$1,
 		goalAvailable,
@@ -17368,7 +18722,7 @@ function evaluateHostLock(rows, context = {}) {
 		cohortId: cohort.id,
 		auditProvenance: cohort.auditProvenance,
 		missingPackages,
-		...hostVersion$9 ? { hostVersion: hostVersion$9 } : {},
+		...hostVersion$10 ? { hostVersion: hostVersion$10 } : {},
 		...context.platform ? { platform: context.platform } : {},
 		...context.profileKind ? { profileKind: context.profileKind } : {}
 	};
@@ -17444,11 +18798,11 @@ function evaluateHostLock(rows, context = {}) {
 			reasonCode: failure.reasonCode
 		};
 	}
-	if (hostVersion$9?.status === "below_minimum" || hostVersion$9?.status === "unparseable") return {
+	if (hostVersion$10?.status === "below_minimum" || hostVersion$10?.status === "unparseable") return {
 		...baseResult,
 		status: "unsupported",
 		goalAvailable: false,
-		reasonCode: hostVersion$9.status === "below_minimum" ? "host_lock_version_below_minimum" : "host_lock_version_unparseable"
+		reasonCode: hostVersion$10.status === "below_minimum" ? "host_lock_version_below_minimum" : "host_lock_version_unparseable"
 	};
 	return {
 		...baseResult,
@@ -17580,7 +18934,7 @@ function inspectToolSurface(evaluation, surface) {
 	};
 	return result;
 }
-function safeHostLockDigest(packages$11, context = {}, cohort) {
+function safeHostLockDigest(packages$12, context = {}, cohort) {
 	try {
 		const capabilities = [
 			...cohort.capabilities,
@@ -17617,11 +18971,11 @@ function safeHostLockDigest(packages$11, context = {}, cohort) {
 			manifestVersion: cohort.manifestVersion,
 			supportedGoalVersions: [...cohort.supportedGoalVersions],
 			capabilities,
-			packages: [...packages$11]
+			packages: [...packages$12]
 		});
 	} catch {
 		const bounded = {
-			packages: packages$11.map((row$3) => [
+			packages: packages$12.map((row$3) => [
 				String(row$3.name),
 				row$3.version ?? null,
 				row$3.integrity ?? null
@@ -23116,8 +24470,8 @@ function canonical$1(value) {
 	return JSON.stringify(value, (_key, current) => current && typeof current === "object" && !Array.isArray(current) ? Object.fromEntries(Object.entries(current).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) : current);
 }
 const hash$3 = (value) => createHash("sha256").update(canonical$1(value)).digest("hex");
-function bindingDigest$1(packages$11, dependencies = []) {
-	return hash$3([...packages$11, ...dependencies].sort((a, b) => a.name < b.name ? -1 : 1));
+function bindingDigest$1(packages$12, dependencies = []) {
+	return hash$3([...packages$12, ...dependencies].sort((a, b) => a.name < b.name ? -1 : 1));
 }
 function receiptPath(profileRoot, digest$1) {
 	return join(profileRoot, ".dsh-completion-guard", "host-contracts", digest$1 + ".json");
@@ -23170,7 +24524,7 @@ function parseHostTrust(text, profileRoot) {
 	}
 }
 function hostTrustDigest(trust) {
-	const packages$11 = [...trust.packages].sort((a, b) => a.name.localeCompare(b.name)).map((row$3) => ({
+	const packages$12 = [...trust.packages].sort((a, b) => a.name.localeCompare(b.name)).map((row$3) => ({
 		name: row$3.name,
 		version: row$3.version,
 		integrity: row$3.integrity,
@@ -23178,7 +24532,7 @@ function hostTrustDigest(trust) {
 	}));
 	return createHash("sha256").update(JSON.stringify({
 		...trust,
-		packages: packages$11
+		packages: packages$12
 	})).digest("hex");
 }
 const paxMetadataKeys = new Set([
@@ -23344,7 +24698,7 @@ async function awaitSignal(work, signal) {
 		if (onAbort) signal.removeEventListener("abort", onAbort);
 	}
 }
-async function readBoundedResponse(response, limit, code, signal, detail) {
+async function readBoundedResponse(response, limit, code, signal, detail, charge) {
 	const reader = response.body?.getReader();
 	if (!reader) return fail$2(code);
 	const chunks = [];
@@ -23354,7 +24708,7 @@ async function readBoundedResponse(response, limit, code, signal, detail) {
 			const { done, value } = await awaitSignal(reader.read(), signal);
 			if (done) break;
 			size += value.byteLength;
-			if (size > limit) {
+			if (size > limit || charge && !charge(value.byteLength)) {
 				reader.cancel().catch(() => {});
 				return fail$2(code, detail);
 			}
@@ -23378,13 +24732,35 @@ function parseRegistryMetadata(bytes$1, detail) {
 		return fail$2("host_trust_registry_metadata_invalid", detail);
 	}
 }
-async function acquireHostTrust(rows, fetcher = fetch, options) {
-	const packages$11 = [], dependencies = [], archives = [];
-	const identities = /* @__PURE__ */ new Map();
-	let archiveBytes = 0, projectedBytes = 0;
-	const duration = AbortSignal.timeout(HOST_TRUST_DURATION_MS);
-	const deadline = options?.signal ? AbortSignal.any([options.signal, duration]) : duration;
-	const request = async (url, detail) => {
+/** Fetch independent core rows concurrently, preserving the input order for
+* the receipt and the probe. Stop scheduling and drain on the first failure. */
+async function mapRegistryRows(rows, work) {
+	const results = new Array(rows.length);
+	let next = 0, stopped = false;
+	const worker = async () => {
+		while (!stopped && next < rows.length) {
+			const index$1 = next++;
+			try {
+				results[index$1] = await work(rows[index$1]);
+			} catch (error) {
+				stopped = true;
+				throw error;
+			}
+		}
+	};
+	const workers = Array.from({ length: Math.min(6, rows.length) }, worker);
+	try {
+		await Promise.all(workers);
+	} catch (error) {
+		await Promise.allSettled(workers);
+		throw error;
+	}
+	return results;
+}
+/** Retry one transient GET under the original deadline. Never retry a
+* rejected identity, malformed body, redirect or exhausted byte budget. */
+async function registryRequest(fetcher, url, detail, deadline) {
+	for (let attempt = 0; attempt < 2; attempt++) {
 		if (deadline.aborted) return fail$2("host_contract_probe_timeout", detail);
 		const signal = AbortSignal.any([deadline, AbortSignal.timeout(3e4)]);
 		try {
@@ -23392,16 +24768,40 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 				signal,
 				redirect: "error"
 			}), signal);
-			if (!response.ok) return fail$2("host_trust_registry_unavailable", detail);
-			return {
+			if (response.ok) return {
 				response,
 				signal
 			};
+			response.body?.cancel().catch(() => {});
+			if (![
+				408,
+				502,
+				503,
+				504
+			].includes(response.status)) return fail$2("host_trust_registry_unavailable", detail);
 		} catch (error) {
-			if (error instanceof HostTrustError) throw new HostTrustError(error.code, detail);
-			return fail$2("host_trust_registry_unavailable", detail);
+			if (deadline.aborted) return fail$2("host_contract_probe_timeout", detail);
+			if (error instanceof HostTrustError && !signal.aborted) throw new HostTrustError(error.code, detail);
+			const cause = error?.cause;
+			if (!signal.aborted && ![
+				"ECONNRESET",
+				"ETIMEDOUT",
+				"EAI_AGAIN",
+				"UND_ERR_CONNECT_TIMEOUT",
+				"UND_ERR_SOCKET"
+			].includes(cause?.code ?? "")) return fail$2("host_trust_registry_unavailable", detail);
 		}
-	};
+	}
+	return fail$2("host_trust_registry_unavailable", detail);
+}
+async function acquireHostTrust(rows, fetcher = fetch, options) {
+	const packages$12 = [], dependencies = [], archives = [];
+	const identities = /* @__PURE__ */ new Map();
+	let archiveBytes = 0, projectedBytes = 0;
+	const duration = AbortSignal.timeout(HOST_TRUST_DURATION_MS);
+	const deadline = options?.signal ? AbortSignal.any([options.signal, duration]) : duration;
+	const request = (url, detail) => registryRequest(fetcher, url, detail, deadline);
+	const charge = (size) => (archiveBytes += size) <= MAX_PROBE_ARCHIVE_BYTES;
 	if (rows.length > MAX_PROBE_PACKAGES || new Set(rows.map((row$3) => row$3.name)).size !== rows.length) return fail$2("host_contract_probe_graph_too_large");
 	const baseline = baselineFor(rows);
 	const acquire = async (row$3) => {
@@ -23416,28 +24816,32 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 		const archive = await request(url.href, archiveDetail);
 		let files$1;
 		try {
-			const bytes$1 = await readBoundedResponse(archive.response, Math.min(64 * 1024 * 1024, MAX_PROBE_ARCHIVE_BYTES - archiveBytes), "host_contract_probe_archive_budget_exceeded", archive.signal, archiveDetail);
-			archiveBytes += bytes$1.length;
-			files$1 = registryArchiveFiles(bytes$1, row$3);
+			files$1 = registryArchiveFiles(await readBoundedResponse(archive.response, Math.min(64 * 1024 * 1024, MAX_PROBE_ARCHIVE_BYTES - archiveBytes), "host_contract_probe_archive_budget_exceeded", archive.signal, archiveDetail, charge), row$3);
 			projectedBytes += Object.values(files$1).reduce((sum, content) => sum + content.length, 0);
 			if (projectedBytes > MAX_PROBE_PROJECTED_BYTES) return fail$2("host_contract_probe_archive_budget_exceeded");
 		} catch (error) {
 			if (error instanceof HostTrustError) throw new HostTrustError(error.code, `package ${row$3.name}@${row$3.version}${error.detail ? `: ${error.detail}` : ""}`);
 			throw error;
 		}
-		archives.push({
-			name: row$3.name,
-			files: files$1
-		});
-		identities.set(row$3.name, row$3);
 		return {
-			name: row$3.name,
-			version: row$3.version,
-			integrity: row$3.integrity,
-			modules: Object.fromEntries(Object.entries(files$1).map(([file, content]) => [file, createHash("sha256").update(content).digest("hex")]))
+			files: files$1,
+			identity: {
+				name: row$3.name,
+				version: row$3.version,
+				integrity: row$3.integrity,
+				modules: Object.fromEntries(Object.entries(files$1).map(([file, content]) => [file, createHash("sha256").update(content).digest("hex")]))
+			}
 		};
 	};
-	for (const row$3 of rows) packages$11.push(await acquire(row$3));
+	const register = ({ files: files$1, identity }) => {
+		archives.push({
+			name: identity.name,
+			files: files$1
+		});
+		identities.set(identity.name, identity);
+		return identity;
+	};
+	for (const result$1 of await mapRegistryRows(rows, acquire)) packages$12.push(register(result$1));
 	if (!options?.profileRoot) return fail$2("host_trust_receipt_root_missing");
 	const targets = [], checks = [], equivalent = /* @__PURE__ */ new Set();
 	const normalizedEdges = [];
@@ -23493,7 +24897,7 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 		}
 		return false;
 	};
-	for (const row$3 of packages$11) {
+	for (const row$3 of packages$12) {
 		if (!baseline.packages.find((p) => p.name === row$3.name)) return fail$2("host_trust_identity_invalid");
 		const files$1 = archives.find((a) => a.name === row$3.name).files;
 		if (reviewedEquivalent(row$3, files$1, true)) equivalent.add(row$3.name);
@@ -23517,7 +24921,7 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 			normalizedIntegrity.set(identity.name, identity.integrity);
 		}
 	}
-	const visited = /* @__PURE__ */ new Set(), queue = [...new Set([...targets, ...packages$11.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name)).map((p) => p.name)])];
+	const visited = /* @__PURE__ */ new Set(), queue = [...new Set([...targets, ...packages$12.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name)).map((p) => p.name)])];
 	let edges = 0;
 	while (queue.length) {
 		const name = queue.shift();
@@ -23539,7 +24943,7 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 			if (existing && (existing.version !== identity.version || existing.integrity !== identity.integrity)) return fail$2("host_contract_probe_dependency_conflict", `dependency ${dependency} resolves to conflicting identities`);
 			if (!existing) {
 				if (identities.size >= MAX_PROBE_PACKAGES) return fail$2("host_contract_probe_graph_too_large");
-				dependencies.push(await acquire(identity));
+				dependencies.push(register(await acquire(identity)));
 			}
 			queue.push(dependency);
 		}
@@ -23557,7 +24961,7 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 			...manifest.peerDependencies
 		}).filter((n) => !manifest.peerDependenciesMeta?.[n]?.optional || n in (manifest.dependencies ?? {})).every((n) => graphEquivalent(n, seen));
 	};
-	for (const row$3 of [...packages$11, ...dependencies.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name))]) if (equivalent.has(row$3.name)) if (HOST_CONTRACT_CONSUMERS.includes(row$3.name) && !graphEquivalent(row$3.name)) {
+	for (const row$3 of [...packages$12, ...dependencies.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name))]) if (equivalent.has(row$3.name)) if (HOST_CONTRACT_CONSUMERS.includes(row$3.name) && !graphEquivalent(row$3.name)) {
 		targets.push(row$3.name);
 		checks.push("reviewed_program_bytes:" + row$3.name);
 	} else checks.push("reviewed_program_equivalence:" + row$3.name);
@@ -23571,7 +24975,7 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 	const optional = result.failures.length ? targets.filter((name) => ["@deepseek-ai/dsh-goal", "@deepseek-ai/dsh-tool-goal"].includes(name)) : [];
 	const receipt = {
 		schema: HOST_CONTRACT_SCHEMA,
-		bindingDigest: bindingDigest$1(packages$11, dependencies),
+		bindingDigest: bindingDigest$1(packages$12, dependencies),
 		conditionsDigest: hostNodeConditions().digest,
 		checks: [...checks, ...result.checks].sort(),
 		unqualifiedOptionalPackages: optional.sort()
@@ -23589,7 +24993,7 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 		schema: "dsh-host-registry-trust/v1",
 		source: "https://registry.npmjs.org/",
 		qualification: HOST_CONTRACT_SCHEMA,
-		packages: packages$11,
+		packages: packages$12,
 		probeDependencies: dependencies,
 		contract: {
 			schema: HOST_CONTRACT_SCHEMA,
@@ -23793,6 +25197,10 @@ var desktop_distribution_v1_default = {
 		"rc030Rc4Acquisition": {
 			"observedDate": "2026-12-19",
 			"method": "Official updater feeds and signed installations. The macOS archive matched the published SHA-512 and contained the installed codesign-verified ASAR. On Windows the installed carrier and retained installer passed Authenticode verification. Both signed header digests matched the measured ASAR headers. The build commit identifies the signed distribution independently of the public source tag."
+		},
+		"rc030Rc5Acquisition": {
+			"observedDate": "2026-12-25",
+			"method": "Official stable feeds. The macOS ZIP matched the published SHA-512 and contained the installed, codesign-verified ASAR. The Windows installer matched the published SHA-512 and both installer and installed carrier passed Authenticode verification. Each signed header digest matched the installed ASAR header. The Desktop build commit is distinct from the DSH source tag."
 		}
 	},
 	files: [
@@ -24156,6 +25564,39 @@ var desktop_distribution_v1_default = {
 			"pnpmVersion": "11.28.5",
 			"desktopManifestSha256": "4fbf74b56e7f6cf169c7b86b16f22c747d78de1f526d9ac91bb56cd040efdeaf",
 			"buildCommit": "63fc956a03bd0f5959dc06614651ee8016a6b53e",
+			"buildDirty": false,
+			"files": []
+		},
+		{
+			"id": "desktop-0.3.0-rc.5-darwin-arm64",
+			"platform": "darwin",
+			"arch": "arm64",
+			"asarHeaderSha256": "9dea819cac00facec43bbc62ed0ec63e65923aa92bea9acdfd2f5bc2d4ad5bd5",
+			"releaseUrl": "https://download.deepseek.com/dsh-desk/bin/mac-arm64/stable/deepseek-harness-0.3.0-rc.5-mac-arm64.zip",
+			"releaseSha512": "TDHKJloGrzcI5F077Bzbcp1N50ZXA1s+DHUCzfb8DTtmIm2At5ORwKCeViov3fSEPI0h8eNE0UaldEowmaivkA==",
+			"vendorTeam": "NAN929V4UM",
+			"vendorIdentifier": "com.deepseek.dsh",
+			"version": "0.3.0-rc.5",
+			"runtimeVersion": "0.3.0-rc.5",
+			"pnpmVersion": "11.28.5",
+			"desktopManifestSha256": "25b6ac9c44e9900c2804ad63c2adf5dfbac0c5100140d956e0eeecb23dad4e90",
+			"buildCommit": "2166715e06e8545311716ac63f070f8ee8edcb19",
+			"buildDirty": false,
+			"files": []
+		},
+		{
+			"id": "desktop-0.3.0-rc.5-win32-x64",
+			"platform": "win32",
+			"arch": "x64",
+			"asarHeaderSha256": "8c5d8a6068074e6a4b8a7c9f46dfd599a1ee34471c84ba6ef4938418889d4aba",
+			"releaseUrl": "https://download.deepseek.com/dsh-desk/bin/win-x64/stable/deepseek-harness-0.3.0-rc.5-win-x64.exe",
+			"releaseSha512": "4yCg1u5eZXULCDoK/B628OdpjNvcCWxz1aKSPz2rjsPCGxCPwSFj8DII0vpZb49oniVvpO3u+Embvk47gbeiXA==",
+			"vendorPublisher": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd.",
+			"version": "0.3.0-rc.5",
+			"runtimeVersion": "0.3.0-rc.5",
+			"pnpmVersion": "11.28.5",
+			"desktopManifestSha256": "25b6ac9c44e9900c2804ad63c2adf5dfbac0c5100140d956e0eeecb23dad4e90",
+			"buildCommit": "2166715e06e8545311716ac63f070f8ee8edcb19",
 			"buildDirty": false,
 			"files": []
 		}
@@ -24767,7 +26208,7 @@ function desktopDependencyGraph(archive, expectations, base = createHostAuditSes
 		url: "..",
 		dependencies: Object.fromEntries([...names].map((name) => [name, name]))
 	} };
-	const packages$11 = /* @__PURE__ */ new Map();
+	const packages$12 = /* @__PURE__ */ new Map();
 	for (const expected of expectations) {
 		const root = join(modules, expected.name);
 		const manifest = session.readJson(join(root, "package.json"));
@@ -24780,7 +26221,7 @@ function desktopDependencyGraph(archive, expectations, base = createHostAuditSes
 			url: "./" + expected.name,
 			dependencies: Object.fromEntries([...new Set([expected.name, ...Object.keys(declared).filter((name) => names.has(name))])].map((name) => [name, name]))
 		};
-		packages$11.set(expected.name, {
+		packages$12.set(expected.name, {
 			root,
 			manifest,
 			files: Object.keys(expected.modules ?? {})
@@ -24792,7 +26233,7 @@ function desktopDependencyGraph(archive, expectations, base = createHostAuditSes
 			modules,
 			records,
 			reachable: new Set(Object.keys(records)),
-			packages: packages$11
+			packages: packages$12
 		}
 	};
 }
@@ -24903,9 +26344,9 @@ function activeGraphRecords(packageMapText) {
 		throw new HostProfileError("active_graph_invalid", "invalid package map");
 	}
 	if (!document || typeof document !== "object") throw new HostProfileError("active_graph_invalid", "invalid reachable package map");
-	const packages$11 = document.packages;
-	if (!packages$11 || typeof packages$11 !== "object" || Array.isArray(packages$11)) throw new HostProfileError("active_graph_invalid", "invalid reachable package map");
-	const records = packages$11;
+	const packages$12 = document.packages;
+	if (!packages$12 || typeof packages$12 !== "object" || Array.isArray(packages$12)) throw new HostProfileError("active_graph_invalid", "invalid reachable package map");
+	const records = packages$12;
 	if (!records["."] || Object.keys(records).length > 2e4) throw new HostProfileError("active_graph_invalid", "invalid reachable package map");
 	const reachable = /* @__PURE__ */ new Set();
 	const queue = ["."];
@@ -25210,6 +26651,7 @@ function walkLibFiles(session, root) {
 }
 const AUDITED_FOREGROUND_BYTES = {
 	"@deepseek-ai/dsh-tool-bash": {
+		"0.3.0-rc.5": "83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b",
 		"0.3.0-rc.4": "83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b",
 		"0.3.0-rc.2": "2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0",
 		"0.2.2-rc.1": "ae6be2d8b287b5e410d026acd2fdfc553ebb95565f7b361029c7fb5bcda5fd27",
@@ -25217,6 +26659,7 @@ const AUDITED_FOREGROUND_BYTES = {
 		"0.2.2-rc.3": "8fb836a65eb633f85aa8b1b079fb306866e597fe8f4987c2205b5c4482df57de"
 	},
 	"@deepseek-ai/dsh-tool-pwsh": {
+		"0.3.0-rc.5": "f993dd07252de4ef348ec9940b826159bcc5bd615a69802766332eb9889f646d",
 		"0.3.0-rc.4": "112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492",
 		"0.3.0-rc.2": "112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492",
 		"0.2.2-rc.1": "157aa3964db76e64d3013e63daed72a61d7fc5f86b247b0103753290d7dd6ed9",
@@ -25224,6 +26667,7 @@ const AUDITED_FOREGROUND_BYTES = {
 		"0.2.2-rc.3": "03a29fb9cff987662c14ab925a37ff4ae8b1ec3cce21f8af9c44eec7dd4c66eb"
 	},
 	"@deepseek-ai/dsh-shell": {
+		"0.3.0-rc.5": "258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665",
 		"0.3.0-rc.4": "258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665",
 		"0.3.0-rc.2": "258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665",
 		"0.2.2-rc.1": "6c5aa32fda2d92ef827d949480fd32cb4867f811ce06e875e70c59ab2c9261b1",
@@ -25233,6 +26677,7 @@ const AUDITED_FOREGROUND_BYTES = {
 };
 const AUDITED_DEFAULT_WORKDIR_BYTES = {
 	"@deepseek-ai/dsh-working-directory": {
+		"0.3.0-rc.5": "551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8",
 		"0.3.0-rc.4": "551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8",
 		"0.3.0-rc.2": "50c9cb8c704c3ef5ef6477df660d151ae2b7f08e616e046d59001cef02ea166c",
 		"0.2.2-rc.1": "76b2f53517bc3312084bc062ce8bbc4111f3b723d96da080157046c2b6d4766a",
@@ -25240,6 +26685,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "03cb7ebdaa8b97cfc3170320d04446b99ce939349696289b49549d1e96cea59b"
 	},
 	"@deepseek-ai/dsh-sandbox-policy": {
+		"0.3.0-rc.5": "0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5",
 		"0.3.0-rc.4": "0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5",
 		"0.3.0-rc.2": "0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5",
 		"0.2.2-rc.1": "8eb1674f9c3c2e336efae7ecc734d5197dc8b80bc29f1f1d61bfe0b5a1472188",
@@ -25247,6 +26693,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4"
 	},
 	"@deepseek-ai/dsh-sandbox": {
+		"0.3.0-rc.5": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
 		"0.3.0-rc.4": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
 		"0.3.0-rc.2": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
 		"0.2.2-rc.1": "9ece3e7b04d5526441e2439431d769acf67abc46fa49de000dd9c792893eb5e7",
@@ -25254,6 +26701,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138"
 	},
 	"@deepseek-ai/dsh-bash-sandbox": {
+		"0.3.0-rc.5": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
 		"0.3.0-rc.4": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
 		"0.3.0-rc.2": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
 		"0.2.2-rc.1": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
@@ -25261,6 +26709,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d"
 	},
 	"@deepseek-ai/dsh-bash-local": {
+		"0.3.0-rc.5": "b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d",
 		"0.3.0-rc.4": "b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d",
 		"0.3.0-rc.2": "b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d",
 		"0.2.2-rc.1": "6d9b4426b8455198b79de398f57c0f5693e7292411059b66d5ac5eba608b59cb",
@@ -25268,6 +26717,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "6d9b4426b8455198b79de398f57c0f5693e7292411059b66d5ac5eba608b59cb"
 	},
 	"@deepseek-ai/dsh-pwsh-local": {
+		"0.3.0-rc.5": "efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd",
 		"0.3.0-rc.4": "efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd",
 		"0.3.0-rc.2": "efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd",
 		"0.2.2-rc.1": "8b7b57eb7f6c597caa5ee72e4dfd88cec7b5ac51e450ed3521b6b6b29306b88e",
@@ -25275,12 +26725,14 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "8b7b57eb7f6c597caa5ee72e4dfd88cec7b5ac51e450ed3521b6b6b29306b88e"
 	},
 	"@deepseek-ai/dsh-pwsh-sandbox": {
+		"0.3.0-rc.5": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783",
 		"0.3.0-rc.4": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783",
 		"0.3.0-rc.2": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783",
 		"0.2.2-rc.2": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783",
 		"0.2.2-rc.3": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783"
 	},
 	"@deepseek-ai/dsh-subprocess-local": {
+		"0.3.0-rc.5": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a",
 		"0.3.0-rc.4": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a",
 		"0.3.0-rc.2": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a",
 		"0.2.2-rc.2": "152b009a77e0b5f846af5a86b25a35346c9aca5f380c82054a35bde722500752",
@@ -25531,9 +26983,16 @@ async function prepareTargetHostTrust(runtime, profile, fetcher = fetch) {
 	});
 }
 /** Read and validate the actual runtime graph plus the installed profile plugin. */
-function resolveActiveProfileHostLock(runtimeRoot, profileRoot, expectedPluginVersion, providedTrust) {
+function resolveActiveProfileHostLock(runtimeRoot, profileRoot, expectedPluginVersion, providedTrust, readManagedTrust = false) {
 	const runtime = resolve(runtimeRoot);
 	const profile = resolve(profileRoot);
+	if (readManagedTrust && !providedTrust) {
+		const { managedConfig } = inspectPatchBoundary(profile);
+		if (managedConfig && "hostLockTrust" in managedConfig) {
+			if (managedConfig.hostLockRuntimeRoot !== runtime || managedConfig.hostLockProfileRoot !== profile || typeof managedConfig.hostLockTrust !== "string") throw new HostProfileError("host_lock_readback_mismatch", "managed rebind roots or trust description differ");
+			providedTrust = parseHostTrust(managedConfig.hostLockTrust, profile);
+		}
+	}
 	const desktopCheckManifestPath = join(profile, "package.json");
 	if (existsSync$1(desktopCheckManifestPath)) {
 		if (readJsonObject(desktopCheckManifestPath, "profile_manifest_invalid").name === DESKTOP_PROFILE_PACKAGE_NAME) return resolveDesktopProfileHostLock(runtimeRoot, profileRoot, expectedPluginVersion, providedTrust);
@@ -25568,7 +27027,14 @@ function resolveActiveProfileHostLock(runtimeRoot, profileRoot, expectedPluginVe
 		platform,
 		profileKind
 	}, session, trust ? JSON.stringify(trust) : void 0);
-	if (evaluation.status !== "supported") throw new HostProfileError(evaluation.reasonCode === "host_lock_installed_graph_drift" ? "host_implementation_bytes_mismatch" : evaluation.reasonCode ?? "active_graph_unavailable", evaluation.reasonCode === "host_lock_installed_graph_drift" ? "reachable host modules differ from the qualified published implementation" : "active runtime graph does not match the supported host manifest");
+	if (evaluation.status !== "supported") {
+		if (trust && evaluation.reasonCode === "host_lock_integrity_mismatch") {
+			const launchers = evaluation.packages.filter((row$3) => row$3.name === "@deepseek-ai/dsh");
+			const prior = trust.packages.find((row$3) => row$3.name === "@deepseek-ai/dsh");
+			if (launchers.length === 1 && prior && prior.version !== launchers[0].version) throw new HostProfileError("host_lock_version_mismatch", "the saved receipt belongs to another launcher version");
+		}
+		throw new HostProfileError(evaluation.reasonCode === "host_lock_installed_graph_drift" ? "host_implementation_bytes_mismatch" : evaluation.reasonCode ?? "active_graph_unavailable", evaluation.reasonCode === "host_lock_installed_graph_drift" ? "reachable host modules differ from the qualified published implementation" : "active runtime graph does not match the supported host manifest");
+	}
 	return {
 		evaluation,
 		runtimeRoot: runtime,
@@ -25755,7 +27221,6 @@ async function prepareDesktopHostTrust(appAsarPath, profileRoot, fetcher = fetch
 	const runtime = readDesktopAppRuntime(appAsarPath);
 	const deadline = AbortSignal.timeout(HOST_TRUST_DURATION_MS);
 	const session = createHostAuditSession();
-	const qualified = [];
 	const integrityCache = /* @__PURE__ */ new Map();
 	const integrityFor = (name, version$1) => {
 		const key = `${name}@${version$1}`;
@@ -25766,15 +27231,14 @@ async function prepareDesktopHostTrust(appAsarPath, profileRoot, fetcher = fetch
 		}
 		return value;
 	};
-	for (const row$3 of runtime.rows) {
+	return acquireHostTrust(await mapRegistryRows(runtime.rows, async (row$3) => {
 		if (!row$3.version) throw new HostTrustError("host_trust_identity_invalid");
-		qualified.push({
+		return {
 			name: row$3.name,
 			version: row$3.version,
 			integrity: await integrityFor(row$3.name, row$3.version)
-		});
-	}
-	return acquireHostTrust(qualified, fetcher, {
+		};
+	}), fetcher, {
 		profileRoot,
 		signal: deadline,
 		dependencyIdentity: async (name, importer, _signal, importerIdentity) => {
@@ -25792,21 +27256,9 @@ async function prepareDesktopHostTrust(appAsarPath, profileRoot, fetcher = fetch
 * graph. The registry metadata must agree with the graph identity on both
 * fields before its dist.integrity is accepted; a missing or mismatching
 * identity fails closed instead of relaxing the integrity requirement. */
-async function desktopDependencyIntegrity(name, version$1, fetcher = fetch, deadline) {
-	const timeout = AbortSignal.timeout(3e4);
-	const signal = deadline ? AbortSignal.any([deadline, timeout]) : timeout;
-	let response;
-	try {
-		response = await awaitSignal(fetcher(`https://registry.npmjs.org/${encodeURIComponent(name)}/${encodeURIComponent(version$1)}`, {
-			signal,
-			redirect: "error"
-		}), signal);
-	} catch (error) {
-		if (error instanceof HostTrustError) throw error;
-		throw new HostTrustError("host_trust_registry_unavailable", `package ${name}@${version$1}: metadata request failed`);
-	}
+async function desktopDependencyIntegrity(name, version$1, fetcher, deadline) {
 	const detail = `package ${name}@${version$1}: metadata request failed`;
-	if (!response.ok) throw new HostTrustError("host_trust_registry_unavailable", detail);
+	const { response, signal } = await registryRequest(fetcher, `https://registry.npmjs.org/${encodeURIComponent(name)}/${encodeURIComponent(version$1)}`, detail, deadline);
 	const metadata$1 = parseRegistryMetadata(await readBoundedResponse(response, 4 * 1024 * 1024, "host_trust_registry_metadata_too_large", signal, detail), detail);
 	const integrity = metadata$1.dist?.integrity;
 	if (metadata$1.name !== name || metadata$1.version !== version$1 || typeof integrity !== "string") throw new HostTrustError("host_trust_registry_identity_mismatch");
@@ -25935,12 +27387,14 @@ function inspectPatchBoundary(profileRoot) {
 	const rows = parseProfilePatch(base);
 	const flow = base.split(/\r?\n/).find((line) => line.trim() && !line.trimStart().startsWith("#"))?.trimStart().startsWith("[") === true;
 	let priorActivation;
+	let managedConfig;
 	if (stripped.prior) {
 		const body = stripped.prior.split(/\r?\n/).slice(1, -1).join("\n").trim();
 		const prior = flow ? parseProfilePatch(`[${body.replace(/^,/, "")}]`) : parseProfilePatch(body);
 		const config = prior[0]?.config;
 		if (prior.length !== 1 || prior[0].id !== "context-guard" || prior[0].name !== "dsh-completion-guard" || !config || config.hostLockPolicy !== "dsh-core/v1" || !Array.isArray(config.hostLockPackages)) patchFormatError();
 		if (!isDeepStrictEqual(allRows, [...rows, ...prior])) patchFormatError();
+		managedConfig = config;
 		priorActivation = activationFromEntries(prior, true);
 	}
 	return {
@@ -25949,6 +27403,7 @@ function inspectPatchBoundary(profileRoot) {
 		rows,
 		flow,
 		activation: activationFromEntries(rows) ?? priorActivation,
+		managedConfig,
 		managed: Boolean(stripped.prior)
 	};
 }
@@ -26092,6 +27547,7 @@ function verifyComposedHostLockDump(text, expected, roots) {
 	if (trustLines.length > 1) throw new HostProfileError("host_lock_readback_mismatch", "duplicate trust description");
 	const trustIndex = trustLines[0];
 	const trustText = trustIndex === void 0 ? void 0 : parseYamlField(entry, trustIndex, entry[trustIndex].slice(entry[trustIndex].indexOf(":") + 1));
+	if (roots && trustText !== (roots.trust ? JSON.stringify(roots.trust) : void 0)) throw new HostProfileError("host_lock_readback_mismatch", "composed trust differs from the active binding");
 	const actual = evaluateConfiguredHostLock(hostLockRowsFromComposedDump(text), context, trustText, settings.hostLockProfileRoot);
 	if (context.profileKind === "desktop") {
 		const lines$1 = entry.filter((line) => line.startsWith("    hostLockDesktopDigest:"));
@@ -32123,10 +33579,12 @@ function isWholeTaskCompletionClaim(text) {
 	if (CONDITIONAL.test(normalized)) return false;
 	if (CONTINUATION.test(normalized)) return false;
 	if (looksQuotedOrExemplary(normalized)) return false;
-	if (PARTIAL_ONLY.test(normalized) && !WHOLE_COMPLETION_EN.test(normalized) && !WHOLE_COMPLETION_ZH.test(normalized)) return false;
+	const assertion = normalized.replace(/(?:等待|等到|等|待|一旦|在)[^，。！？；,;!?\n]{0,48}?(?:完成|结束|做完)(?:(?:并|且|、)[^，。！？；,;!?\n]{1,24}?)?(?:之|以)?后/gu, " ").replace(/(?:已|已经)完成(?:的)?(?:记录|列表|条目)/gu, " ");
+	const whole = WHOLE_COMPLETION_EN.test(normalized) || WHOLE_COMPLETION_ZH.test(assertion);
+	if (PARTIAL_ONLY.test(normalized) && !whole) return false;
 	const firstLine = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)[0] ?? "";
 	if (BARE_COMPLETION.test(normalizeTitleLine(firstLine))) return leadingBareCompletionClaim(text);
-	return BARE_COMPLETION.test(normalized) || WHOLE_COMPLETION_EN.test(normalized) || WHOLE_COMPLETION_ZH.test(normalized);
+	return BARE_COMPLETION.test(normalized) || whole;
 }
 const DECORATION_LEAD = /^\s*(?:[\p{Extended_Pictographic}\u2764\u2705\u2714\u2716\u2728\u274C\u26A0\u2611\u2612\u2713\u2717\u274E\u2B50\u2B55\u2022\u00B7\u25E6\u25AA\u25AB\u25CF\u25CB\u25A0\u25A1\u2013\u2014-]|\uFE0F|\uFE0E|\u200D)+/u;
 /** Strip a leading run of decorative glyphs from a title line. */
@@ -40133,17 +41591,17 @@ var observation_schema_default = {
 
 //#endregion
 //#region src/core-v2/schema.ts
-function validate(value, schema$11, path$1) {
-	if (Array.isArray(schema$11.anyOf)) {
-		for (const option of schema$11.anyOf) try {
+function validate(value, schema$12, path$1) {
+	if (Array.isArray(schema$12.anyOf)) {
+		for (const option of schema$12.anyOf) try {
 			validate(value, option, path$1);
 			return;
 		} catch {}
 		throw new Error(`${path$1}: no_matching_schema`);
 	}
-	if ("const" in schema$11 && value !== schema$11.const) throw new Error(`${path$1}: wrong_constant`);
-	if (Array.isArray(schema$11.enum) && !schema$11.enum.includes(value)) throw new Error(`${path$1}: unknown_enum`);
-	const kinds = Array.isArray(schema$11.type) ? schema$11.type : schema$11.type === void 0 ? [] : [schema$11.type];
+	if ("const" in schema$12 && value !== schema$12.const) throw new Error(`${path$1}: wrong_constant`);
+	if (Array.isArray(schema$12.enum) && !schema$12.enum.includes(value)) throw new Error(`${path$1}: unknown_enum`);
+	const kinds = Array.isArray(schema$12.type) ? schema$12.type : schema$12.type === void 0 ? [] : [schema$12.type];
 	const matches = (kind) => {
 		switch (kind) {
 			case "null": return value === null;
@@ -40157,14 +41615,14 @@ function validate(value, schema$11, path$1) {
 	};
 	if (kinds.length && !kinds.some(matches)) throw new Error(`${path$1}: wrong_type`);
 	if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-		const fields = schema$11.properties ?? {};
+		const fields = schema$12.properties ?? {};
 		const row$3 = value;
-		if (schema$11.additionalProperties === false && Object.keys(row$3).some((key) => !(key in fields))) throw new Error(`${path$1}: unknown_fields`);
-		if (Array.isArray(schema$11.required) && schema$11.required.some((key) => !(key in row$3))) throw new Error(`${path$1}: missing_fields`);
+		if (schema$12.additionalProperties === false && Object.keys(row$3).some((key) => !(key in fields))) throw new Error(`${path$1}: unknown_fields`);
+		if (Array.isArray(schema$12.required) && schema$12.required.some((key) => !(key in row$3))) throw new Error(`${path$1}: missing_fields`);
 		for (const [key, child] of Object.entries(row$3)) if (key in fields) validate(child, fields[key], `${path$1}.${key}`);
-	} else if (Array.isArray(value) && schema$11.items) for (const child of value) validate(child, schema$11.items, `${path$1}[]`);
+	} else if (Array.isArray(value) && schema$12.items) for (const child of value) validate(child, schema$12.items, `${path$1}[]`);
 	else if (typeof value === "string") {
-		if (value.length < (schema$11.minLength ?? 0) || typeof schema$11.pattern === "string" && !new RegExp(schema$11.pattern).test(value)) throw new Error(`${path$1}: invalid_string`);
+		if (value.length < (schema$12.minLength ?? 0) || typeof schema$12.pattern === "string" && !new RegExp(schema$12.pattern).test(value)) throw new Error(`${path$1}: invalid_string`);
 		for (let i$1 = 0; i$1 < value.length; i$1++) {
 			const c = value.charCodeAt(i$1);
 			if (c >= 55296 && c <= 56319) {
@@ -40172,12 +41630,12 @@ function validate(value, schema$11, path$1) {
 			} else if (c >= 56320 && c <= 57343) throw new Error(`${path$1}: invalid_string`);
 		}
 	} else if (typeof value === "number") {
-		if (typeof schema$11.minimum === "number" && value < schema$11.minimum || typeof schema$11.maximum === "number" && value > schema$11.maximum) throw new Error(`${path$1}: number_out_of_range`);
+		if (typeof schema$12.minimum === "number" && value < schema$12.minimum || typeof schema$12.maximum === "number" && value > schema$12.maximum) throw new Error(`${path$1}: number_out_of_range`);
 	}
 }
 /** Validate the frozen core observation schema without adding a JSON Schema runtime dependency. */
-function validateCoreSnapshot(value, schema$11) {
-	validate(value, schema$11, "$");
+function validateCoreSnapshot(value, schema$12) {
+	validate(value, schema$12, "$");
 }
 
 //#endregion
@@ -44441,7 +45899,7 @@ async function inspectActivationInventory(persistence) {
 	return identities.sort((a, b) => a.id.localeCompare(b.id));
 }
 function prepareActivationMigration(inventory, prior, universeIds = inventory.map((i$1) => i$1.id)) {
-	if (!prior || prior.schema !== "dsh-activation-prior-modes/v1" || prior.previousPackage?.name !== "dsh-completion-guard" || !(/^0\.(?:[0-9]|1[012])\.\d+(?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version) || prior.previousPackage.version === "0.14.0" || /^0\.13\.[01234](?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version)) || !/^[a-f0-9]{64}$/u.test(prior.previousPackage.sha256) || !/^[a-f0-9]{64}$/u.test(prior.sourceSha256) || !Array.isArray(prior.cohorts) || !prior.cohorts.length) throw new Error("activation_prior_modes_invalid");
+	if (!prior || prior.schema !== "dsh-activation-prior-modes/v1" || prior.previousPackage?.name !== "dsh-completion-guard" || !(/^0\.(?:[0-9]|1[012])\.\d+(?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version) || prior.previousPackage.version === "0.14.0" || prior.previousPackage.version === "0.15.0" || /^0\.13\.[01234](?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version)) || !/^[a-f0-9]{64}$/u.test(prior.previousPackage.sha256) || !/^[a-f0-9]{64}$/u.test(prior.sourceSha256) || !Array.isArray(prior.cohorts) || !prior.cohorts.length) throw new Error("activation_prior_modes_invalid");
 	if (new Set(inventory.map((i$1) => i$1.id)).size !== inventory.length || !inventory.length) throw new Error("activation_inventory_invalid");
 	const universe = new Set(universeIds);
 	if (universe.size !== universeIds.length || inventory.some((i$1) => !universe.has(i$1.id))) throw new Error("activation_inventory_invalid");
@@ -45343,20 +46801,20 @@ function assertActivationCatalogQualification(backendFile, review) {
 	try {
 		if (process.env.NODE_OPTIONS || process.execArgv.some((arg) => /^(?:--conditions(?:=|$)|--experimental-loader(?:=|$)|--loader(?:=|$)|--import(?:=|$)|--require(?:=|$)|-r|--preserve-symlinks(?:-main)?(?:=|$))/u.test(arg))) fail();
 		if (!review || review.schema !== "dsh-activation-catalog-qualification/v1" || !Array.isArray(review.packages) || !Array.isArray(review.modules) || review.packages.length === 0 || review.modules.length === 0) fail();
-		const packages$11 = /* @__PURE__ */ new Map(), modules = /* @__PURE__ */ new Map();
+		const packages$12 = /* @__PURE__ */ new Map(), modules = /* @__PURE__ */ new Map();
 		for (const p of review.packages) {
-			if (!p || typeof p.name !== "string" || !/^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/u.test(p.name) || !HASH.test(p.loaderShapeSha256) || packages$11.has(p.name)) fail();
-			packages$11.set(p.name, p);
+			if (!p || typeof p.name !== "string" || !/^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/u.test(p.name) || !HASH.test(p.loaderShapeSha256) || packages$12.has(p.name)) fail();
+			packages$12.set(p.name, p);
 		}
 		for (const m of review.modules) {
-			if (!m || !packages$11.has(m.package) || !relativeModule(m.path) || m.key !== `${m.package}::${m.path}` || !HASH.test(m.sha256) || !Array.isArray(m.edges) || modules.has(m.key)) fail();
+			if (!m || !packages$12.has(m.package) || !relativeModule(m.path) || m.key !== `${m.package}::${m.path}` || !HASH.test(m.sha256) || !Array.isArray(m.edges) || modules.has(m.key)) fail();
 			modules.set(m.key, m);
 		}
 		const entry = modules.get(review.entry);
 		if (!entry || entry.package !== "@deepseek-ai/dsh-session-format-catalog") fail();
 		const roots = /* @__PURE__ */ new Map(), manifestDigests = /* @__PURE__ */ new Map();
 		const packageRoot = (importer, name) => {
-			const reviewed = packages$11.get(name);
+			const reviewed = packages$12.get(name);
 			if (!reviewed) fail();
 			let ancestor = dirname(realpathSync(importer)), localManifest;
 			for (;;) {
@@ -45438,7 +46896,7 @@ function assertActivationCatalogQualification(backendFile, review) {
 				}
 			}
 		}
-		if (paths.size !== modules.size || roots.size !== packages$11.size) fail();
+		if (paths.size !== modules.size || roots.size !== packages$12.size) fail();
 		const qualificationSha256 = activationDigest({
 			schema: review.schema,
 			modules: [...paths].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, file]) => ({
@@ -45466,4 +46924,4 @@ function assertActivationCatalogQualification(backendFile, review) {
 }
 
 //#endregion
-export { PROTOCOL_V3_NOTICE as $, SEMANTIC_ACTIONS as $a, auditDesktopInstalledImplementation as $i, createProjection as $n, sanitizeClauseText as $o, isExplanationScope as $r, CLEANUP_CONDITION_RULE_COMPACT as $t, executeRevalidatedGitEffect as A, bindLiveGoalCapability as Aa, evaluateActiveHostLock as Ai, decideTurnStopping as An, sessionBirthIdentity as Ao, extractOperation as Ar, PROOF_KINDS_V2 as At, previewFirstStepInjection as B, LATEST_TESTED_HOST_VERSION as Ba, prepareActiveHostTrust as Bi, goalCompletionDenial as Bn, RELEASE_OPERATIONS as Bo, clarifiedSpanOf as Br, proofDigest as Bt, RC020_RC2_HOST_PACKAGES as C, BASE_HOST_PACKAGES as Ca, HostProfileError as Ci, NO_PROGRESS_RECORD_PREFIX as Cn, resolveActivationBindingsRoot as Co, removalIsPartiallyKnown as Cr, isDirectoryChangeEvent as Ct, commitIndexSnapshotDigest as D, HOST_CAPABILITY_PACKAGE_GROUPS as Da, auditedForegroundRenderers as Di, classifyCompletionClaim as Dn, activationCanonical as Do, environmentDefaultRepositoryTarget as Dr, certifyCheckpoint as Dt, GIT_COMMAND_TEMPLATES as E, GOAL_HOST_PACKAGES as Ea, auditedDefaultWorkdirProvider as Ei, assessmentOutcomePredicate as En, writeActivationBinding as Eo, classifyClause as Er, bindingIndividuallyAccepted as Et, FIRST_STEP_GUIDANCE as F, evaluateToolSurfaceCapability as Fa, inspectDesktopTargetGraph as Fi, latestRootInstruction as Fn, initializePrivateLedger as Fo, classifyTaskIntent as Fr, bindProofV2ToProjection as Ft, sourcedNamedTestRoot as G, evaluateMinimumHostVersion as Ga, resolveActiveProfileHostLock as Gi, needsReviewObligations as Gn, readbackSettlesContract as Go, governedClauseRestrictsExecution as Gr, proofV2Rejection as Gt, sessionCoreSnapshot as H, SUPPORTED_HOST_RANGE as Ha, prepareTargetHostTrust as Hi, ancestorConstraintForBinding as Hn, contractById as Ho, clauseIsGoverned as Hr, proofEvidenceConstraints as Ht, claimedBatchHasRealRootInput as I, evaluateToolSurfaceStatus as Ia, inspectProfileHostLockPatch as Ii, observeAssistantOutcome as In, privateLedgerContractDigest as Io, classifyUserInteraction as Ir, canonicalProjection as It, SessionApiError as J, ACTION_MANIFEST as Ja, revalidateDesktopCoreLock as Ji, availableBoundaryQualifications as Jn, releasePreEffectDecision as Jo, hasWorkPredicate as Jr, sessionQuery as Jt, SESSION_API_UNSUPPORTED as K, parseHostVersion as Ka, resolveDesktopProfileHostLock as Ki, unitDescendantIds as Kn, releaseContractFor as Ko, hasOrderedCoordination as Kr, requiredSubjectsOf as Kt, firstStepGuidance as L, hostVersionFromPackages as La, inspectTargetHostGraph as Li, progressFingerprint as Ln, privateLedgerTargetDigest as Lo, GRANTED_QUALIFICATION as Lr, createProofManifest as Lt, parseGitCommandManifest as M, evaluateGraphDerivedHostLock as Ma, hostLockContextFromComposedDump as Mi, isRootPauseRequest as Mn, appendPrivateLedger as Mo, segmentClauses as Mr, PROOF_PROTOCOL_VERSION as Mt, revalidateGitPrestate as N, evaluateHostCapability as Na, hostLockRowsFromComposedDump as Ni, isWholeTaskCompletionClaim as Nn, applyPrivateLedger as No, canonicalRegistryBase as Nr, PROOF_PROTOCOL_VERSION_V2 as Nt, commitTreeSnapshotDigest as O, HOST_COHORTS as Oa, auditedHostImplementation as Oi, currentActionBases as On, activationDigest as Oo, extractArtifactPaths as Or, PROOF_CAPABILITY_MATRIX as Ot, verifiedLinearCommitReadback as P, evaluateHostLock as Pa, injectActiveProfileHostLock as Pi, latestAssistantText as Pn, hasPrivateRestartIntent as Po, npmEscapedPackageName as Pr, bindProofToProjection as Pt, DEFAULT_DELEGATION_TOOL_NAMES as Q, CERTIFICATE_VERSION_V2 as Qa, DESKTOP_RUNTIME_PACKAGE_NAME as Qi, currentContractDigest as Qn, normalizeClause as Qo, isExecutableItem as Qr, CLEANUP_CONDITION_RULE as Qt, firstStepGuidanceV6 as R, selectHostCohort as Ra, packageRowsFromActiveGraph as Ri, testOutcomePredicate as Rn, readPrivateLedger as Ro, LEGACY_QUALIFICATION as Rr, createProofManifestV2 as Rt, RC021_RC2_HOST_PACKAGES as S, ACTIVE_HOST_LAUNCHER_VERSION as Sa, validateManifest as Si, CONTROL_RECORD_PREFIX as Sn, readActivationMigrationReceipt as So, removalIsComplete as Sr, effectiveCwdStateAt as St, GIT_COMMAND_MANIFEST_IDS as T, EXPECTED_HOST_PACKAGES as Ta, auditedDefaultWorkdirHost as Ti, assessmentAction as Tn, validateActivationMigrationReceipt as To, captureItem as Tr, segmentAuthorityBlocks as Tt, HOST_WORKDIR_PREFIX as U, SUPPORTED_HOST_VERSIONS as Ua, probeDependencyResolver as Ui, certifiableOpenItems as Un, inFlightReservation as Uo, clauseIsProtected as Ur, proofHostSurfacesOf as Ut, projectSessionCoreV2 as V, MIN_SUPPORTED_HOST_VERSION as Va, prepareDesktopHostTrust as Vi, hasCurrentCertificate as Vn, RELEASE_OPERATION_SURFACES as Vo, clauseAsksOwnQuestion as Vr, proofDigestV2 as Vt, captureHostWorkdir as W, compareHostVersions as Wa, readActiveHostGraph as Wi, certificateClosure as Wn, normalizeReleaseContract as Wo, explanationHasActionResidue as Wr, proofOperationMatches as Wt, projectCoreV2 as X, BOUNDED_ARTIFACT_TYPES as Xa, DESKTOP_IDENTITY_FACTS as Xi, isCurrentAcceptedBoundary as Xn, canonicalizePath as Xo, interpretMessage as Xr, validateProofManifest as Xt, snapshotSessionEvents as Y, ACTION_MANIFEST_VERSION as Ya, verifyComposedHostLockDump as Yi, effectuateBoundary as Yn, reservationFor as Yo, interpretClause as Yr, sessionQueryV2 as Yt, CAPTURE_V042_NOTICE as Z, CERTIFICATE_VERSION as Za, DESKTOP_PROFILE_PACKAGE_NAME as Zi, qualifyBoundary as Zn, digestStrings as Zo, introducesActionClause as Zr, validateProofManifestV2 as Zt, validateActivationSelection as _, readBoundedResponse as _a, semanticActionOfScope as _i, sourceItemForCoreRequirement as _n, __activationBindingInternals as _o, actionHasCertificationPath as _r, canonicalArgvFromCommand as _t, captureActivationPhysicalInventory as a, readDesktopAppRuntime as aa, kindOfScope as ai, V6_ORDINARY_COMPLETION_RULE_SHORT as an, boundedArtifactChoiceMatches as ao, rebindResponse as ar, legacyRecordsNeedingReview as at, prepareActivationMigration as b, ACTIVE_HOST_COHORT_ID as ba, verbIsNegated as bi, evidenceMatchesItem as bn, createActivationMigrationReceipt as bo, capabilityFactOf as br, parseShellCommand as bt, verifyActivationPhysicalInventory as c, writeDesktopRuntimeReceipt as ca, maskQuotedSpans as ci, closingHint as cn, requestedTargetAuthorizesMutation as co, isFrozenV042RebindResponse as cr, NATIVE_GIT_ROOT_PARENT_OID as ct, createActivationSelection as d, acquireHostTrust as da, opensWithDirective as di, recoveryTitle as dn, semanticActionFromText as do, deriveItemDiagnosis as dr, extractToolSubject as dt, hasDesktopImporterState as ea, isInformationalFragment as ei, CLEANUP_CONDITION_RULE_SHORT as en, STATEFUL_ACTIONS as eo, confirmRebind as er, sanitizeUrl as es, PROTOCOL_V4_NOTICE as et, isSelectedActivationReceipt as f, awaitSignal as fa, presentExplanationHead as fi, renderRecoveryPacket as fn, validateActionManifest as fo, evidenceAvailabilityReason as fr, isDeterministicCheck as ft, validateActivationInventorySnapshot as g, qualifyHostTrust as ga, restatedContentOf as gi, isV6PendingRootWait as gn, createHostAuditSession as go, DEPENDENCY_FREE_ONLY_CONDITION as gr, withDurability as gt, selectedActivationInventory as h, parseRegistryMetadata as ha, reportingHeadGoverns as hi, currentV6Feedback as hn, RC021_RC3_HOST_PACKAGES as ho, relevantEvidence as hr, shellReadbackOutcome as ht, assertActivationPhysicalRows as i, readAsarIndex as ia, itemHoldsExecutionAuthority as ii, V6_ORDINARY_COMPLETION_RULE_COMPACT as in, actionCompatible as io, rebindAttemptKey as ir, ownedJobLifecycle as is, deriveProjection as it, gitCommandMatchesTarget as j, evaluateExternalWaitCapability as ja, evaluateConfiguredHostLock as ji, decisionBoundaryKey as jn, validateActivationBinding as jo, isInformationalMessage as jr, PROOF_MANIFEST_DOMAIN_V2 as jt, createGitPrestateEnvelope as k, bindExecutableIdentity as ka, combineHostPolicy as ki, decideTurnBoundary as kn, activationJson as ko, extractMethod as kr, PROOF_KINDS as kt, activationSelectionPending as l, HOST_TRUST_DURATION_MS as la, namedActions as li, openItems as ln, requestedTargetMatchesResolved as lo, parseConfirmationMessage as lr, evidenceFromPersistedToolResult as lt, scanActivationInventory as m, parseHostTrust as ma, questionHeadsClause as mi, confirmedV6CoreDiagnostic as mn, RC021_RC5_HOST_PACKAGES as mo, nativeFileTwoRole as mr, persistedToolResultStatus as mt, verifyActivationGenerations as n, memoizedAsarIndex as na, isQuestionScopeNeedingReview as ni, MIN_RECOVERY_CHAR_BUDGET as nn, STOP_PROTOCOL_VERSION_V2 as no, proposeRebindOutcome as nr, stripUrlCredentials as ns, PROTOCOL_V6_NOTICE as nt, guardActivationInventory as o, readDesktopDependency as oa, legacyQuestionReadingIsInformational as oi, carriesCleanupCondition as on, isStatefulAction as oo, replayRebindResult as or, rootLocatorFlavor as ot, prepareSelectedActivationMigration as p, hostTrustDigest as pa, qualificationOfClause as pi, v6CurrentRootBoundaries as pn, validateActionTarget as po, itemDiagnosis as pr, nativeGitParentOidVerified as pt, SESSION_EVENT_ENVELOPE_INVALID as q, satisfiesSupportedHostRange as qa, resolveInstalledHostLock as qi, BOUNDARY_RECORD_PREFIX as qn, releaseCoverage as qo, hasQuestionScope as qr, scopeCoverageDigest as qt, assertActivationBackendIdentity as r, readAsarFile as ra, isRestatement as ri, V6_ORDINARY_COMPLETION_RULE as rn, SUPPORTED_EVIDENCE_ADAPTERS as ro, proposeRebindV042 as rr, privateStorageToolDenial as rs, applyUpgradeEligibility as rt, resolveActivationPersistencePlugin as s, readDesktopTargetGraph as sa, maskCodeSpans as si, cleanupConditionFor as sn, requestedIdentityKey as so, CONFIRM_LINE_PATTERN as sr, supersedeItem as st, assertActivationCatalogQualification as t, memoizedAsarFile as ta, isOpenObligation as ti, DEFAULT_RECOVERY_CHAR_BUDGET as tn, STOP_PROTOCOL_VERSION as to, proposeRebind as tr, sha256 as ts, PROTOCOL_V5_NOTICE as tt, bindActivationInventoryPhysical as u, HostTrustError as ua, opensConditionLead as ui, recoveryDigest as un, semanticActionFromCommand as uo, capabilityRemedyPhrase as ur, extractTextContent as ut, verifySelectedMigrationInventory as v, registryArchiveFiles as va, splitTextFragments as vi, bindingSatisfies as vn, activationBindingPath as vo, admissibleForRemoval as vr, isRunExecutable as vt, RC020_RC1_HOST_PACKAGES as w, DEFAULT_HOST_LOCK as wa, activeRendererModule as wi, NO_PROGRESS_TURNS_BEFORE_STOP as wn, resolveSessionActivation as wo, captureClause as wr, authorityCaptureCounts as wt, verifyMigrationInventory as x, ACTIVE_HOST_COHORT_IDS as xa, COMMAND_SURFACE_MANIFEST as xi, isVerifyingCapability as xn, readActivationBinding as xo, partialFailureOf as xr, cwdEpochsFromEvents as xt, inspectActivationInventory as y, registryArchiveModules as ya, statefulActionsOfScope as yi, evidenceCoverage as yn, adoptActivationReceipt as yo, capabilityConsequence as yr, parsePwshCommand as yt, lifecyclePhase as z, HOST_VALIDATED_VERSIONS as za, packageRowsFromPnpmLock as zi, v6TestPredicate as zn, resolvePrivateLedgerRoot as zo, actionVerbMatches as zr, proofCapabilityReport as zt };
+export { PROTOCOL_V3_NOTICE as $, CERTIFICATE_VERSION as $a, auditDesktopInstalledImplementation as $i, createProjection as $n, digestStrings as $o, isExplanationScope as $r, CLEANUP_CONDITION_RULE_COMPACT as $t, executeRevalidatedGitEffect as A, HOST_COHORTS as Aa, evaluateActiveHostLock as Ai, decideTurnStopping as An, activationDigest as Ao, extractOperation as Ar, PROOF_KINDS_V2 as At, previewFirstStepInjection as B, selectHostCohort as Ba, prepareActiveHostTrust as Bi, goalCompletionDenial as Bn, readPrivateLedger as Bo, clarifiedSpanOf as Br, proofDigest as Bt, RC020_RC2_HOST_PACKAGES as C, ACTIVE_HOST_COHORT_IDS as Ca, HostProfileError as Ci, NO_PROGRESS_RECORD_PREFIX as Cn, readActivationBinding as Co, removalIsPartiallyKnown as Cr, isDirectoryChangeEvent as Ct, commitIndexSnapshotDigest as D, EXPECTED_HOST_PACKAGES as Da, auditedForegroundRenderers as Di, classifyCompletionClaim as Dn, validateActivationMigrationReceipt as Do, environmentDefaultRepositoryTarget as Dr, certifyCheckpoint as Dt, GIT_COMMAND_TEMPLATES as E, DEFAULT_HOST_LOCK as Ea, auditedDefaultWorkdirProvider as Ei, assessmentOutcomePredicate as En, resolveSessionActivation as Eo, classifyClause as Er, bindingIndividuallyAccepted as Et, FIRST_STEP_GUIDANCE as F, evaluateHostCapability as Fa, inspectDesktopTargetGraph as Fi, latestRootInstruction as Fn, applyPrivateLedger as Fo, classifyTaskIntent as Fr, bindProofV2ToProjection as Ft, sourcedNamedTestRoot as G, SUPPORTED_HOST_VERSIONS as Ga, resolveActiveProfileHostLock as Gi, needsReviewObligations as Gn, inFlightReservation as Go, governedClauseRestrictsExecution as Gr, proofV2Rejection as Gt, sessionCoreSnapshot as H, LATEST_TESTED_HOST_VERSION as Ha, prepareTargetHostTrust as Hi, ancestorConstraintForBinding as Hn, RELEASE_OPERATIONS as Ho, clauseIsGoverned as Hr, proofEvidenceConstraints as Ht, claimedBatchHasRealRootInput as I, evaluateHostLock as Ia, inspectProfileHostLockPatch as Ii, observeAssistantOutcome as In, hasPrivateRestartIntent as Io, classifyUserInteraction as Ir, canonicalProjection as It, SessionApiError as J, parseHostVersion as Ja, revalidateDesktopCoreLock as Ji, availableBoundaryQualifications as Jn, releaseContractFor as Jo, hasWorkPredicate as Jr, sessionQuery as Jt, SESSION_API_UNSUPPORTED as K, compareHostVersions as Ka, resolveDesktopProfileHostLock as Ki, unitDescendantIds as Kn, normalizeReleaseContract as Ko, hasOrderedCoordination as Kr, requiredSubjectsOf as Kt, firstStepGuidance as L, evaluateToolSurfaceCapability as La, inspectTargetHostGraph as Li, progressFingerprint as Ln, initializePrivateLedger as Lo, GRANTED_QUALIFICATION as Lr, createProofManifest as Lt, parseGitCommandManifest as M, bindLiveGoalCapability as Ma, hostLockContextFromComposedDump as Mi, isRootPauseRequest as Mn, sessionBirthIdentity as Mo, segmentClauses as Mr, PROOF_PROTOCOL_VERSION as Mt, revalidateGitPrestate as N, evaluateExternalWaitCapability as Na, hostLockRowsFromComposedDump as Ni, isWholeTaskCompletionClaim as Nn, validateActivationBinding as No, canonicalRegistryBase as Nr, PROOF_PROTOCOL_VERSION_V2 as Nt, commitTreeSnapshotDigest as O, GOAL_HOST_PACKAGES as Oa, auditedHostImplementation as Oi, currentActionBases as On, writeActivationBinding as Oo, extractArtifactPaths as Or, PROOF_CAPABILITY_MATRIX as Ot, verifiedLinearCommitReadback as P, evaluateGraphDerivedHostLock as Pa, injectActiveProfileHostLock as Pi, latestAssistantText as Pn, appendPrivateLedger as Po, npmEscapedPackageName as Pr, bindProofToProjection as Pt, DEFAULT_DELEGATION_TOOL_NAMES as Q, BOUNDED_ARTIFACT_TYPES as Qa, DESKTOP_RUNTIME_PACKAGE_NAME as Qi, currentContractDigest as Qn, canonicalizePath as Qo, isExecutableItem as Qr, CLEANUP_CONDITION_RULE as Qt, firstStepGuidanceV6 as R, evaluateToolSurfaceStatus as Ra, packageRowsFromActiveGraph as Ri, testOutcomePredicate as Rn, privateLedgerContractDigest as Ro, LEGACY_QUALIFICATION as Rr, createProofManifestV2 as Rt, RC021_RC2_HOST_PACKAGES as S, ACTIVE_HOST_COHORT_ID as Sa, validateManifest as Si, CONTROL_RECORD_PREFIX as Sn, createActivationMigrationReceipt as So, removalIsComplete as Sr, effectiveCwdStateAt as St, GIT_COMMAND_MANIFEST_IDS as T, BASE_HOST_PACKAGES as Ta, auditedDefaultWorkdirHost as Ti, assessmentAction as Tn, resolveActivationBindingsRoot as To, captureItem as Tr, segmentAuthorityBlocks as Tt, HOST_WORKDIR_PREFIX as U, MIN_SUPPORTED_HOST_VERSION as Ua, probeDependencyResolver as Ui, certifiableOpenItems as Un, RELEASE_OPERATION_SURFACES as Uo, clauseIsProtected as Ur, proofHostSurfacesOf as Ut, projectSessionCoreV2 as V, HOST_VALIDATED_VERSIONS as Va, prepareDesktopHostTrust as Vi, hasCurrentCertificate as Vn, resolvePrivateLedgerRoot as Vo, clauseAsksOwnQuestion as Vr, proofDigestV2 as Vt, captureHostWorkdir as W, SUPPORTED_HOST_RANGE as Wa, readActiveHostGraph as Wi, certificateClosure as Wn, contractById as Wo, explanationHasActionResidue as Wr, proofOperationMatches as Wt, projectCoreV2 as X, ACTION_MANIFEST as Xa, DESKTOP_IDENTITY_FACTS as Xi, isCurrentAcceptedBoundary as Xn, releasePreEffectDecision as Xo, interpretMessage as Xr, validateProofManifest as Xt, snapshotSessionEvents as Y, satisfiesSupportedHostRange as Ya, verifyComposedHostLockDump as Yi, effectuateBoundary as Yn, releaseCoverage as Yo, interpretClause as Yr, sessionQueryV2 as Yt, CAPTURE_V042_NOTICE as Z, ACTION_MANIFEST_VERSION as Za, DESKTOP_PROFILE_PACKAGE_NAME as Zi, qualifyBoundary as Zn, reservationFor as Zo, introducesActionClause as Zr, validateProofManifestV2 as Zt, validateActivationSelection as _, qualifyHostTrust as _a, semanticActionOfScope as _i, sourceItemForCoreRequirement as _n, RC021_RC3_HOST_PACKAGES as _o, actionHasCertificationPath as _r, canonicalArgvFromCommand as _t, captureActivationPhysicalInventory as a, readDesktopAppRuntime as aa, kindOfScope as ai, V6_ORDINARY_COMPLETION_RULE_SHORT as an, SUPPORTED_EVIDENCE_ADAPTERS as ao, rebindResponse as ar, privateStorageToolDenial as as, legacyRecordsNeedingReview as at, prepareActivationMigration as b, registryArchiveModules as ba, verbIsNegated as bi, evidenceMatchesItem as bn, activationBindingPath as bo, capabilityFactOf as br, parseShellCommand as bt, verifyActivationPhysicalInventory as c, writeDesktopRuntimeReceipt as ca, maskQuotedSpans as ci, closingHint as cn, isStatefulAction as co, isFrozenV042RebindResponse as cr, NATIVE_GIT_ROOT_PARENT_OID as ct, createActivationSelection as d, acquireHostTrust as da, opensWithDirective as di, recoveryTitle as dn, requestedTargetMatchesResolved as do, deriveItemDiagnosis as dr, extractToolSubject as dt, hasDesktopImporterState as ea, isInformationalFragment as ei, CLEANUP_CONDITION_RULE_SHORT as en, CERTIFICATE_VERSION_V2 as eo, confirmRebind as er, normalizeClause as es, PROTOCOL_V4_NOTICE as et, isSelectedActivationReceipt as f, awaitSignal as fa, presentExplanationHead as fi, renderRecoveryPacket as fn, semanticActionFromCommand as fo, evidenceAvailabilityReason as fr, isDeterministicCheck as ft, validateActivationInventorySnapshot as g, parseRegistryMetadata as ga, restatedContentOf as gi, isV6PendingRootWait as gn, RC021_RC5_HOST_PACKAGES as go, DEPENDENCY_FREE_ONLY_CONDITION as gr, withDurability as gt, selectedActivationInventory as h, parseHostTrust as ha, reportingHeadGoverns as hi, currentV6Feedback as hn, validateActionTarget as ho, relevantEvidence as hr, shellReadbackOutcome as ht, assertActivationPhysicalRows as i, readAsarIndex as ia, itemHoldsExecutionAuthority as ii, V6_ORDINARY_COMPLETION_RULE_COMPACT as in, STOP_PROTOCOL_VERSION_V2 as io, rebindAttemptKey as ir, stripUrlCredentials as is, deriveProjection as it, gitCommandMatchesTarget as j, bindExecutableIdentity as ja, evaluateConfiguredHostLock as ji, decisionBoundaryKey as jn, activationJson as jo, isInformationalMessage as jr, PROOF_MANIFEST_DOMAIN_V2 as jt, createGitPrestateEnvelope as k, HOST_CAPABILITY_PACKAGE_GROUPS as ka, combineHostPolicy as ki, decideTurnBoundary as kn, activationCanonical as ko, extractMethod as kr, PROOF_KINDS as kt, activationSelectionPending as l, HOST_TRUST_DURATION_MS as la, namedActions as li, openItems as ln, requestedIdentityKey as lo, parseConfirmationMessage as lr, evidenceFromPersistedToolResult as lt, scanActivationInventory as m, mapRegistryRows as ma, questionHeadsClause as mi, confirmedV6CoreDiagnostic as mn, validateActionManifest as mo, nativeFileTwoRole as mr, persistedToolResultStatus as mt, verifyActivationGenerations as n, memoizedAsarIndex as na, isQuestionScopeNeedingReview as ni, MIN_RECOVERY_CHAR_BUDGET as nn, STATEFUL_ACTIONS as no, proposeRebindOutcome as nr, sanitizeUrl as ns, PROTOCOL_V6_NOTICE as nt, guardActivationInventory as o, readDesktopDependency as oa, legacyQuestionReadingIsInformational as oi, carriesCleanupCondition as on, actionCompatible as oo, replayRebindResult as or, ownedJobLifecycle as os, rootLocatorFlavor as ot, prepareSelectedActivationMigration as p, hostTrustDigest as pa, qualificationOfClause as pi, v6CurrentRootBoundaries as pn, semanticActionFromText as po, itemDiagnosis as pr, nativeGitParentOidVerified as pt, SESSION_EVENT_ENVELOPE_INVALID as q, evaluateMinimumHostVersion as qa, resolveInstalledHostLock as qi, BOUNDARY_RECORD_PREFIX as qn, readbackSettlesContract as qo, hasQuestionScope as qr, scopeCoverageDigest as qt, assertActivationBackendIdentity as r, readAsarFile as ra, isRestatement as ri, V6_ORDINARY_COMPLETION_RULE as rn, STOP_PROTOCOL_VERSION as ro, proposeRebindV042 as rr, sha256 as rs, applyUpgradeEligibility as rt, resolveActivationPersistencePlugin as s, readDesktopTargetGraph as sa, maskCodeSpans as si, cleanupConditionFor as sn, boundedArtifactChoiceMatches as so, CONFIRM_LINE_PATTERN as sr, supersedeItem as st, assertActivationCatalogQualification as t, memoizedAsarFile as ta, isOpenObligation as ti, DEFAULT_RECOVERY_CHAR_BUDGET as tn, SEMANTIC_ACTIONS as to, proposeRebind as tr, sanitizeClauseText as ts, PROTOCOL_V5_NOTICE as tt, bindActivationInventoryPhysical as u, HostTrustError as ua, opensConditionLead as ui, recoveryDigest as un, requestedTargetAuthorizesMutation as uo, capabilityRemedyPhrase as ur, extractTextContent as ut, verifySelectedMigrationInventory as v, readBoundedResponse as va, splitTextFragments as vi, bindingSatisfies as vn, createHostAuditSession as vo, admissibleForRemoval as vr, isRunExecutable as vt, RC020_RC1_HOST_PACKAGES as w, ACTIVE_HOST_LAUNCHER_VERSION as wa, activeRendererModule as wi, NO_PROGRESS_TURNS_BEFORE_STOP as wn, readActivationMigrationReceipt as wo, captureClause as wr, authorityCaptureCounts as wt, verifyMigrationInventory as x, registryRequest as xa, COMMAND_SURFACE_MANIFEST as xi, isVerifyingCapability as xn, adoptActivationReceipt as xo, partialFailureOf as xr, cwdEpochsFromEvents as xt, inspectActivationInventory as y, registryArchiveFiles as ya, statefulActionsOfScope as yi, evidenceCoverage as yn, __activationBindingInternals as yo, capabilityConsequence as yr, parsePwshCommand as yt, lifecyclePhase as z, hostVersionFromPackages as za, packageRowsFromPnpmLock as zi, v6TestPredicate as zn, privateLedgerTargetDigest as zo, actionVerbMatches as zr, proofCapabilityReport as zt };

@@ -23,7 +23,7 @@ export const DOM = Object.freeze({ row: '[data-row-key][role="treeitem"]', flow:
 // The reviewed 0.2.2 client modules implement row selection,
 // history/loading/error state and the contenteditable composer. Check the
 // code the host resolves, separately from its CLI version and the live DOM.
-const modern = ['0.2.2-rc.5', '0.3.0-rc.2', '0.3.0-rc.4']
+const modern = ['0.2.2-rc.5', '0.3.0-rc.2', '0.3.0-rc.4', '0.3.0-rc.5']
 export const reviewedFrontends = Object.freeze(['0.2.1-rc.2', '0.2.1-rc.3', '0.2.2-rc.1', ...modern])
 const webDigests = Object.freeze({
   workspace: '3ff4116dc91b7dc5cc57e7672e0d7935f992b339be3444a7a72992df218765ba',
@@ -42,7 +42,7 @@ const winDesktopDigests = Object.freeze({
   chat: '8f2ed1c092f54fa720424c65fbf18b838d12edc6e73f4fa1e212a1b688934105',
   conversation: '2c3c39fddb37df9ee1168c279259aebb7cf484651a7e978ce9baaaf24d142a60',
 })
-// The rc.2 and rc.4 Web and signed Desktop client hashes match per platform.
+// The rc.2, rc.4 and rc.5 Web and signed Desktop client hashes match per platform.
 const webRc030 = Object.freeze({
   workspace: '72586b2d0f3f15abe8565846eea854ba69efc78662b6bbc2f05e1b385b3340ce',
   chat: 'e5d7810390247698b94119560f46708b095d2c3901925c7118b583634f322e7a',
@@ -60,7 +60,7 @@ const winDesktopRc030 = Object.freeze({
 })
 function reviewedClient(version, surface = 'web') {
   refuse(surface === 'web' || surface === 'desktop', 3, 'unsupported UI surface')
-  const current = version === '0.3.0-rc.2' || version === '0.3.0-rc.4'
+  const current = version === '0.3.0-rc.2' || version === '0.3.0-rc.4' || version === '0.3.0-rc.5'
   if (surface !== 'desktop' || !modern.includes(version)) return { digests: current ? webRc030 : webDigests, selectors: DOM }
   if (process.platform === 'darwin') return { digests: current ? macDesktopRc030 : macDesktopDigests, selectors: { ...DOM, loading: '.tnXGgG_hint', error: '.tnXGgG_openError' } }
   if (process.platform === 'win32') return { digests: current ? winDesktopRc030 : winDesktopDigests, selectors: { ...DOM, loading: '.V4vHZW_hint', error: '.V4vHZW_openError' } }

@@ -2,7 +2,7 @@
 
 This is repository operator tooling. Run these scripts from the accepted source checkout; they are not commands supplied by the npm plugin. The browser and DSH host must belong to the same disposable acceptance batch. Do not point the driver at your daily browser/profile.
 
-For DSH `0.3.0-rc.4` and `0.3.0-rc.2`, preparation checks the exact versions and SHA-256 hashes of the workspace, chat and conversation client modules resolved by the host. The probe repeats the check when the host starts. The driver verifies the recorded and live hashes, the selected session ID, the matching history marker, loading and error states and a typed draft readback. It clears the draft without submitting it. A missing or different client requires a new review. Earlier `0.2.2-rc.5` measurements retain their original client review.
+For DSH `0.3.0-rc.5`, `0.3.0-rc.4` and `0.3.0-rc.2`, preparation checks the exact versions and SHA-256 hashes of the workspace, chat and conversation client modules resolved by the host. The probe repeats the check when the host starts. The driver verifies the recorded and live hashes, the selected session ID, the matching history marker, loading and error states and a typed draft readback. It clears the draft without submitting it. A missing or different client requires a new review. Earlier `0.2.2-rc.5` measurements retain their original client review.
 
 The Web build and the two signed Desktop builds for macOS and Windows use different CSS class names. The driver selects the reviewed client hashes and loading and error selectors together for the host under test. Mixing modules from different builds invalidates the measurement.
 
@@ -12,7 +12,7 @@ Create a new fixture HOME and manifest before initializing its Web profile:
 node scripts/create-ui-session-fixture.mjs --home <unused-task-home> \
   --frontend-url http://127.0.0.1:<assigned-port>/ \
   --source-commit <full-accepted-commit> --artifact-sha256 <accepted-tgz-sha256> \
-  --output <new-fixture.json> --host-version 0.3.0-rc.4 \
+  --output <new-fixture.json> --host-version 0.3.0-rc.5 \
   --prelude-turns 100 --distribution tool --output-bytes 4096
 ```
 

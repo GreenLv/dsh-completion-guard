@@ -271,7 +271,7 @@ export async function awaitSignal<T>(work: Promise<T>, signal: AbortSignal): Pro
   finally { if (onAbort) signal.removeEventListener('abort', onAbort) }
 }
 
-export async function readBoundedResponse(response: Response, limit: number, code: string, signal: AbortSignal, detail?: string): Promise<Buffer> {
+export async function readBoundedResponse(response: Response, limit: number, code: string, signal: AbortSignal, detail?: string, charge?: (bytes: number) => boolean): Promise<Buffer> {
   const reader = response.body?.getReader()
   if (!reader) return fail(code)
   const chunks: Buffer[] = []
@@ -281,7 +281,7 @@ export async function readBoundedResponse(response: Response, limit: number, cod
       const { done, value } = await awaitSignal(reader.read(), signal)
       if (done) break
       size += value.byteLength
-      if (size > limit) {
+      if (size > limit || (charge && !charge(value.byteLength))) {
         void reader.cancel().catch(() => {})
         return fail(code, detail)
       }
@@ -304,6 +304,47 @@ export function parseRegistryMetadata(bytes: Buffer, detail: string): { name?: s
   catch { return fail('host_trust_registry_metadata_invalid', detail) }
 }
 
+/** Fetch independent core rows concurrently, preserving the input order for
+ * the receipt and the probe. Stop scheduling and drain on the first failure. */
+export async function mapRegistryRows<T, R>(rows: readonly T[], work: (row: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(rows.length)
+  let next = 0, stopped = false
+  const worker = async (): Promise<void> => {
+    while (!stopped && next < rows.length) {
+      const index = next++
+      try { results[index] = await work(rows[index]) }
+      catch (error) { stopped = true; throw error }
+    }
+  }
+  const workers = Array.from({ length: Math.min(6, rows.length) }, worker)
+  try { await Promise.all(workers) } catch (error) { await Promise.allSettled(workers); throw error }
+  return results
+}
+
+/** Retry one transient GET under the original deadline. Never retry a
+ * rejected identity, malformed body, redirect or exhausted byte budget. */
+export async function registryRequest(fetcher: typeof fetch, url: string, detail: string, deadline: AbortSignal):
+Promise<{ response: Response; signal: AbortSignal }> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (deadline.aborted) return fail('host_contract_probe_timeout', detail)
+    const signal = AbortSignal.any([deadline, AbortSignal.timeout(30_000)])
+    try {
+      const response = await awaitSignal(fetcher(url, { signal, redirect: 'error' }), signal)
+      if (response.ok) return { response, signal }
+      void response.body?.cancel().catch(() => {})
+      if (![408, 502, 503, 504].includes(response.status)) return fail('host_trust_registry_unavailable', detail)
+    } catch (error) {
+      if (deadline.aborted) return fail('host_contract_probe_timeout', detail)
+      if (error instanceof HostTrustError && !signal.aborted) throw new HostTrustError(error.code, detail)
+      const cause = (error as { cause?: { code?: string } } | null)?.cause
+      if (!signal.aborted && !['ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_SOCKET'].includes(cause?.code ?? '')) {
+        return fail('host_trust_registry_unavailable', detail)
+      }
+    }
+  }
+  return fail('host_trust_registry_unavailable', detail)
+}
+
 export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typeof fetch = fetch,
   options?: HostTrustAcquisitionOptions): Promise<HostRebindTrust> {
   const packages: HostTrustedPackage[] = [], dependencies: HostTrustedPackage[] = [], archives: ProbeArchive[] = []
@@ -311,23 +352,14 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
   let archiveBytes = 0, projectedBytes = 0
   const duration = AbortSignal.timeout(HOST_TRUST_DURATION_MS)
   const deadline = options?.signal ? AbortSignal.any([options.signal, duration]) : duration
-  const request = async (url: string, detail: string): Promise<{ response: Response; signal: AbortSignal }> => {
-    if (deadline.aborted) return fail('host_contract_probe_timeout', detail)
-    const signal = AbortSignal.any([deadline, AbortSignal.timeout(30_000)])
-    try {
-      const response = await awaitSignal(fetcher(url, { signal, redirect: 'error' }), signal)
-      if (!response.ok) return fail('host_trust_registry_unavailable', detail)
-      return { response, signal }
-    } catch (error) {
-      if (error instanceof HostTrustError) throw new HostTrustError(error.code, detail)
-      return fail('host_trust_registry_unavailable', detail)
-    }
-  }
+  const request = (url: string, detail: string) => registryRequest(fetcher, url, detail, deadline)
+  // Concurrent downloads share one budget. Charge each chunk before retaining it.
+  const charge = (size: number) => (archiveBytes += size) <= MAX_PROBE_ARCHIVE_BYTES
   if (rows.length > MAX_PROBE_PACKAGES || new Set(rows.map(row => row.name)).size !== rows.length) return fail('host_contract_probe_graph_too_large')
   // The equivalence baseline follows the acquired launcher version (rc.3 vs
   // rc.2); qualifiedHostTrust re-derives it the same way for validation.
   const baseline = baselineFor(rows)
-  const acquire = async (row: PackageRow): Promise<HostTrustedPackage> => {
+  const acquire = async (row: PackageRow) => {
     if (!/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(row.name) || row.name.length > 214
       || !row.version || !parseHostVersion(row.version) || !row.integrity) return fail('host_trust_identity_invalid')
     const metadataDetail = `package ${row.name}@${row.version}: metadata request failed`
@@ -340,8 +372,7 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
     const archive = await request(url.href, archiveDetail)
     let files: Record<string, Buffer>
     try {
-      const bytes = await readBoundedResponse(archive.response, Math.min(64 * 1024 * 1024, MAX_PROBE_ARCHIVE_BYTES - archiveBytes), 'host_contract_probe_archive_budget_exceeded', archive.signal, archiveDetail)
-      archiveBytes += bytes.length
+      const bytes = await readBoundedResponse(archive.response, Math.min(64 * 1024 * 1024, MAX_PROBE_ARCHIVE_BYTES - archiveBytes), 'host_contract_probe_archive_budget_exceeded', archive.signal, archiveDetail, charge)
       files = registryArchiveFiles(bytes, row)
       projectedBytes += Object.values(files).reduce((sum, content) => sum + content.length, 0)
       if (projectedBytes > MAX_PROBE_PROJECTED_BYTES) return fail('host_contract_probe_archive_budget_exceeded')
@@ -353,12 +384,15 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
       }
       throw error
     }
-    archives.push({ name: row.name, files })
-    identities.set(row.name, row)
-    return { name: row.name, version: row.version, integrity: row.integrity,
-      modules: Object.fromEntries(Object.entries(files).map(([file, content]) => [file, createHash('sha256').update(content).digest('hex')])) }
+    return { files, identity: { name: row.name, version: row.version, integrity: row.integrity,
+      modules: Object.fromEntries(Object.entries(files).map(([file, content]) => [file, createHash('sha256').update(content).digest('hex')])) } }
   }
-  for (const row of rows) packages.push(await acquire(row))
+  const register = ({ files, identity }: Awaited<ReturnType<typeof acquire>>): HostTrustedPackage => {
+    archives.push({ name: identity.name, files })
+    identities.set(identity.name, identity)
+    return identity
+  }
+  for (const result of await mapRegistryRows(rows, acquire)) packages.push(register(result))
   if (!options?.profileRoot) return fail('host_trust_receipt_root_missing')
   const targets: string[] = [], checks: string[] = [], equivalent = new Set<string>()
   const normalizedEdges: Array<{ importer: string; dependency: string; version: string }> = []
@@ -468,7 +502,7 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
       }
       if (!existing) {
         if (identities.size >= MAX_PROBE_PACKAGES) return fail('host_contract_probe_graph_too_large')
-        dependencies.push(await acquire(identity))
+        dependencies.push(register(await acquire(identity)))
       }
       queue.push(dependency)
     }

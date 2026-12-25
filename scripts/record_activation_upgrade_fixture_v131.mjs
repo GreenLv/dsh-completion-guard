@@ -25,6 +25,13 @@ function inventory(root, prefix = 'dist') {
 }
 const moduleHashes = inventory(directory)
 const published = {
+  '0.15.0': {
+    sourceCommit: '2d8c0eaf45d55d2c623aeae1549c9234316f0892',
+    sha256: '2a6978fdb529d38927aa7dd12ca69459d3abc30f2ac69a181248e5b907d272d2',
+    sdkRc: 'rc4',
+    sdkLine: '0.3.0',
+    candidateId: '151',
+  },
   '0.14.0': {
     sourceCommit: '831582ba2fe25995db6595a9e781e42d5013c375',
     sha256: 'b199dd8f70a5ff38078bdd5cad6b0e03422a14076ab5be0f57e7d7f66bfd9ff6',

@@ -8,8 +8,8 @@ import {createToolResultMessage,createUserMessage} from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import {projectSessionCoreV2} from '../src/core-v2/session.js'
 import {createCheckpointTool} from '../src/tools/checkpoint.js'
-import audit from '../manifests/rc030-rc4-byte-audit.json' with {type:'json'}
-// Read the current digest directly from the audited rc.4 registry bytes.
+import audit from '../manifests/rc030-rc5-byte-audit.json' with {type:'json'}
+// Read the current digest directly from the audited rc.5 registry bytes.
 // The 0.2.1 rc.2 row remains a distinct historical drift control.
 import historical from '../manifests/rc021-rc2-byte-audit.json' with {type:'json'}
 import {createHostAuditSession} from '../src/domain/host-audit-session.js'
@@ -30,10 +30,10 @@ async function checkpoint(name,text,attested){const id=SessionId('renderer-proof
 function registeredTool(plugin, shell = {}){let tool;const ctx={shell,shellEnv:{collect:()=>({})},get:()=>undefined,logger:{warn:()=>{}},systemPrompt:{section:()=>{},getSectionOrder:()=>0},tools:{register:value=>{tool=value;return()=>{}}},inject:(names,cb)=>names.includes("execHosts")?undefined:cb({effect:()=>{}})};plugin.apply(ctx,{enableRunInBackground:false});return tool}
 function renderer(plugin){const tool=registeredTool(plugin);return value=>tool.output.render({},value)[0].text}
 
-describe('0.3.0-rc.4 renderer and workdir attestation',()=>{
- it('accepts an omitted Bash description only at execution and still checks the terminal result', async () => {
+describe('0.3.0-rc.5 renderer and workdir attestation',()=>{
+ it.each([['bash',bash],['pwsh',pwsh]])('accepts an omitted %s description only at execution and still checks the terminal result', async (name,plugin) => {
   const requests = []
-  const tool = registeredTool(bash, {
+  const tool = registeredTool(plugin, {
    resolve: request => request,
    execute: request => {
     requests.push(request)
@@ -48,13 +48,13 @@ describe('0.3.0-rc.4 renderer and workdir attestation',()=>{
   expect(result).toMatchObject({ kind: 'foreground', cwd: '/work', exitCode: 0 })
   expect(requests[0]).toMatchObject(args)
   const text = tool.output.render(args, result)[0].text
-  expect((await checkpoint('bash', text, true)).status).toBe('observed')
-  expect((await checkpoint('bash', text, false)).status).toBe('incomplete')
+  expect((await checkpoint(name, text, true)).status).toBe('observed')
+  expect((await checkpoint(name, text, false)).status).toBe('incomplete')
   await expect(tool.execute({ ...args, description: ' ' }, exec)).rejects.toThrow(/invalid description/)
   await expect(tool.execute({ ...args, command: ' ' }, exec)).rejects.toThrow(/invalid command/)
   expect(requests).toHaveLength(1)
  })
- it.each(['0.2.2-rc.3','0.2.2-rc.4','0.3.0-rc.2','0.3.0-rc.3'])('refuses %s even when all renderer bytes match rc.4',version=>{
+ it.each(['0.2.2-rc.3','0.2.2-rc.4','0.3.0-rc.2','0.3.0-rc.3','0.3.0-rc.4'])('refuses %s even when all renderer bytes match rc.5',version=>{
   const root=fixture(version)
   try{
    expect(auditedForegroundRenderers(root,root,audited())).toEqual([])
@@ -68,7 +68,7 @@ describe('0.3.0-rc.4 renderer and workdir attestation',()=>{
   const pwshInputs=['dsh-tool-pwsh','dsh-shell','dsh-working-directory','dsh-pwsh-local']
   for(const name of names){if(bashInputs.includes(name))expect(auditedDefaultWorkdirHost(root,root,'bash',audited(name)),name).toBe(false);if(pwshInputs.includes(name))expect(auditedDefaultWorkdirHost(root,root,'pwsh',audited(name)),name).toBe(false)}
   // Historical bytes remain archival evidence and cannot impersonate the
-  // different bytes audited for the active 0.3.0-rc.4 package identity.
+  // different bytes audited for the active 0.3.0-rc.5 package identity.
   for(const name of ['dsh-tool-bash','dsh-tool-pwsh','dsh-working-directory','dsh-sandbox-policy','dsh-sandbox']){
    const old=historical.packages.find(p=>p.name===`@deepseek-ai/${name}`).modules['lib/index.js'];expect(old).not.toBe(digest[name])
    if(bashInputs.includes(name))expect(auditedDefaultWorkdirHost(root,root,'bash',audited(name,old)),name).toBe(false)
@@ -82,6 +82,8 @@ describe('0.3.0-rc.4 renderer and workdir attestation',()=>{
   expect(evidence(name,render({...base,exitCode:7}))).toBe('failure')
   expect(evidence(name,render({...base,signal:'SIGTERM'}))).toBe('failure')
   expect(evidence(name,render({...base,timedOut:true}))).toBe('failure')
-  expect(evidence(name,render({kind:'promoted',cwd:'/work',jobId:'job-1',timeoutMs:1000,output:'done'}))).toBe('unknown')
+  const pending = render({kind:'promoted',cwd:'/work',jobId:'job-1',timeoutMs:1000,output:'done'})
+  expect(evidence(name,pending)).toBe('unknown')
+  expect((await checkpoint(name,pending,true)).status).toBe('incomplete')
  })
 })

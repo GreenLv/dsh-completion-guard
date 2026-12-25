@@ -60,7 +60,7 @@ vi.mock('../src/domain/rc022-rc2-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-// Keep the historical 0.2.2-rc.3 bytes separate from the active 0.3.0-rc.4 fixture.
+// Keep the historical 0.2.2-rc.3 bytes separate from the active 0.3.0-rc.5 fixture.
 vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const { hostProgramDigest, hostManifestLoadingDigest } = await import('../src/domain/host-contract-program.js')
@@ -78,7 +78,7 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-vi.mock('../src/domain/rc030-rc4-byte-audit-manifest.js', async (original) => {
+vi.mock('../src/domain/rc030-rc5-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const { hostProgramDigest, hostManifestLoadingDigest } = await import('../src/domain/host-contract-program.js')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
@@ -340,7 +340,7 @@ async function makeFutureHost(options: { unknownGoal?: boolean; benignBytes?: bo
   const host = makeHost()
   const archives = new Map<string, { bytes: Buffer; name: string; version: string; integrity: string }>()
   const rows = EXPECTED_HOST_PACKAGES.map((p, index) => {
-    const version = p.name === '@deepseek-ai/cordis' ? p.version! : index % 2 ? '0.3.1-rc.1' : '0.3.0-rc.5'
+    const version = p.name === '@deepseek-ai/cordis' ? p.version! : index % 2 ? '0.3.1-rc.1' : '0.3.0-rc.6'
     const manifest = Buffer.from(canonicalManifest(p.name, version))
     const module = Buffer.from(options.unknownGoal && ['@deepseek-ai/dsh-goal', '@deepseek-ai/dsh-tool-goal'].includes(p.name) ? 'export const changedGoal = true\n' : AUDITED_MODULE_TEXT + (options.benignBytes ? '// release-only comment; no behavior change\n' : ''))
     const extra = options.benignBytes ? Buffer.from('export const unused = 42\n') : undefined
@@ -789,6 +789,12 @@ describe('registry-qualified floor through the production composition', () => {
     const active = resolveActiveProfileHostLock(chain.host.runtimeRoot, chain.host.profileRoot, '0.8.1', trust)
     expect(active.evaluation.status).toBe('supported')
     const patch = injectActiveProfileHostLock(active)
+    const reopen = () => resolveActiveProfileHostLock(chain.host.runtimeRoot, chain.host.profileRoot, '0.8.1', undefined, true)
+    const stored = readFileSync(patch, 'utf8')
+    expect(reopen().evaluation.digest).toBe(active.evaluation.digest)
+    writeFileSync(patch, stored.replace(trust.contract.receiptDigest, '0'.repeat(64)))
+    expect(reopen).toThrow('host_trust_contract_receipt_missing')
+    writeFileSync(patch, stored)
     expect(verifyComposedHostLockDump(readFileSync(patch, 'utf8'), active.evaluation, active).digest).toBe(active.evaluation.digest)
     const before = chain.validations.length
     const result = await chain.action('future-publish')

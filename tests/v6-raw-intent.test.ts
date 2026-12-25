@@ -7,6 +7,34 @@ const rows = (value: unknown): Row[] => Array.isArray(value) ? value as Row[] : 
 const row = (value: unknown): Row => value && typeof value === 'object' ? value as Row : {}
 
 describe('v6 current speech acts through the production Session and Stop path', () => {
+  it('keeps conditional download reports and unsupported completion claims from changing Stop authority', async () => {
+    const root = '下载完成之后请在当前工作区运行 npm test。'
+    const replies = [
+      ['等当前任务下载完成后，请通知我。', 'report'],
+      ['等文件传输结束后再检查。', 'report'],
+      ['当前任务已全部完成。', 'completion_claim'],
+      ['等当前任务下载完成后，先保留已完成记录，让下载器继续在后台运行，届时再通知我。', 'report'],
+      ['等当前下载任务完成后，请通知我。', 'report'],
+      ['等当前任务全部完成后，请通知我。', 'report'],
+      ['先保留已完成记录。', 'report'],
+      ['等当前下载任务完成并校验通过后，请通知我。', 'report'],
+      ['请在当前下载任务完成后通知我。', 'report'],
+      ['等当前下载任务完成、校验通过后，请通知我。', 'report'],
+      ['当前任务已全部完成。等下载完成后，请通知我。', 'completion_claim'],
+      ['等文件传输完成后再检查。所有任务已全部完成。', 'completion_claim'],
+    ] as const
+    for (const [final, expectedObservation] of replies) {
+      const result = await replayRawV2({ root, final })
+      expect(result.stop, final).toBe('safe_yield_pending_preserved')
+      expect(result.steers, final).toBe(0)
+      expect(rows(row(result.post_turn_core_snapshot).requirements), final).toContainEqual(
+        expect.objectContaining({ action: 'test_verify', status: 'pending', predicate: 'test_run_completed' }),
+      )
+      expect(row(result.post_turn_core_projection).certifiable, final).toBe(false)
+      expect(row(result.assistant_observation).kind, final).toBe(expectedObservation)
+    }
+  })
+
   it.each([
     '解释安装流程，不执行安装。',
     '说明安装步骤，禁止安装。',

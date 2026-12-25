@@ -136,7 +136,7 @@ it('qualifies the exact real expanded catalog closure', () => {
   const backend = realpathSync(req.resolve('@deepseek-ai/dsh-session-persistence-jsonl'))
   const shipped = JSON.parse(readFileSync(new URL('../manifests/activation-catalog-cohort.v1.json', import.meta.url), 'utf8')) as { cohorts?: Array<ActivationCatalogReview & { backendVersion: string }> }
   const backendVersion = JSON.parse(readFileSync(join(dirname(dirname(backend)), 'package.json'), 'utf8')).version as string
-  expect(backendVersion).toBe('0.3.0-rc.4')
+  expect(backendVersion).toBe('0.3.0-rc.5')
   const review = shipped.cohorts!.find(row => row.backendVersion === backendVersion)!
   const metadata = '@deepseek-ai/dsh-llm::package.json'
   expect(review.modules.find(row => row.key === '@deepseek-ai/dsh-llm::lib/index.js')?.edges)

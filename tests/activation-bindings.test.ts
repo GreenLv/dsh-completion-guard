@@ -149,13 +149,13 @@ describe('legacy migration inventory and receipt', () => {
     expect(prepareActivationMigration(inventory, prior)).toMatchObject({ status: 'pending', missing: ['a', 'b'] })
     expect(prepareActivationMigration(inventory, { ...prior, cohorts: [prior.cohorts[0]] })).toMatchObject({ status: 'ready', receipt: { entries: [{ mode: 'opt-in' }, { mode: 'opt-in' }] } })
     expect(prepareActivationMigration(inventory, { ...prior, cohorts: prior.cohorts.map((c, i) => ({ ...c, sessionIds: [inventory[i].id] })) }).status).toBe('ready')
-    // 0.15.0 accepts 0.0.x-0.12.x predecessors plus the explicitly reviewed
-    // 0.13.0 through 0.13.4 and 0.14.0 predecessors. The current (0.15.0) and future lines are never
+    // 0.15.1 accepts 0.0.x-0.12.x predecessors plus the explicitly reviewed
+    // 0.13.0 through 0.13.4, 0.14.0 and 0.15.0 predecessors. The current (0.15.1) and future lines are never
     // priors — a later release must consciously extend the reviewed set.
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.10.0' } })).toMatchObject({ status: 'pending', missing: ['a', 'b'] })
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.11.0' } })).toMatchObject({ status: 'pending', missing: ['a', 'b'] })
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.11.2-beta.1' } })).toMatchObject({ status: 'pending', missing: ['a', 'b'] })
-    for (const version of ['0.12.0', '0.12.1', '0.12.2-beta.1', '0.13.0', '0.13.0-rc.1', '0.13.1', '0.13.1-rc.1', '0.13.4', '0.14.0']) {
+    for (const version of ['0.12.0', '0.12.1', '0.12.2-beta.1', '0.13.0', '0.13.0-rc.1', '0.13.1', '0.13.1-rc.1', '0.13.4', '0.14.0', '0.15.0']) {
       const input = { ...prior, previousPackage: { ...prior.previousPackage, version } }
       expect(prepareActivationMigration(inventory, input)).toMatchObject({ status: 'pending', missing: ['a', 'b'] })
       expect(prepareActivationMigration(inventory, { ...input, cohorts: [prior.cohorts[0]] })).toMatchObject({ status: 'ready', receipt: { entries: [{ mode: 'opt-in' }, { mode: 'opt-in' }] } })
@@ -163,7 +163,7 @@ describe('legacy migration inventory and receipt', () => {
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.13.2-rc.1' } }).status).toBe('pending')
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.13.2' } }).status).toBe('pending')
     expect(prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '0.13.3' } }).status).toBe('pending')
-    for (const version of ['0.13.5', '0.14.0-rc.1', '0.14.1', '0.15.0', '0.16.0']) {
+    for (const version of ['0.13.5', '0.14.0-rc.1', '0.14.1', '0.15.0-rc.1', '0.15.1', '0.16.0']) {
       expect(() => prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version } })).toThrow('activation_prior_modes_invalid')
     }
     expect(() => prepareActivationMigration(inventory, { ...prior, previousPackage: { ...prior.previousPackage, version: '1.0.0' } })).toThrow('activation_prior_modes_invalid')

@@ -167,14 +167,14 @@ After changing host startup, preset selection, session creation or the Desktop
 handshake, run the affected entry on a clean local commit before packing.
 Run both when they share the changed path. Other changes need no startup drill.
 
-For DSH 0.3.0-rc.4, replace the placeholders below. Use the audited installation
+For DSH 0.3.0-rc.5, replace the placeholders below. Use the audited installation
 directory for Headless and the signed app's physical archive for Desktop.
 Choose a new output file outside the checkout for each host. Run the input
 check first, then repeat that command without `--preflight` to start the host.
 
 ```text
-python scripts/native_acceptance.py --startup headless --source-commit <full-HEAD> --runtime-root <DSH-root> --headless-cohort dsh-0.3.0-rc.4-core-v1 --output <headless.json> --preflight
-python scripts/native_acceptance.py --startup desktop --source-commit <full-HEAD> --runtime-root <app.asar> --desktop-cohort 0.3.0-rc.4 --output <desktop.json> --preflight
+python scripts/native_acceptance.py --startup headless --source-commit <full-HEAD> --runtime-root <DSH-root> --headless-cohort dsh-0.3.0-rc.5-core-v1 --output <headless.json> --preflight
+python scripts/native_acceptance.py --startup desktop --source-commit <full-HEAD> --runtime-root <app.asar> --desktop-cohort 0.3.0-rc.5 --output <desktop.json> --preflight
 ```
 
 The input check starts no host and writes no result. The drill opens one

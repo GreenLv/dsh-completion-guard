@@ -123,3 +123,40 @@ it.each(['null', '{invalid'])('refuses malformed registry metadata %s', async bo
   const fetcher = (async () => new Response(body)) as typeof fetch
   await expect(acquireHostTrust([parent], fetcher)).rejects.toMatchObject({ code: 'host_trust_registry_metadata_invalid' })
 })
+
+it('bounds parallel core downloads and retains input order across a transient failure', async () => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'host-registry-pool-')))
+  try {
+    const rows = ['session', 'agent', 'tools', 'commands', 'jobs', 'llm', 'session-data', 'session-store']
+      .map(suffix => fixture('@deepseek-ai/dsh-' + suffix))
+    const registry = transport(rows)
+    let active = 0, peak = 0, attempts = 0
+    const fetcher: typeof fetch = async (input, init) => {
+      expect(init?.redirect).toBe('error')
+      const first = attempts++ === 0
+      peak = Math.max(peak, ++active)
+      await new Promise(resolve => setTimeout(resolve, first ? 20 : 1))
+      active--
+      return first ? new Response(null, { status: 503 }) : registry.fetcher(input, init)
+    }
+    const trust = await acquireHostTrust(rows, fetcher, { profileRoot: root })
+    expect(peak).toBeGreaterThan(1)
+    expect(peak).toBeLessThanOrEqual(6)
+    expect(attempts).toBe(rows.length * 2 + 1)
+    expect(trust.packages.map(row => row.name)).toEqual(rows.map(row => row.name))
+    expect(qualifyHostTrust(trust, root).contract).toEqual(trust.contract)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+it.each([[404, 1], [429, 1], [503, 2], ['reset', 2], ['wrong identity', 1]] as const)
+('bounds attempts for %s without falling back to a different identity', async (failure, expected) => {
+  const fetcher = vi.fn(async () => {
+    if (failure === 'reset') throw new Error('reset', { cause: { code: 'ECONNRESET' } })
+    if (failure === 'wrong identity') return Response.json({ name: 'wrong' })
+    return new Response(null, { status: failure })
+  })
+  await expect(acquireHostTrust([fixture('@deepseek-ai/dsh-session')], fetcher)).rejects.toMatchObject({
+    code: failure === 'wrong identity' ? 'host_trust_registry_identity_mismatch' : 'host_trust_registry_unavailable',
+  })
+  expect(fetcher).toHaveBeenCalledTimes(expected)
+})

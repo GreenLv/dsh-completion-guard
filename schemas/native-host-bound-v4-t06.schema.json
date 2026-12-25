@@ -110,8 +110,8 @@
     },
     "gates": {
       "type": "array",
-      "minItems": 51,
-      "maxItems": 51,
+      "minItems": 53,
+      "maxItems": 53,
       "items": {
         "type": "object",
         "required": [
@@ -176,7 +176,9 @@
               "headless_v134_predecessor_activation_restore",
               "web_v134_predecessor_activation_restore",
               "headless_v140_predecessor_activation_restore",
-              "web_v140_predecessor_activation_restore"
+              "web_v140_predecessor_activation_restore",
+              "headless_v150_predecessor_activation_restore",
+              "web_v150_predecessor_activation_restore"
             ]
           },
           "required": {
@@ -956,6 +958,36 @@
             "properties": {
               "id": {
                 "const": "web_v140_predecessor_activation_restore"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "const": "headless_v150_predecessor_activation_restore"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "const": "web_v150_predecessor_activation_restore"
               }
             }
           },

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
 // RC5-D01 end-to-end (successor of the 0.11.0 RC3-D01 case), carried forward
-// to the 0.15.0 floor: the desktop preflight entry (inspectDesktopTargetGraph,
+// to the 0.15.1 floor: the desktop preflight entry (inspectDesktopTargetGraph,
 // the function behind `inspect-graph` and native preflight) must qualify a
-// 0.3.0-rc.4 app bundle through the 0.3.0-rc.4 audited manifest, while the
+// 0.3.0-rc.5 app bundle through the 0.3.0-rc.5 audited manifest, while the
 // retired 0.2.2-rc.1 shape, the formerly admitted rc.5 shape, the retired
 // rc.2 shape and the 0.13.1-era 0.2.2-rc.2 upgrade source all refuse below
 // the raised floor. Each bundle is built from its own audited manifest
@@ -61,7 +61,7 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-vi.mock('../src/domain/rc030-rc4-byte-audit-manifest.js', async (original) => {
+vi.mock('../src/domain/rc030-rc5-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const libDigest = createHash('sha256').update('export const synthetic = true\n').digest('hex')
   const source = await original<{ default: { packages: Array<Record<string, unknown>> } }>()
@@ -93,15 +93,15 @@ import { createHash } from 'node:crypto'
 import { readAsarIndex, DESKTOP_PROFILE_PACKAGE_NAME } from '../src/domain/host-desktop.js'
 import { inspectDesktopTargetGraph } from '../src/domain/host-resolver.js'
 import rc022rc3Manifest from '../src/domain/rc022-rc3-byte-audit-manifest.js'
-import rc030rc4Manifest from '../src/domain/rc030-rc4-byte-audit-manifest.js'
+import rc030rc5Manifest from '../src/domain/rc030-rc5-byte-audit-manifest.js'
 import rc022rc2Manifest from '../src/domain/rc022-rc2-byte-audit-manifest.js'
 import rc5Manifest from '../src/domain/rc5-byte-audit-manifest.js'
 import rc022rc1Manifest from '../src/domain/rc022-rc1-byte-audit-manifest.js'
 import distributionPins from '../src/domain/desktop-distribution-manifest.js'
 import type { ByteAuditManifest } from '../src/domain/byte-audit-manifest.js'
 
-/** The current admitted Desktop graph (floor `>=0.3.0-rc.4`). */
-const RC030_CURRENT = '0.3.0-rc.4'
+/** The current admitted Desktop graph (floor `>=0.3.0-rc.5`). */
+const RC030_CURRENT = '0.3.0-rc.5'
 /** Historical evidence rows below the floor: the retired 0.2.2-rc.1 upgrade
  * source, formerly admitted rc.5, the retired rc.2 shape and the 0.13.1-era
  * 0.2.2-rc.2 upgrade source. All refuse at the version gate. */
@@ -111,7 +111,7 @@ const RC2 = '0.2.1-rc.2'
 const RC022_RC2_RETIRED = '0.2.2-rc.2'
 /** Above the floor but never audited: no registered cohort manifest, so the
  * preflight refuses it as unqualified instead of auditing a foreign graph. */
-const UNAUDITED_ABOVE_FLOOR = '0.3.0-rc.5'
+const UNAUDITED_ABOVE_FLOOR = '0.3.0-rc.6'
 const LIB_BYTES = 'export const synthetic = true\n'
 
 function syntheticManifestBytes(name: string, version: string): Buffer {
@@ -233,12 +233,12 @@ function registerSyntheticDistribution(root: string, version: string, asarPath: 
   return profileRoot
 }
 
-describe('RC5-D01 (0.15.0 floor): desktop preflight qualifies the 0.3.0-rc.4 app through its own cohort', () => {
-  it('inspectDesktopTargetGraph succeeds for a synthetic 0.3.0-rc.4 bundle built from the 0.3.0-rc.4 audited manifest', () => {
+describe('RC5-D01 (0.15.1 floor): desktop preflight qualifies the 0.3.0-rc.5 app through its own cohort', () => {
+  it('inspectDesktopTargetGraph succeeds for a synthetic 0.3.0-rc.5 bundle built from the 0.3.0-rc.5 audited manifest', () => {
     const root = mkdtempSync(join(tmpdir(), 'rc022-desktop-'))
     try {
-      expect(rc030rc4Manifest.hostVersion).toBe(RC030_CURRENT)
-      const { asarPath, desktopManifest } = buildBundle(root, RC030_CURRENT, rc030rc4Manifest)
+      expect(rc030rc5Manifest.hostVersion).toBe(RC030_CURRENT)
+      const { asarPath, desktopManifest } = buildBundle(root, RC030_CURRENT, rc030rc5Manifest)
       const profileRoot = registerSyntheticDistribution(root, RC030_CURRENT, asarPath, desktopManifest)
       const target = inspectDesktopTargetGraph(asarPath, profileRoot)
       expect(target.runtime.hostVersion).toBe(RC030_CURRENT)
@@ -246,7 +246,7 @@ describe('RC5-D01 (0.15.0 floor): desktop preflight qualifies the 0.3.0-rc.4 app
       const cordis = target.packages.filter((row) => row.name === '@deepseek-ai/cordis')
       expect(cordis).toHaveLength(1)
       expect(cordis[0]!.version).toBe('4.2.1')
-      // The 0.3.0-rc.4 rows flow through: the launcher is 0.3.0-rc.4, not an old pin.
+      // The 0.3.0-rc.5 rows flow through: the launcher is 0.3.0-rc.5, not an old pin.
       expect(target.packages.find((row) => row.name === '@deepseek-ai/dsh')?.version).toBe(RC030_CURRENT)
       // The registry and session members introduced by this cohort are part of the graph.
       expect(target.packages.map((row) => row.name)).toEqual(expect.arrayContaining([
@@ -264,8 +264,8 @@ describe('RC5-D01 (0.15.0 floor): desktop preflight qualifies the 0.3.0-rc.4 app
 
   it.each([
     ['retired 0.2.2-rc.3', '0.2.2-rc.3', rc022rc3Manifest],
-    ['prior floor', '0.2.2-rc.5', rc030rc4Manifest],
-    ['below-minimum 0.2.2-rc.4', '0.2.2-rc.4', rc030rc4Manifest],
+    ['prior floor', '0.2.2-rc.5', rc030rc5Manifest],
+    ['below-minimum 0.2.2-rc.4', '0.2.2-rc.4', rc030rc5Manifest],
     ['retired 0.2.2-rc.1 upgrade source', RC1_RETIRED, rc022rc1Manifest],
     ['formerly admitted rc.5', RC5, rc5Manifest],
     ['retired rc.2-shaped', RC2, rc5Manifest],
@@ -280,7 +280,7 @@ describe('RC5-D01 (0.15.0 floor): desktop preflight qualifies the 0.3.0-rc.4 app
       // as the retired distribution did.
       const { asarPath, desktopManifest } = buildBundle(root, version, manifest)
       const profileRoot = registerSyntheticDistribution(root, version, asarPath, desktopManifest)
-      // Below the 0.15.0 floor (`>=0.3.0-rc.4`): the version gate refuses
+      // Below the 0.15.1 floor (`>=0.3.0-rc.5`): the version gate refuses
       // before any cohort or byte audit runs; the registered synthetic
       // distribution row never reopens admission.
       try {
@@ -300,9 +300,9 @@ describe('RC5-D01 (0.15.0 floor): desktop preflight qualifies the 0.3.0-rc.4 app
     const root = mkdtempSync(join(tmpdir(), 'rc-desktop-unqualified-'))
     try {
       // Above the floor but never audited: no registered cohort manifest
-      // covers 0.3.0-rc.5, so the preflight must refuse it as unqualified
+      // covers 0.3.0-rc.6, so the preflight must refuse it as unqualified
       // instead of auditing a foreign graph against the rc.5 rows.
-      const { asarPath, desktopManifest } = buildBundle(root, UNAUDITED_ABOVE_FLOOR, rc030rc4Manifest)
+      const { asarPath, desktopManifest } = buildBundle(root, UNAUDITED_ABOVE_FLOOR, rc030rc5Manifest)
       const profileRoot = registerSyntheticDistribution(root, UNAUDITED_ABOVE_FLOOR, asarPath, desktopManifest)
       try {
         inspectDesktopTargetGraph(asarPath, profileRoot)

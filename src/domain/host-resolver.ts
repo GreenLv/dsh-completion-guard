@@ -20,7 +20,7 @@ import {
   type HostProfileKind,
 } from './host-lock.js'
 import { satisfiesSupportedHostRange } from './host-version.js'
-import { acquireHostTrust, hostTrustDigest, parseHostTrust, qualifyHostTrust, type HostRebindTrust, HostTrustError, HOST_TRUST_DURATION_MS, awaitSignal, readBoundedResponse, parseRegistryMetadata } from './host-trust.js'
+import { acquireHostTrust, hostTrustDigest, parseHostTrust, qualifyHostTrust, type HostRebindTrust, HostTrustError, HOST_TRUST_DURATION_MS, mapRegistryRows, registryRequest, readBoundedResponse, parseRegistryMetadata } from './host-trust.js'
 import type { PackageRow } from './digest.js'
 import { verifyDesktopCarrier } from './host-desktop-identity.js'
 import { desktopDependencyGraph, desktopHoistedProfileGraph } from './host-desktop-graph.js'
@@ -550,6 +550,7 @@ function walkLibFiles(session: HostAuditSession, root: string): string[] {
 // interpretation.
 const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@deepseek-ai/dsh-tool-bash': {
+    '0.3.0-rc.5': '83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b',
     '0.3.0-rc.4': '83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b',
     '0.3.0-rc.2': '2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0',
     '0.2.2-rc.1': 'ae6be2d8b287b5e410d026acd2fdfc553ebb95565f7b361029c7fb5bcda5fd27',
@@ -560,6 +561,7 @@ const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, 
     '0.2.2-rc.3': '8fb836a65eb633f85aa8b1b079fb306866e597fe8f4987c2205b5c4482df57de',
   },
   '@deepseek-ai/dsh-tool-pwsh': {
+    '0.3.0-rc.5': 'f993dd07252de4ef348ec9940b826159bcc5bd615a69802766332eb9889f646d',
     '0.3.0-rc.4': '112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492',
     '0.3.0-rc.2': '112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492',
     '0.2.2-rc.1': '157aa3964db76e64d3013e63daed72a61d7fc5f86b247b0103753290d7dd6ed9',
@@ -567,6 +569,7 @@ const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, 
     '0.2.2-rc.3': '03a29fb9cff987662c14ab925a37ff4ae8b1ec3cce21f8af9c44eec7dd4c66eb',
   },
   '@deepseek-ai/dsh-shell': {
+    '0.3.0-rc.5': '258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665',
     '0.3.0-rc.4': '258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665',
     '0.3.0-rc.2': '258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665',
     '0.2.2-rc.1': '6c5aa32fda2d92ef827d949480fd32cb4867f811ce06e875e70c59ab2c9261b1',
@@ -584,6 +587,7 @@ const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, 
 // were re-reviewed for this route; the local executors are unchanged.
 const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@deepseek-ai/dsh-working-directory': {
+    '0.3.0-rc.5': '551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8',
     '0.3.0-rc.4': '551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8',
     '0.3.0-rc.2': '50c9cb8c704c3ef5ef6477df660d151ae2b7f08e616e046d59001cef02ea166c',
     '0.2.2-rc.1': '76b2f53517bc3312084bc062ce8bbc4111f3b723d96da080157046c2b6d4766a',
@@ -594,6 +598,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '03cb7ebdaa8b97cfc3170320d04446b99ce939349696289b49549d1e96cea59b',
   },
   '@deepseek-ai/dsh-sandbox-policy': {
+    '0.3.0-rc.5': '0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5',
     '0.3.0-rc.4': '0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5',
     '0.3.0-rc.2': '0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5',
     '0.2.2-rc.1': '8eb1674f9c3c2e336efae7ecc734d5197dc8b80bc29f1f1d61bfe0b5a1472188',
@@ -601,6 +606,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4',
   },
   '@deepseek-ai/dsh-sandbox': {
+    '0.3.0-rc.5': 'da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161',
     '0.3.0-rc.4': 'da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161',
     '0.3.0-rc.2': 'da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161',
     '0.2.2-rc.1': '9ece3e7b04d5526441e2439431d769acf67abc46fa49de000dd9c792893eb5e7',
@@ -608,6 +614,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': 'dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138',
   },
   '@deepseek-ai/dsh-bash-sandbox': {
+    '0.3.0-rc.5': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
     '0.3.0-rc.4': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
     '0.3.0-rc.2': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
     '0.2.2-rc.1': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
@@ -615,6 +622,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
   },
   '@deepseek-ai/dsh-bash-local': {
+    '0.3.0-rc.5': 'b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d',
     '0.3.0-rc.4': 'b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d',
     '0.3.0-rc.2': 'b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d',
     '0.2.2-rc.1': '6d9b4426b8455198b79de398f57c0f5693e7292411059b66d5ac5eba608b59cb',
@@ -622,6 +630,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '6d9b4426b8455198b79de398f57c0f5693e7292411059b66d5ac5eba608b59cb',
   },
   '@deepseek-ai/dsh-pwsh-local': {
+    '0.3.0-rc.5': 'efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd',
     '0.3.0-rc.4': 'efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd',
     '0.3.0-rc.2': 'efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd',
     '0.2.2-rc.1': '8b7b57eb7f6c597caa5ee72e4dfd88cec7b5ac51e450ed3521b6b6b29306b88e',
@@ -629,12 +638,14 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '8b7b57eb7f6c597caa5ee72e4dfd88cec7b5ac51e450ed3521b6b6b29306b88e',
   },
   '@deepseek-ai/dsh-pwsh-sandbox': {
+    '0.3.0-rc.5': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
     '0.3.0-rc.4': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
     '0.3.0-rc.2': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
     '0.2.2-rc.2': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
     '0.2.2-rc.3': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
   },
   '@deepseek-ai/dsh-subprocess-local': {
+    '0.3.0-rc.5': '5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a',
     '0.3.0-rc.4': '5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a',
     '0.3.0-rc.2': '5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a',
     '0.2.2-rc.2': '152b009a77e0b5f846af5a86b25a35346c9aca5f380c82054a35bde722500752',
@@ -955,9 +966,23 @@ export function resolveActiveProfileHostLock(
   profileRoot: string,
   expectedPluginVersion: string,
   providedTrust?: HostRebindTrust,
+  readManagedTrust = false,
 ): ActiveProfileHostLock {
   const runtime = resolve(runtimeRoot)
   const profile = resolve(profileRoot)
+  // An explicit online rebind is the only way to issue a new receipt.
+  // Subsequent CLI readbacks must recheck that same receipt and graph,
+  // including before launching the signed Desktop dump carrier.
+  if (readManagedTrust && !providedTrust) {
+    const { managedConfig } = inspectPatchBoundary(profile)
+    if (managedConfig && 'hostLockTrust' in managedConfig) {
+      if (managedConfig.hostLockRuntimeRoot !== runtime || managedConfig.hostLockProfileRoot !== profile
+        || typeof managedConfig.hostLockTrust !== 'string') {
+        throw new HostProfileError('host_lock_readback_mismatch', 'managed rebind roots or trust description differ')
+      }
+      providedTrust = parseHostTrust(managedConfig.hostLockTrust, profile)
+    }
+  }
   // Desktop identity comes first: the Desktop-owned profile carries the Web
   // app bundle too, so any bundle-based inference would misidentify it.
   const desktopCheckManifestPath = join(profile, 'package.json')
@@ -1009,6 +1034,13 @@ export function resolveActiveProfileHostLock(
   const platform: HostPlatform = process.platform === 'win32' ? 'windows' : 'posix'
   const evaluation = evaluateActiveHostLock(runtime, profile, { platform, profileKind }, session, trust ? JSON.stringify(trust) : undefined)
   if (evaluation.status !== 'supported') {
+    if (trust && evaluation.reasonCode === 'host_lock_integrity_mismatch') {
+      const launchers = evaluation.packages.filter(row => row.name === '@deepseek-ai/dsh')
+      const prior = trust.packages.find(row => row.name === '@deepseek-ai/dsh')
+      if (launchers.length === 1 && prior && prior.version !== launchers[0].version) {
+        throw new HostProfileError('host_lock_version_mismatch', 'the saved receipt belongs to another launcher version')
+      }
+    }
     throw new HostProfileError(evaluation.reasonCode === 'host_lock_installed_graph_drift' ? 'host_implementation_bytes_mismatch' : evaluation.reasonCode ?? 'active_graph_unavailable',
       evaluation.reasonCode === 'host_lock_installed_graph_drift' ? 'reachable host modules differ from the qualified published implementation' : 'active runtime graph does not match the supported host manifest')
   }
@@ -1228,7 +1260,6 @@ export async function prepareDesktopHostTrust(appAsarPath: string, profileRoot: 
   const runtime = readDesktopAppRuntime(appAsarPath)
   const deadline = AbortSignal.timeout(HOST_TRUST_DURATION_MS)
   const session = createHostAuditSession()
-  const qualified: PackageRow[] = []
   const integrityCache = new Map<string, Promise<string>>()
   const integrityFor = (name: string, version: string): Promise<string> => {
     const key = `${name}@${version}`
@@ -1239,10 +1270,10 @@ export async function prepareDesktopHostTrust(appAsarPath: string, profileRoot: 
     }
     return value
   }
-  for (const row of runtime.rows) {
+  const qualified = await mapRegistryRows(runtime.rows, async row => {
     if (!row.version) throw new HostTrustError('host_trust_identity_invalid')
-    qualified.push({ name: row.name, version: row.version, integrity: await integrityFor(row.name, row.version) })
-  }
+    return { name: row.name, version: row.version, integrity: await integrityFor(row.name, row.version) }
+  })
   return acquireHostTrust(qualified, fetcher, {
     profileRoot, signal: deadline,
     // Every probe dependency the consumed adapters import resolves from the
@@ -1265,19 +1296,10 @@ export async function prepareDesktopHostTrust(appAsarPath: string, profileRoot: 
  * fields before its dist.integrity is accepted; a missing or mismatching
  * identity fails closed instead of relaxing the integrity requirement. */
 async function desktopDependencyIntegrity(name: string, version: string,
-  fetcher: typeof fetch = fetch, deadline?: AbortSignal): Promise<string> {
-  const timeout = AbortSignal.timeout(30_000)
-  const signal = deadline ? AbortSignal.any([deadline, timeout]) : timeout
-  let response: Response
-  try {
-    response = await awaitSignal(fetcher(`https://registry.npmjs.org/${encodeURIComponent(name)}/${encodeURIComponent(version)}`,
-      { signal, redirect: 'error' }), signal)
-  } catch (error) {
-    if (error instanceof HostTrustError) throw error
-    throw new HostTrustError('host_trust_registry_unavailable', `package ${name}@${version}: metadata request failed`)
-  }
+  fetcher: typeof fetch, deadline: AbortSignal): Promise<string> {
   const detail = `package ${name}@${version}: metadata request failed`
-  if (!response.ok) throw new HostTrustError('host_trust_registry_unavailable', detail)
+  const { response, signal } = await registryRequest(fetcher,
+    `https://registry.npmjs.org/${encodeURIComponent(name)}/${encodeURIComponent(version)}`, detail, deadline)
   const metadata = parseRegistryMetadata(await readBoundedResponse(response, 4 * 1024 * 1024, 'host_trust_registry_metadata_too_large', signal, detail), detail)
   const integrity = metadata.dist?.integrity
   if (metadata.name !== name || metadata.version !== version || typeof integrity !== 'string') {
@@ -1425,6 +1447,7 @@ function inspectPatchBoundary(profileRoot: string) {
   const rows = parseProfilePatch(base)
   const flow = base.split(/\r?\n/).find((line) => line.trim() && !line.trimStart().startsWith('#'))?.trimStart().startsWith('[') === true
   let priorActivation: PatchActivation | undefined
+  let managedConfig: Record<string, unknown> | undefined
   if (stripped.prior) {
     const body = stripped.prior.split(/\r?\n/).slice(1, -1).join('\n').trim()
     const prior = flow ? parseProfilePatch(`[${body.replace(/^,/, '')}]`) : parseProfilePatch(body)
@@ -1432,10 +1455,11 @@ function inspectPatchBoundary(profileRoot: string) {
     if (prior.length !== 1 || prior[0].id !== 'context-guard' || prior[0].name !== 'dsh-completion-guard' ||
       !config || config.hostLockPolicy !== 'dsh-core/v1' || !Array.isArray(config.hostLockPackages)) patchFormatError()
     if (!isDeepStrictEqual(allRows, [...rows, ...prior])) patchFormatError()
+    managedConfig = config
     priorActivation = activationFromEntries(prior, true)
   }
   const activation = activationFromEntries(rows) ?? priorActivation
-  return { patchPath, base, rows, flow, activation, managed: Boolean(stripped.prior) }
+  return { patchPath, base, rows, flow, activation, managedConfig, managed: Boolean(stripped.prior) }
 }
 
 /** Read-only pre-install boundary check, independent of host/network state. */
@@ -1557,7 +1581,7 @@ export function hostLockContextFromComposedDump(text: string): { platform?: Host
 
 export function verifyComposedHostLockDump(
   text: string, expected: HostLockEvaluation,
-  roots?: Pick<ActiveProfileHostLock, 'runtimeRoot' | 'profileRoot'>,
+  roots?: Pick<ActiveProfileHostLock, 'runtimeRoot' | 'profileRoot' | 'trust'>,
 ): HostLockEvaluation {
   const lines = text.split(/\r?\n/)
   const start = lines.findIndex((line) => /^- id:\s*["']?context-guard["']?\s*$/.test(line))
@@ -1582,6 +1606,11 @@ export function verifyComposedHostLockDump(
   if (trustLines.length > 1) throw new HostProfileError('host_lock_readback_mismatch', 'duplicate trust description')
   const trustIndex = trustLines[0]
   const trustText = trustIndex === undefined ? undefined : parseYamlField(entry, trustIndex, entry[trustIndex].slice(entry[trustIndex].indexOf(':') + 1))
+  // Desktop also has a carrier digest. Checking that field alone would
+  // let a dump silently drop the acquired binding on a reviewed version.
+  if (roots && trustText !== (roots.trust ? JSON.stringify(roots.trust) : undefined)) {
+    throw new HostProfileError('host_lock_readback_mismatch', 'composed trust differs from the active binding')
+  }
   const actual = evaluateConfiguredHostLock(hostLockRowsFromComposedDump(text), context, trustText, settings.hostLockProfileRoot)
   if (context.profileKind === 'desktop') {
     const lines = entry.filter(line => line.startsWith('    hostLockDesktopDigest:'))

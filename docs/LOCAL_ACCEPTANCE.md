@@ -1,7 +1,17 @@
 # Acceptance contracts and records
 
-The first section lists the checks required for Guard 0.15.0. Earlier releases retain their own requirements and evidence.
+The first section lists the checks required for Guard 0.15.1. Earlier releases retain their own requirements and evidence.
 
+
+## 0.15.1 / DSH 0.3.0-rc.5 candidate contract
+
+Reject rc.4 and older hosts. Check later RCs and stable versions through DSH and Guard, then exercise an unlisted graph, a failed registry request, a changed receipt and offline verification after rebinding. Test PowerShell with and without a description. A command moved to the background cannot count as a successful foreground result. Verify the download-wait regression and every applicable active case. Require CI on the final commit.
+
+Run the same package on macOS arm64 and Windows x64. Check repeat installation, locks, cold start, restart, protected actions, 0.15.0 session restoration with both log formats and cleanup. Exercise Web and Headless after dependency changes and signed Desktop with and without the market plugin.
+
+检查 DSH 与 Guard 对版本的判断，拒绝 rc.4 和更早版本。用尚未登记的依赖组合检查在线核验、网络故障、已保存的核验结果被篡改和重绑后的离线核验。覆盖有无描述的 PowerShell 调用，转入后台不能算作命令成功。复测等待下载的中文表述及所有适用的历史案例。最终提交必须通过 CI。
+
+macOS arm64 与 Windows x64 使用同一安装包。检查重复安装、宿主锁、冷启动、重启、受保护操作、两种日志格式的 0.15.0 会话恢复和清理。检查 Web 与 Headless 启动后的依赖变化，以及签名 Desktop 在有无市场插件时的行为。
 
 ## 0.15.0 / DSH 0.3.0-rc.4 candidate contract
 

@@ -163,7 +163,7 @@ class StrictNoopDiagnosticTests(unittest.TestCase):
                     mock.patch.object(self.module.host, "run_host_command",
                                       side_effect=subprocess.TimeoutExpired("carrier", 120)), \
                     self.assertRaises(subprocess.TimeoutExpired):
-                self.module.preflight_desktop_inputs(Path(directory), archive, "0.3.0-rc.4")
+                self.module.preflight_desktop_inputs(Path(directory), archive, "0.3.0-rc.5")
             self.assertTrue(temporary.is_dir())
 
     def test_desktop_command_timeout_retains_fixture_for_unknown_children(self):

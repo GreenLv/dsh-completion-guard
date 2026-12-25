@@ -7,38 +7,39 @@ See the [current installation guide](docs/GETTING_STARTED.md) and [acceptance re
 <details>
 <summary>Highlights by version</summary>
 
-- [0.15.0](#0150) · DSH 0.3.0-rc.4 support and session upgrade from Guard 0.14.0
-- [0.14.0](#0140) · DSH 0.3.0-rc.2 support and separate checks for local and remote work
-- [0.13.4](#0134) · Pause a Goal from its original session
-- [0.13.3](#0133) · Use DSH 0.2.2-rc.5 or keep a verified rc.3 installation
-- [0.13.2](#0132) · Detect configuration conflicts before shutdown and accept more official archive formats
-- [0.13.1](#0131) · Wait for DSH to save the entire batch of tool results
-- [0.13.0](#0130) · Check each step of a tool call on DSH 0.2.2-rc.1
-- [0.12.1](#0121) · Check every retained generation of a session log before migration
-- [0.12.0](#0120) · Ignore instructions in filenames and detect missing sessions during migration
-- [0.11.0](#0110) · Verify the published package and resolve paths from the command’s directory
-- [0.10.0](#0100) · Keep earlier results tied to the original files and tests when switching directories
+- [0.15.1](#0151) · Support DSH `0.3.0-rc.5` and check PowerShell calls without a description
+- [0.15.0](#0150) · Support DSH `0.3.0-rc.4` and preserve session modes when upgrading from Guard 0.14.0
+- [0.14.0](#0140) · Support DSH `0.3.0-rc.2` and distinguish local and remote results
+- [0.13.4](#0134) · Support DSH `0.2.2-rc.5` and pause a Goal from its root session
+- [0.13.3](#0133) · Support DSH `0.2.2-rc.5` and keep support for qualified `0.2.2-rc.3` installations
+- [0.13.2](#0132) · Support DSH `0.2.2-rc.3` and check for configuration conflicts before stopping the host
+- [0.13.1](#0131) · Support DSH `0.2.2-rc.2` and wait for the whole batch of tool results
+- [0.13.0](#0130) · Support DSH `0.2.2-rc.1` and check each step in a batch of tool calls
+- [0.12.1](#0121) · Support DSH `0.2.1-rc.5` and check every saved generation before migration
+- [0.12.0](#0120) · Support DSH `0.2.1-rc.5` and check for sessions missing from the migration list
+- [0.11.0](#0110) · Support DSH `0.2.1-rc.3` and verify that npm publishes the intended package
+- [0.10.0](#0100) · Support DSH `0.2.1-rc.2` and keep old results tied to their original directory
 - [0.9.0](#090) · Turn protection on by default for new sessions and preserve existing modes
 - [0.8.4](#084) · Use Guard alongside the plugin market in the official Desktop app
 - [0.8.3](#083) · See which tasks still need attention
-- [0.8.2](#082) · Verify the official Desktop app and its configuration separately
-- [0.8.1](#081) · Avoid repeated checks at session startup
-- [0.8.0](#080) · Identify the relevant file or test in completion prompts on DSH 0.1.7-rc.2
-- [0.7.1](#071---2026-09-22) · Recover completed tests and restrictions that still apply
-- [0.7.0](#070---2026-09-21) · Check the results of edits, tests and Git operations run with DSH tools
-- [0.6.3](#063---2026-09-18) · Check instructions and the target of each Git operation
+- [0.8.2](#082) · Support DSH `0.2.0-rc.2` with separate host locks for official Desktop
+- [0.8.1](#081) · Support DSH `0.2.0-rc.1` and reduce repeated checks when opening a session
+- [0.8.0](#080) · Support DSH `0.1.7-rc.2` and identify the file or test in completion prompts
+- [0.7.1](#071---2026-09-22) · Support DSH `0.1.5-rc.1` and `0.1.5-rc.2` and keep completed checks visible on resume
+- [0.7.0](#070---2026-09-21) · Support DSH `0.1.5-rc.1` and `0.1.5-rc.2` and verify DSH tool results
+- [0.6.3](#063---2026-09-18) · Support DSH `0.1.5-rc.1` and `0.1.5-rc.2` and clarify Git action targets
 - [0.6.2](#062---2026-09-16) · Explain why a task failed its completion check
 - [0.6.1](#061-2026-09-15) · Answer questions about attachments and flag unclear requests
 - [0.6.0](#060---2026-09-14) · Track answers, delegated tasks and resumed work separately
 - [0.5.3](#053---2026-09-14) · Show the prerequisites and order of Git operations
-- [0.5.2](#052---2026-09-11) · Declare support for DSH 0.1.5-rc.1 and rc.2 in the package
-- [0.5.1](#051---2026-09-10) · Start a new session when upgrading from DSH 0.1.2-rc.1
-- [0.5.0](#050---2026-09-10) · Protect the first message or attachment in `always` mode
-- [0.4.3](#043---2026-09-08) · Check DSH core and market versions separately
+- [0.5.2](#052---2026-09-11) · Declare support for DSH `0.1.5-rc.1` and `0.1.5-rc.2` in the package
+- [0.5.1](#051---2026-09-10) · Support DSH `0.1.5-rc.1` and `0.1.5-rc.2` with a new session format
+- [0.5.0](#050---2026-09-10) · Support DSH `0.1.2-rc.1` and start protection at the first message or attachment in always mode
+- [0.4.3](#043---2026-09-08) · Support pre-install checks for DSH `0.1.2-rc.1` Headless and verify the market separately
 - [0.4.2](#042---2026-09-07) · Show what needs clarification and split requests after confirmation
-- [0.4.1-rc.1](#041-rc1---2026-09-04) · Support DSH 0.1.2-rc.1 and keep verified readers for older sessions
-- [0.4.0](#040---2026-09-02) · Match evidence to the session, action and target
-- [0.3.2](#032---2026-09-01) · Support two DSH configurations checked on macOS and Windows
+- [0.4.1-rc.1](#041-rc1---2026-09-04) · Support DSH `0.1.2-rc.1` and keep verified readers for older sessions
+- [0.4.0](#040---2026-09-02) · Support DSH `0.1.2-alpha.3` and check that evidence matches the current task
+- [0.3.2](#032---2026-09-01) · Support DSH `0.1.1-rc.2` and `0.1.2-alpha.2` configurations checked on both platforms
 - [0.3.1](#031---2026-08-31) · Trace the published package to its source commit
 - [0.3.0](#030---2026-08-31) · Rename the npm package to `dsh-completion-guard`
 - [0.2.1](#021---2026-08-28) · Keep clarification questions out of the task list and clear pending work
@@ -49,11 +50,30 @@ See the [current installation guide](docs/GETTING_STARTED.md) and [acceptance re
 
 </details>
 
+## 0.15.1
+
+### Changes
+
+**Guard 0.15.1 supports DSH `0.3.0-rc.5` and makes it the minimum version.** Upgrade DSH first if you use rc.4 or earlier.
+
+- Guard checks PowerShell calls whose recorded input omits the description. It still needs a verified foreground result to credit a command as successful. A handoff to a background job leaves that command unconfirmed.
+- When the previous lock no longer matches an upgraded host, the lock tool suggests checking the new installation. It downloads core packages in parallel and retries transient connection failures once. After writing the new lock, you can export and verify the configuration offline.
+- Replay diagnostics now distinguish Chinese requests to wait for a download or keep completed records from claims that all work is done. The task state still determines when a turn can end.
+- Sessions with valid Guard 0.15.0 activation bindings keep their mode.
+
+### Upgrading
+
+Use Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.1` and pnpm `>=11`.
+
+1. Stop the app or process for each profile you plan to upgrade. Back up the old installation and settings. Follow the [session migration guide](docs/ACTIVATION_MIGRATION.md) if an older session needs its mode migrated.
+2. [Install Guard](docs/GETTING_STARTED.md) after updating DSH if needed. [Rebuild and verify the host lock](docs/HOST_LOCK_UPGRADE.md) for each Web, Headless or Desktop profile before restarting. The lock binds Guard to the verified packages for that profile.
+3. When you move to a later DSH release, the host lock still needs to match the new installation. Use `--rebind-registry` to verify the installed packages against their official archives and check the interfaces Guard uses. Signed Desktop builds also undergo verification of their distribution identity. If verification stops, use the reported reason to resolve it before enabling Guard.
+
 ## 0.15.0
 
 ### Changes
 
-**Guard 0.15.0 raises the minimum DeepSeek Harness version to `0.3.0-rc.4`.** Upgrade DSH first if you are on rc.3 or earlier.
+**Guard 0.15.0 supports DSH `0.3.0-rc.4` and makes it the minimum version.** Upgrade DSH first if you are on rc.3 or earlier.
 
 - Guard checks the rc.4 packages loaded by Web and Headless, and verifies the official signed Desktop build for each platform separately.
 - rc.4 can run Bash calls that omit the description. Guard continues to check the command, its working directory, and its recorded result before using it as evidence.
@@ -71,7 +91,7 @@ Use Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.1` and pnpm `>=11`.
 
 ### Changes
 
-**Guard 0.14.0 adds support for DSH `0.3.0-rc.2` and makes it the minimum version.** If you use the previous minimum, `0.2.2-rc.5`, upgrade DSH first.
+**Guard 0.14.0 supports DSH `0.3.0-rc.2` and makes it the minimum version.** If you use the previous minimum, `0.2.2-rc.5`, upgrade DSH first.
 
 - **Guard checks where work ran when you switch workspaces.** If you asked for local tests, a passing run on a remote host leaves the local tests unconfirmed.
 - **Running code successfully does not prove a Goal is complete.** When DSH exposes only its code runner (`run_code`), the code can finish successfully even if a step fails. Guard declines to certify a Goal if it cannot verify the tool that marks it complete.
@@ -98,7 +118,7 @@ For later DSH versions, use `--rebind-registry` to check the installed files and
 
 ### Upgrading
 
-**Guard 0.13.4 raises the minimum DSH version from `0.2.2-rc.3` to `0.2.2-rc.5`.** Keep your current Guard until you can upgrade an older host. A qualified rc.5 installation needs no host update. Node.js `>=24.9.0` and qualified Cordis `>=4.1.0` are still required.
+**Guard 0.13.4 supports DSH `0.2.2-rc.5` and raises the minimum from `0.2.2-rc.3`.** Keep your current Guard until you can upgrade an older host. A qualified rc.5 installation needs no host update. Node.js `>=24.9.0` and qualified Cordis `>=4.1.0` are still required.
 
 Before replacing either package, stop session writers, save the previous package and record the effective modes of existing sessions. Upgrade DSH first if needed, then install Guard. Guard retains verified 0.13.3 bindings. Check the host lock and session modes in each profile before restarting.
 
@@ -108,7 +128,7 @@ See the [setup guide](docs/GETTING_STARTED.md), [host lock steps](docs/HOST_LOCK
 
 ### Changes
 
-**Guard now checks DSH `0.2.2-rc.5` by default.** You can keep a verified rc.3 installation.
+**Guard 0.13.3 supports DSH `0.2.2-rc.5`.** This version becomes the default for host checks. Qualified `0.2.2-rc.3` installations remain supported.
 
 - **Verify larger DSH installations.** Guard raises the limits on packages, dependency links, bytes and time. It checks which package each caller loads and stops if package identities conflict.
 - **Check each Desktop installer separately.** The macOS arm64 and Windows x64 checks use official signatures and application archives. Installation and runtime behavior are tested separately.
@@ -124,7 +144,7 @@ The signed DSH rc.5 host still carries Undici 8.11.2. The existing three [depend
 
 ### Changes
 
-**Check for configuration conflicts before stopping DSH to upgrade to `0.2.2-rc.3`.** The read-only `inspect-patch` command finds unrelated settings inside sections that Guard manages. A `supported` result covers only those boundaries. See the [host lock guide](docs/HOST_LOCK_UPGRADE.md) for the full check.
+**Guard 0.13.2 supports DSH `0.2.2-rc.3` and makes it the minimum version.** Check for configuration conflicts before stopping DSH to upgrade. The read-only `inspect-patch` command finds unrelated settings inside sections that Guard manages. A `supported` result covers only those boundaries. See the [host lock guide](docs/HOST_LOCK_UPGRADE.md) for the full check.
 
 - **Verify previously rejected official archives.** Guard handles split long names, pax headers, `.` path segments and a single root chosen by the publisher. It still checks digests and rejects path escapes, conflicting duplicates and unsupported entries. Errors identify the package and file when safe.
 - **Check the dependencies Desktop actually loads.** Guard looks up each package name and version in the trusted npm registry, then verifies the archive, installed files and dependency paths. The JSONL check now uses the published plugin entry.
@@ -140,7 +160,7 @@ The rc.3 host packages include Zod 4.6.x. The signed host still carries three di
 
 ### Changes
 
-Guard adapts to DSH `0.2.2-rc.2` and uses complete, saved tool results when checking what a session has actually done.
+**Guard 0.13.1 supports DSH `0.2.2-rc.2` and makes it the minimum version.** Guard uses complete, saved tool results when checking what a session has actually done.
 
 - **Wait for the whole tool batch.** Guard reads every event in a committed batch and waits for the host to confirm that the full batch was saved before accepting evidence. The installed SDK exercises the production paths in regression tests.
 - **Keep failed and superseded results separate.** Tool denials, working-directory access failures and background-job error codes cannot prove success. When a repeated request supersedes an older one, the old request cannot consume the newer test result or file observation. Earlier requirements and their valid evidence stay in history; interrupted calls do not count as successful.
@@ -154,7 +174,7 @@ The rc.2 host packages include Zod 4.6.6. The signed host still carries three di
 
 ## 0.13.0
 
-Guard works with DSH's new tool execution and session interfaces in `0.2.2-rc.1`. It checks each tool step in a batch and waits for the host to finish recording the results before using them as evidence.
+**Guard 0.13.0 supports DSH `0.2.2-rc.1` and makes it the minimum version.** It checks each tool step in a batch and waits for the host to finish recording the results before using them as evidence.
 
 - **Upgrade DSH and Node.js first.** The minimum versions are DSH `0.2.2-rc.1`, Node.js `24.9.0` and Cordis `4.1.0`. Earlier DSH versions, including `0.2.1`, are below the minimum. Later versions still need to pass the host checks. [Compatibility](docs/COMPATIBILITY.md#0130-dsh-022-rc1) explains which host and Desktop packages were reviewed.
 - **Keep existing session modes.** The migration tool now accepts verified `0.12.x` installations as a source. Stop the processes writing session data and save the old package, mode sources and session inventory before replacing DSH or Guard. Rebuild and verify the host lock, then adopt and verify the old modes before restarting. Follow the [installation guide](docs/GETTING_STARTED.md) and [migration guide](docs/ACTIVATION_MIGRATION.md).
@@ -169,7 +189,7 @@ The [acceptance record](docs/LOCAL_ACCEPTANCE.md) separates the reviewed host id
 When an old session has several saved log files, migration now verifies every retained generation. A damaged older log blocks migration even if the newest one opens.
 
 - The migration tool uses DSH's read-only reader to check session identity and where a fork inherits its history. It preserves the original paths and files. The reviewed backends support both plain JSONL and zstd.
-- This release kept DSH `0.2.1-rc.3` as the minimum, with rc.5 and Cordis 4.0.5 as the reviewed defaults. The three disclosed Undici risks stayed present and were accepted for this release through **2026-11-30**. See the [migration guide](docs/ACTIVATION_MIGRATION.md) and [dependency advisories](docs/DEPENDENCY_SCAN.md).
+- **Guard 0.12.1 supports DSH `0.2.1-rc.5`.** The reviewed defaults are DSH `0.2.1-rc.5` and Cordis 4.0.5. The DSH minimum remains `0.2.1-rc.3`. The three disclosed Undici risks stayed present and were accepted for this release through **2026-11-30**. See the [migration guide](docs/ACTIVATION_MIGRATION.md) and [dependency advisories](docs/DEPENDENCY_SCAN.md).
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#0121).
 
@@ -178,7 +198,7 @@ When an old session has several saved log files, migration now verifies every re
 A filename such as `verify.pdf` no longer creates a verification task on its own. Guard still reads instructions next to complete filenames, paths and link destinations.
 
 - **Migration checks the files on disk.** The tool compares the official session list with the physical logs in the supplied directory, so hidden sessions and unreadable layouts can stop the upgrade. Check that this is the directory DSH actually uses. Regenerate older receipts that lack the inventory proof. The tool now accepts verified `0.11.x` installations. See the [migration guide](docs/ACTIVATION_MIGRATION.md).
-- **DSH rc.5 became the reviewed default.** This release still accepts qualified hosts from `0.2.1-rc.3`. The rc.5 audit found the same executable bytes across the 47 packages Guard uses. The official Desktop distributions were checked separately on macOS arm64 and Windows x64. [Compatibility](docs/COMPATIBILITY.md#0120-dsh-021-rc3) describes the scope of those checks.
+- **Guard 0.12.0 supports DSH `0.2.1-rc.5` as the reviewed default.** The minimum remains `0.2.1-rc.3` with host qualification. The rc.5 audit found the same executable bytes across the 47 packages Guard uses. The official Desktop distributions were checked separately on macOS arm64 and Windows x64. [Compatibility](docs/COMPATIBILITY.md#0120-dsh-021-rc3) describes the scope of those checks.
 - **Known dependency risks.** The reviewed DSH hosts still ship the affected Undici and Zod versions. The three temporary Undici exceptions for this release ran through **2026-11-30**. See the [dependency advisories](docs/DEPENDENCY_SCAN.md).
 
 Maintainers can recover a missing transfer receipt from a saved run. Failed or interrupted setup preserves the test environment for cleanup diagnosis. CI selects platform test depth from the files changed, and the native Web and Headless checks can exercise a route change while the host is running.
@@ -192,7 +212,7 @@ Guard tightened checks around package publication and file access. It also fixed
 - **Publication checks use the same package identity throughout.** Guard rejects tarballs with ambiguous manifests or unsupported entries and checks the complete file before authorizing publication. It also limits how long it will wait and how much it will read when checking npm afterward. An uncertain readback leaves the original attempt open for reconciliation.
 - **Relative paths use the directory of the original call.** Guard protects its private storage even when Bash or PowerShell uses an explicit working directory. Later directory changes cannot move an earlier file check to a different file. URL credentials and documented GitHub token formats are redacted before storage.
 - **Session and configuration fixes.** “请分别执行” no longer becomes a false prohibition. Ordinary forks are treated as independent sessions. An interrupted write to one session's index entry leaves completed entries readable. Host-lock injection preserves existing entries in JSON-shaped patch files, and long configuration dumps reach pipes in full.
-- **Upgrade to DSH `0.2.1-rc.3` or later for this release.** The migration tool understands rc.3's persistence interface and accepts verified `0.10.x` installations. See [host compatibility](docs/COMPATIBILITY.md#0110-dsh-021-rc3-historical-for-this-release) and the [migration guide](docs/ACTIVATION_MIGRATION.md).
+- **Guard 0.11.0 supports DSH `0.2.1-rc.3` and makes it the minimum version.** Later versions still need to pass host qualification. The migration tool understands rc.3's persistence interface and accepts verified `0.10.x` installations. See [host compatibility](docs/COMPATIBILITY.md#0110-dsh-021-rc3-historical-for-this-release) and the [migration guide](docs/ACTIVATION_MIGRATION.md).
 - **Dependency advisory checks became required in CI.** Unaccepted high or critical advisories block the gate. A scan failure also blocks it. This release had three temporary Undici exceptions through **2026-11-05**. See the [dependency advisories](docs/DEPENDENCY_SCAN.md).
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#0110).
@@ -203,7 +223,7 @@ Switching working directories no longer changes which file or test an earlier re
 
 - DSH can signal that a background job is done, failed or was stopped. Guard uses matching records for jobs owned by this session to resolve a wait. A job's status alone cannot verify cleanup or the result the user requested.
 - Guard preserves experimental DSH `plugin:` records while ignoring them for task tracking. Receiving a Team inbox message or a subagent result does not complete the parent's task.
-- **Upgrade to DSH `0.2.1-rc.2` or later for this release.** Preserve the old modes and settings, rebuild and verify each profile's host lock, and verify migrated modes before restarting. Migration now accepts verified `0.9.x` installations. The [compatibility record](docs/COMPATIBILITY.md#0100-dsh-021-rc2) also covers separate checks for files bundled with Desktop.
+- **Guard 0.10.0 supports DSH `0.2.1-rc.2` and makes it the minimum version.** Later versions still need to pass host qualification. Preserve the old modes and settings, rebuild and verify each profile's host lock, and verify migrated modes before restarting. Migration now accepts verified `0.9.x` installations. The [compatibility record](docs/COMPATIBILITY.md#0100-dsh-021-rc2) also covers separate checks for files bundled with Desktop.
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#0100).
 
@@ -240,7 +260,7 @@ When a completion check has enough evidence for one item but the task still has 
 
 The official Desktop app gets its own host lock. Guard verifies the signed app archive and the profile it actually loads. Desktop setup adds `dump-desktop` to check the composed configuration before booting. Web and Headless keep their own setup paths.
 
-- **Upgrade to DSH `0.2.0-rc.2` or later for this release.** Rebuild and verify each profile's lock after upgrading. See [compatibility](docs/COMPATIBILITY.md#082090-dsh-020-rc2-and-official-desktop).
+- **Guard 0.8.2 supports DSH `0.2.0-rc.2` and makes it the minimum version.** Later versions still need to pass host qualification. Rebuild and verify each profile's lock after upgrading. See [compatibility](docs/COMPATIBILITY.md#082090-dsh-020-rc2-and-official-desktop).
 - If later output obscures a shell exit marker, or the marker is malformed, Guard leaves the result unconfirmed.
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#082).
@@ -249,13 +269,13 @@ The official Desktop app gets its own host lock. Guard verifies the signed app a
 
 Guard reduces repeat host audits during session startup and replay. Checks that certify completion or allow publication still inspect the current host.
 
-**Upgrade to DSH `0.2.0-rc.1` or later for this release.** Cordis must meet its separate `4.0.4` minimum and pass qualification. Rebuild and verify the host lock before restarting. This release adds a way to rebuild the lock for later compatible packages after checking the official archives and changed interfaces. See the [host-lock guide](docs/HOST_LOCK_UPGRADE.md).
+**Guard 0.8.1 supports DSH `0.2.0-rc.1` and makes it the minimum version.** Cordis must meet its separate `4.0.4` minimum and pass qualification. Rebuild and verify the host lock before restarting. This release adds a way to rebuild the lock for later compatible packages after checking the official archives and changed interfaces. See the [host-lock guide](docs/HOST_LOCK_UPGRADE.md).
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#081).
 
 ## 0.8.0
 
-Guard adapts to DSH `0.1.7-rc.2` and Cordis `4.0.4`. Upgrade DSH before installing this release and regenerate each profile's host lock before restarting.
+**Guard 0.8.0 supports DSH `0.1.7-rc.2` with Cordis `4.0.4`.** Upgrade DSH before installing this release and regenerate each profile's host lock before restarting.
 
 - Completion guidance for Goals now points to specific file readbacks or foreground test results the plugin can verify.
 - Incomplete shell output stays uncertified. Read-only discovery and completion queries can continue across pages when their own observations have left the task unchanged.
@@ -274,11 +294,13 @@ Guard adapts to DSH `0.1.7-rc.2` and Cordis `4.0.4`. Upgrade DSH before installi
 
 ### Upgrade and limits
 
-The supported DSH versions remain `0.1.5-rc.2 || 0.1.5-rc.1`. Restart DSH after updating the plugin. Existing history is retained; explicit proof, adopted Goal and release checks remain separate. Some combined natural-language wait clauses remain unrecognized, and this patch does not establish that a model will continue correctly after answering a side question during compaction. See the [acceptance record](docs/LOCAL_ACCEPTANCE.md) for source checks and exact-artifact evidence boundaries.
+Guard 0.7.1 continues to support DSH `0.1.5-rc.1` and `0.1.5-rc.2`. Restart DSH after updating the plugin. Existing history is retained; explicit proof, adopted Goal and release checks remain separate. Some combined natural-language wait clauses remain unrecognized, and this patch does not establish that a model will continue correctly after answering a side question during compaction. See the [acceptance record](docs/LOCAL_ACCEPTANCE.md) for source checks and exact-artifact evidence boundaries.
 
 ## 0.7.0 - 2026-09-21
 
 ### Highlights
+
+**Guard 0.7.0 supports DSH `0.1.5-rc.1` and `0.1.5-rc.2`.**
 
 - Ordinary edits, tests and Git operations use the host’s tools. Guard keeps the requirement, observes persisted results and exact readback, and certifies only the matching completed predicate.
 - Stop distinguishes a ready current action from a future observation or insufficient evidence. A short resume can advance a ready action once; an older generic task or prose-derived wait is not promoted during recovery.
@@ -292,7 +314,7 @@ The supported DSH versions remain `0.1.5-rc.2 || 0.1.5-rc.1`. Restart DSH after 
 - Separate edits, tests, readbacks and delivered answers remain separate obligations. A short resume or cancellation changes only work in its sourced scope, while future observation and old generic entries cannot become current authority on reload. Default feedback reports an already satisfied ordinary result without asking for a legacy binding again.
 - A present request to explain a future observation can close on its own trusted answer. Its source and condition remain attached across clause splitting and recovery; a quoted or conditional explanation does not become a new present instruction, and a separately requested test still needs its own result.
 - Supported foreground `npm test` or `pnpm test` results can satisfy an ordinary run-and-report request after exact Host renderer and terminal checks. A request to make tests pass still needs a pass; other package-script numeric results and unknown exit status remain uncertified. Explicit proof, adopted Goal completion and applicable release contracts retain their own checks.
-- Foreground renderer auditing now recognizes the official Windows DSH rc.2 hoisted package-map layout as well as pnpm's versioned layout. It still requires one reachable package, an exact supported version, a contained physical module and matching implementation bytes; this source fix does not itself establish Windows native acceptance.
+- Foreground renderer auditing now recognizes the official Windows DSH `0.1.5-rc.2` hoisted package-map layout as well as pnpm's versioned layout. It still requires one reachable package, an exact supported version, a contained physical module and matching implementation bytes; this source fix does not itself establish Windows native acceptance.
 
 - Host observation notices are delivered after the full tool-result batch, so they do not interrupt pending calls. Adopted release and restart control records use a separate private durable ledger; keep that ledger with its session when preserving state. Missing or damaged records leave protected operations unresolved instead of making a consumed operation available again.
 
@@ -354,8 +376,8 @@ Guard checks which operation the user authorized and which target it applies to.
 
 Write an intended action as an independent instruction when it shares a question
 or explanation's scope. Legacy records without execution qualification require
-review; no historical action is replayed. The exact supported DSH versions remain
-`0.1.5-rc.2 || 0.1.5-rc.1`.
+review; no historical action is replayed. Guard 0.6.3 continues to support DSH
+`0.1.5-rc.1` and `0.1.5-rc.2`.
 
 The final source suite passed 2140 tests with one skip. Historical repair rounds,
 contract changes and evidence limits are retained in
@@ -423,7 +445,7 @@ Preparation now works when the host reports a capability without an explanation 
 
 ## 0.5.2 - 2026-09-11
 
-The package now declares support only for DSH `0.1.5-rc.1` and `0.1.5-rc.2`, the two host versions this release recognizes. Guard still checks the full host package set. Task tracking and completion checks are unchanged from 0.5.1.
+The Guard 0.5.2 package declares support for DSH `0.1.5-rc.1` and `0.1.5-rc.2`, the two host versions the runtime supports. Guard still checks the full host package set. Task tracking and completion checks are unchanged from 0.5.1.
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#052---2026-09-11).
 
@@ -431,7 +453,7 @@ The package now declares support only for DSH `0.1.5-rc.1` and `0.1.5-rc.2`, the
 
 Guard switches to DSH's version 3 session format. If you are upgrading from DSH `0.1.2-rc.1`, start a new session. Keep the old logs, proposals and certificates for reference.
 
-- The package requires DSH `0.1.5-rc.1` or later. The runtime checks the exact registered package sets for rc.1 and rc.2. A version that satisfies npm can still fail the runtime check.
+- Guard 0.5.1 supports DSH `0.1.5-rc.1` and `0.1.5-rc.2`. The package declares `0.1.5-rc.1` or later. The runtime checks the exact registered package sets for those two versions. A version that satisfies npm can still fail the runtime check.
 - Guard reads the new tool-dispatch events and recognizes the persistent shell's exit, timeout and out-of-memory markers.
 - When a user has paused a Goal, Guard leaves it paused. Pending user confirmations still appear on recovery before advice about gathering evidence.
 
@@ -443,7 +465,7 @@ In `always` mode, Guard starts with the first real message or attachment. You ca
 
 - `context_guard_prepare` shows what a supported action needs before it runs. It can point out evidence missing from a past action without asking you to repeat the action.
 - A rebind confirmation can be followed by a new request after a blank line. Guard declines a proposed split when none of the new parts would be easier to certify.
-- This release targets DSH `0.1.2-rc.1` and Cordis `4.0.2`. It can inspect hoisted package installs in Headless. Old records keep the rules they were written under.
+- Guard 0.5.0 supports DSH `0.1.2-rc.1` with Cordis `4.0.2`. It can inspect hoisted package installs in Headless. Old records keep the rules they were written under.
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#050---2026-09-10).
 
@@ -453,7 +475,7 @@ In `always` mode, Guard starts with the first real message or attachment. You ca
 - Version the core-lock policy and market service adapter explicitly. Preserve historical records while requiring fresh lock migration and new restart credentials.
 - Require a trusted loaded-instance binding for market restart. Current DSH lacks this binding, so only that adapter remains unavailable; requested restart work is never silently completed.
 - Select native acceptance targets explicitly, inspect supplied daily targets read-only, and test Headless without installing market.
-- Recognize dependency-free DSH `0.1.2-rc.1` Headless profiles during read-only pre-install checks. Verify their installation-owned bundles without creating profile files; installed profiles still require intact package maps and locks.
+- Support read-only pre-install checks for DSH `0.1.2-rc.1` Headless profiles without external dependencies. Verify their installation-owned bundles without creating profile files; installed profiles still require intact package maps and locks.
 - Reconcile the historical 0.4.2 release labels and document installation versus runtime acceptance.
 
 ## 0.4.2 - 2026-09-07
@@ -468,14 +490,14 @@ In `always` mode, Guard starts with the first real message or attachment. You ca
 
 ## 0.4.1-rc.1 - 2026-09-04
 
-- Add the exact DSH `0.1.2-rc.1` + dshmarket `1.41.0` host cohort for macOS/posix and Windows. The Windows host graph was audited on the native Windows rc.1 runtime; host-graph audits do not replace the cross-platform exact-artifact acceptance of one frozen package.
+- Support DSH `0.1.2-rc.1` with dshmarket `1.41.0` on macOS/POSIX and Windows. The Windows host graph was audited on the native Windows rc.1 runtime; host-graph audits do not replace the cross-platform exact-artifact acceptance of one frozen package.
 - Read session history through the rc.1 `snapshotEvents()` API while retaining the legacy `events` path for previously audited DSH cohorts.
 
 ## 0.4.0 - 2026-09-02
 
 Guard checks that proof belongs to the unfinished work you actually requested. Results from another session, action or target leave the item open. A changed file or damaged record can invalidate proof you already supplied.
 
-This version targets DSH `0.1.2-alpha.3`, dshmarket `1.39.0` and Cordis `4.0.2`. The release used the same frozen package for native macOS and Windows checks and npm publication. See the [acceptance records](docs/LOCAL_ACCEPTANCE.md).
+Guard 0.4.0 supports DSH `0.1.2-alpha.3` with dshmarket `1.39.0` and Cordis `4.0.2`. The release used the same frozen package for native macOS and Windows checks and npm publication. See the [acceptance records](docs/LOCAL_ACCEPTANCE.md).
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#040---2026-09-02).
 
@@ -483,7 +505,7 @@ This version targets DSH `0.1.2-alpha.3`, dshmarket `1.39.0` and Cordis `4.0.2`.
 
 ### Added
 
-- **Two exact DSH setups are recognized.** The `0.1.1-rc.2` + dshmarket `1.36.0` and `0.1.2-alpha.2` + dshmarket `1.38.1` package sets are both checked on macOS and Windows.
+- **Guard 0.3.2 supports two DSH configurations.** The `0.1.1-rc.2` + dshmarket `1.36.0` and `0.1.2-alpha.2` + dshmarket `1.38.1` package sets were both checked on macOS and Windows.
 - **The whole package set must match.** Every required package must appear once with the expected version and integrity. Missing, mixed, duplicate, unidentified, or unknown packages make the entire host unavailable instead of leaving part of the Guard enabled. Status now lists missing packages, and switching setups invalidates earlier completion certificates.
 
 ### Changed

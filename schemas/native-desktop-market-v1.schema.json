@@ -112,8 +112,8 @@
     },
     "gates": {
       "type": "array",
-      "minItems": 38,
-      "maxItems": 38,
+      "minItems": 39,
+      "maxItems": 39,
       "items": {
         "type": "object",
         "required": [
@@ -165,7 +165,8 @@
               "desktop_market_v132_predecessor_activation_restore",
               "desktop_market_v133_predecessor_activation_restore",
               "desktop_market_v134_predecessor_activation_restore",
-              "desktop_market_v140_predecessor_activation_restore"
+              "desktop_market_v140_predecessor_activation_restore",
+              "desktop_market_v150_predecessor_activation_restore"
             ]
           },
           "required": {

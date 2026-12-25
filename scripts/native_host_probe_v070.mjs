@@ -14,7 +14,7 @@ export const name = 'completion-guard-native-probe-v070'
 export const inject = ['agents', 'sessions', 'sessionPersistence', 'appReady', 'commands']
 const DRIVER_FILES = ['native_host_probe.mjs', 'native_host_probe_v070.mjs', 'native_release_fixture_v070.mjs', 'native_incident_fixture_v070.mjs',
   'native_upgrade_fixture_v131.mjs', '../tests/fixtures/upgrade/legacy-0.13.0-activation.json', '../tests/fixtures/upgrade/legacy-0.13.1-activation.json', '../tests/fixtures/upgrade/legacy-0.13.2-activation.json', '../tests/fixtures/upgrade/legacy-0.13.3-activation.json', '../tests/fixtures/upgrade/legacy-0.13.4-activation.json',
-  '../tests/fixtures/upgrade/legacy-0.14.0-activation.json']
+  '../tests/fixtures/upgrade/legacy-0.14.0-activation.json', '../tests/fixtures/upgrade/legacy-0.15.0-activation.json']
 export function driverDigest() {
   const digest = createHash('sha256').update('dsh.native-probe.v070\n')
   for (const name of DRIVER_FILES) digest.update(name).update('\0')
@@ -29,7 +29,7 @@ const INITIAL_CASES = [
   'v070_goal_adoption_current_closure', 'v070_explicit_release_minimum',
   'v070_history_compaction_restart', 'v090_activation_birth_restore_adoption',
   'v070_archive043_git_chain', 'v070_archive044_pending_followup',
-  'v131_predecessor_activation_restore', 'v132_predecessor_activation_restore', 'v133_predecessor_activation_restore', 'v134_predecessor_activation_restore', 'v140_predecessor_activation_restore',
+  'v131_predecessor_activation_restore', 'v132_predecessor_activation_restore', 'v133_predecessor_activation_restore', 'v134_predecessor_activation_restore', 'v140_predecessor_activation_restore', 'v150_predecessor_activation_restore',
 ]
 const textOf = event => Array.isArray(event?.data?.content)
   ? event.data.content.filter(part => part?.type === 'text').map(part => part.text).join('') : ''
@@ -385,12 +385,9 @@ export function apply(ctx, config) {
           const readiness = (await tool('context_guard_observe_test_readiness', { item_id: item.id })).value
           assert.equal(readiness.status, 'ready')
           const shell = process.platform === 'win32' ? 'pwsh' : 'bash'
-          const fields = handle.agent.ctx.tools.get(shell, handle.agent)?.parameters?.properties ?? {}
-          // rc.4 still advertises a description to the model. Exercise the
-          // runtime omission path on Bash and keep the declared PowerShell call.
-          if (shell === 'bash') assert.ok(handle.agent.ctx.tools.get(shell, handle.agent).parameters.required.includes('description'))
-          const executed = await tool(shell, { command: 'npm test', workdir: config.workRoot,
-            ...(shell !== 'bash' && fields.description ? { description: 'Run isolated native acceptance fixture' } : {}) })
+          // Both rc.5 shells advertise a description but accept execution without one.
+          assert.ok(handle.agent.ctx.tools.get(shell, handle.agent).parameters.required.includes('description'))
+          const executed = await tool(shell, { command: 'npm test', workdir: config.workRoot })
           assertShellTerminal(executed.value, { kind: 'foreground', exit_code: 0, timed_out: false, aborted: false })
           const observed = (await tool('context_guard_checkpoint', { bindings: [] })).value
           const traceObserved = label => { operation = `test_observed_${label}`; progress.record(operation, 'started') }
@@ -569,6 +566,11 @@ export function apply(ctx, config) {
           const { runPredecessorActivationFixture } = await import('./native_upgrade_fixture_v131.mjs')
           return runPredecessorActivationFixture({ ctx, config, domain, SessionId, createUserMessage, createProbeAgent,
             predecessorVersion: '0.14.0', timed: progress.timed })
+        })
+        await check('v150_predecessor_activation_restore', async () => {
+          const { runPredecessorActivationFixture } = await import('./native_upgrade_fixture_v131.mjs')
+          return runPredecessorActivationFixture({ ctx, config, domain, SessionId, createUserMessage, createProbeAgent,
+            predecessorVersion: '0.15.0', timed: progress.timed })
         })
         await check('v070_history_compaction_restart', async () => {
           await open('history')

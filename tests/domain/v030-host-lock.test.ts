@@ -51,7 +51,7 @@ vi.mock('../../src/domain/rc022-rc5-byte-audit-manifest.js', async (original) =>
     'lib/index.js': createHash('sha256').update('export const synthetic = true\n').digest('hex'),
   } })) } }
 })
-vi.mock('../../src/domain/rc030-rc4-byte-audit-manifest.js', async (original) => {
+vi.mock('../../src/domain/rc030-rc5-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const source = await original<{ default: { packages: Array<Record<string, unknown>> } }>()
   return { default: { ...source.default, packages: source.default.packages.map(p => ({ ...p, modules: {
@@ -89,7 +89,7 @@ import {
   verifyComposedHostLockDump,
 } from '../../src/domain/host-resolver.js'
 import { RC022_RC1_HOST_PACKAGES } from '../../src/domain/rc022-rc1-host.js'
-import { RC030_RC4_HOST_PACKAGES } from '../../src/domain/rc030-rc4-host.js'
+import { RC030_RC5_HOST_PACKAGES } from '../../src/domain/rc030-rc5-host.js'
 import { RC022_RC3_HOST_PACKAGES } from '../../src/domain/rc022-rc3-host.js'
 
 // This family isolates graph/config mutation with synthetic package manifests.
@@ -136,15 +136,15 @@ describe('v0.3 host graph and live capability binding', () => {
   })
 
   it('locks the real update_goal provider and treats the Goal graph as a pair', () => {
-    // The active cohort row is asserted against the published 0.3.0-rc.4
+    // The active cohort row is asserted against the published 0.3.0-rc.5
     // identity module, so a cohort swap cannot leave the Goal pair unlocked.
     // The retained historical identities stay bound through their own cohort
     // suites.
     expect(EXPECTED_HOST_PACKAGES).toContainEqual(
-      RC030_RC4_HOST_PACKAGES.find((row) => row.name === '@deepseek-ai/dsh-tool-goal'),
+      RC030_RC5_HOST_PACKAGES.find((row) => row.name === '@deepseek-ai/dsh-tool-goal'),
     )
     expect(EXPECTED_HOST_PACKAGES.find((row) => row.name === '@deepseek-ai/dsh-tool-goal')?.version)
-      .toBe('0.3.0-rc.4')
+      .toBe('0.3.0-rc.5')
     // CG-DSH-001: a graph missing the whole Goal pair fails closed as an
     // incomplete audited graph; a partial Goal pair still names its own gap.
     const withoutGoalLock = evaluateHostLock(withoutGoal())
@@ -463,7 +463,7 @@ describe('active profile graph injection and composed readback', () => {
     expect(hostLockRowsFromComposedDump(managed)).toEqual(active.evaluation.packages)
     expect(hostLockContextFromComposedDump(managed)).toEqual({ platform: expectedPlatform, profileKind: 'web' })
     expect(verifyComposedHostLockDump(managed, active.evaluation).digest).toBe(active.evaluation.digest)
-    expect(() => verifyComposedHostLockDump(managed.replace('0.3.0-rc.4', '0.1.5-rc.2'), active.evaluation))
+    expect(() => verifyComposedHostLockDump(managed.replace('0.3.0-rc.5', '0.1.5-rc.2'), active.evaluation))
       .toThrowError(new HostProfileError('host_lock_readback_mismatch', 'composed config host lock does not match the active graph'))
     expect(() => verifyComposedHostLockDump(managed.replace('hostLockProfile: "web"', 'hostLockProfile: "headless"'), active.evaluation))
       .toThrowError(/does not match the active graph/)
