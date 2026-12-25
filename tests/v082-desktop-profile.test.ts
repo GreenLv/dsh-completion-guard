@@ -500,6 +500,30 @@ describe('desktop profile identity and preflight', () => {
 })
 
 describe('desktop runtime attach (revalidation)', () => {
+  it('keeps the managed lock readable after inserting the signed Desktop probe', async () => {
+    const root = temporaryRoot(), asar = writeAsar(bundleFileSpecs(), root), profile = importerProfile(root)
+    const active = resolveActiveProfileHostLock(asar, profile, '0.8.2')
+    const patch = injectActiveProfileHostLock(active)
+    const { createRequire } = await import('node:module')
+    const shell = createRequire(createRequire(import.meta.url).resolve('@deepseek-ai/dsh-tool-bash'))
+    const boot = createRequire(shell.resolve('@deepseek-ai/dsh-shell-env'))('@deepseek-ai/dsh-app-boot')
+    const rows = boot.loadOverlayPatches('dsh', patch)
+    const probe = { insert: [{ id: 'native-guard-probe', name: 'file:///probe.mjs', config: {} }] }
+    const { desktopProbePatch } = await import(new URL('../scripts/native_desktop_tools.mjs', import.meta.url).href)
+    const original = readFileSync(patch, 'utf8')
+    const offline = () => resolveActiveProfileHostLock(asar, profile, '0.8.2', undefined, true)
+    writeFileSync(patch, JSON.stringify([...rows, probe]))
+    expect(offline).toThrowError(expect.objectContaining({ code: 'profile_patch_unmanaged_host_lock' }))
+    writeFileSync(patch, desktopProbePatch(original, rows, probe))
+    const loaded = boot.loadOverlayPatches('dsh', patch)
+    expect(loaded).toContainEqual(probe)
+    expect(loaded).toContainEqual({ id: 'goal-round-driver', disabled: true })
+    expect(loaded.at(-1).config.activation).toBeUndefined()
+    expect(loaded.at(-1).config.hostLockPackages).toEqual(rows.at(-1).config.hostLockPackages)
+    expect(offline().evaluation.digest).toBe(active.evaluation.digest)
+    expect(() => desktopProbePatch(JSON.stringify(rows), rows, probe)).toThrow()
+  })
+
   it('carries the full injected identity through composition and the production runtime entry', () => {
     const root = temporaryRoot(), asar = writeAsar(bundleFileSpecs(), root), profile = importerProfile(root)
     const active = resolveActiveProfileHostLock(asar, profile, '0.8.2')

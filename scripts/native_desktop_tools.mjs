@@ -151,6 +151,26 @@ export function createDesktopHostProtocol({ child, ports = listeningPorts, onFat
   }
 }
 
+// Only used for the isolated profile after the unmodified injected lock has
+// passed dump and readback. Keep the managed row last and the probe outside
+// its markers so the next offline read can still authenticate that row.
+export function desktopProbePatch(original, patches, probe) {
+  const begin = '# >>> BEGIN DSH COMPLETION GUARD HOST LOCK (managed) >>>'
+  const end = '# <<< END DSH COMPLETION GUARD HOST LOCK (managed) <<<'
+  const markers = original.split(/\r?\n/).filter(line => line === begin || line === end)
+  const guard = patches.at(-1)
+  if (!isDeepStrictEqual(markers, [begin, end]) || guard?.id !== 'context-guard' ||
+      guard.name !== 'dsh-completion-guard' || !Array.isArray(guard.config?.hostLockPackages)) {
+    throw Error('Injected Desktop Guard config missing')
+  }
+  const config = { ...guard.config }
+  delete config.activation // Exercise the default with per-session restore bindings.
+  // The probe owns turn and step writes, so disable the automatic round writer.
+  const base = [...patches.slice(0, -1), { id: 'goal-round-driver', disabled: true }, probe]
+  return [...base.map(row => '- ' + JSON.stringify(row)), begin,
+    '- ' + JSON.stringify({ ...guard, config }), end, ''].join('\n')
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   const [mode, archive, profile, output, marketNonce, marketExpectedVersion, extra, oldWorkspace, newWorkspace] = argv
   if (!['init', 'probe', 'startup-probe', 'host', 'audit-resolution', 'audit-config', 'audit-control', 'audit-cache', 'audit-resolution-compare'].includes(mode) || !archive || !profile) throw Error('Desktop driver inputs missing')
@@ -174,14 +194,8 @@ export async function runCli(argv = process.argv.slice(2)) {
   } else if (mode === 'probe') {
     const patchFile = join(profile, 'cordis.patch.yml')
     const patches = boot.loadOverlayPatches('dsh', patchFile)
-    const guard = patches.find(row => row.id === 'context-guard')
-    if (!guard?.config) throw Error('Injected Desktop Guard config missing')
-    delete guard.config.activation // Exercise the 0.9.0 default with per-session restore bindings.
-    // The deterministic probe owns turn/step writes; retain goals services,
-    // but disable the separate automatic round writer in this isolated profile.
-    patches.push({ id: 'goal-round-driver', disabled: true })
-    patches.push(JSON.parse(readFileSync(output, 'utf8')))
-    writeFileSync(patchFile, JSON.stringify(patches))
+    const probe = JSON.parse(readFileSync(output, 'utf8'))
+    writeFileSync(patchFile, desktopProbePatch(readFileSync(patchFile, 'utf8'), patches, probe))
   } else if (mode.startsWith('audit-')) {
     try {
     if (!output || !marketNonce || !marketExpectedVersion) throw Error('preservation audit inputs missing')
