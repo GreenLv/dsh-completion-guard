@@ -408,7 +408,7 @@ export function apply(ctx, config) {
           assert.ok(failedItem)
           assert.equal((await tool('context_guard_observe_test_readiness', { item_id: failedItem.id })).value.status, 'ready')
           const failed = await tool(shell, { command: 'npm test', workdir: config.workRoot,
-            ...(fields.description ? { description: 'Run failing isolated native fixture' } : {}) }, false)
+            description: 'Run failing isolated native fixture' }, false)
           assert.equal(failed.result.isError || shellTerminalFacts(failed.value).exit_code !== 0, true)
           assertOrdinaryCheckpoint((await tool('context_guard_checkpoint', { bindings: [] })).value, 'incomplete')
           return { positive: true, negative: true }

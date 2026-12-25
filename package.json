@@ -72,7 +72,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "lint": "oxlint src tests",
+    "lint": "oxlint src tests scripts",
     "test": "vitest run",
     "test:release-pack": "node --test tests/release-pack.node.mjs tests/release-notes.node.mjs",
     "release:notes": "node scripts/release-notes.mjs",

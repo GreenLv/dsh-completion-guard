@@ -1,3 +1,10 @@
 {
-  "ignorePatterns": ["tests/helpers/baseline-oracle/**"]
+  "ignorePatterns": ["tests/helpers/baseline-oracle/**"],
+  "overrides": [
+    {
+      "files": ["scripts/native*.mjs"],
+      "env": { "node": true },
+      "rules": { "no-undef": "error" }
+    }
+  ]
 }
