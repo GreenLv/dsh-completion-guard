@@ -6,6 +6,7 @@ import { createHostAuditSession, type HostAuditSession } from './host-audit-sess
 import type { DependencyAuditGraph } from './host-dependency-audit.js'
 import { memoizedAsarFile, memoizedAsarIndex } from './host-desktop.js'
 import type { AuditedPackageExpectation } from './host-resolver.js'
+import { HOST_COHORTS } from './host-lock.js'
 import { activationJson } from './session-activation.js'
 
 const packageNamePattern = /^(?:@[a-zA-Z0-9_-]+\/)?[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/
@@ -105,7 +106,8 @@ export function desktopHoistedProfileGraph(profile: string, session: HostAuditSe
  * This is an in-memory graph of the archive's actual namespace/manifests;
  * it never creates or asserts a pnpm package map for the app. */
 export function desktopDependencyGraph(archive: string,
-  expectations: readonly AuditedPackageExpectation[], base: HostAuditSession = createHostAuditSession()):
+  expectations: readonly AuditedPackageExpectation[], base: HostAuditSession = createHostAuditSession(),
+  probeDependencies: readonly AuditedPackageExpectation[] = []):
   { graph: DependencyAuditGraph; session: HostAuditSession } {
   // Share the exact index and verified bytes already consumed by the runtime
   // and installed-byte auditors in THIS operation. A separate memo namespace
@@ -150,6 +152,10 @@ export function desktopDependencyGraph(archive: string,
   const records: DependencyAuditGraph['records'] = {
     '.': { url: '..', dependencies: Object.fromEntries([...names].map(name => [name, name])) },
   }
+  // Only authenticated probe rows may select distinct CJS and ESM files.
+  // The route auditor still checks each selected file against this archive.
+  const auxiliary = new Set(probeDependencies)
+  const critical = new Set(HOST_COHORTS.flatMap(cohort => cohort.packages.map(row => row.name)))
   const packages: DependencyAuditGraph['packages'] = new Map()
   for (const expected of expectations) {
     const root = join(modules, expected.name)
@@ -157,7 +163,8 @@ export function desktopDependencyGraph(archive: string,
     const declared = { ...(manifest.dependencies as object), ...(manifest.peerDependencies as object), ...(manifest.optionalDependencies as object) }
     records[expected.name] = { url: './' + expected.name,
       dependencies: Object.fromEntries([...new Set([expected.name, ...Object.keys(declared).filter(name => names.has(name))])].map(name => [name, name])) }
-    packages.set(expected.name, { root, manifest, files: Object.keys(expected.modules ?? {}) })
+    packages.set(expected.name, { root, manifest, files: Object.keys(expected.modules ?? {}),
+      independentLanes: auxiliary.has(expected) && !critical.has(expected.name) })
   }
   return { session, graph: { modules, records, reachable: new Set(Object.keys(records)), packages } }
 }

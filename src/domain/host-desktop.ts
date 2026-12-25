@@ -481,16 +481,27 @@ export function auditDesktopInstalledImplementation(appAsarPath: string,
         const attested = createHash('sha256').update(memoizedAsarFile(session, realArchive, index, [...parts, ...file.split('/')].join('/'))).digest('hex')
         if (tableEntry !== attested) return false
       }
-      // Registry equality: every audited module matches the published
-      // tarball digest. The packager-rewritten package.json manifest is the
-      // one accepted divergence: its identity fields were checked above and
-      // its bytes are attested by the official table, while an executable
-      // module whose bytes differ from the published tarball always fails.
+      // Most package manifests are rewritten by the packager. Executable
+      // replacements require a separate review in the exact signed release
+      // row. Extra-file supplements cannot authorize same-path changes.
       for (const file of Object.keys(expected.modules ?? {})) {
         const actual = createHash('sha256').update(memoizedAsarFile(session, realArchive, index, [...parts, ...file.split('/')].join('/'))).digest('hex')
         if (expected.modules![file] === actual) continue
         if (file === 'package.json') continue
-        return false
+        // Electron redirects the Linux launcher into .asar.unpacked. The
+        // reviewed macOS/Windows selector uses Seatbelt/ACL respectively.
+        // Bind both programs, the original npm inventory and the installed
+        // export map. The flock module must still match npm byte for byte.
+        const pin = distribution?.electronLauncher
+        const selector = DESKTOP_GRAPH_ROOT + '/@deepseek-ai/dsh-sandbox-local/lib/index.js'
+        if (!pin || expected.name !== pin.package || expected.version !== pin.version
+          || expected.integrity !== pin.integrity || file !== pin.path || actual !== pin.sha256
+          || registryFiles.length !== Object.keys(pin.registryModules).length
+          || !Object.entries(pin.registryModules).every(([path, digest]) => expected.modules?.[path] === digest)
+          || asarNode(index, [...parts, ...file.split('/')])?.size !== pin.bytes
+          || createHash('sha256').update(manifestBytes).digest('hex') !== pin.installedManifestSha256
+          || fileTable.get(selector) !== pin.sandboxSelectorSha256
+          || createHash('sha256').update(memoizedAsarFile(session, realArchive, index, selector)).digest('hex') !== pin.sandboxSelectorSha256) return false
       }
     }
     return true

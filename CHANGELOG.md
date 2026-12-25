@@ -65,7 +65,7 @@ See the [current installation guide](docs/GETTING_STARTED.md) and [acceptance re
 
 Use Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.1` and pnpm `>=11`.
 
-1. Stop the app or process for each profile you plan to upgrade. Back up the old installation and settings. Follow the [session migration guide](docs/ACTIVATION_MIGRATION.md) if an older session needs its mode migrated.
+1. Run the [read-only profile check](docs/HOST_LOCK_UPGRADE.md) before stopping each app or process. If the check passes, stop the host. Back up the old installation and settings. Follow the [session migration guide](docs/ACTIVATION_MIGRATION.md) if an older session needs its mode migrated.
 2. [Install Guard](docs/GETTING_STARTED.md) after updating DSH if needed. [Rebuild and verify the host lock](docs/HOST_LOCK_UPGRADE.md) for each Web, Headless or Desktop profile before restarting. The lock binds Guard to the verified packages for that profile.
 3. When you move to a later DSH release, the host lock still needs to match the new installation. Use `--rebind-registry` to verify the installed packages against their official archives and check the interfaces Guard uses. Signed Desktop builds also undergo verification of their distribution identity. If verification stops, use the reported reason to resolve it before enabling Guard.
 

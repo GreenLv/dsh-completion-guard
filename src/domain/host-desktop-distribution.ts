@@ -15,6 +15,7 @@ export interface DesktopDistributionIdentity {
 
 export interface DesktopDistributionSupplement {
   digest: string
+  electronLauncher?: (typeof qualification.distributions)[number]['electronLauncher']
   files: readonly { package: string; version: string; path: string; bytes: number; sha256: string }[]
 }
 
@@ -44,5 +45,5 @@ export function desktopDistributionSupplement(identity: DesktopDistributionIdent
   const files = row.files ?? qualification.files
   return { digest: createHash('sha256').update('dsh.desktop-distribution/v1\0')
     .update(JSON.stringify({ provenance: qualification.provenance, files, distribution: row })).digest('hex'),
-  files }
+  files, ...(row.electronLauncher ? { electronLauncher: row.electronLauncher } : {}) }
 }

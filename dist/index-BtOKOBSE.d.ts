@@ -2859,6 +2859,7 @@ declare function probeDependencyResolver(runtime: string, profile: string): (nam
 interface AuditedPackageExpectation {
   name: string;
   version?: string;
+  integrity?: string;
   /** Required published per-file digests; absence never authenticates bytes. */
   modules?: Record<string, string>;
 }

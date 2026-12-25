@@ -25582,7 +25582,22 @@ var desktop_distribution_v1_default = {
 			"desktopManifestSha256": "25b6ac9c44e9900c2804ad63c2adf5dfbac0c5100140d956e0eeecb23dad4e90",
 			"buildCommit": "2166715e06e8545311716ac63f070f8ee8edcb19",
 			"buildDirty": false,
-			"files": []
+			"files": [],
+			"electronLauncher": {
+				"package": "@deepseek-ai/node-addon-system",
+				"version": "0.1.2",
+				"integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw==",
+				"registryModules": {
+					"lib/flock.js": "e42af00c298d56322c073bf7cc66485096028318ab645a2e69dc2aa7481ba646",
+					"lib/index.js": "a0f04e2990b6fff091d6776c41e56dac8c630a37b944632e743fa8f2ee9c4813",
+					"package.json": "e8aebe0548e3fd3e733b03476a0a6531076ba40678137421ecd7fb191792d50a"
+				},
+				"path": "lib/index.js",
+				"bytes": 5479,
+				"sha256": "557f429d9ffa46d3db13e44d0d4764f9b8adb2380dfef97b45394cfd02faf56a",
+				"installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
+				"sandboxSelectorSha256": "193cfd0d56101d37866691ed455bf50c4144950ace516b99b3f095b0c25ad684"
+			}
 		},
 		{
 			"id": "desktop-0.3.0-rc.5-win32-x64",
@@ -25598,7 +25613,22 @@ var desktop_distribution_v1_default = {
 			"desktopManifestSha256": "25b6ac9c44e9900c2804ad63c2adf5dfbac0c5100140d956e0eeecb23dad4e90",
 			"buildCommit": "2166715e06e8545311716ac63f070f8ee8edcb19",
 			"buildDirty": false,
-			"files": []
+			"files": [],
+			"electronLauncher": {
+				"package": "@deepseek-ai/node-addon-system",
+				"version": "0.1.2",
+				"integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw==",
+				"registryModules": {
+					"lib/flock.js": "e42af00c298d56322c073bf7cc66485096028318ab645a2e69dc2aa7481ba646",
+					"lib/index.js": "a0f04e2990b6fff091d6776c41e56dac8c630a37b944632e743fa8f2ee9c4813",
+					"package.json": "e8aebe0548e3fd3e733b03476a0a6531076ba40678137421ecd7fb191792d50a"
+				},
+				"path": "lib/index.js",
+				"bytes": 5479,
+				"sha256": "557f429d9ffa46d3db13e44d0d4764f9b8adb2380dfef97b45394cfd02faf56a",
+				"installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
+				"sandboxSelectorSha256": "193cfd0d56101d37866691ed455bf50c4144950ace516b99b3f095b0c25ad684"
+			}
 		}
 	]
 };
@@ -25632,7 +25662,8 @@ function desktopDistributionSupplement(identity) {
 			files: files$1,
 			distribution: row$3
 		})).digest("hex"),
-		files: files$1
+		files: files$1,
+		...row$3.electronLauncher ? { electronLauncher: row$3.electronLauncher } : {}
 	};
 }
 
@@ -25988,7 +26019,9 @@ function auditDesktopInstalledImplementation(appAsarPath, expectations, session)
 				const actual = createHash("sha256").update(memoizedAsarFile(session, realArchive, index$1, [...parts, ...file.split("/")].join("/"))).digest("hex");
 				if (expected.modules[file] === actual) continue;
 				if (file === "package.json") continue;
-				return false;
+				const pin = distribution?.electronLauncher;
+				const selector = DESKTOP_GRAPH_ROOT + "/@deepseek-ai/dsh-sandbox-local/lib/index.js";
+				if (!pin || expected.name !== pin.package || expected.version !== pin.version || expected.integrity !== pin.integrity || file !== pin.path || actual !== pin.sha256 || registryFiles.length !== Object.keys(pin.registryModules).length || !Object.entries(pin.registryModules).every(([path$1, digest$1]) => expected.modules?.[path$1] === digest$1) || asarNode(index$1, [...parts, ...file.split("/")])?.size !== pin.bytes || createHash("sha256").update(manifestBytes).digest("hex") !== pin.installedManifestSha256 || fileTable.get(selector) !== pin.sandboxSelectorSha256 || createHash("sha256").update(memoizedAsarFile(session, realArchive, index$1, selector)).digest("hex") !== pin.sandboxSelectorSha256) return false;
 			}
 		}
 		return true;
@@ -26168,7 +26201,7 @@ function desktopHoistedProfileGraph(profile, session, carrierPnpm) {
 /** Present real ASAR entries to the existing fresh dual-lane route auditor.
 * This is an in-memory graph of the archive's actual namespace/manifests;
 * it never creates or asserts a pnpm package map for the app. */
-function desktopDependencyGraph(archive, expectations, base = createHostAuditSession()) {
+function desktopDependencyGraph(archive, expectations, base = createHostAuditSession(), probeDependencies = []) {
 	const index$1 = memoizedAsarIndex(base, archive);
 	const prefix = archive + sep;
 	const entry = (path$1) => path$1.startsWith(prefix) ? lookup(path$1.slice(prefix.length).split(sep)) : void 0;
@@ -26208,6 +26241,8 @@ function desktopDependencyGraph(archive, expectations, base = createHostAuditSes
 		url: "..",
 		dependencies: Object.fromEntries([...names].map((name) => [name, name]))
 	} };
+	const auxiliary = new Set(probeDependencies);
+	const critical = new Set(HOST_COHORTS.flatMap((cohort) => cohort.packages.map((row$3) => row$3.name)));
 	const packages$12 = /* @__PURE__ */ new Map();
 	for (const expected of expectations) {
 		const root = join(modules, expected.name);
@@ -26224,7 +26259,8 @@ function desktopDependencyGraph(archive, expectations, base = createHostAuditSes
 		packages$12.set(expected.name, {
 			root,
 			manifest,
-			files: Object.keys(expected.modules ?? {})
+			files: Object.keys(expected.modules ?? {}),
+			independentLanes: auxiliary.has(expected) && !critical.has(expected.name)
 		});
 	}
 	return {
@@ -27154,7 +27190,7 @@ function reevaluateDesktopCoreLock(appAsarPath, profileRoot, trust) {
 		goalAvailable: false,
 		reasonCode: "host_lock_installed_graph_drift"
 	};
-	const archiveGraph = desktopDependencyGraph(runtime.asarRealpath, expectations, session);
+	const archiveGraph = desktopDependencyGraph(runtime.asarRealpath, expectations, session, trust?.probeDependencies);
 	const layout = desktopProfileLayout(profile, session, runtime.metadata.pnpm);
 	if (!auditedHostImplementation(join(runtime.asarRealpath, "dsh"), profile, archiveGraph.session, expectations, archiveGraph.graph, layout.graph, Boolean(trust))) return {
 		...evaluation,
@@ -27199,7 +27235,7 @@ function inspectDesktopTargetGraph(appAsarPath, profileRoot, trust) {
 	}, trust ? JSON.stringify(trust) : void 0, profileRoot);
 	const expectations = trust ? [...trust.packages, ...trust.probeDependencies ?? []] : auditedManifestFor(target.runtime.runtimeVersion).packages;
 	if (evaluation.status !== "supported" || !auditDesktopInstalledImplementation(target.runtime.asarRealpath, expectations)) throw new HostProfileError("target_runtime_unsupported", "desktop pre-install target fails host qualification or byte audit");
-	const archiveGraph = desktopDependencyGraph(target.runtime.asarRealpath, expectations);
+	const archiveGraph = desktopDependencyGraph(target.runtime.asarRealpath, expectations, void 0, trust?.probeDependencies);
 	if (!auditedHostImplementation(join(target.runtime.asarRealpath, "dsh"), resolve(profileRoot), archiveGraph.session, expectations, archiveGraph.graph, void 0, Boolean(trust))) throw new HostProfileError("target_runtime_unsupported", "desktop pre-install target fails dependency route audit");
 	return {
 		packages: runtimeRows,

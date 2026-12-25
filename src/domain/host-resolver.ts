@@ -400,6 +400,7 @@ function probeDependencyIdentity(runtime: string, profile: string, name: string,
 export interface AuditedPackageExpectation {
   name: string
   version?: string
+  integrity?: string
   /** Required published per-file digests; absence never authenticates bytes. */
   modules?: Record<string, string>
 }
@@ -1175,7 +1176,7 @@ function reevaluateDesktopCoreLock(appAsarPath: string, profileRoot: string,
   if (!auditDesktopInstalledImplementation(runtime.asarRealpath, expectations, session)) {
     return { ...evaluation, status: 'unsupported', goalAvailable: false, reasonCode: 'host_lock_installed_graph_drift' }
   }
-  const archiveGraph = desktopDependencyGraph(runtime.asarRealpath, expectations, session)
+  const archiveGraph = desktopDependencyGraph(runtime.asarRealpath, expectations, session, trust?.probeDependencies)
   const layout = desktopProfileLayout(profile, session, runtime.metadata.pnpm)!
   if (!auditedHostImplementation(join(runtime.asarRealpath, 'dsh'), profile, archiveGraph.session, expectations, archiveGraph.graph, layout.graph, Boolean(trust))) {
     return { ...evaluation, status: 'unsupported', goalAvailable: false, reasonCode: 'host_lock_installed_graph_drift' }
@@ -1234,7 +1235,7 @@ export function inspectDesktopTargetGraph(appAsarPath: string, profileRoot: stri
   if (evaluation.status !== 'supported' || !auditDesktopInstalledImplementation(target.runtime.asarRealpath, expectations)) {
     throw new HostProfileError('target_runtime_unsupported', 'desktop pre-install target fails host qualification or byte audit')
   }
-  const archiveGraph = desktopDependencyGraph(target.runtime.asarRealpath, expectations)
+  const archiveGraph = desktopDependencyGraph(target.runtime.asarRealpath, expectations, undefined, trust?.probeDependencies)
   if (!auditedHostImplementation(join(target.runtime.asarRealpath, 'dsh'), resolve(profileRoot), archiveGraph.session, expectations, archiveGraph.graph, undefined, Boolean(trust))) {
     throw new HostProfileError('target_runtime_unsupported', 'desktop pre-install target fails dependency route audit')
   }

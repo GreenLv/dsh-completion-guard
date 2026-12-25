@@ -65,7 +65,7 @@
 
 请使用 Node.js `^24.22.3 || >=26.13.1`、Cordis `>=4.2.1` 和 pnpm `>=11`。
 
-1. 关闭准备升级的各入口，备份旧安装与设置。更早的会话如需迁移启用模式，见[会话迁移指南](docs/ACTIVATION_MIGRATION.md)。
+1. 对准备升级的各入口先做[只读预检](docs/HOST_LOCK_UPGRADE.md)。通过后关闭对应的应用或进程，备份旧安装与设置。更早的会话如需迁移启用模式，见[会话迁移指南](docs/ACTIVATION_MIGRATION.md)。
 2. 按需升级 DSH，再[安装 Guard](docs/GETTING_STARTED.md)。重启前，为实际使用的每套 Web、Headless 或 Desktop 配置[重建并核验宿主锁](docs/HOST_LOCK_UPGRADE.md)。宿主锁将 Guard 与该配置中已核验的包绑定。
 3. 此后升级 DSH 时，宿主锁也要与新安装匹配。对于更高版本的 DSH，用 `--rebind-registry` 对照官方归档核验实际安装的包，并检查 Guard 使用的接口。签名 Desktop 构建还要核验发行身份。遇到核验失败时，先根据提示排查，再启用 Guard。
 

@@ -457,7 +457,22 @@
       "desktopManifestSha256": "25b6ac9c44e9900c2804ad63c2adf5dfbac0c5100140d956e0eeecb23dad4e90",
       "buildCommit": "2166715e06e8545311716ac63f070f8ee8edcb19",
       "buildDirty": false,
-      "files": []
+      "files": [],
+      "electronLauncher": {
+        "package": "@deepseek-ai/node-addon-system",
+        "version": "0.1.2",
+        "integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw==",
+        "registryModules": {
+          "lib/flock.js": "e42af00c298d56322c073bf7cc66485096028318ab645a2e69dc2aa7481ba646",
+          "lib/index.js": "a0f04e2990b6fff091d6776c41e56dac8c630a37b944632e743fa8f2ee9c4813",
+          "package.json": "e8aebe0548e3fd3e733b03476a0a6531076ba40678137421ecd7fb191792d50a"
+        },
+        "path": "lib/index.js",
+        "bytes": 5479,
+        "sha256": "557f429d9ffa46d3db13e44d0d4764f9b8adb2380dfef97b45394cfd02faf56a",
+        "installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
+        "sandboxSelectorSha256": "193cfd0d56101d37866691ed455bf50c4144950ace516b99b3f095b0c25ad684"
+      }
     },
     {
       "id": "desktop-0.3.0-rc.5-win32-x64",
@@ -473,7 +488,22 @@
       "desktopManifestSha256": "25b6ac9c44e9900c2804ad63c2adf5dfbac0c5100140d956e0eeecb23dad4e90",
       "buildCommit": "2166715e06e8545311716ac63f070f8ee8edcb19",
       "buildDirty": false,
-      "files": []
+      "files": [],
+      "electronLauncher": {
+        "package": "@deepseek-ai/node-addon-system",
+        "version": "0.1.2",
+        "integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw==",
+        "registryModules": {
+          "lib/flock.js": "e42af00c298d56322c073bf7cc66485096028318ab645a2e69dc2aa7481ba646",
+          "lib/index.js": "a0f04e2990b6fff091d6776c41e56dac8c630a37b944632e743fa8f2ee9c4813",
+          "package.json": "e8aebe0548e3fd3e733b03476a0a6531076ba40678137421ecd7fb191792d50a"
+        },
+        "path": "lib/index.js",
+        "bytes": 5479,
+        "sha256": "557f429d9ffa46d3db13e44d0d4764f9b8adb2380dfef97b45394cfd02faf56a",
+        "installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
+        "sandboxSelectorSha256": "193cfd0d56101d37866691ed455bf50c4144950ace516b99b3f095b0c25ad684"
+      }
     }
   ]
 }

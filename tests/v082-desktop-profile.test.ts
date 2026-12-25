@@ -322,6 +322,74 @@ describe('independently qualified Desktop-only supplements', () => {
     } }))
     return { root, files, asar, expectations }
   }
+  function launcherFixture() {
+    const f = fixture()
+    const row = distributionPins.distributions[0]!
+    const pin = row.electronLauncher!
+    const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex')
+    const npm = Buffer.from('original launcher')
+    const launcher = Buffer.from('electron launcher')
+    const flock = Buffer.from('file lock')
+    const selector = Buffer.from('platform selector')
+    const manifest = Buffer.from(JSON.stringify({ name: pin.package, version: pin.version }))
+    const prefix = 'dsh/node_modules/' + pin.package + '/'
+    const added = [
+      { path: prefix + 'package.json', content: manifest },
+      { path: prefix + 'lib/flock.js', content: flock },
+      { path: prefix + 'lib/index.js', content: launcher },
+      { path: 'dsh/node_modules/@deepseek-ai/dsh-sandbox-local/lib/index.js', content: selector },
+    ]
+    const table = f.files.find(file => file.path === 'dsh/desktop-runtime.json')!
+    const metadata = JSON.parse(table.content.toString())
+    for (const entry of added) metadata.files.push({ path: entry.path.slice(4), sha256: sha(entry.content) })
+    table.content = Buffer.from(JSON.stringify(metadata))
+    f.files.push(...added)
+    const asar = writeAsar(f.files, f.root)
+    row.asarHeaderSha256 = readAsarIndex(asar).headerSha256
+    pin.registryModules = { 'package.json': sha(manifest), 'lib/index.js': sha(npm), 'lib/flock.js': sha(flock) }
+    pin.installedManifestSha256 = sha(manifest)
+    pin.sandboxSelectorSha256 = sha(selector)
+    pin.bytes = launcher.length
+    pin.sha256 = sha(launcher)
+    const aux = { name: pin.package, version: pin.version, integrity: pin.integrity, modules: { ...pin.registryModules } }
+    const expectations = [...f.expectations, aux]
+    return { ...f, asar, expectations, row, aux, pin }
+  }
+  it('authenticates the same-path Electron change only on the audited distribution and only for the exact npm inventory', () => {
+    const f = launcherFixture()
+    expect(auditDesktopInstalledImplementation(f.asar, f.expectations)).toBe(true)
+    const digest = readDesktopAppRuntime(f.asar).distributionQualificationSha256
+    delete f.row.electronLauncher
+    expect(readDesktopAppRuntime(f.asar).distributionQualificationSha256).not.toBe(digest)
+    expect(auditDesktopInstalledImplementation(f.asar, f.expectations)).toBe(false)
+  })
+  it.each(['header', 'source', 'integrity', 'module set', 'length', 'target', 'path', 'manifest', 'selector', 'flock'])
+  ('refuses a different Electron %s even when other fields match', change => {
+    const { row, pin, aux, asar, expectations } = launcherFixture()
+    const other = '1'.repeat(64)
+    switch (change) {
+      case 'header': row.asarHeaderSha256 = other; break
+      case 'source': aux.modules['lib/index.js'] = other; break
+      case 'integrity': aux.integrity += 'x'; break
+      case 'module set': Object.assign(aux.modules, { 'lib/other.js': other }); break
+      case 'length': pin.bytes++; break
+      case 'target': pin.sha256 = other; break
+      case 'path': pin.path = 'lib/flock.js'; break
+      case 'manifest': pin.installedManifestSha256 = other; break
+      case 'selector': pin.sandboxSelectorSha256 = other; break
+      case 'flock': aux.modules['lib/flock.js'] = other; break
+    }
+    expect(auditDesktopInstalledImplementation(asar, expectations)).toBe(false)
+  })
+  it('allows separate entry points only for authenticated auxiliary rows, never critical names or copies', () => {
+    const { aux, asar, expectations } = launcherFixture()
+    const critical = expectations[0]!
+    const rows = [critical, aux]
+    const routes = desktopDependencyGraph(asar, rows, undefined, rows).graph.packages
+    expect(routes.get(critical.name)?.independentLanes).toBe(false)
+    expect(routes.get(aux.name)?.independentLanes).toBe(true)
+    expect(desktopDependencyGraph(asar, rows, undefined, [{ ...aux }]).graph.packages.get(aux.name)?.independentLanes).toBe(false)
+  })
   it('admits all eight exact supplemental tuples without adding them to registry expectations', () => {
     const f = fixture()
     expect(f.expectations.every(row => !Object.hasOwn(row.modules, 'lib/types/invariant.js'))).toBe(true)

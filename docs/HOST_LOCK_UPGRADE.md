@@ -16,7 +16,7 @@ node "$GUARD_PREP_DIR/package/bin/dsh-completion-guard-host-lock.mjs" \
 ```
 
 1. Before stopping the host or changing dependencies, run the prepared candidate tool `node /absolute/prepared-package/bin/dsh-completion-guard-host-lock.mjs inspect-patch --profile-root /absolute/profile` for each existing profile. Require exit 0 with `status: "supported"` and `inspection_scope: "profile_patch_boundary"`; `managed` and `unmanaged_entries` describe the existing block. A nonzero exit needs diagnosis. This read-only check does not establish host, dependency or loaded-plugin qualification.
-2. Stop the relevant host/session writers. For an **existing installation**, preserve the old installed package and sanitized effective-mode sources, then prepare the public persistence inventory and frozen receipt with the [prepared-candidate migration toolkit](ACTIVATION_MIGRATION.md), **before replacing DSH or Guard**. For an older host, use a separately prepared official `0.3.0-rc.5` reader throughout the migration. Unresolved old provenance stays pending. A **fresh installation with no old Guard sessions** skips this old-mode preparation.
+2. Stop the relevant host/session writers. For an **existing installation**, preserve the old installed package and sanitized effective-mode sources, then check the old sessions and their bindings with the [migration toolkit](ACTIVATION_MIGRATION.md) **before replacing DSH or Guard**. Keep the session inventory private on this machine. Prepare a frozen receipt only when migration is needed. Skip migration if there are no old sessions. For an older host, use a separately prepared official `0.3.0-rc.5` reader throughout the migration. Unresolved old provenance stays pending. A **fresh installation with no old Guard sessions** skips this old-mode preparation.
 3. Upgrade DSH to at least `0.3.0-rc.5` (always necessary when coming from a `0.3.0-rc.4` or older host), then install this Guard version, keeping writers stopped.
 4. Rebuild the host lock for each profile with `inspect`, `inject` and `verify-dump` from the accepted package or matching prepared source. For a POSIX shell, the entry is `node /absolute/prepared-package/bin/dsh-completion-guard-host-lock.mjs`; pass the actual runtime/profile roots. A successful rebuild reads back `supported` with `audit_provenance` stating how the graph was established.
 5. For an **existing installation**, retain valid existing mode bindings; where migration is needed, run mode `adopt` and `verify` with its frozen old receipt while writers remain stopped, **before starting any host**. Host-lock rebuilding does not perform adoption. For a fresh installation there is no old receipt to adopt.
@@ -24,7 +24,7 @@ node "$GUARD_PREP_DIR/package/bin/dsh-completion-guard-host-lock.mjs" \
 
 停宿主或更改依赖前，先用独立准备的候选工具对每个已有的目标 profile 执行 `node /absolute/prepared-package/bin/dsh-completion-guard-host-lock.mjs inspect-patch --profile-root /absolute/profile`。须退出 0 且返回 `status: "supported"`、`inspection_scope: "profile_patch_boundary"`；`managed` 和 `unmanaged_entries` 描述现有块。非零退出须先诊断。此检查只读，不证明宿主、依赖或插件加载资格。
 
-0.15.1 要求 DSH `>=0.3.0-rc.5` 和已核验的 Cordis `>=4.2.1`。如果使用 `0.3.0-rc.4` 或更早版本，请先升级 DSH，再安装 Guard。全新安装没有旧模式需要采纳；已有安装必须在替换前保留旧来源。顺序为：先停相关写者，保存旧安装包和脱敏有效模式来源，以独立准备的候选工具冻结公开库存及旧收据（旧宿主低于下限时，全程用单独准备的官方 `0.3.0-rc.5` 读取器）；再按需升级低于下限的 DSH、安装 Guard、重建宿主锁；保持写者停止，保留已有有效模式绑定，仅在需要迁移时于宿主启动前完成旧收据 `adopt` 和 `verify`；最后按需启动。全新安装跳过旧模式准备与 adoption，未知旧来源仍保持 pending，宿主锁不替代模式核验。
+0.15.1 要求 DSH `>=0.3.0-rc.5` 和已核验的 Cordis `>=4.2.1`。如果使用 `0.3.0-rc.4` 或更早版本，请先升级 DSH，再安装 Guard。全新安装没有旧模式需要采纳；已有安装必须在替换前保留旧来源。顺序为：先停相关写者，保存旧安装包和脱敏有效模式来源，用独立准备的候选工具清点旧会话并核对绑定，清单仅保存在本机，仅在需要迁移时生成并保留旧收据（旧宿主低于下限时，全程用单独准备的官方 `0.3.0-rc.5` 读取器）；再按需升级低于下限的 DSH、安装 Guard、重建宿主锁；保持写者停止，保留已有有效模式绑定，仅在需要迁移时于宿主启动前完成旧收据 `adopt` 和 `verify`；最后按需启动。没有旧会话时跳过迁移。来源不明的会话仍需核实，宿主锁不能替代模式核验。
 
 Failure readbacks distinguish these cases:
 
@@ -41,16 +41,16 @@ which core packages actually resolve still invalidates the lock.
 
 Choose the published Guard package and DSH version from the
 [compatibility guide](COMPATIBILITY.md). Keep the existing profile backup and
-its disabled/activation settings. Before replacing either DSH or Guard, stop writers and preserve the old package/effective-mode sources and frozen inventory/receipt as above. After replacement, retain valid bindings; where migration is needed, adopt and verify that receipt before startup. Installation does not authorize enablement.
+its disabled/activation settings. Before replacing either DSH or Guard, stop writers and preserve the old package/effective-mode sources as above. Save the local inventory and freeze a receipt if migration is needed. After replacement, retain valid bindings; where migration is needed, adopt and verify that receipt before startup. Installation does not authorize enablement.
 Web and Headless are separate profiles and must be checked separately.
 
 If another plugin still requires Cordis `~4.1.0`, resolve that conflict before switching to DSH 0.3.0-rc.5. Check which Cordis module the host and profile actually load. Installing a second copy or ignoring peer warnings can leave the profile unusable.
 
-If Guard was temporarily disabled for the host upgrade, first repeat the upgrade on a disposable copy. After installing the compatible package, keep writers stopped. Remove only the confirmed temporary hold from the backed-up configuration, preserve the user's activation settings, then inspect and inject the lock. Check the effective configuration with `--dump-config` for Web and Headless or `dump-desktop` for Desktop, followed by `verify-dump`. On failure, restore the previous package and configuration with the hold in place. Never re-enable an incompatible package.
+If Guard was temporarily disabled for the host upgrade, first repeat the upgrade on a disposable copy. After installing the compatible package, keep writers stopped. Remove only the confirmed temporary hold from the backed-up configuration, preserve the user's activation settings, then inspect and inject the lock. Check the effective configuration with `--dump-config` for Web and Headless or `dump-desktop` for Desktop, followed by `verify-dump`. On failure, leave Guard disabled while you investigate or restore the previously verified host, Guard package and configuration together. Never re-enable an incompatible package.
 
 如果其他插件仍要求 Cordis `~4.1.0`，请先解决依赖冲突，再切换至 DSH 0.3.0-rc.5。核对宿主与配置目录实际加载的 Cordis 模块。强行安装两份或忽略依赖告警可能导致插件无法使用。
 
-如果升级宿主时临时停用了 Guard，先在隔离副本中演练。装好兼容版本后，保持宿主停机，确认已备份配置，只撤销为此次升级设置的临时停用，保留用户原有的开关和启用模式。检查并写入宿主锁后，Web 和 Headless 用 `--dump-config`，Desktop 用 `dump-desktop` 导出配置，再用 `verify-dump` 核验。失败时恢复旧包、配置和临时停用状态。不要强行启用不兼容的旧包。
+如果升级宿主时临时停用了 Guard，先在隔离副本中演练。装好兼容版本后，保持宿主停机，确认已备份配置，只撤销为此次升级设置的临时停用，保留用户原有的开关和启用模式。检查并写入宿主锁后，Web 和 Headless 用 `--dump-config`，Desktop 用 `dump-desktop` 导出配置，再用 `verify-dump` 核验。失败时可保持停用并排查原因，或将宿主、Guard 和配置一起恢复到上次通过核验的组合。不要强行启用不兼容的旧包。
 
 If the profile still declares `dsh-context-guard`, replace it through DSH's
 plugin manager rather than loading both package names. Its internal
@@ -101,7 +101,7 @@ profile remains a separate user action.
 
 A DSH Headless profile can have no external dependencies and no private `node_modules` or lockfile. From an accepted package or matching source checkout, `node bin/dsh-completion-guard-host-lock.mjs inspect-graph --runtime-root <runtime> --profile-root <profile>` checks that state without initializing or launching the profile.
 
-This narrow case requires the installation-owned `dsh-base` and `dsh-headless` bundles, with the RC.2 `dsh-web-app` bundle allowed between them, a complete audited runtime core, and matching bundle versions, package-map origins and patch files. Declared but uninstalled dependencies, partial map/lock pairs, unexplained local modules and foreign parent-module fallbacks are rejected. Existing profiles with both graph files retain their active-importer checks; damaged files are not treated as an empty graph.
+This narrow case requires the installation-owned `dsh-base` and `dsh-headless` bundles, with a matching `dsh-web-app` bundle allowed between them, a complete audited runtime core, and matching bundle versions, package-map origins and patch files. Declared but uninstalled dependencies, partial map/lock pairs, unexplained local modules and foreign parent-module fallbacks are rejected. Existing profiles with both graph files retain their active-importer checks; damaged files are not treated as an empty graph.
 
 The result labels `inspection_scope: pre_install_target` and `profile_graph.state: dependency_free_headless`, with the manifest hash and bundle identities. Its package rows describe the verified runtime core used for this installation target, not a private profile importer or a live boot. After installing Guard, the `inspect`, `inject` and runtime replay checks still require the profile's package map, lockfile and installed plugin binding. This pre-install result cannot replace those checks.
 
@@ -142,7 +142,7 @@ The shared digest-v3 encoder and its upstream fixtures are unchanged.
 
 Stop the Desktop app before installing or rebuilding its lock. Use the CLI carrier shipped with that app: `Contents/Resources/runtime/cli/bin/dsh` on macOS, or `resources\runtime\cli\bin\dsh.cmd` in the Windows installation. A separately installed `dsh` CLI cannot manage the reserved Desktop profile.
 
-For an existing installation, first preserve the old package/effective modes and freeze the inventory/receipt before replacing the carrier or Guard; after replacement, complete adoption/verification before Desktop startup. For a fresh installation there is no old-mode adoption. Install Guard through that carrier with `plugin --profile desktop add dsh-completion-guard@0.15.1`. Use the profile's own host-lock tool and the app's physical `app.asar` as `--runtime-root`. The default profile is `$DSH_HOME/profiles/desktop`, or `.dsh/profiles/desktop` under the user's home when `DSH_HOME` is unset. This POSIX example starts after installation:
+Before replacing the app or Guard, preserve the old package and effective modes. If migration is needed, save the local inventory and freeze a receipt before replacement. Complete adoption and verification before starting Desktop. For a fresh installation there is no old-mode adoption. Install Guard through that carrier with `plugin --profile desktop add dsh-completion-guard@0.15.1`. Use the profile's own host-lock tool and the app's physical `app.asar` as `--runtime-root`. The default profile is `$DSH_HOME/profiles/desktop`, or `.dsh/profiles/desktop` under the user's home when `DSH_HOME` is unset. This POSIX example starts after installation:
 
 ```sh
 DSH_DESKTOP_ASAR=/absolute/path/to/DeepSeek-Harness.app/Contents/Resources/app.asar
@@ -199,15 +199,19 @@ Version 0.5.1 registered DSH `0.1.5-rc.1` and `0.1.5-rc.2` with 33 critical pack
 
 A newer DSH can satisfy the version requirement while the lock still describes the previous installation. Check the selected profile with `inspect`. If the report suggests `inspect_with_rebind_registry`, keep the host stopped and check the actual installation against the official registry. For an installed, selected Guard bundle, use the same profile and runtime arguments as above.
 
-1. Run `inspect --rebind-registry` on a disposable profile copy first. For a dependency-free target, use `inspect-graph --rebind-registry` before installing. This verifies the official archives and runs bounded interface probes. Allow up to ten minutes for registry acquisition. If Node needs your configured HTTPS proxy, run the CLI with `node --use-env-proxy`.
-2. After checking the backup, run `inject --rebind-registry` on the actual profile. It verifies the actual graph again and writes the lock only on success. A registry timeout leaves compatibility undecided. If the check fails, resolve the reported problem before enabling Guard.
+1. Run `inspect --rebind-registry` on a disposable profile copy first. For a dependency-free target, use `inspect-graph --rebind-registry` before installing. This verifies the official archives and runs bounded interface probes. Allow up to ten minutes for registry acquisition. If Node needs your configured HTTPS proxy, use `node --use-env-proxy /absolute/prepared-package/bin/dsh-completion-guard-host-lock.mjs` as the command for both online steps. Append the operation and profile arguments. Use the JavaScript file directly, bypassing shell and `.cmd` wrappers.
+2. After checking the backup, run `inject --rebind-registry` on the actual profile. It verifies the actual graph again and writes the lock only on success. A registry timeout leaves compatibility undecided. If the check fails, keep Guard disabled while diagnosing the failure or restore the last verified host, Guard package and configuration together.
 3. Run the normal dump and `verify-dump` commands without the registry flag. Desktop uses `dump-desktop`. These checks read the saved receipt and recheck the files, roots and dependency routes offline. A copied or modified lock cannot replace those checks.
 
 升级 DSH 后，版本可能符合要求，旧锁却仍对应上一次安装。先检查每套配置的 `inspect` 结果。如果提示 `inspect_with_rebind_registry`，保持宿主关闭，按以下顺序操作。
 
-1. 在已选中 Guard 的配置副本上先用 `inspect --rebind-registry` 对照官方包验证文件与接口。全新且没有外部依赖的配置可在安装前使用 `inspect-graph --rebind-registry`。联网获取最多需要十分钟。若 Node 需要使用已配置的 HTTPS 代理，可用 `node --use-env-proxy` 运行工具。
-2. 核对备份后，在实际配置上用 `inject --rebind-registry` 重新检查，成功后写入新锁。下载超时表示核验未完成。请先解决报错，再启用 Guard。
+1. 在已选中 Guard 的配置副本上先用 `inspect --rebind-registry` 对照官方包验证文件与接口。全新且没有外部依赖的配置可在安装前使用 `inspect-graph --rebind-registry`。联网获取最多需要十分钟。若需使用已配置的 HTTPS 代理，两次联网检查都用 `node --use-env-proxy /absolute/prepared-package/bin/dsh-completion-guard-host-lock.mjs`，后接操作和各入口的参数。请直接指定解包后的脚本，不能把 shell 或 `.cmd` 启动器传给 Node。
+2. 核对备份后，在实际配置上用 `inject --rebind-registry` 重新检查，成功后写入新锁。下载超时表示核验未完成。核验失败时，保持 Guard 停用并排查原因，或将宿主、Guard 和配置一起恢复到上次通过核验的组合。
 3. 按前文步骤导出配置并执行 `verify-dump`，两步均无须加联网参数。Desktop 用 `dump-desktop` 导出。工具会离线核对已保存的核验结果、实际文件、路径和依赖。
+
+For the signed macOS arm64 and Windows x64 builds of DSH `0.3.0-rc.5`, start with the ordinary offline check. If you request registry verification, Guard also checks the exact Electron launcher change reviewed for those two builds. A later Desktop build with different files from npm needs its own review, even if the version passes. Keep the previously verified installation until the new one passes.
+
+使用 DSH `0.3.0-rc.5` 的 macOS arm64 或 Windows x64 签名版时，先按常规步骤离线核验。如果指定联网核验，Guard 还会比对这两个发行包中已审核的 Electron 启动器改动。以后升级 Desktop 时，如果分发文件与 npm 原件有差异，即使版本符合要求，也需要单独审核。请在新安装通过核验前保留原来可用的安装。
 
 The version floor admits later releases and RCs by SemVer precedence. A new version does not by itself prove that Guard can read its events or authorize its effects. Rebinding separates published installation identity from adapter qualification:
 
