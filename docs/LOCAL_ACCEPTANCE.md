@@ -1,7 +1,17 @@
 # Acceptance contracts and records
 
-The first section lists the checks required for Guard 0.15.1. Earlier releases retain their own requirements and evidence.
+The first section lists the checks required for Guard 0.16.0. Earlier releases retain their own requirements and evidence.
 
+
+## 0.16.0 / DSH 0.4.0-rc.1 candidate contract
+
+Check refusal below the new minimum. Verify that dependency checks follow the actual importing package and can distinguish resolved instances of the same package name. Exercise nested imports, CJS and ESM routes, tampered or missing packages and stale lock receipts. Check that Guard's notices carry their own source and cannot act as user authorization. Re-run all applicable historical cases against the candidate.
+
+Use the same frozen package on macOS arm64 and Windows x64. Check Web and Headless independent installation, repeated installation without writes, lock rebuild and offline readback, startup, protected actions and cleanup. Exercise the warm-process redirect, deny and recovery controls on both CLI profiles. Verify the signed Desktop separately, including both no-op checks and lock changes when the market plugin is installed, removed and reinstalled. Record the loaded instance and real commands independently of the card's compatibility label.
+
+检查新下限以下的宿主会被拒绝。核对依赖时，按发起加载的包区分实际解析到的同名依赖。覆盖嵌套加载、CJS 和 ESM 路径、被改动或缺失的包及旧锁收据。检查 Guard 提示保留自己的来源，不能当作用户授权。用本候选重跑适用的历史案例。
+
+macOS arm64 和 Windows x64 必须使用同一份冻结包。Web 与 Headless 独立验证安装、再次安装无写入、重绑后离线核验、启动、受保护操作和清理，并分别检查暖进程中的依赖重定向、拒绝及恢复。签名 Desktop 另测两层重复安装检查，核对市场插件安装、移除和重装时的锁变化。实际加载的实例与命令单独记录。
 
 ## 0.15.1 / DSH 0.3.0-rc.5 candidate contract
 

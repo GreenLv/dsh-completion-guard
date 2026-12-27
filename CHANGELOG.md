@@ -7,6 +7,7 @@ See the [current installation guide](docs/GETTING_STARTED.md) and [acceptance re
 <details>
 <summary>Highlights by version</summary>
 
+- [0.16.0](#0160) · Support DSH `0.4.0-rc.1` and verify each package where the host actually loads it
 - [0.15.1](#0151) · Support DSH `0.3.0-rc.5` and check PowerShell calls without a description
 - [0.15.0](#0150) · Support DSH `0.3.0-rc.4` and preserve session modes when upgrading from Guard 0.14.0
 - [0.14.0](#0140) · Support DSH `0.3.0-rc.2` and distinguish local and remote results
@@ -49,6 +50,23 @@ See the [current installation guide](docs/GETTING_STARTED.md) and [acceptance re
 - [0.1.0](#010---2026-08-27) · Track user requirements and check evidence before completing a Goal
 
 </details>
+
+## 0.16.0
+
+### Changes
+
+**Guard 0.16.0 supports DSH `0.4.0-rc.1` and makes it the minimum version.** Keep Guard 0.15.1 if you still run DSH `0.3.0-rc.5`.
+
+- Some DSH packages use different versions of a dependency with the same name. Guard follows each package's own import, including packages nested inside Desktop, and checks the files that import will load. The old verifier could reject these installs as a dependency conflict.
+- Guard uses the new DSH message source format. Guard's own notices remain separate from the user messages that can authorize work.
+
+### Upgrading
+
+Use Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.3.0` and pnpm `>=11`.
+
+1. Check the existing profile in read-only mode, then stop session writers. Back up the installation, settings and session-mode records before replacing DSH or Guard. [Upgrade steps](docs/HOST_LOCK_UPGRADE.md)
+2. [Install Guard](docs/GETTING_STARTED.md) in an isolated copy first. If you paused Guard for the upgrade, select it in the copy for verification. Check Web and Headless with the CLI and Desktop with the signed app. [Host lock guide](docs/HOST_LOCK_UPGRADE.md#upgrade-an-existing-profile)
+3. Once the copy passes, repeat the upgrade with the live host stopped. Restore only the selection paused for this upgrade. Check each lock at its final location, rebuild it if needed and verify a fresh configuration dump before starting DSH. Later releases must also pass the package, dependency and interface checks before Guard can run. [Host compatibility](docs/COMPATIBILITY.md)
 
 ## 0.15.1
 

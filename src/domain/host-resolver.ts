@@ -20,6 +20,7 @@ import {
   type HostProfileKind,
 } from './host-lock.js'
 import { satisfiesSupportedHostRange } from './host-version.js'
+import { createCliProbeResolver, verifyCliProbeGraph } from './host-cli-probe.js'
 import { acquireHostTrust, hostTrustDigest, parseHostTrust, qualifyHostTrust, type HostRebindTrust, HostTrustError, HOST_TRUST_DURATION_MS, mapRegistryRows, registryRequest, readBoundedResponse, parseRegistryMetadata } from './host-trust.js'
 import type { PackageRow } from './digest.js'
 import { verifyDesktopCarrier } from './host-desktop-identity.js'
@@ -27,7 +28,7 @@ import { desktopDependencyGraph, desktopHoistedProfileGraph } from './host-deskt
 import {
   auditDesktopInstalledImplementation,
   readDesktopAppRuntime,
-  readDesktopDependency,
+  readDesktopProbeDependency,
   readDesktopTargetGraph,
   readAsarFile,
   readAsarIndex,
@@ -135,7 +136,7 @@ interface PackageMapRecord {
   dependencies?: unknown
 }
 
-function activeGraphRecords(packageMapText: string): { records: Record<string, PackageMapRecord>; reachable: Set<string> } {
+export function activeGraphRecords(packageMapText: string): { records: Record<string, PackageMapRecord>; reachable: Set<string> } {
   let document: unknown
   try { document = JSON.parse(packageMapText) } catch { throw new HostProfileError('active_graph_invalid', 'invalid package map') }
   if (!document || typeof document !== 'object') throw new HostProfileError('active_graph_invalid', 'invalid reachable package map')
@@ -289,6 +290,12 @@ export function readActiveHostGraph(runtimeRoot: string, profileRoot: string, pr
   return rows
 }
 
+/** The old receipt layout describes a flat graph. New receipts verify each
+ * non-core installed instance independently, never in a name-indexed map. */
+function auditedRoots(trust: HostRebindTrust) {
+  return trust.probeGraph ? trust.packages : [...trust.packages, ...(trust.probeDependencies ?? [])]
+}
+
 /** Version/identity evaluation of operator-owned registry expectations. */
 export function evaluateConfiguredHostLock(rows: readonly PackageRow[], context: HostLockContext,
   trustText?: string, profileRoot?: string): HostLockEvaluation {
@@ -315,7 +322,8 @@ export function evaluateActiveHostLock(runtime: string, profile: string, context
   // fixtures (0.2.0-rc.1 etc.) have no audited manifest, and pinning them to
   // rc.2 rows would silently audit foreign graphs, so they refuse.
   const launcherVersion = rows.find((row) => row.name === '@deepseek-ai/dsh')?.version
-  const expectations = trust ? [...trust.packages, ...(trust.probeDependencies ?? [])] : auditedManifestFor(launcherVersion).packages as unknown as readonly AuditedPackageExpectation[]
+  const expectations = trust ? auditedRoots(trust) : auditedManifestFor(launcherVersion).packages as unknown as readonly AuditedPackageExpectation[]
+  if (trust?.probeGraph) verifyCliProbeGraph(runtime, profile, trust, session)
   if (!auditedHostImplementation(runtime, profile, session, expectations, undefined, undefined, Boolean(trust))) {
     return { ...evaluation, status: 'unsupported', goalAvailable: false, reasonCode: 'host_lock_installed_graph_drift' }
   }
@@ -327,7 +335,7 @@ export async function prepareActiveHostTrust(runtime: string, profile: string,
   fetcher: typeof fetch = fetch): Promise<HostRebindTrust> {
   return acquireHostTrust(readActiveHostGraph(runtime, profile), fetcher, {
     profileRoot: profile,
-    dependencyIdentity: probeDependencyResolver(runtime, profile),
+    ...createCliProbeResolver(runtime, profile),
   })
 }
 
@@ -403,6 +411,7 @@ export interface AuditedPackageExpectation {
   integrity?: string
   /** Required published per-file digests; absence never authenticates bytes. */
   modules?: Record<string, string>
+  loadingDigest?: string
 }
 
 /** Byte and dual-lane route audit over both graphs. Expectations are either
@@ -505,7 +514,7 @@ export function auditedHostImplementation(runtimeRoot: string, profileRoot: stri
   }
 }
 
-function qualifiedModuleFiles(session: HostAuditSession, root: string): string[] {
+export function qualifiedModuleFiles(session: HostAuditSession, root: string): string[] {
   if (!session.listDir) throw new Error('qualified inventory reader unavailable')
   const files: string[] = []
   const walk = (directory: string, prefix: string, depth: number): void => {
@@ -551,6 +560,7 @@ function walkLibFiles(session: HostAuditSession, root: string): string[] {
 // interpretation.
 const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@deepseek-ai/dsh-tool-bash': {
+    '0.4.0-rc.1': 'fd473e46806db2197f1f13429696b0b5ff6c0b2ddc7289c1f353602cab857fa3',
     '0.3.0-rc.5': '83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b',
     '0.3.0-rc.4': '83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b',
     '0.3.0-rc.2': '2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0',
@@ -562,6 +572,7 @@ const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, 
     '0.2.2-rc.3': '8fb836a65eb633f85aa8b1b079fb306866e597fe8f4987c2205b5c4482df57de',
   },
   '@deepseek-ai/dsh-tool-pwsh': {
+    '0.4.0-rc.1': '41c4f4fedef156bedf2f24b8b3e4dbedc003c585bd1b86a86d6944bd06445f44',
     '0.3.0-rc.5': 'f993dd07252de4ef348ec9940b826159bcc5bd615a69802766332eb9889f646d',
     '0.3.0-rc.4': '112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492',
     '0.3.0-rc.2': '112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492',
@@ -570,6 +581,7 @@ const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, 
     '0.2.2-rc.3': '03a29fb9cff987662c14ab925a37ff4ae8b1ec3cce21f8af9c44eec7dd4c66eb',
   },
   '@deepseek-ai/dsh-shell': {
+    '0.4.0-rc.1': '258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665',
     '0.3.0-rc.5': '258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665',
     '0.3.0-rc.4': '258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665',
     '0.3.0-rc.2': '258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665',
@@ -588,6 +600,7 @@ const AUDITED_FOREGROUND_BYTES: Readonly<Record<string, Readonly<Record<string, 
 // were re-reviewed for this route; the local executors are unchanged.
 const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@deepseek-ai/dsh-working-directory': {
+    '0.4.0-rc.1': 'e29d27e15745e87987357e67e58f4314ad8fb54a67fdeb6969f9eaf7b0e96c7e',
     '0.3.0-rc.5': '551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8',
     '0.3.0-rc.4': '551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8',
     '0.3.0-rc.2': '50c9cb8c704c3ef5ef6477df660d151ae2b7f08e616e046d59001cef02ea166c',
@@ -599,6 +612,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '03cb7ebdaa8b97cfc3170320d04446b99ce939349696289b49549d1e96cea59b',
   },
   '@deepseek-ai/dsh-sandbox-policy': {
+    '0.4.0-rc.1': '1038d04da6adadb7bb9e81980ef95d445c32ef1964d09647031b207fb4607df1',
     '0.3.0-rc.5': '0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5',
     '0.3.0-rc.4': '0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5',
     '0.3.0-rc.2': '0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5',
@@ -607,6 +621,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4',
   },
   '@deepseek-ai/dsh-sandbox': {
+    '0.4.0-rc.1': '69a74b7b64ef37dab1d01aae1f59e5accdfc5fdf0ee5e2bef40c87215b278152',
     '0.3.0-rc.5': 'da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161',
     '0.3.0-rc.4': 'da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161',
     '0.3.0-rc.2': 'da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161',
@@ -615,6 +630,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': 'dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138',
   },
   '@deepseek-ai/dsh-bash-sandbox': {
+    '0.4.0-rc.1': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
     '0.3.0-rc.5': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
     '0.3.0-rc.4': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
     '0.3.0-rc.2': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
@@ -623,6 +639,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d',
   },
   '@deepseek-ai/dsh-bash-local': {
+    '0.4.0-rc.1': 'b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d',
     '0.3.0-rc.5': 'b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d',
     '0.3.0-rc.4': 'b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d',
     '0.3.0-rc.2': 'b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d',
@@ -631,6 +648,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '6d9b4426b8455198b79de398f57c0f5693e7292411059b66d5ac5eba608b59cb',
   },
   '@deepseek-ai/dsh-pwsh-local': {
+    '0.4.0-rc.1': 'b43f225ae48aac90a64cab65bd729cd8e3502c57df4f8d5f7adc25c2b769862e',
     '0.3.0-rc.5': 'efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd',
     '0.3.0-rc.4': 'efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd',
     '0.3.0-rc.2': 'efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd',
@@ -639,6 +657,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': '8b7b57eb7f6c597caa5ee72e4dfd88cec7b5ac51e450ed3521b6b6b29306b88e',
   },
   '@deepseek-ai/dsh-pwsh-sandbox': {
+    '0.4.0-rc.1': '13a73e882f8b56d4766cc6d8bb02e8186100c0e321968a11af0006a65869c386',
     '0.3.0-rc.5': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
     '0.3.0-rc.4': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
     '0.3.0-rc.2': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
@@ -646,6 +665,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES: Readonly<Record<string, Readonly<Record<str
     '0.2.2-rc.3': 'bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783',
   },
   '@deepseek-ai/dsh-subprocess-local': {
+    '0.4.0-rc.1': '5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a',
     '0.3.0-rc.5': '5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a',
     '0.3.0-rc.4': '5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a',
     '0.3.0-rc.2': '5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a',
@@ -949,7 +969,8 @@ export function inspectTargetHostGraph(runtime: string, profile: string, trust?:
   }, trust ? JSON.stringify(trust) : undefined, profile)
   // RC3-D01: version-selected default expectations for the pre-install lane.
   const launcherVersion = target.packages.find((row) => row.name === '@deepseek-ai/dsh')?.version
-  const expectations = trust ? [...trust.packages, ...(trust.probeDependencies ?? [])] : auditedManifestFor(launcherVersion).packages as unknown as readonly AuditedPackageExpectation[]
+  const expectations = trust ? auditedRoots(trust) : auditedManifestFor(launcherVersion).packages as unknown as readonly AuditedPackageExpectation[]
+  if (trust?.probeGraph) verifyCliProbeGraph(runtime, profile, trust)
   if (evaluation.status !== 'supported' || !auditedHostImplementation(runtime, profile, undefined, expectations, undefined, undefined, Boolean(trust))) {
     throw new HostProfileError('target_runtime_unsupported', 'pre-install target fails host qualification or byte/route audit')
   }
@@ -957,7 +978,7 @@ export function inspectTargetHostGraph(runtime: string, profile: string, trust?:
 }
 export async function prepareTargetHostTrust(runtime: string, profile: string, fetcher: typeof fetch = fetch): Promise<HostRebindTrust> {
   return acquireHostTrust(readTargetHostGraph(runtime, profile).packages, fetcher, {
-    profileRoot: profile, dependencyIdentity: probeDependencyResolver(runtime, profile),
+    profileRoot: profile, ...createCliProbeResolver(runtime, profile),
   })
 }
 
@@ -1163,7 +1184,7 @@ function reevaluateDesktopCoreLock(appAsarPath: string, profileRoot: string,
   const installedPlugin = session.readJson(pluginManifestPath)
   verifyDesktopPluginIdentity(profile, String(installedPlugin.version))
   const profileRows = desktopProfileRows(profile, runtime.metadata.pnpm, session)
-  const runtimeRows = asarRowsWithIntegrity(runtime, trust ? [...trust.packages, ...(trust.probeDependencies ?? [])] : cohortIntegrityRows(runtime))
+  const runtimeRows = asarRowsWithIntegrity(runtime, trust ? auditedRoots(trust) : cohortIntegrityRows(runtime))
   const runtimeKeys = new Set(runtimeRows.map((row) => `${row.name}\u0000${row.version ?? ''}\u0000${row.integrity ?? ''}`))
   const rows = [...runtimeRows, ...profileRows.filter((row) => !runtimeKeys.has(`${row.name}\u0000${row.version ?? ''}\u0000${row.integrity ?? ''}`))]
   const platform: HostPlatform = process.platform === 'win32' ? 'windows' : 'posix'
@@ -1172,8 +1193,8 @@ function reevaluateDesktopCoreLock(appAsarPath: string, profileRoot: string,
   // RC3-D01: the default expectations follow the ACTUAL runtime version, so
   // an rc.3 app is audited against the rc.3 audited manifest instead of
   // failing desktop_runtime_unqualified on the rc.2 pin.
-  const expectations = trust ? [...trust.packages, ...(trust.probeDependencies ?? [])] : auditedManifestFor(runtime.runtimeVersion).packages as unknown as readonly AuditedPackageExpectation[]
-  if (!auditDesktopInstalledImplementation(runtime.asarRealpath, expectations, session)) {
+  const expectations = trust ? auditedRoots(trust) : auditedManifestFor(runtime.runtimeVersion).packages as unknown as readonly AuditedPackageExpectation[]
+  if (!auditDesktopInstalledImplementation(runtime.asarRealpath, expectations, session, trust)) {
     return { ...evaluation, status: 'unsupported', goalAvailable: false, reasonCode: 'host_lock_installed_graph_drift' }
   }
   const archiveGraph = desktopDependencyGraph(runtime.asarRealpath, expectations, session, trust?.probeDependencies)
@@ -1224,15 +1245,15 @@ function cohortIntegrityRows(runtime: DesktopAppRuntime): Array<{ name: string; 
 export function inspectDesktopTargetGraph(appAsarPath: string, profileRoot: string, trust?: HostRebindTrust): { packages: PackageRow[]; runtime: DesktopAppRuntime; profileGraph: { state: 'dependency_free_desktop'; manifestSha256: string; bundles: string[] } } {
   const target = readDesktopTargetGraph(appAsarPath, profileRoot)
   verifyDesktopCarrier(target.runtime.asarRealpath, target.runtime.headerSha256)
-  const runtimeRows = asarRowsWithIntegrity(target.runtime, trust ? [...trust.packages, ...(trust.probeDependencies ?? [])] : cohortIntegrityRows(target.runtime))
+  const runtimeRows = asarRowsWithIntegrity(target.runtime, trust ? auditedRoots(trust) : cohortIntegrityRows(target.runtime))
   const evaluation = evaluateConfiguredHostLock(runtimeRows, {
     platform: process.platform === 'win32' ? 'windows' : 'posix',
     profileKind: 'desktop',
   }, trust ? JSON.stringify(trust) : undefined, profileRoot)
   // RC3-D01: preflight's default expectations follow the target runtime's
   // version; an rc.3 app is audited against the rc.3 audited manifest.
-  const expectations = trust ? [...trust.packages, ...(trust.probeDependencies ?? [])] : auditedManifestFor(target.runtime.runtimeVersion).packages as unknown as readonly AuditedPackageExpectation[]
-  if (evaluation.status !== 'supported' || !auditDesktopInstalledImplementation(target.runtime.asarRealpath, expectations)) {
+  const expectations = trust ? auditedRoots(trust) : auditedManifestFor(target.runtime.runtimeVersion).packages as unknown as readonly AuditedPackageExpectation[]
+  if (evaluation.status !== 'supported' || !auditDesktopInstalledImplementation(target.runtime.asarRealpath, expectations, createHostAuditSession(), trust)) {
     throw new HostProfileError('target_runtime_unsupported', 'desktop pre-install target fails host qualification or byte audit')
   }
   const archiveGraph = desktopDependencyGraph(target.runtime.asarRealpath, expectations, undefined, trust?.probeDependencies)
@@ -1277,15 +1298,10 @@ export async function prepareDesktopHostTrust(appAsarPath: string, profileRoot: 
   })
   return acquireHostTrust(qualified, fetcher, {
     profileRoot, signal: deadline,
-    // Every probe dependency the consumed adapters import resolves from the
-    // same official app graph, by exact top-level manifest identity, and is
-    // then completed with the trusted registry integrity for exactly that
-    // name@version. The app graph supplies the IDENTITY; only the trusted
-    // registry supplies the SRI — the graph never asserts integrity itself.
+    rootInstance: row => row.name,
     dependencyIdentity: async (name, importer, _signal, importerIdentity) => {
-      const owner = readDesktopDependency(appAsarPath, importer, session)
-      if (owner.version !== importerIdentity.version) throw new HostTrustError('host_contract_probe_dependency_unbound', 'importer identity differs from the app graph')
-      const identity = readDesktopDependency(appAsarPath, name, session, importer)
+      const identity = readDesktopProbeDependency(appAsarPath, name, session, importer,
+        importerIdentity.instanceId, importerIdentity.version)
       if (!identity.version) throw new HostTrustError('host_trust_identity_invalid')
       return { ...identity, integrity: await integrityFor(identity.name, identity.version) }
     },

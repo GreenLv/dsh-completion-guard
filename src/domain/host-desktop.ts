@@ -1,7 +1,10 @@
+import { hostManifestLoadingDigest } from './host-contract-program.js'
 import { physicalFs } from './host-physical-fs.js'
 const { closeSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, writeFileSync } = physicalFs
 import { createHash } from 'node:crypto'
 import { isAbsolute, join, resolve, sep } from 'node:path'
+import { probeArchiveKey, probeInstanceId, probePackageName } from './host-probe-graph.js'
+import type { HostRebindTrust } from './host-trust.js'
 import type { PackageRow } from './digest.js'
 import { HostProfileError } from './host-resolver.js'
 import { parseHostVersion, satisfiesSupportedHostRange } from './host-version.js'
@@ -398,7 +401,7 @@ export function readDesktopTargetGraph(appAsarPath: string, profileRoot: string)
  * before any digest is computed.
  */
 export function auditDesktopInstalledImplementation(appAsarPath: string,
-  expectations: readonly AuditedPackageExpectation[], session?: HostAuditSession): boolean {
+  expectations: readonly AuditedPackageExpectation[], session?: HostAuditSession, trust?: HostRebindTrust): boolean {
   try {
     const realArchive = realpathSync(appAsarPath)
     const index = memoizedAsarIndex(session, realArchive)
@@ -441,8 +444,28 @@ export function auditDesktopInstalledImplementation(appAsarPath: string,
         }
       }
     }
-    for (const expected of expectations) {
-      const parts = [...topLevelRoot, ...expected.name.split('/')]
+    // Core packages have one top-level identity. Probe-only dependencies
+    // instead use the exact location selected by each authenticated importer.
+    const instances = new Map(expectations.map(row => [row.name, row]))
+    if (trust?.probeGraph) {
+      const { roots, nodes, edges } = trust.probeGraph
+      const byId = new Map(nodes.map(node => [node.id, node]))
+      const archives = new Map([...trust.packages, ...(trust.probeDependencies ?? [])]
+        .map(row => [probeArchiveKey(row), row]))
+      for (const expected of expectations) if (roots[expected.name] !== expected.name) return false
+      for (const node of nodes) {
+        const row = archives.get(probeArchiveKey(node))
+        if (!row || !desktopInstance(node.id, node.name)) return false
+        instances.set(node.id, row)
+      }
+      for (const edge of edges) {
+        const from = byId.get(edge.from), to = byId.get(edge.to)
+        if (!from || !to || to.name !== edge.dependency
+          || desktopDependencyRoute(index, from.id, edge.dependency) !== to.id) return false
+      }
+    }
+    for (const [location, expected] of instances) {
+      const parts = [...topLevelRoot, ...location.split('/')]
       const node = asarNode(index, parts)
       if (!node || !node.files) return false
       const manifestBytes = memoizedAsarFile(session, realArchive, index, [...parts, 'package.json'].join('/'))
@@ -476,7 +499,7 @@ export function auditDesktopInstalledImplementation(appAsarPath: string,
       // every single file under the package root; an unattested file (or a
       // table digest disagreement) fails the whole audit.
       for (const file of inventory) {
-        const tableEntry = fileTable.get(`${DESKTOP_GRAPH_ROOT}/${expected.name}/${file}`)
+        const tableEntry = fileTable.get(`${DESKTOP_GRAPH_ROOT}/${location}/${file}`)
         if (tableEntry === undefined) return false
         const attested = createHash('sha256').update(memoizedAsarFile(session, realArchive, index, [...parts, ...file.split('/')].join('/'))).digest('hex')
         if (tableEntry !== attested) return false
@@ -487,18 +510,21 @@ export function auditDesktopInstalledImplementation(appAsarPath: string,
       for (const file of Object.keys(expected.modules ?? {})) {
         const actual = createHash('sha256').update(memoizedAsarFile(session, realArchive, index, [...parts, ...file.split('/')].join('/'))).digest('hex')
         if (expected.modules![file] === actual) continue
-        if (file === 'package.json') continue
-        // Electron redirects the Linux launcher into .asar.unpacked. The
-        // reviewed macOS/Windows selector uses Seatbelt/ACL respectively.
-        // Bind both programs, the original npm inventory and the installed
-        // export map. The flock module must still match npm byte for byte.
+        // Desktop strips metadata. The ordered loader fields must still
+        // match, except for the explicitly reviewed Electron package below.
+        if (file === 'package.json' && expected.loadingDigest
+          && hostManifestLoadingDigest(manifestBytes.toString('utf8')) === expected.loadingDigest) continue
+        // Electron redirects the Linux launcher into .asar.unpacked and
+        // rewrites optional platform ranges. Pin both replacements, including
+        // the selector for Seatbelt/ACL. The flock module must match npm.
         const pin = distribution?.electronLauncher
         const selector = DESKTOP_GRAPH_ROOT + '/@deepseek-ai/dsh-sandbox-local/lib/index.js'
-        if (!pin || expected.name !== pin.package || expected.version !== pin.version
-          || expected.integrity !== pin.integrity || file !== pin.path || actual !== pin.sha256
+        if (!pin || location !== pin.package || expected.name !== pin.package || expected.version !== pin.version
+          || expected.integrity !== pin.integrity || (file !== pin.path && file !== 'package.json')
+          || createHash('sha256').update(memoizedAsarFile(session, realArchive, index, [...parts, pin.path].join('/'))).digest('hex') !== pin.sha256
           || registryFiles.length !== Object.keys(pin.registryModules).length
           || !Object.entries(pin.registryModules).every(([path, digest]) => expected.modules?.[path] === digest)
-          || asarNode(index, [...parts, ...file.split('/')])?.size !== pin.bytes
+          || asarNode(index, [...parts, ...pin.path.split('/')])?.size !== pin.bytes
           || createHash('sha256').update(manifestBytes).digest('hex') !== pin.installedManifestSha256
           || fileTable.get(selector) !== pin.sandboxSelectorSha256
           || createHash('sha256').update(memoizedAsarFile(session, realArchive, index, selector)).digest('hex') !== pin.sandboxSelectorSha256) return false
@@ -550,50 +576,88 @@ export const DESKTOP_IDENTITY_FACTS: Readonly<{
   carrierEntry: DESKTOP_CARRIER_ENTRY,
 } as const
 
-/**
- * Resolve one dependency's exact installed identity from the official app
- * graph by its top-level manifest. Used by the host-contract probe's
- * dependency acquisition; a name with no top-level manifest is unbound (the
- * installed-byte audit separately refuses nested critical duplicates, so a
- * nested-only dependency can never be silently resolved here).
- */
-export function readDesktopDependency(appAsarPath: string, name: string, session?: HostAuditSession, importer?: string): PackageRow {
-  const realArchive = realpathSync(appAsarPath)
-  const index = memoizedAsarIndex(session, realArchive)
-  if (importer) {
-    const verifyRoute = (): void => {
-      const owner = asarNode(index, `${DESKTOP_GRAPH_ROOT}/${importer}`.split('/'))
-      if (!owner?.files) throw new HostProfileError('host_contract_probe_dependency_unbound', 'importer is absent from the app graph')
-      const hasShadow = (node: AsarNode, depth: number): boolean => {
-        if (depth > 64) throw new HostProfileError('host_contract_probe_dependency_unbound', 'importer graph is too deep')
-        for (const [part, child] of Object.entries(node.files ?? {})) {
-          if (part === 'node_modules') {
-            let target: AsarNode | undefined = child
-            for (const segment of name.split('/')) target = target?.files?.[segment]
-            if (target) return true
-          } else if (child.files && hasShadow(child, depth + 1)) return true
-        }
-        return false
-      }
-      if (hasShadow(owner, 0)) throw new HostProfileError('host_contract_probe_dependency_unbound', 'importer has a nested dependency shadow')
-      if (importer.startsWith('@')) {
-        const scope = importer.split('/')[0]
-        if (asarNode(index, `${DESKTOP_GRAPH_ROOT}/${scope}/node_modules/${name}`.split('/'))) {
-          throw new HostProfileError('host_contract_probe_dependency_unbound', 'importer scope has a dependency shadow')
-        }
-      }
+function desktopInstance(location: string, name: string): boolean {
+  const chain = location.split('/node_modules/')
+  return probeInstanceId.test(location) && chain.length <= 32 && chain.at(-1) === name
+    && chain.every(part => part !== 'node_modules' && probePackageName.test(part))
+}
+
+function unbound(reason: string): never {
+  throw new HostProfileError('host_contract_probe_dependency_unbound', reason)
+}
+
+/** Resolve the nearest package directory, including a legitimate nested
+ * dependency. A lib-level or scope-level shadow is never an installation
+ * edge. Reuse the same lookup on offline verification, against a new index. */
+function desktopDependencyRoute(index: AsarIndex, from: string, name: string): string {
+  if (!probePackageName.test(name) || name === 'node_modules') return unbound('invalid dependency')
+  const chain = from.split('/node_modules/')
+  const owner = asarNode(index, (DESKTOP_GRAPH_ROOT + '/' + from).split('/'))
+  if (!owner?.files) return unbound('importer is absent from the app graph')
+  const exists = (location: string) => asarNode(index, (DESKTOP_GRAPH_ROOT + '/' + location).split('/'))
+  const checkShadow = (node: AsarNode, depth: number): void => {
+    if (depth > 64) unbound('importer graph is too deep')
+    for (const [part, child] of Object.entries(node.files ?? {})) {
+      if (part === 'node_modules') {
+        if (depth === 0) continue
+        let target: AsarNode | undefined = child
+        for (const segment of name.split('/')) target = target?.files?.[segment]
+        if (target) unbound('importer contains a module-level shadow')
+      } else if (child.files) checkShadow(child, depth + 1)
     }
-    if (session) session.memo(`desktop-probe-route:${realArchive}\u0000${importer}\u0000${name}`, verifyRoute)
-    else verifyRoute()
   }
-  const manifestPath = `${DESKTOP_GRAPH_ROOT}/${name}/package.json`
-  if (!asarNode(index, manifestPath.split('/'))) {
-    throw new HostProfileError('host_contract_probe_dependency_unbound', `dependency ${name} has no top-level manifest in the app graph`)
+  checkShadow(owner, 0)
+  while (chain.length) {
+    const prefix = chain.join('/node_modules/')
+    const nested = prefix + '/node_modules/' + name
+    if (exists(nested)) return nested
+    if (chain.pop()!.startsWith('@') && exists(prefix.slice(0, prefix.lastIndexOf('/')) + '/node_modules/' + name)) {
+      return unbound('importer scope has a dependency shadow')
+    }
   }
-  const bytes = memoizedAsarFile(session, realArchive, index, manifestPath)
+  return name
+}
+
+function desktopProbeManifest(path: string, index: AsarIndex, location: string, name: string,
+  session?: HostAuditSession): PackageRow {
+  if (!desktopInstance(location, name)) return unbound('invalid app package location')
+  const entry = DESKTOP_GRAPH_ROOT + '/' + location + '/package.json'
+  if (!asarNode(index, entry.split('/'))) return unbound('package manifest is absent')
+  const bytes = memoizedAsarFile(session, path, index, entry)
   const manifest = JSON.parse(bytes.toString('utf8')) as Record<string, unknown>
   if (manifest.name !== name || typeof manifest.version !== 'string' || !parseHostVersion(manifest.version)) {
-    throw new HostProfileError('host_contract_probe_dependency_unbound', `dependency ${name} has an invalid manifest identity`)
+    return unbound('installed manifest identity differs')
+  }
+  if (location !== name) {
+    // A shadow directory alone is insufficient. Require the exact manifest
+    // in the distributor's file table before following a nested edge.
+    const readTable = () => {
+      const metadata = JSON.parse(memoizedAsarFile(session, path, index, DESKTOP_RUNTIME_METADATA_ENTRY).toString('utf8'))
+      return new Map<string, string>(metadata.files.map((row: { path: string; sha256: string }) => [row.path, row.sha256]))
+    }
+    const table = session ? session.memo('desktop-probe-table:' + path, readTable) : readTable()
+    if (table.get(entry.slice('dsh/'.length)) !== createHash('sha256').update(bytes).digest('hex')) {
+      return unbound('nested manifest not bound to signed inventory')
+    }
   }
   return { name, version: manifest.version }
+}
+
+export function readDesktopProbeDependency(appAsarPath: string, name: string, session: HostAuditSession | undefined,
+  importer: string, from: string | undefined, version: string | undefined): PackageRow & { instanceId: string } {
+  const path = realpathSync(appAsarPath)
+  const index = memoizedAsarIndex(session, path)
+  if (!from || desktopProbeManifest(path, index, from, importer, session).version !== version) {
+    return unbound('importer identity differs from the app graph')
+  }
+  const location = desktopDependencyRoute(index, from, name)
+  return { ...desktopProbeManifest(path, index, location, name, session), instanceId: location }
+}
+
+export function readDesktopDependency(appAsarPath: string, name: string, session?: HostAuditSession, importer?: string): PackageRow {
+  const path = realpathSync(appAsarPath)
+  const index = memoizedAsarIndex(session, path)
+  if (importer && !desktopInstance(importer, importer)) return unbound('invalid importer')
+  const location = importer ? desktopDependencyRoute(index, importer, name) : name
+  return desktopProbeManifest(path, index, location, name, session)
 }

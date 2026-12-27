@@ -87,7 +87,7 @@ def safe_remove_fixture(path: Path) -> None:
     host.remove_owned_host_temporary(resolved)
 
 def validate_composition(text: str, wrapper: Path) -> str:
-    # rc.5 patches cannot change an entry name. Keep the original disabled,
+    # An overlay cannot change an existing entry name. Keep the original disabled,
     # insert exactly one active wrapper, and verify the actual wrapper config.
     lines=text.splitlines();starts=[i for i,line in enumerate(lines) if line.startswith("- id:")]
     entries=[];identities=[]
@@ -253,7 +253,7 @@ def argument_parser():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo-root",type=Path,required=True);p.add_argument("--runtime-root",type=Path,required=True);p.add_argument("--artifact",type=Path,required=True)
     p.add_argument("--source-commit",required=True);p.add_argument("--artifact-sha256",required=True);p.add_argument("--driver-sha256",required=True)
-    p.add_argument("--web-cohort",default="dsh-0.3.0-rc.5-core-v1");p.add_argument("--headless-cohort",default="dsh-0.3.0-rc.5-core-v1")
+    p.add_argument("--web-cohort",default=preflight.WARM_HOST_COHORT);p.add_argument("--headless-cohort",default=preflight.WARM_HOST_COHORT)
     p.add_argument("--output",type=Path,required=True);p.add_argument("--preflight",action="store_true")
     return p
 

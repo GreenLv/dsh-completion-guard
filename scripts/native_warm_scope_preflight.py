@@ -17,6 +17,9 @@ from pathlib import Path
 import native_acceptance as native
 import native_host_acceptance as host
 
+WARM_HOST_VERSION = "0.4.0-rc.1"
+WARM_HOST_COHORT = f"dsh-{WARM_HOST_VERSION}-core-v1"
+
 FILES = ("native_acceptance.py", "native_host_acceptance.py", "native_host_probe.mjs",
          "native_warm_acceptance.py", "native_warm_guard_adapter.mjs", "native_warm_guard_plugin.mjs",
          "native_warm_host_probe.mjs", "native_warm_runtime_copy.py", "native_warm_scope_consumer.mjs",
@@ -61,7 +64,7 @@ def consumer_controls(host_version: str, source_commit: str, artifact_sha256: st
     missing, leaked, old = (copy.deepcopy(valid) for _ in range(3))
     missing["profiles"]["web"]["steps"].pop()
     leaked["profiles"]["headless"]["steps"][4]["effect_count"] += 1
-    old["host"]["version"] = "0.2.2-rc.2"
+    old["host"]["version"] = "0.3.0-rc.5"
     return {"expected": expected, "valid": valid, "refusals": [missing, leaked, old]}
 
 def verify_consumer(consumer: Path, controls: dict) -> None:
@@ -79,9 +82,8 @@ def check(args: argparse.Namespace) -> dict:
               "acceptance_executed": False}
     try:
         result["stage"] = "host_cohort"
-        selected = "dsh-0.3.0-rc.5-core-v1"
-        if args.web_cohort != selected or args.headless_cohort != selected:
-            raise ValueError("warm-scope driver requires the 0.3.0-rc.5 cohort")
+        if (args.web_cohort, args.headless_cohort) != (WARM_HOST_COHORT, WARM_HOST_COHORT):
+            raise ValueError(f"warm-scope driver requires the {WARM_HOST_VERSION} cohort")
         result["stage"] = "identity"
         if not re.fullmatch(r"[0-9a-f]{40}", args.source_commit) or not re.fullmatch(r"[0-9a-f]{64}", args.artifact_sha256):
             raise ValueError("invalid expected identity")
@@ -142,7 +144,7 @@ def argument_parser() -> argparse.ArgumentParser:
     p.add_argument("--repo-root",type=Path,required=True); p.add_argument("--runtime-root",type=Path,required=True)
     p.add_argument("--artifact",type=Path,required=True); p.add_argument("--artifact-sha256",required=True)
     p.add_argument("--source-commit",required=True); p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--web-cohort",default="dsh-0.3.0-rc.5-core-v1"); p.add_argument("--headless-cohort",default="dsh-0.3.0-rc.5-core-v1")
+    p.add_argument("--web-cohort",default=WARM_HOST_COHORT); p.add_argument("--headless-cohort",default=WARM_HOST_COHORT)
     return p
 
 def main(argv=None) -> int:

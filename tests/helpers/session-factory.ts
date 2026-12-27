@@ -1,4 +1,5 @@
 import { Context } from '@deepseek-ai/cordis'
+import type { Agent, AgentRegistry } from '@deepseek-ai/dsh-agent'
 import {
   checkSessionLog,
   type Session,
@@ -93,14 +94,31 @@ export async function createLiveTestSession(
   return session
 }
 
-export function createTestSystemPrompt(ctx: Context, overrides: Partial<SystemPromptConfig> = {}): SystemPrompt {
+type PromptOverrides = Partial<Omit<SystemPromptConfig, 'includeHarnessIdentity' | 'includeRuntimeContext'>> & {
+  includeHarnessIdentity?: boolean
+  includeRuntimeContext?: boolean
+}
+
+export function createTestSystemPrompt(ctx: Context, overrides: PromptOverrides = {}): SystemPrompt {
   return new SystemPrompt(ctx, {
-    includeHarnessIdentity: overrides.includeHarnessIdentity ?? true,
-    includeRuntimeContext: overrides.includeRuntimeContext ?? true,
+    includeHarnessIdentity: { get: () => overrides.includeHarnessIdentity ?? true },
+    includeRuntimeContext: { get: () => overrides.includeRuntimeContext ?? true },
     personaPrefix: overrides.personaPrefix ?? { get: () => '' },
     personaSuffix: overrides.personaSuffix ?? { get: () => '' },
-    ...(overrides.toolOrder !== undefined ? { toolOrder: overrides.toolOrder } : {}),
+    toolOrder: overrides.toolOrder ?? { get: () => undefined },
   })
+}
+
+/** Publish a fixture agent through the SDK's ordered lifecycle primitives. */
+export async function announceTestAgent(registry: AgentRegistry, agent: Agent): Promise<() => void> {
+  const detach = registry.enter(agent)
+  try {
+    await registry.announce(agent, 'startup')
+    return detach
+  } catch (error) {
+    detach()
+    throw error
+  }
 }
 
 export function createTestToolRuntime(ctx: Context): ToolRuntime {

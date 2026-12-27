@@ -8,8 +8,11 @@ const started = performance.now()
 const phase = name => process.stdout.write(`${name} ${Math.round(performance.now() - started)}ms\n`)
 phase('worker_start')
 try {
-  const audit = JSON.parse(readFileSync(join(repository, 'manifests', 'rc030-rc5-byte-audit.json'), 'utf8'))
-  const hostPackages = audit.packages.map(({ name, version, integrity }) => ({ name, version, integrity }))
+  // The release fixture exercises current admission with an injected lock.
+  // Historical byte audits remain independently pinned and cannot admit this fixture.
+  const { cohorts } = JSON.parse(readFileSync(join(repository, 'manifests', 'supported-host.v1.json'), 'utf8'))
+  if (cohorts.length !== 1) throw new Error('release fixture requires one current host cohort')
+  const hostPackages = cohorts[0].packages
   const result = await runNativeReleaseFixture({ runtimeRoot: join(root, 'runtime'), profileRoot: join(root, 'profile'),
     workRoot: join(root, 'work'), nonce: 'owning-release', profile: 'web', hostPackages, onPhase: phase })
   phase('execute_complete')

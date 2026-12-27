@@ -2,11 +2,25 @@
 
 Start with the requirements for your Guard version. The host lock then checks the packages and code the profile actually loads. A version number can meet the minimum while the installation still fails these checks. Follow the [setup guide](GETTING_STARTED.md) for the current install steps.
 
+## 0.16.0 supports DSH 0.4.0-rc.1
+
+Use DSH `>=0.4.0-rc.1`, Cordis `>=4.3.0`, Node.js `^24.22.3 || >=26.13.1` and pnpm `>=11`. For a verified DSH `0.3.0-rc.5` installation, keep Guard 0.15.1 until the host can be upgraded. [Guard 0.15.1 installation guide](https://github.com/GreenLv/dsh-completion-guard/blob/v0.15.1/docs/GETTING_STARTED.md)
+
+Web and Headless each check the packages loaded by their own profile. Desktop also checks the vendor signature and files inside the installed app. If two packages load different versions of the same dependency, Guard verifies the version and files resolved by each one. An unexpected file or import still fails the check.
+
+The minimum version has no upper bound. Each later installation needs its own host-lock check. When prompted, verify the installed packages against the official registry and check the interfaces Guard uses. A change to the signed Desktop distribution may need separate review. [Host lock guide](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)
+
+Guard 0.16.0 的运行环境需要 DSH `>=0.4.0-rc.1`、Cordis `>=4.3.0`、Node.js `^24.22.3 || >=26.13.1` 和 pnpm `>=11`。正在使用已核验的 DSH `0.3.0-rc.5` 时，可继续使用 Guard 0.15.1，等能升级宿主时再更新。[Guard 0.15.1 安装指南](https://github.com/GreenLv/dsh-completion-guard/blob/v0.15.1/docs/GETTING_STARTED.md)
+
+Web 与 Headless 分别核对各自配置实际加载的包。Desktop 还核验本机应用的厂商签名和归档内容。如果两个包加载的是同名依赖的不同版本，Guard 会分别核对它们实际加载的版本和文件。遇到未经核验的文件或加载路径，检查仍会失败。
+
+最低版本要求没有上限。更高版本仍要按实际安装复核各入口的锁。收到联网核验提示时，对照官方归档核对安装文件，并检查 Guard 使用的接口。签名 Desktop 的发行内容有变化时，可能需要单独审查。[宿主锁指南](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)
+
 ## 0.15.1 on DSH 0.3.0-rc.5 and later
 
-Guard requires DSH `>=0.3.0-rc.5`, Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.1` and pnpm `>=11`. Only the 55 packages in `dsh-0.3.0-rc.5-core-v1`, including Cordis 4.2.1, have a built-in review. Newer hosts can use [registry verification](HOST_LOCK_UPGRADE.md) to check the actual files, dependencies and behavior. A changed program can require further review. Guard also checks the vendor signature and the installed Desktop archive. A build that differs from the official npm files may need additional review. [Preserve session modes](ACTIVATION_MIGRATION.md) before replacing the installation.
+Guard requires DSH `>=0.3.0-rc.5`, Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.2.1` and pnpm `>=11`. Only the 55 packages in `dsh-0.3.0-rc.5-core-v1`, including Cordis 4.2.1, have a built-in review. Newer hosts can use [registry verification](https://github.com/GreenLv/dsh-completion-guard/blob/v0.15.1/docs/HOST_LOCK_UPGRADE.md) to check the actual files, dependencies and behavior. A changed program can require further review. Guard also checks the vendor signature and the installed Desktop archive. A build that differs from the official npm files may need additional review. [Preserve session modes](https://github.com/GreenLv/dsh-completion-guard/blob/v0.15.1/docs/ACTIVATION_MIGRATION.md) before replacing the installation.
 
-Guard 要求 DSH `>=0.3.0-rc.5`、Node.js `^24.22.3 || >=26.13.1`、Cordis `>=4.2.1` 和 pnpm `>=11`。预先核验的组合仅包含 `dsh-0.3.0-rc.5-core-v1` 中的 55 个包，其中 Cordis 为 4.2.1。更高版本可按[重建宿主锁的步骤](HOST_LOCK_UPGRADE.md)对照官方归档复核实际加载的文件、依赖和行为。程序有变化时可能需要进一步审查。Guard 还会核验本机 Desktop 的厂商签名和归档内容。如果发行包中的程序与 npm 文件不同，可能需要额外审查。替换安装前请[保存已有会话的启用模式](ACTIVATION_MIGRATION.md)。
+Guard 要求 DSH `>=0.3.0-rc.5`、Node.js `^24.22.3 || >=26.13.1`、Cordis `>=4.2.1` 和 pnpm `>=11`。预先核验的组合仅包含 `dsh-0.3.0-rc.5-core-v1` 中的 55 个包，其中 Cordis 为 4.2.1。更高版本可按[重建宿主锁的步骤](https://github.com/GreenLv/dsh-completion-guard/blob/v0.15.1/docs/HOST_LOCK_UPGRADE.md)对照官方归档复核实际加载的文件、依赖和行为。程序有变化时可能需要进一步审查。Guard 还会核验本机 Desktop 的厂商签名和归档内容。如果发行包中的程序与 npm 文件不同，可能需要额外审查。替换安装前请[保存已有会话的启用模式](https://github.com/GreenLv/dsh-completion-guard/blob/v0.15.1/docs/ACTIVATION_MIGRATION.md)。
 
 ## 0.15.0 on DSH 0.3.0-rc.4 and later
 

@@ -9,11 +9,16 @@ import { hostProgramDigest, hostManifestLoadingDigest } from './host-contract-pr
 import { HOST_CONTRACT_SCHEMA, HOST_CONTRACT_CONSUMERS, runHostContractProbe, type ProbeArchive } from './host-contract-probe.js'
 import { hostNodeConditions } from './host-node-conditions.js'
 import { parseHostVersion } from './host-version.js'
+import { MAX_PROBE_EDGES, MAX_PROBE_PACKAGES, probeArchiveKey, probeInstanceId, probePackageName,
+  type HostProbeEdge, type HostProbeGraph, type HostProbeIdentity, type HostProbeNode } from './host-probe-graph.js'
+
+export type { HostProbeGraph, HostProbeIdentity } from './host-probe-graph.js'
 
 export interface HostTrustedPackage extends PackageRow {
   version: string
   integrity: string
   modules: Record<string, string>
+  loadingDigest?: string
 }
 /** Operator-owned output of registry acquisition, never package self-report. */
 export interface HostRebindTrust {
@@ -22,6 +27,8 @@ export interface HostRebindTrust {
   qualification: 'guard-host-contract/v2'
   packages: HostTrustedPackage[]
   probeDependencies?: HostTrustedPackage[]
+  probeGraph?: HostProbeGraph
+  binding?: 'instance-graph/v1'
   contract: { schema: typeof HOST_CONTRACT_SCHEMA; receiptDigest: string; bindingDigest: string; conditionsDigest: string }
   /** Recomputed qualification, not caller-reported compatibility. */
   unqualifiedOptionalPackages?: string[]
@@ -39,35 +46,98 @@ interface ContractReceipt {
   conditionsDigest: string
   checks: string[]
   unqualifiedOptionalPackages: string[]
+  graphAuthority?: {
+    packages: HostTrustedPackage[]
+    probeDependencies: HostTrustedPackage[]
+    probeGraph: HostProbeGraph
+  }
 }
 function canonical(value: unknown): string {
   return JSON.stringify(value, (_key, current: unknown) => current && typeof current === 'object' && !Array.isArray(current)
     ? Object.fromEntries(Object.entries(current).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) : current)
 }
 const hash = (value: unknown): string => createHash('sha256').update(canonical(value)).digest('hex')
-function bindingDigest(packages: readonly HostTrustedPackage[], dependencies: readonly HostTrustedPackage[] = []): string {
+// A full dependency graph lives in a bounded, digest-addressed local receipt.
+const MAX_GRAPH_RECEIPT_BYTES = 64 * 1024 * 1024
+
+function bindingDigest(packages: readonly HostTrustedPackage[], dependencies: readonly HostTrustedPackage[] = [], graph?: HostProbeGraph): string {
+  if (graph) {
+    return hash({ schema: 'guard-host-instance-graph/v1', packages, dependencies, graph })
+  }
   return hash([...packages, ...dependencies].sort((a, b) => a.name < b.name ? -1 : 1))
 }
+
 function receiptPath(profileRoot: string, digest: string): string {
   return join(profileRoot, '.dsh-completion-guard', 'host-contracts', digest + '.json')
 }
+
 function readReceipt(profileRoot: string | undefined, trust: HostRebindTrust): ContractReceipt {
   if (!profileRoot || trust.contract?.schema !== HOST_CONTRACT_SCHEMA || !/^[a-f0-9]{64}$/.test(trust.contract.receiptDigest)) return fail('host_trust_contract_receipt_missing')
   const root = realpathSync(profileRoot), path = receiptPath(root, trust.contract.receiptDigest)
   try {
-    if (!lstatSync(path).isFile() || lstatSync(path).isSymbolicLink() || realpathSync(path) !== path || !path.startsWith(root + sep)) return fail('host_trust_contract_receipt_invalid')
+    const stat = lstatSync(path)
+    if (!stat.isFile() || stat.isSymbolicLink() || realpathSync(path) !== path || !path.startsWith(root + sep)) return fail('host_trust_contract_receipt_invalid')
+    const limit = trust.binding === 'instance-graph/v1' ? MAX_GRAPH_RECEIPT_BYTES : 256 * 1024
+    if (stat.size > limit) return fail('host_trust_contract_receipt_invalid')
     const bytes = readFileSync(path)
-    if (bytes.length > 256 * 1024) return fail('host_trust_contract_receipt_invalid')
+    if (bytes.length > limit) return fail('host_trust_contract_receipt_invalid')
     const receipt = JSON.parse(bytes.toString()) as ContractReceipt
     if (receipt.schema !== HOST_CONTRACT_SCHEMA || hash(receipt) !== trust.contract.receiptDigest
-      || receipt.bindingDigest !== bindingDigest(trust.packages, trust.probeDependencies)
       || receipt.bindingDigest !== trust.contract.bindingDigest
       || receipt.conditionsDigest !== hostNodeConditions().digest
       || receipt.conditionsDigest !== trust.contract.conditionsDigest
       || !Array.isArray(receipt.checks) || !receipt.checks.length || !Array.isArray(receipt.unqualifiedOptionalPackages)) return fail('host_trust_contract_binding_mismatch')
     return receipt
-  } catch (error) { if (error instanceof HostTrustError) throw error; return fail('host_trust_contract_receipt_missing') }
+  } catch (error) {
+    if (error instanceof HostTrustError) throw error
+    return fail('host_trust_contract_receipt_missing')
+  }
 }
+
+function validateGraph(graph: HostProbeGraph, packages: readonly HostTrustedPackage[], dependencies: readonly HostTrustedPackage[]): void {
+  if (!graph || !graph.roots || typeof graph.roots !== 'object' || Array.isArray(graph.roots)
+    || !Array.isArray(graph.nodes) || graph.nodes.length > MAX_PROBE_PACKAGES
+    || !Array.isArray(graph.edges) || graph.edges.length > MAX_PROBE_EDGES) return fail('host_trust_identity_invalid')
+  const total = [...packages, ...dependencies]
+  const archives = new Set(total.map(probeArchiveKey))
+  const names = new Set(packages.map(row => row.name))
+  const instances = new Map<string, HostProbeNode>()
+  const used = new Set<string>()
+  for (const node of graph.nodes) {
+    if (!node || !probeInstanceId.test(node.id) || instances.has(node.id)
+      || !archives.has(probeArchiveKey(node)) || (names.has(node.name) && graph.roots[node.name] !== node.id)) {
+      return fail('host_trust_identity_invalid')
+    }
+    instances.set(node.id, node)
+    used.add(probeArchiveKey(node))
+  }
+  if (used.size !== archives.size || Object.keys(graph.roots).length !== packages.length) return fail('host_trust_identity_invalid')
+  for (const row of packages) {
+    const node = instances.get(graph.roots[row.name])
+    if (!node || probeArchiveKey(node) !== probeArchiveKey(row)) return fail('host_trust_identity_invalid')
+  }
+  const routes = new Map<string, Set<string>>()
+  const outgoing = new Map<string, string[]>()
+  for (const edge of graph.edges) {
+    if (!edge || !instances.has(edge.from) || instances.get(edge.to)?.name !== edge.dependency) return fail('host_trust_identity_invalid')
+    const prior = routes.get(edge.from) ?? new Set<string>()
+    if (prior.has(edge.dependency)) return fail('host_trust_identity_invalid')
+    prior.add(edge.dependency)
+    routes.set(edge.from, prior)
+    const targets = outgoing.get(edge.from) ?? []
+    targets.push(edge.to)
+    outgoing.set(edge.from, targets)
+  }
+  const reachable = new Set(Object.values(graph.roots)), queue = [...reachable]
+  for (const importer of queue) for (const target of outgoing.get(importer) ?? []) {
+    if (!reachable.has(target)) {
+      reachable.add(target)
+      queue.push(target)
+    }
+  }
+  if (reachable.size !== instances.size) return fail('host_trust_identity_invalid')
+}
+
 /** Use the same version-specific bytes for trust acquisition and runtime checks. */
 function baselineFor(rows: readonly { name?: string; version?: string }[]): ByteAuditManifest {
   return auditedManifestFor(rows.find(row => row.name === '@deepseek-ai/dsh')?.version)
@@ -78,17 +148,50 @@ function baselineFor(rows: readonly { name?: string; version?: string }[]): Byte
 export function qualifyHostTrust(value: unknown, profileRoot?: string): HostRebindTrust {
   const trust = value as HostRebindTrust | undefined
   if (trust?.schema !== 'dsh-host-registry-trust/v1' || trust.source !== 'https://registry.npmjs.org/'
-    || trust.qualification !== HOST_CONTRACT_SCHEMA || !Array.isArray(trust.packages)) return fail('host_trust_source_untrusted')
-  const known = new Set(baselineFor(trust.packages).packages.map((p) => p.name)), names = new Set<string>()
-  for (const row of [...trust.packages, ...(trust.probeDependencies ?? [])]) {
-    if (!row || names.has(row.name) || !parseHostVersion(row.version) || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(row.integrity)
+    || trust.qualification !== HOST_CONTRACT_SCHEMA || (trust.binding !== undefined && trust.binding !== 'instance-graph/v1')) return fail('host_trust_source_untrusted')
+  const receipt = readReceipt(profileRoot, trust)
+  const graphMode = trust.binding === 'instance-graph/v1'
+  if (graphMode !== Boolean(receipt.graphAuthority)) return fail('host_trust_contract_binding_mismatch')
+  const packages = receipt.graphAuthority?.packages ?? trust.packages
+  const dependencies = receipt.graphAuthority?.probeDependencies ?? trust.probeDependencies
+  const graph = receipt.graphAuthority?.probeGraph
+  if (!Array.isArray(packages) || (dependencies !== undefined && !Array.isArray(dependencies))
+    || packages.length + (dependencies?.length ?? 0) > MAX_PROBE_PACKAGES) return fail('host_trust_identity_invalid')
+  if (!packages.every(row => row && typeof row.name === 'string')) return fail('host_trust_identity_invalid')
+  const known = new Set(baselineFor(packages).packages.map(p => p.name)), names = new Set<string>(), identities = new Set<string>()
+  for (const row of [...packages, ...(dependencies ?? [])]) {
+    if (!row || !probePackageName.test(row.name) || row.name.length > 214
+      || !parseHostVersion(row.version) || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(row.integrity)
       || !row.modules || Array.isArray(row.modules) || !/^[a-f0-9]{64}$/.test(row.modules['package.json'])) return fail('host_trust_identity_invalid')
-    for (const [file, digest] of Object.entries(row.modules)) if (!/^[a-f0-9]{64}$/.test(digest) || file.startsWith('/') || file.includes('\\') || file.split('/').some((part) => !part || part === '.' || part === '..')) return fail('host_trust_identity_invalid')
+    const identity = graphMode ? probeArchiveKey(row) : row.name
+    if (identities.has(identity)) return fail('host_trust_identity_invalid')
+    identities.add(identity)
+    for (const [file, digest] of Object.entries(row.modules)) if (!/^[a-f0-9]{64}$/.test(digest) || file.startsWith('/') || file.includes('\\') || file.split('/').some(part => !part || part === '.' || part === '..')) return fail('host_trust_identity_invalid')
+  }
+  for (const row of packages) {
+    if (names.has(row.name) || !known.has(row.name)) return fail('host_trust_identity_invalid')
     names.add(row.name)
   }
-  if (trust.packages.some((row) => !known.has(row.name))) return fail('host_trust_identity_invalid')
-  const receipt = readReceipt(profileRoot, trust)
-  return JSON.parse(JSON.stringify({ ...trust, unqualifiedOptionalPackages: receipt.unqualifiedOptionalPackages })) as HostRebindTrust
+  if (graphMode) {
+    if (!graph || (trust.probeGraph && hash(trust.probeGraph) !== hash(graph))
+      || (trust.packages && hash(trust.packages) !== hash(packages))
+      || (trust.probeDependencies && hash(trust.probeDependencies) !== hash(dependencies))) {
+      return fail('host_trust_contract_binding_mismatch')
+    }
+    validateGraph(graph, packages, dependencies ?? [])
+  } else if (trust.probeGraph !== undefined) {
+    return fail('host_trust_contract_binding_mismatch')
+  }
+  if (bindingDigest(packages, dependencies, graph) !== receipt.bindingDigest) return fail('host_trust_contract_binding_mismatch')
+  if (!graphMode) return JSON.parse(JSON.stringify({ ...trust, unqualifiedOptionalPackages: receipt.unqualifiedOptionalPackages })) as HostRebindTrust
+
+  const reference = { schema: trust.schema, source: trust.source, qualification: trust.qualification, binding: trust.binding, contract: trust.contract }
+  const restored: HostRebindTrust = { ...reference, packages, probeDependencies: dependencies, probeGraph: graph,
+    unqualifiedOptionalPackages: receipt.unqualifiedOptionalPackages }
+  // The YAML patch and verify-dump comparison continue to serialize the
+  // descriptor. Hydrated data stays local to this operation and the receipt.
+  Object.defineProperty(restored, 'toJSON', { value: () => reference })
+  return restored
 }
 export function parseHostTrust(text: string, profileRoot?: string): HostRebindTrust {
   if (text.length > 4 * 1024 * 1024) return fail('host_trust_identity_invalid')
@@ -248,14 +351,12 @@ export interface HostTrustAcquisitionOptions {
    * reached through a consumed adapter's imports. May be async: the Desktop
    * lane reads the app-graph manifest first and then completes the identity
    * with the trusted registry integrity for exactly that name@version. */
-  dependencyIdentity?: (name: string, importer: string, signal: AbortSignal, importerIdentity: PackageRow) => PackageRow | Promise<PackageRow>
+  dependencyIdentity?: (name: string, importer: string, signal: AbortSignal, importerIdentity: HostProbeIdentity) => HostProbeIdentity | Promise<HostProbeIdentity>
+  /** Select the verified installation instance for each unique critical root.
+   * When present, every dependency resolver result must also carry an instance ID. */
+  rootInstance?: (row: PackageRow) => string
 }
 
-// A contract probe uses one flat package tree. Each importer must resolve a
-// dependency to that same exact registry identity before it can be placed in
-// the tree. Keep graph and download work bounded before fetching new nodes.
-const MAX_PROBE_PACKAGES = 1024
-const MAX_PROBE_EDGES = 8192
 const MAX_PROBE_ARCHIVE_BYTES = 512 * 1024 * 1024
 const MAX_PROBE_PROJECTED_BYTES = 1024 * 1024 * 1024
 export const HOST_TRUST_DURATION_MS: number = 10 * 60_000
@@ -345,9 +446,114 @@ Promise<{ response: Response; signal: AbortSignal }> {
   return fail('host_trust_registry_unavailable', detail)
 }
 
+type AcquiredProbeArchive = { files: Record<string, Buffer>; identity: HostTrustedPackage }
+type NormalizedEdge = { importer: string; dependency: string; version: string }
+
+function requiredProbeDependencies(archive: AcquiredProbeArchive): string[] {
+  const manifest = JSON.parse(archive.files['package.json'].toString()) as {
+    dependencies?: Record<string, string>
+    peerDependencies?: Record<string, string>
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>
+  }
+  return Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })
+    .filter(name => !manifest.peerDependenciesMeta?.[name]?.optional || name in (manifest.dependencies ?? {}))
+}
+
+async function acquireProbeGraph(packages: readonly HostTrustedPackage[], targets: ReadonlySet<string>,
+  normalized: readonly NormalizedEdge[], resolveRoot: NonNullable<HostTrustAcquisitionOptions['rootInstance']>,
+  resolveDependency: HostTrustAcquisitionOptions['dependencyIdentity'], signal: AbortSignal,
+  acquire: (row: PackageRow) => Promise<AcquiredProbeArchive>, archives: Map<string, AcquiredProbeArchive>):
+  Promise<{ graph: HostProbeGraph; dependencies: HostTrustedPackage[] }> {
+  const roots = Object.fromEntries(packages.map(row => [row.name, resolveRoot(row)]))
+  const nodes = new Map<string, HostProbeNode>()
+  const outgoing = new Map<string, Map<string, string>>()
+  const declaredIntegrity = new Map<string, string>()
+  const dependencies: HostTrustedPackage[] = []
+  let edgeCount = 0
+  const addNode = (id: string, identity: PackageRow): HostProbeNode => {
+    if (typeof id !== 'string' || !probeInstanceId.test(id) || !identity.version || !identity.integrity) return fail('host_contract_probe_dependency_unbound')
+    const existing = nodes.get(id)
+    if (existing && probeArchiveKey(existing) !== probeArchiveKey(identity)) return fail('host_contract_probe_dependency_conflict')
+    if (Object.hasOwn(roots, identity.name) && roots[identity.name] !== id) return fail('host_contract_probe_dependency_conflict')
+    const registryKey = JSON.stringify([identity.name, identity.version])
+    const integrity = declaredIntegrity.get(registryKey)
+    if (integrity && integrity !== identity.integrity) return fail('host_contract_probe_dependency_conflict')
+    declaredIntegrity.set(registryKey, identity.integrity)
+    if (existing) return existing
+    if (nodes.size >= MAX_PROBE_PACKAGES) return fail('host_contract_probe_graph_too_large')
+    const node = { id, name: identity.name, version: identity.version, integrity: identity.integrity }
+    nodes.set(id, node)
+    return node
+  }
+  for (const row of packages) addNode(roots[row.name], row)
+
+  type Request = { importer: HostProbeNode; dependency: string; version?: string }
+  const bind = async (requests: readonly Request[]) => {
+    if (requests.length + edgeCount > MAX_PROBE_EDGES) return fail('host_contract_probe_graph_too_large')
+    const selected = await mapRegistryRows(requests, async ({ importer, dependency, version }) => {
+      if (!probePackageName.test(dependency)) return fail('host_contract_probe_dependency_unbound')
+      const identity = await awaitSignal(Promise.resolve().then(() => resolveDependency?.(dependency, importer.name, signal, {
+        name: importer.name, version: importer.version, integrity: importer.integrity, instanceId: importer.id,
+      })), signal)
+      if (!identity || identity.name !== dependency || (version !== undefined && identity.version !== version)
+        || !identity.instanceId || !identity.version || !identity.integrity) return fail('host_contract_probe_dependency_unbound')
+      return identity
+    })
+    const newArchives = new Map<string, HostProbeNode>()
+    const reached: HostProbeNode[] = []
+    for (let index = 0; index < requests.length; index++) {
+      const { importer, dependency } = requests[index]
+      const identity = selected[index], target = addNode(identity.instanceId!, identity)
+      const edges = outgoing.get(importer.id) ?? new Map<string, string>()
+      const prior = edges.get(dependency)
+      if (prior !== undefined && prior !== target.id) return fail('host_contract_probe_dependency_conflict')
+      if (!prior) edgeCount++
+      edges.set(dependency, target.id)
+      outgoing.set(importer.id, edges)
+      const key = probeArchiveKey(target)
+      if (!archives.has(key)) newArchives.set(key, target)
+      reached.push(target)
+    }
+    const obtained = await mapRegistryRows([...newArchives.values()], acquire)
+    for (const archive of obtained) {
+      archives.set(probeArchiveKey(archive.identity), archive)
+      dependencies.push(archive.identity)
+    }
+    return reached
+  }
+
+  const extra = await bind(normalized.map(edge => ({
+    importer: nodes.get(roots[edge.importer])!, dependency: edge.dependency, version: edge.version,
+  })))
+  const visited = new Set<string>()
+  let layer = [...packages.filter(row => targets.has(row.name)
+    || (HOST_CONTRACT_CONSUMERS as readonly string[]).includes(row.name)).map(row => nodes.get(roots[row.name])!), ...extra]
+  while (layer.length) {
+    const requests: Request[] = []
+    for (const importer of layer) {
+      if (visited.has(importer.id)) continue
+      visited.add(importer.id)
+      for (const dependency of requiredProbeDependencies(archives.get(probeArchiveKey(importer))!)) {
+        if (requests.length >= MAX_PROBE_EDGES) return fail('host_contract_probe_graph_too_large')
+        requests.push({ importer, dependency })
+      }
+    }
+    layer = await bind(requests)
+  }
+  const edges: HostProbeEdge[] = []
+  for (const [from, targets] of outgoing) {
+    for (const [dependency, to] of targets) edges.push({ from, dependency, to })
+  }
+  return {
+    graph: { roots, nodes: [...nodes.values()], edges },
+    dependencies,
+  }
+}
+
 export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typeof fetch = fetch,
   options?: HostTrustAcquisitionOptions): Promise<HostRebindTrust> {
   const packages: HostTrustedPackage[] = [], dependencies: HostTrustedPackage[] = [], archives: ProbeArchive[] = []
+  const acquired = new Map<string, AcquiredProbeArchive>()
   const identities = new Map<string, PackageRow>()
   let archiveBytes = 0, projectedBytes = 0
   const duration = AbortSignal.timeout(HOST_TRUST_DURATION_MS)
@@ -359,7 +565,7 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
   // The equivalence baseline follows the acquired launcher version (rc.3 vs
   // rc.2); qualifiedHostTrust re-derives it the same way for validation.
   const baseline = baselineFor(rows)
-  const acquire = async (row: PackageRow) => {
+  const acquire = async (row: PackageRow): Promise<AcquiredProbeArchive> => {
     if (!/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(row.name) || row.name.length > 214
       || !row.version || !parseHostVersion(row.version) || !row.integrity) return fail('host_trust_identity_invalid')
     const metadataDetail = `package ${row.name}@${row.version}: metadata request failed`
@@ -385,17 +591,19 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
       throw error
     }
     return { files, identity: { name: row.name, version: row.version, integrity: row.integrity,
+      ...(options?.rootInstance ? { loadingDigest: hostManifestLoadingDigest(files['package.json'].toString('utf8')) } : {}),
       modules: Object.fromEntries(Object.entries(files).map(([file, content]) => [file, createHash('sha256').update(content).digest('hex')])) } }
   }
   const register = ({ files, identity }: Awaited<ReturnType<typeof acquire>>): HostTrustedPackage => {
-    archives.push({ name: identity.name, files })
+    archives.push({ name: identity.name, version: identity.version, integrity: identity.integrity, files })
+    acquired.set(probeArchiveKey(identity), { files, identity })
     identities.set(identity.name, identity)
     return identity
   }
   for (const result of await mapRegistryRows(rows, acquire)) packages.push(register(result))
   if (!options?.profileRoot) return fail('host_trust_receipt_root_missing')
   const targets: string[] = [], checks: string[] = [], equivalent = new Set<string>()
-  const normalizedEdges: Array<{ importer: string; dependency: string; version: string }> = []
+  const normalizedEdges: NormalizedEdge[] = []
   const reviewedEquivalent = (row: HostTrustedPackage, files: Record<string, Buffer>, allowLockstepRewrite = false): boolean => {
     // A previous release may have reviewed an incompatible API. Only
     // the selected baseline can qualify executable and loading bytes here.
@@ -453,96 +661,140 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
     if (same) equivalent.add(row.name)
     else targets.push(row.name)
   }
-  // Validate each rewritten edge against the actual importer's installed
-  // dependency. Rows outside the critical inventory get their SRI from the
-  // registry as well; version strings alone never establish that identity.
-  const normalizedIntegrity = new Map<string, string>()
-  if (normalizedEdges.length > MAX_PROBE_EDGES) return fail('host_contract_probe_graph_too_large')
-  for (const edge of normalizedEdges) {
-    const importerIdentity = identities.get(edge.importer)!
-    const identity = await awaitSignal(Promise.resolve().then(() => options.dependencyIdentity?.(edge.dependency, edge.importer, deadline, importerIdentity)), deadline)
-    if (!identity || identity.name !== edge.dependency || identity.version !== edge.version || !identity.integrity) {
-      return fail('host_contract_probe_dependency_unbound')
+  let graph: HostProbeGraph | undefined
+  if (options.rootInstance) {
+    const closure = await acquireProbeGraph(packages, new Set(targets), normalizedEdges, options.rootInstance,
+      options.dependencyIdentity, deadline, acquire, acquired)
+    graph = closure.graph
+    dependencies.push(...closure.dependencies)
+    // Deduplicate registry bytes, but retain all caller instances separately.
+    for (const row of dependencies) {
+      const archive = acquired.get(probeArchiveKey(row))!
+      archives.push({ name: row.name, version: row.version, integrity: row.integrity, files: archive.files })
     }
-    const known = identities.get(identity.name)
-    if (known && (known.version !== identity.version || known.integrity !== identity.integrity)) return fail('host_contract_probe_dependency_conflict')
-    const previous = normalizedIntegrity.get(identity.name)
-    if (previous && previous !== identity.integrity) return fail('host_contract_probe_dependency_conflict')
-    if (!known && !previous) {
-      const detail = `package ${identity.name}@${identity.version}: metadata request failed`
-      const fetched = await request(`https://registry.npmjs.org/${encodeURIComponent(identity.name)}/${encodeURIComponent(identity.version)}`, detail)
-      const metadata = parseRegistryMetadata(await readBoundedResponse(fetched.response, 4 * 1024 * 1024, 'host_trust_registry_metadata_too_large', fetched.signal, detail), detail)
-      if (metadata.name !== identity.name || metadata.version !== identity.version || metadata.dist?.integrity !== identity.integrity) {
-        return fail('host_trust_registry_identity_mismatch')
+    const byInstance = new Map(graph.nodes.map(node => [node.id, node]))
+    const outgoing = new Map<string, string[]>()
+    for (const edge of graph.edges) {
+      const routes = outgoing.get(edge.from) ?? []
+      routes.push(edge.to)
+      outgoing.set(edge.from, routes)
+    }
+    const knownEquivalent = new Set(packages.filter(row => equivalent.has(row.name)).map(probeArchiveKey))
+    const consumers = new Set<string>(HOST_CONTRACT_CONSUMERS)
+    // Compare each concrete graph, even when its archive bytes are reused by
+    // another peer instance. Unknown transitive behavior still requires a run.
+    const graphEquivalent = (id: string, seen = new Set<string>()): boolean => {
+      if (seen.has(id)) return true
+      seen.add(id)
+      return knownEquivalent.has(probeArchiveKey(byInstance.get(id)!))
+        && (outgoing.get(id) ?? []).every(target => graphEquivalent(target, seen))
+    }
+    for (const node of graph.nodes) {
+      if (!consumers.has(node.name) && graph.roots[node.name] !== node.id) continue
+      const key = probeArchiveKey(node)
+      if (!knownEquivalent.has(key)) {
+        if (consumers.has(node.name)) targets.push(node.name)
+      } else if (consumers.has(node.name) && !graphEquivalent(node.id)) {
+        targets.push(node.name)
+        checks.push('reviewed_program_bytes:' + node.name)
+      } else checks.push('reviewed_program_equivalence:' + node.name)
+    }
+  } else {
+    // Validate each rewritten edge against the actual importer's installed
+    // dependency. Rows outside the critical inventory get their SRI from the
+    // registry as well; version strings alone never establish that identity.
+    const normalizedIntegrity = new Map<string, string>()
+    if (normalizedEdges.length > MAX_PROBE_EDGES) return fail('host_contract_probe_graph_too_large')
+    for (const edge of normalizedEdges) {
+      const importerIdentity = identities.get(edge.importer)!
+      const identity = await awaitSignal(Promise.resolve().then(() => options.dependencyIdentity?.(edge.dependency, edge.importer, deadline, importerIdentity)), deadline)
+      if (!identity || identity.name !== edge.dependency || identity.version !== edge.version || !identity.integrity) {
+        return fail('host_contract_probe_dependency_unbound')
       }
-      normalizedIntegrity.set(identity.name, identity.integrity)
+      const known = identities.get(identity.name)
+      if (known && (known.version !== identity.version || known.integrity !== identity.integrity)) return fail('host_contract_probe_dependency_conflict')
+      const previous = normalizedIntegrity.get(identity.name)
+      if (previous && previous !== identity.integrity) return fail('host_contract_probe_dependency_conflict')
+      if (!known && !previous) {
+        const detail = `package ${identity.name}@${identity.version}: metadata request failed`
+        const fetched = await request(`https://registry.npmjs.org/${encodeURIComponent(identity.name)}/${encodeURIComponent(identity.version)}`, detail)
+        const metadata = parseRegistryMetadata(await readBoundedResponse(fetched.response, 4 * 1024 * 1024, 'host_trust_registry_metadata_too_large', fetched.signal, detail), detail)
+        if (metadata.name !== identity.name || metadata.version !== identity.version || metadata.dist?.integrity !== identity.integrity) {
+          return fail('host_trust_registry_identity_mismatch')
+        }
+        normalizedIntegrity.set(identity.name, identity.integrity)
+      }
+    }
+    // Follow every consumed adapter's actual installed
+    // imports to independently acquired dependency identities; no range/latest
+    // selection and no local manifest/SRI assertion establishes provenance.
+    const visited = new Set<string>(), queue = [...new Set([...targets, ...packages.filter(p => (HOST_CONTRACT_CONSUMERS as readonly string[]).includes(p.name)).map(p => p.name)])]
+    let edges = 0
+    while (queue.length) {
+      const name = queue.shift()!
+      if (visited.has(name)) continue
+      visited.add(name)
+      if (visited.size > MAX_PROBE_PACKAGES) return fail('host_contract_probe_graph_too_large')
+      const archive = archives.find((a) => a.name === name)!
+      const manifest = JSON.parse(archive.files['package.json'].toString()) as { dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; peerDependenciesMeta?: Record<string, { optional?: boolean }> }
+      for (const dependency of Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies }).filter((dependency) => !manifest.peerDependenciesMeta?.[dependency]?.optional || dependency in (manifest.dependencies ?? {}))) {
+        if (++edges > MAX_PROBE_EDGES) return fail('host_contract_probe_graph_too_large')
+        if (!identities.has(dependency) && identities.size >= MAX_PROBE_PACKAGES) return fail('host_contract_probe_graph_too_large')
+        const importerIdentity = identities.get(name)!
+        const identity = await awaitSignal(Promise.resolve().then(() => options.dependencyIdentity?.(dependency, name, deadline, importerIdentity)), deadline)
+        if (!identity || identity.name !== dependency || !identity.version || !identity.integrity) return fail('host_contract_probe_dependency_unbound')
+        const existing = identities.get(dependency)
+        if (existing && (existing.version !== identity.version || existing.integrity !== identity.integrity)) {
+          return fail('host_contract_probe_dependency_conflict', `dependency ${dependency} resolves to conflicting identities`)
+        }
+        if (!existing) {
+          if (identities.size >= MAX_PROBE_PACKAGES) return fail('host_contract_probe_graph_too_large')
+          dependencies.push(register(await acquire(identity)))
+        }
+        queue.push(dependency)
+      }
+    }
+    for (const row of dependencies.filter(p => (HOST_CONTRACT_CONSUMERS as readonly string[]).includes(p.name))) {
+      if (reviewedEquivalent(row, archives.find(a => a.name === row.name)!.files)) equivalent.add(row.name)
+      else targets.push(row.name)
+    }
+    // Equivalence of an adapter's own old file is not equivalence of its
+    // dependency graph. Unknown/changed dependencies are exercised through the
+    // consumed adapters in both actual loading lanes and bound in the receipt.
+    const graphEquivalent = (name: string, seen = new Set<string>()): boolean => {
+      if (seen.has(name)) return true
+      seen.add(name)
+      if (!equivalent.has(name)) return false
+      const archive = archives.find(a => a.name === name)!
+      const manifest = JSON.parse(archive.files['package.json'].toString()) as { dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; peerDependenciesMeta?: Record<string, { optional?: boolean }> }
+      return Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies }).filter(n => !manifest.peerDependenciesMeta?.[n]?.optional || n in (manifest.dependencies ?? {})).every(n => graphEquivalent(n, seen))
+    }
+    for (const row of [...packages, ...dependencies.filter(p => (HOST_CONTRACT_CONSUMERS as readonly string[]).includes(p.name))]) if (equivalent.has(row.name)) {
+      if ((HOST_CONTRACT_CONSUMERS as readonly string[]).includes(row.name) && !graphEquivalent(row.name)) {
+        targets.push(row.name); checks.push('reviewed_program_bytes:' + row.name)
+      } else checks.push('reviewed_program_equivalence:' + row.name)
     }
   }
-  // Follow every consumed adapter's actual installed
-  // imports to independently acquired dependency identities; no range/latest
-  // selection and no local manifest/SRI assertion establishes provenance.
-  const visited = new Set<string>(), queue = [...new Set([...targets, ...packages.filter(p => (HOST_CONTRACT_CONSUMERS as readonly string[]).includes(p.name)).map(p => p.name)])]
-  let edges = 0
-  while (queue.length) {
-    const name = queue.shift()!
-    if (visited.has(name)) continue
-    visited.add(name)
-    if (visited.size > MAX_PROBE_PACKAGES) return fail('host_contract_probe_graph_too_large')
-    const archive = archives.find((a) => a.name === name)!
-    const manifest = JSON.parse(archive.files['package.json'].toString()) as { dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; peerDependenciesMeta?: Record<string, { optional?: boolean }> }
-    for (const dependency of Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies }).filter((dependency) => !manifest.peerDependenciesMeta?.[dependency]?.optional || dependency in (manifest.dependencies ?? {}))) {
-      if (++edges > MAX_PROBE_EDGES) return fail('host_contract_probe_graph_too_large')
-      if (!identities.has(dependency) && identities.size >= MAX_PROBE_PACKAGES) return fail('host_contract_probe_graph_too_large')
-      const importerIdentity = identities.get(name)!
-      const identity = await awaitSignal(Promise.resolve().then(() => options.dependencyIdentity?.(dependency, name, deadline, importerIdentity)), deadline)
-      if (!identity || identity.name !== dependency || !identity.version || !identity.integrity) return fail('host_contract_probe_dependency_unbound')
-      const existing = identities.get(dependency)
-      if (existing && (existing.version !== identity.version || existing.integrity !== identity.integrity)) {
-        return fail('host_contract_probe_dependency_conflict', `dependency ${dependency} resolves to conflicting identities`)
-      }
-      if (!existing) {
-        if (identities.size >= MAX_PROBE_PACKAGES) return fail('host_contract_probe_graph_too_large')
-        dependencies.push(register(await acquire(identity)))
-      }
-      queue.push(dependency)
-    }
-  }
-  for (const row of dependencies.filter(p => (HOST_CONTRACT_CONSUMERS as readonly string[]).includes(p.name))) {
-    if (reviewedEquivalent(row, archives.find(a => a.name === row.name)!.files)) equivalent.add(row.name)
-    else targets.push(row.name)
-  }
-  // Equivalence of an adapter's own old file is not equivalence of its
-  // dependency graph. Unknown/changed dependencies are exercised through the
-  // consumed adapters in both actual loading lanes and bound in the receipt.
-  const graphEquivalent = (name: string, seen = new Set<string>()): boolean => {
-    if (seen.has(name)) return true
-    seen.add(name)
-    if (!equivalent.has(name)) return false
-    const archive = archives.find(a => a.name === name)!
-    const manifest = JSON.parse(archive.files['package.json'].toString()) as { dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; peerDependenciesMeta?: Record<string, { optional?: boolean }> }
-    return Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies }).filter(n => !manifest.peerDependenciesMeta?.[n]?.optional || n in (manifest.dependencies ?? {})).every(n => graphEquivalent(n, seen))
-  }
-  for (const row of [...packages, ...dependencies.filter(p => (HOST_CONTRACT_CONSUMERS as readonly string[]).includes(p.name))]) if (equivalent.has(row.name)) {
-    if ((HOST_CONTRACT_CONSUMERS as readonly string[]).includes(row.name) && !graphEquivalent(row.name)) {
-      targets.push(row.name); checks.push('reviewed_program_bytes:' + row.name)
-    } else checks.push('reviewed_program_equivalence:' + row.name)
-  }
-  const result = targets.length ? runHostContractProbe(archives, [...new Set(targets)]) : { schema: HOST_CONTRACT_SCHEMA, checks: [], failures: [] }
+  const result = targets.length ? runHostContractProbe(archives, [...new Set(targets)], graph) : { schema: HOST_CONTRACT_SCHEMA, checks: [], failures: [] }
   const coreFailure = result.failures.find((code) => code !== 'host_contract_goal_qualification_required')
   if (coreFailure) return fail(coreFailure)
   const optional = result.failures.length ? targets.filter((name) => ['@deepseek-ai/dsh-goal', '@deepseek-ai/dsh-tool-goal'].includes(name)) : []
-  const receipt: ContractReceipt = { schema: HOST_CONTRACT_SCHEMA, bindingDigest: bindingDigest(packages, dependencies),
-    conditionsDigest: hostNodeConditions().digest, checks: [...checks, ...result.checks].sort(), unqualifiedOptionalPackages: optional.sort() }
-  const receiptDigest = hash(receipt), path = receiptPath(realpathSync(options.profileRoot), receiptDigest)
+  const receipt: ContractReceipt = { schema: HOST_CONTRACT_SCHEMA, bindingDigest: bindingDigest(packages, dependencies, graph),
+    conditionsDigest: hostNodeConditions().digest, checks: [...checks, ...result.checks].sort(), unqualifiedOptionalPackages: optional.sort(),
+    ...(graph ? { graphAuthority: { packages, probeDependencies: dependencies, probeGraph: graph } } : {}) }
+  const receiptText = canonical(receipt)
+  if (Buffer.byteLength(receiptText) > (graph ? MAX_GRAPH_RECEIPT_BYTES : 256 * 1024)) return fail('host_trust_contract_receipt_invalid')
+  const receiptDigest = createHash('sha256').update(receiptText).digest('hex'), path = receiptPath(realpathSync(options.profileRoot), receiptDigest)
   const profile = realpathSync(options.profileRoot)
   for (const parent of [join(profile, '.dsh-completion-guard'), join(profile, '.dsh-completion-guard', 'host-contracts')]) {
     if (existsSync(parent)) {
       if (lstatSync(parent).isSymbolicLink() || !lstatSync(parent).isDirectory() || realpathSync(parent) !== parent) return fail('host_trust_contract_receipt_invalid')
     } else mkdirSync(parent, { mode: 0o700 })
   }
-  if (!existsSync(path)) writeFileSync(path, canonical(receipt), { flag: 'wx', mode: 0o600 })
+  if (!existsSync(path)) writeFileSync(path, receiptText, { flag: 'wx', mode: 0o600 })
   const trust: HostRebindTrust = { schema: 'dsh-host-registry-trust/v1', source: 'https://registry.npmjs.org/',
     qualification: HOST_CONTRACT_SCHEMA, packages, probeDependencies: dependencies,
+    ...(graph ? { binding: 'instance-graph/v1', probeGraph: graph } : {}),
     contract: { schema: HOST_CONTRACT_SCHEMA, bindingDigest: receipt.bindingDigest, receiptDigest, conditionsDigest: receipt.conditionsDigest } }
   return qualifyHostTrust(trust, options.profileRoot)
 }

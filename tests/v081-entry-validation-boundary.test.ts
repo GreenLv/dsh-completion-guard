@@ -80,13 +80,13 @@ vi.mock('../src/domain/rc022-rc3-byte-audit-manifest.js', async (original) => {
     },
   })) } }
 })
-vi.mock('../src/domain/rc030-rc5-byte-audit-manifest.js', async (original) => {
+vi.mock('../src/domain/rc040-rc1-byte-audit-manifest.js', async (original) => {
   const { createHash } = await import('node:crypto')
   const auditedModuleDigest = createHash('sha256').update(AUDITED_MODULE_TEXT).digest('hex')
   const source = await original<{ default: { packages: Array<Record<string, unknown>> } }>()
   return { default: { ...source.default, packages: source.default.packages.map((p) => ({
     ...p, sha256: '0'.repeat(64), tarball: '',
-    // Guard 0.15.1 uses the 0.3.0-rc.5 graph for current admission.
+    // Guard 0.16.0 uses the 0.4.0-rc.1 graph for current admission.
     modules: {
       'package.json': createHash('sha256').update(canonicalManifest(p.name as string, p.version as string)).digest('hex'),
       'lib/index.js': auditedModuleDigest,
@@ -112,7 +112,7 @@ import { DEFAULT_HOST_LOCK, evaluateHostLock, EXPECTED_HOST_PACKAGES, type HostL
 import { SessionStore } from '@deepseek-ai/dsh-session-store'
 
 
-import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+import { announceTestAgent, createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
 
 // This family isolates the host-lock validation BOUNDARY: how many full
 // validations one attach, one resume, one plain sync, and two adjacent
@@ -271,7 +271,7 @@ describe('one attach performs exactly one full host-lock validation', () => {
     const host = makeHost()
     let validations = 0
     const { registry, agent } = pluginHost({ ...host.config }, host.rows, () => { validations += 1 })
-    const detach = await registry.register(agent)
+    const detach = await announceTestAgent(registry, agent)
     // Startup attach: ensure → createRuntime → attach.sync is ONE validation.
     expect(validations).toBe(1)
     detach()

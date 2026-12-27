@@ -12,7 +12,7 @@ import { readExternalOperation } from '../src/runtime.js'
 import type { DerivedEnvelope } from '../src/domain/types.js'
 
 
-import { createTestSession } from './helpers/session-factory.js'
+import { announceTestAgent, createTestSession } from './helpers/session-factory.js'
 
 const HOST = { ...evaluateHostLock(EXPECTED_HOST_PACKAGES, { platform: 'posix', profileKind: 'web' }), auditedForegroundRenderers: ['bash', 'pwsh'] as Array<'bash' | 'pwsh'> }
 const HEADER = { version: SESSION_FORMAT_VERSION, id: 'review', createdAt: 1, seedLength: 0, delegationDepth: 0 }
@@ -158,7 +158,7 @@ describe('F-CG0100-02/04: lifecycle field and transition matrix', () => {
     const raw = { id: session.id, session, ctx, status: 'idle', steer: () => {} }
     raw.ctx = createScope(ctx, raw).ctx
     const agent = raw as unknown as Agent
-    const detach = await agents.register(agent)
+    const detach = await announceTestAgent(agents, agent)
     const jobs = new LocalJobRegistry(ctx, {}); const controller = jobs.attachController('orphan-test')
     const append = session.append.bind(session)
     let failures = 0

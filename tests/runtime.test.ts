@@ -31,7 +31,7 @@ import { createBoundaryTool } from '../src/tools/boundary.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES, type HostLockEvaluation } from '../src/domain/host-lock.js'
 
 
-import { createTestSession, createTestSystemPrompt, ensureTestSessionData, restoreTestSession } from './helpers/session-factory.js'
+import { announceTestAgent, createTestSession, createTestSystemPrompt, ensureTestSessionData, restoreTestSession } from './helpers/session-factory.js'
 
 function fakeAgent(session: Session): Agent {
   return { session } as unknown as Agent
@@ -229,7 +229,7 @@ describe('runtime derivation', () => {
     }), { surfaceOp: 'append' })
     const agent = { id: 'agent-pinned', status: 'running', session, ctx } as unknown as Agent
     ;(agent as unknown as { ctx: unknown }).ctx = createScope(ctx, agent as never).ctx
-    await ctx.agents.register(agent)
+    await announceTestAgent(ctx.agents, agent)
     await applyPinnedGoalTool(ctx as never, {})
     const updateGoal = tools.get('update_goal', agent)
     expect(updateGoal).toBeDefined()

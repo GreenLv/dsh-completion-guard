@@ -13,7 +13,7 @@ import { apply, inject, readExternalOperation } from '../src/runtime.js'
 import { SessionStore } from '@deepseek-ai/dsh-session-store'
 
 
-import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+import { announceTestAgent, createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
 
 
 import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
@@ -39,7 +39,7 @@ describe('rc.2 real registry initialization and plugin ownership', () => {
   it('awaits created, keeps T0 blank, and removes tools on disable/re-enable and agent disposal', async () => {
     const h = host()
     const first = await h.ctx.plugin(plugin)
-    const detach = await h.agents.register(h.agent)
+    const detach = await announceTestAgent(h.agents, h.agent)
     expect(h.session.seq).toBe(0)
     expect(h.tools.get('context_guard_checkpoint', h.agent)).toBeDefined()
     expect(h.tools.get('context_guard_checkpoint')).toBeUndefined()
@@ -58,7 +58,7 @@ describe('rc.2 real registry initialization and plugin ownership', () => {
     const h = host()
     const guard = await h.ctx.plugin(plugin)
     h.ctx.on('agent/created', async () => { throw new Error('initialization cancelled') })
-    await expect(Promise.resolve(h.agents.register(h.agent))).rejects.toThrow('initialization cancelled')
+    await expect(Promise.resolve(announceTestAgent(h.agents, h.agent))).rejects.toThrow('initialization cancelled')
     expect(h.agents.get(h.agent.id)).toBeUndefined()
     expect(h.tools.get('context_guard_checkpoint', h.agent)).toBeUndefined()
     expect(h.session.seq).toBe(0)
@@ -82,7 +82,7 @@ describe('rc.2 real registry initialization and plugin ownership', () => {
 
   it('uses the same SessionId at the real JobsLocal owner fence', async () => {
     const h = host()
-    const detach = await h.agents.register(h.agent)
+    const detach = await announceTestAgent(h.agents, h.agent)
     const jobs = new LocalJobRegistry(h.ctx, {})
     const controller = jobs.attachController('rc2-test')
     let settle!: (value: { status: 'completed' }) => void

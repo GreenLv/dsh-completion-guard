@@ -14,7 +14,7 @@ import { PtcToolRegistry } from '@deepseek-ai/dsh-tool-registry-ptc'
 import { apply as applyPinnedGoalTool } from '@deepseek-ai/dsh-tool-goal'
 import { createScope } from '@deepseek-ai/dsh-scope'
 import { applyWithFixtureActivation as apply } from './activation-fixture.js'
-import { createTestSession, createTestSystemPrompt, ensureTestSessionData } from './helpers/session-factory.js'
+import { announceTestAgent, createTestSession, createTestSystemPrompt, ensureTestSessionData } from './helpers/session-factory.js'
 import { hasPinnedUpdateGoalTool } from '../src/runtime.js'
 import { evaluateHostLock, EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 
@@ -157,7 +157,7 @@ describe('rc.030 tool roots and Goal', () => {
       apply(ctx, { activation: 'opt-in' }, guardSeams(true))
       await applyPinnedGoalTool(ctx as never, {})
       const agent = agentFor(ctx, seedSession('rc4-allow', 'allow-goal'))
-      await ctx.agents.register(agent)
+      await announceTestAgent(ctx.agents, agent)
       const names = tools.getAll(agent).map(tool => tool.name)
       const declarations = ToolStep.capture(tools, agent).declarations.map(tool => tool.name)
       if (allow !== undefined) expect(names).toEqual(allow)
@@ -179,7 +179,7 @@ describe('rc.030 tool roots and Goal', () => {
     const nativeAgent = agentFor(native.ctx, nativeSession)
     const nativeGoals = createGoalService({ id: 'goal-native' })
     native.ctx.provide('goals', nativeGoals.service as never)
-    await native.ctx.agents.register(nativeAgent)
+    await announceTestAgent(native.ctx.agents, nativeAgent)
     await applyPinnedGoalTool(native.ctx as never, {})
 
     const nativeDefinition = native.tools.get('update_goal', nativeAgent)
@@ -214,7 +214,7 @@ describe('rc.030 tool roots and Goal', () => {
     const ptcAgent = agentFor(ptcBase.ctx, ptcSession)
     const ptcGoals = createGoalService({ id: 'goal-ptc' })
     ptcBase.ctx.provide('goals', ptcGoals.service as never)
-    await ptcBase.ctx.agents.register(ptcAgent)
+    await announceTestAgent(ptcBase.ctx.agents, ptcAgent)
     await applyPinnedGoalTool(ptcBase.ctx as never, {})
     ptcBase.tools.register(defineTool({
       name: 'harmless_counter',
@@ -249,7 +249,7 @@ describe('rc.030 tool roots and Goal', () => {
 
     const session = seedSession('rc030-native-guard', 'goal-native-guard')
     const agent = agentFor(ctx, session)
-    await ctx.agents.register(agent)
+    await announceTestAgent(ctx.agents, agent)
     const updateGoal = tools.get('update_goal', agent)
     expect(updateGoal).toBeDefined()
     expect(hasPinnedUpdateGoalTool(agent)).toBe(true)
@@ -305,7 +305,7 @@ describe('rc.030 tool roots and Goal', () => {
     }))
     const session = seedSession('rc030-drifted-goal', 'goal-drifted')
     const agent = agentFor(ctx, session)
-    await ctx.agents.register(agent)
+    await announceTestAgent(ctx.agents, agent)
     expect(hasPinnedUpdateGoalTool(agent)).toBe(false)
     const step = ToolStep.capture(tools, agent)
     const seen: Array<{ name: string; definition?: unknown }> = []
@@ -396,7 +396,7 @@ describe('rc.030 tool roots and Goal', () => {
 
     const session = seedSession('rc030-ptc-guard', 'goal-ptc-guard')
     const agent = agentFor(ctx, session)
-    await ctx.agents.register(agent)
+    await announceTestAgent(ctx.agents, agent)
     const step = ToolStep.capture(tools, agent)
     expect(step.declarations.map(tool => tool.name)).toEqual(['run_code'])
     expect(tools.get('update_goal', agent)).toBeUndefined()

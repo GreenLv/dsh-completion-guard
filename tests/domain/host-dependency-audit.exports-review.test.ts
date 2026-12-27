@@ -90,3 +90,17 @@ describe('fresh restricted exports interpreter Node equivalence', () => {
     expect(auditHostDependencyRoutes(f.graphs,f.profileRoot)).toBe(true)
   })
 })
+
+it.each([
+  [{ types: './lib/types/types.d.ts' }, true],
+  [{ types: './lib/types/types.js' }, false],
+  [{ types: './../outside.d.ts' }, false],
+  [{ types: './lib/types/types.d.ts', require: './lib/index.js' }, false],
+  [{ types: './lib/types/types.d.ts', node: null }, false],
+] as const)('distinguishes declaration-only subpaths from runtime exports %o', (entry, allowed) => {
+  const f = fixture()
+  const pkg = f.runtime.packages.get(dep)!
+  Object.assign(pkg.manifest.exports as object, { './types': entry })
+  file(join(pkg.root, 'package.json'), JSON.stringify(pkg.manifest))
+  expect(auditHostDependencyRoutes(f.graphs, f.profileRoot)).toBe(allowed)
+})

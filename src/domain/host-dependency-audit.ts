@@ -18,7 +18,7 @@ const within = (root: string, path: string): boolean => path.startsWith(root + s
  * missing isolated edge never inherits this permission. Linked/external and
  * ambiguous identities remain outside this admission contract.
  */
-function hoistedPathGraph(graph: DependencyAuditGraph): boolean {
+export function hoistedPathGraph(graph: DependencyAuditGraph): boolean {
   if (graph.records['.']?.url !== '..') return false
   const packageName = /^(?:@[a-zA-Z0-9_-]+\/)?[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/
   for (const [id, record] of Object.entries(graph.records)) {
@@ -231,6 +231,13 @@ function runtimeExports(manifest: Record<string, unknown>, independentLanes = fa
     if (independentLanes && key === './' && rawEntry === './') continue
     const value = exportEntry(rawEntry, independentLanes)
     const required = selectLane(value, 0, 'require'), imported = selectLane(value, 0, 'import')
+    // DSH Web exposes a declaration-only subpath. Neither supported
+    // Node lane selects it. Never exempt a package root or a runtime branch.
+    if (key.startsWith('./') && key.length > 2 && required === 'no-match' && imported === 'no-match'
+      && value && typeof value === 'object' && Object.keys(value).length === 1 && Object.hasOwn(value, 'types')) {
+      const types = (value as Record<string, unknown>).types
+      if (typeof types === 'string' && /\.d\.[cm]?ts$/.test(types) && rawTargetAllowed(types)) continue
+    }
     if (typeof required !== 'object' || typeof imported !== 'object' || (!independentLanes && required.target !== imported.target)
       || !rawTargetAllowed(required.target) || !rawTargetAllowed(imported.target)) throw new Error('unaudited export conditions')
     if (independentLanes) {

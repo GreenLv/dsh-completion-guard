@@ -114,7 +114,7 @@
             ],
             "properties": {
               "version": {
-                "const": "0.3.0-rc.5"
+                "const": "0.4.0-rc.1"
               },
               "node_version": {
                 "type": "string",

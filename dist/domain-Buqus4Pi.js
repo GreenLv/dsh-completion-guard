@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import * as nodeFs from "node:fs";
-import { closeSync, constants, existsSync, fchmodSync, fstatSync, fsyncSync, ftruncateSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, constants, existsSync, fchmodSync, fstatSync, fsyncSync, ftruncateSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import * as path from "node:path";
 import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep, win32 } from "node:path";
 import { homedir, hostname, tmpdir } from "node:os";
@@ -2231,6 +2231,10 @@ function runtimeExports(manifest, independentLanes = false) {
 		if (independentLanes && key === "./" && rawEntry === "./") continue;
 		const value = exportEntry(rawEntry, independentLanes);
 		const required$1 = selectLane(value, 0, "require"), imported = selectLane(value, 0, "import");
+		if (key.startsWith("./") && key.length > 2 && required$1 === "no-match" && imported === "no-match" && value && typeof value === "object" && Object.keys(value).length === 1 && Object.hasOwn(value, "types")) {
+			const types$3 = value.types;
+			if (typeof types$3 === "string" && /\.d\.[cm]?ts$/.test(types$3) && rawTargetAllowed(types$3)) continue;
+		}
 		if (typeof required$1 !== "object" || typeof imported !== "object" || !independentLanes && required$1.target !== imported.target || !rawTargetAllowed(required$1.target) || !rawTargetAllowed(imported.target)) throw new Error("unaudited export conditions");
 		if (independentLanes) {
 			for (const [lane, selection] of [["require", required$1], ["import", imported]]) if (/\.(?:[cm]?js|json)$/.test(selection.target)) result.push({
@@ -14371,6 +14375,1382 @@ var rc030_rc5_byte_audit_default = {
 var rc030_rc5_byte_audit_manifest_default = rc030_rc5_byte_audit_default;
 
 //#endregion
+//#region manifests/rc040-rc1-byte-audit.json
+var rc040_rc1_byte_audit_default = {
+	schema: "dsh-host-byte-audit/v1",
+	hostVersion: "0.4.0-rc.1",
+	upstreamCommit: "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+	auditedPlatforms: [],
+	packages: [
+		{
+			"name": "@deepseek-ai/cordis",
+			"version": "4.3.0",
+			"integrity": "sha512-oVKaSWrYDQ3W/KBWOXI7cdr4fBOODBP1liIwLc7QsXP1iJ4otXBGinqWgq/dHy5FmaTqkiZ2XjNYNBzg/fivNw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/cordis/-/cordis-4.3.0.tgz",
+			"sha256": "43ac88bf18e164a6567ba4ac847c5d15a98a7de9e2d4773e8b98bfc8966a646a",
+			"modules": {
+				"bin.js": "cf84978c7e4165bf090b0d50c34c1986d06577f2ada27c902660783a142c3f81",
+				"lib/index.js": "5941791d9e44c93c53f8a41c69401cf9fe34298dbec47cf0e4144df944f99853",
+				"package.json": "4d2cb85673d0c0ca47a4935d381209e2faf8f102176db049da3114e071ee5aab"
+			},
+			"programs": {
+				"bin.js": "c4ee390e978fc564ad126ab7bb718aa0f5aec2c20a823ccbbb3bb0bf526d03a1",
+				"lib/index.js": "08b9b150ccfd19b7cec929240385b58103d056292fdbc479390ef5eb02b2bc6c"
+			},
+			"loadingDigest": "724b86b66aec39a51f561e349cfb176fb5421912f5062b06b053492a934d24a4"
+		},
+		{
+			"name": "@deepseek-ai/dsh",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-Z255EeeCHrUA7b/4Wp2nR0NvlpqN/rG2Yd3Axci4/7ddnvGd/gsjLcnGjVSIEDp07eav5ZRci3g16hSOmHbJfQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.4.0-rc.1.tgz",
+			"sha256": "eaf28241648509bf3ad284941bfa80487603cc80f654664f317a8c3d11ead6ce",
+			"modules": {
+				"docs/persistence-schema.json": "1bbacf644a4115e8b7e913d881902bc0c9fee0e4c162f6f1fbc6f8013a611b59",
+				"lib/bin-BZbjGkn1.js": "c6fa6c239b014075fd743eec4fda160a92e4346bdf94c8f95f8791b983007648",
+				"lib/bin.js": "7f0c57bfbfc30cd2f939b9a41453a8f047c31d89fe35c4af1686300d1d161b81",
+				"lib/dump-config-BlmAG7gt.js": "98ed8686874b46d2879ddc8e5f63932c8743aab90e34aa10ede006fb042c0787",
+				"lib/dump-config-Dwbg5QZL.js": "014b923196ff2a1dd61ccd25eb8a89874eae15e65bc0544f2172b015f683cac3",
+				"lib/dump-config-schema-F7muosU8.js": "c28c5e47441e7f28fa95512f4400824dc4de2bcf78246a057d4601cf05259028",
+				"lib/plugin-C86twJBK.js": "dff6151632d42adfac6352931ddf7cbcdcb06bf7cc9e9a6617369af6b11cf187",
+				"lib/profile-boot-Dpu3FVYA.js": "88e32985fc994dfb7bdc2bcd7741fe78f348206db932825a32d2e630aa35b075",
+				"lib/profile-boot.js": "8755a138a907e23e51f1f30f5a30d7abeb80948202217b5d90e0d807f0147faa",
+				"package.json": "fdcd0d4f848f3e881926104cfafecf4a818fdff482eb9a8ac1bcbfaef5d5c5e8"
+			},
+			"programs": {
+				"lib/bin-BZbjGkn1.js": "8a61a11a490b73be351ee01141f84c3dd64ac35a8005efc1fcc5eb1de1afc281",
+				"lib/bin.js": "4e07bbb3c8b23ab8252327a44d3c8e75e42d4f04737bb0f8cba197ee9bf3127c",
+				"lib/dump-config-BlmAG7gt.js": "c8070d89f3b08d6ad4749399bcc77a5442979531efbf2dfe452d656f2a2379a5",
+				"lib/dump-config-Dwbg5QZL.js": "4d64dd606adc72075095cb022fabfcae09fa7e15d3f3bc3206d53b823f3bf28f",
+				"lib/dump-config-schema-F7muosU8.js": "816af5b3619c65388f15fc700df5f660818fb50ba6cac63b6f979e5fcb7fcb3d",
+				"lib/plugin-C86twJBK.js": "914c79a781f0eb30a4211dfa637809228c8bc61d480d17d90a9b3e4117b9b0d5",
+				"lib/profile-boot-Dpu3FVYA.js": "7ae8c4fb6c414eda9fdc04bba716a88a097aae4f2c129af1d6f9749766b33d51",
+				"lib/profile-boot.js": "aa9dc2d64b973972f4ce3c88a6ba0213d90a4d89258c9989edc12080d1b6fea6"
+			},
+			"loadingDigest": "f2cee0cc9858f070f77e36ef9d1be5662064e25e42203d7eed7f8fd57f16276a"
+		},
+		{
+			"name": "@deepseek-ai/dsh-agent",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-2pBBrY2a6cTjrAR5ya1V0JBRfaFwFN/jFDpqXxaCR9CH5SOLbImFFhX4HWkzCqjbTp4WBDlSP7ulaO1KlCCJtA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-agent/-/dsh-agent-0.4.0-rc.1.tgz",
+			"sha256": "30ba16ca48ea01cd0eb1320bf906b35d5174c263ce4cf317a96b69e1927218ca",
+			"modules": {
+				"lib/index.js": "e233ddc25a2a04da302c31cdbfdc008a2e0ec32149305203b0a4befd0e7d2d06",
+				"lib/types/archive-admission.js": "66f35eaffcf1251319489d9299c34c8a0aae726bf29beef3b8284013ba699328",
+				"lib/types/consumed-work.js": "5c90c904f794e8c16c177ef73d0a901c9f7dee0f56bf1b809c10f815f8451246",
+				"lib/types/dispatch.js": "ae1a385b51f5b808f11c934640b4dc482f09492c88ea0a586863bd8f80f56a69",
+				"lib/types/index.js": "3bb580a18f1340ed3815927ba70908403f8c62c70f1095221f9a2297442f59c0",
+				"lib/types/model-selection.js": "32b3a9d270d80cbe9d43249ee77bff5aaac728467168bd6630b5cbd22e7bebf0",
+				"lib/types/projection.js": "6490f8ac605ab515e316f348ca9cb2b74e2a4caf50bba99017468c832654ee73",
+				"lib/types/runtime-types.js": "72347f43fb79c35cff8565b6428c6d7b96a78267cf8994ea3ffd0830a83a21d2",
+				"lib/types/types.js": "f4ef7228255d5f64ba546ed2a2b6be63601b77c7b58ac3a58a74f4e8f970cb30",
+				"locale/de.json": "af50e2a09d6579312e1a99e22d29fcb9add4b8ae4b28f04e75bc03b808a11792",
+				"locale/en.json": "c6c65a47ec5536cc9e08146aad920229d0af584deb5d78876c0299d5927dc3cf",
+				"locale/es.json": "b668943b66bf9770cf02d5e466c3260083c9b82a2bd5f246894d241fdbfeb4c0",
+				"locale/fr.json": "e55503cfdd6cd57a1f6eefe95c0f3f511d01d3c6a42c24430f803dd4229c337d",
+				"locale/ja.json": "ad27451ad8ad171b36036777aaa78d262dda198b1538e1634145823ab8cc6e1d",
+				"locale/pt.json": "c1a332aad791f09a91548905c986010e5c98575f646ff7d9d99440cf6b5d791d",
+				"locale/ru.json": "110710c0faa31affa90b223310178e3f3154a57a9f16ac1ab8effb7740cd3f47",
+				"locale/zh.json": "46aa2bef292d2bd277af584c8df8e98716284f289fa83293ae2a6db83c6e9cc1",
+				"package.json": "f5bcae96aebacaacc410ef68c46511359796d42cadb6bc40e519016e044cebc9"
+			},
+			"programs": {
+				"lib/index.js": "64d9ecf51740e86250fc3bf03d942df2b5eb6e92d57e9a5b4c0a3a50d280ded7",
+				"lib/types/archive-admission.js": "b10a0ae325fe497582b58bcd038e3e93f4bd90cf3a13a3091449c0035819bf71",
+				"lib/types/consumed-work.js": "6dbf33670e45a9dae991b4346a0a336f8c25d231c27e48f33d2190a2e148a466",
+				"lib/types/dispatch.js": "7d5497e339707d77360a7d157106b80cc6e41a31956dc220d8084840fcbb539e",
+				"lib/types/index.js": "8e704865ef19d1e47acc3e212292a4bbd116a84839124f5f5b90db875f75d096",
+				"lib/types/model-selection.js": "9f99a061e168d53bd26e2dff69be1bf79031405e39b0c57309b525d94fd14665",
+				"lib/types/projection.js": "42702ee02beab61f03e147092cf0c666d425579149ea994815012fee7e2bb9d3",
+				"lib/types/runtime-types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "97799245641cf87c392b41cbe3eaabd6f5857a91592c392979ee2e63df39682a"
+		},
+		{
+			"name": "@deepseek-ai/dsh-agent-loop",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-r7F9+dCxtEGEZiNxvBt5Pgm6245VB0VODei76golE74tB9YNGbniIK5LNpzkadur3AExt74OoVi4/l8Bkrqadw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-agent-loop/-/dsh-agent-loop-0.4.0-rc.1.tgz",
+			"sha256": "6b05c5d196d8fe4e9aa479e4c7702bbf6a2d23212ac6fb0befecd3e321acf0f1",
+			"modules": {
+				"lib/index.js": "cdaa75fcde86dc1e6b7380862b8d38257114bef24338096434b9c570e4058b6c",
+				"locale/de.json": "3ef123c2ab010e535383b886392d43caf047fe06dc2872e4816279847088b917",
+				"locale/en.json": "623bd21dbacb0ab21a2330cfe3f65ecdb8c0c144532d3a46082dbf08875073fd",
+				"locale/es.json": "d101ea63c1994ae1fc8b756c78788935d3836af6453ec102a06af1f24d42c212",
+				"locale/fr.json": "0baed1861fb50e1c45e59d68c15aa81fdd195400dcc11aa889d0c0127753d5a7",
+				"locale/ja.json": "895e00ee34130abe0efeeb54e09ab9d57ebb89f0a426ee77ba27406d2cb798f8",
+				"locale/pt.json": "d9b522607522896a6a1f90f284c47501483d5b68d3e138475b4b02c1158b2682",
+				"locale/ru.json": "17102af933a916c5782f81d685bb7734c73974da429e68056bd0bfa77bd3162b",
+				"locale/zh.json": "4640bf1aa06b93d73759094420d93afe75777658c77fe5c5ab57f47d73937ce0",
+				"package.json": "fa038a2a6ab90c4e024a8c58ffd6aa16ea1999898f78643e555a80bd114a3f6c"
+			},
+			"programs": { "lib/index.js": "39a0f08d24ba0cb93cca9529169dda6c42d57afbe68ed3ef2dc7fef265effef4" },
+			"loadingDigest": "9e43ddc7ef54b06d2c4b163f59f5752dce2a15946efc5a6f5fa991d7988aaba5"
+		},
+		{
+			"name": "@deepseek-ai/dsh-app-boot",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-GE9BtYPCtDnS8He+lY53k+ncUOUT0buW6rU5b7vUKdKb1Dl0Nv68NW4/pcEWKEbES0gSO1x/9r9QI89EurOTCA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-app-boot/-/dsh-app-boot-0.4.0-rc.1.tgz",
+			"sha256": "591ff7b8af0030f795eac0b990955f9c9438c8e0e2533675913ac2300f3f1756",
+			"modules": {
+				"lib/index.js": "301398a745bafd73cae5137f0b580c6dfe484f281da67ebc3845a1c89ebc589e",
+				"lib/worker/profile-resolution-bootstrap.js": "7c1300e08ddf6aabec0bda64f9ad91fb1feedb748ce51d3b1c0ab2f06427f390",
+				"package.json": "e4cbf6c351220c1d83a7b71c6955d0e8dc3242e57f36e5fac207552f5bfd0d9c"
+			},
+			"programs": {
+				"lib/index.js": "3930408558d91985b8b5b32836455a812ff6ba5c60a47bf7b985812d7c0266f5",
+				"lib/worker/profile-resolution-bootstrap.js": "e1e5ba78773b9f38da5866d05a4da0123e1ad4d73f6426652b83d7e6a6cd6eab"
+			},
+			"loadingDigest": "85fe2a07946741590a8fc9957c80b4e749608fdde6f8ab72d2657429c22bad58"
+		},
+		{
+			"name": "@deepseek-ai/dsh-attachment",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-BIdvKK9xJLVRwGPbQgrULfw9ZvAnZpdmMF2v2SW1hl+O6xZFX/Vn3tWqV0K3qvCisK/3NTnhKtzzPXZGsq/Wuw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-attachment/-/dsh-attachment-0.4.0-rc.1.tgz",
+			"sha256": "2a1dca665f1a8b06b0d8382cb26c4319e839db22aa4b376cf7f75c5b0fe63f4d",
+			"modules": {
+				"lib/index.js": "a907ea308b044feabad64dec7910b8a067d4a1c42f8932a5a60e1dad256037af",
+				"lib/types/admission.js": "82948fdb8d2c420a7c0ea76cc4ee79803b03e60aee3700b251133773d8c28306",
+				"lib/types/brand.js": "5481fe7d3a244f161d54dc7646612fd7654401782d3f0d5fd657247480f6747d",
+				"lib/types/error.js": "acb793c331633848a9d4eff68025114d0f817c5eaf5bf79d776a686beef64851",
+				"lib/types/index.js": "97d8aebd6d32f141ca2bc90db8fe6e9ed1526efacc7541a6b126ae3fa28e05b0",
+				"lib/types/request-projection.js": "864e5f461517b9f024c9015534f8b9e0521bfbea22ffa8684c53ab806d82be34",
+				"lib/types/types.js": "9a08e59bd2b21a42126b01c3598b057bb5d3be987c200562800e29806e10e50d",
+				"package.json": "110ae48f7c4b426a86da4888dbbe0c234ab5a8e81a547da4c37f405ca1dec177"
+			},
+			"programs": {
+				"lib/index.js": "0cf6fd1fcf949c22e1c12b2fb56b2fd6b692f380e176f291a2a137394bc98e40",
+				"lib/types/admission.js": "ff7bb33a61e5b1800aaaa1c9c716a0bc30e48dae7f0b94742480ec40fadfc292",
+				"lib/types/brand.js": "219810967eac99fa85fcd3132a30f6298ee9b663c0c1473cdca6bd901aecddfe",
+				"lib/types/error.js": "79e007b0b3654e816d4f726752fc3b3fb74695728a13c5f65b502b42e139fef6",
+				"lib/types/index.js": "c76a9e2fbd92dd22131f925bffff8cd1713c7bc2b651592b76515f63e499337b",
+				"lib/types/request-projection.js": "6593491d10795551f45bae9ee8e315cd48bc3521018d8608408825452da57ce5",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "c17562126309ace43adda7945fe92ce5297c555488cae55512e86c3431387e29"
+		},
+		{
+			"name": "@deepseek-ai/dsh-base",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-wqFD+J4omgkwWRr9uNzuq9wd+7cRF6tJqBBla5OGADkdbcmE+YHGzZqoq9GnTzz+Q62+yGRv7rU6JqAg5uz3Zw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-base/-/dsh-base-0.4.0-rc.1.tgz",
+			"sha256": "bbb7baf2e23397f30248bb24d88751ca69e6d73408609110306a36d1ffc8bbe9",
+			"modules": {
+				"lib/index.js": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+				"package.json": "09f25520a7c70d0cb26946a759ebd8443c80c22f26d7a3f137e48f2fda73f10c"
+			},
+			"programs": { "lib/index.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8" },
+			"loadingDigest": "19788a23f699f595e53d7efe527f3f3439c6b1c6c877b84a9cbbc00867077f66"
+		},
+		{
+			"name": "@deepseek-ai/dsh-bash-local",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-kPTuTlplRqBTCGD/+xrH/Lz/S5jPMyBBtwiDDrjBaZLOK+YGYixuxJUIw14xBS43NhoRXlvYoU3OzgpasMCJ7w==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-bash-local/-/dsh-bash-local-0.4.0-rc.1.tgz",
+			"sha256": "acd424bfacb5955ecadba865a99da6215951cec5118f7e43caae4484e08fa431",
+			"modules": {
+				"lib/index.js": "b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d",
+				"locale/de.json": "6bc5123fe77b5cfbcadfaf5fe49fa17d50e3ddaa206fcf43c7ca2a086ab90c1e",
+				"locale/en.json": "69b6f75b364658c4c2052991f9ecb9a9b60ae74541464f4552f6b5e54c2566c0",
+				"locale/es.json": "9067506bb0272638b71fe9bbbed0ce698d14fa1343978693c35d69fb65c5cf4f",
+				"locale/fr.json": "9205b5eb3c0369dec02642f2e0fa234323f00533f26faa6034c7b5e2f1cc3616",
+				"locale/ja.json": "99b5a50efa069a417ce19ea0fced00ed9abf5e8ee1c96dfaa8b7f71886b59866",
+				"locale/pt.json": "043b28a4fe3494c989fecedc3b87862d11ab805bad905eeff2bf86069dbb2a06",
+				"locale/ru.json": "b77a63fb527f058aa86365694b41cf7dda8f9d50091eb828df3fd44dfb1f7f36",
+				"locale/zh.json": "ca731bda2457b5e3a7cf14b6dccbaba1830ed06a7d948c874533ed09061cac10",
+				"package.json": "b9b1dfd66c6bb9e620b56c7218492e73f6cd11de127c5fec2463497d53af4890"
+			},
+			"programs": { "lib/index.js": "7092da85d8e1f4f80147daf31379a424a505d2547b373bae56f05dfc4846427f" },
+			"loadingDigest": "dc145cc0ec56d211cef3a92f4b24e2b008c9f627de96a226610d210f19430217"
+		},
+		{
+			"name": "@deepseek-ai/dsh-bash-sandbox",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-TJUDRr19UqlvSKcyiWPm+ThccYhiNQRt6BWRr3zMXHhVxwEt5U91Be5b128RlFyB2l8ccad06R6EJtjq57heBA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-bash-sandbox/-/dsh-bash-sandbox-0.4.0-rc.1.tgz",
+			"sha256": "f683319b47240aa1db2811471a2b854f8ae3dedb6fc3ccf13d379bfd4b9d95c1",
+			"modules": {
+				"lib/index.js": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
+				"locale/de.json": "02af2c65936f2afdcb3aa6218f2deb5fbbfce0862dd924dc8db29550c0571efa",
+				"locale/en.json": "f74279a8d08d3edf805527c6de49c51e732f7d0865643b62fabb453e861b803c",
+				"locale/es.json": "9da0c2fb73b3b77e7515952c0bc4b783afafdb8baf1077ab35b9318784deeadb",
+				"locale/fr.json": "adc4285b0d2cf452cf075cc132896bc74abc3a9d29316ad33af967351a638a14",
+				"locale/ja.json": "86264215fc8d94f3e872a0118582c7e4314784c6a39bf7d91f486cfd955fb2bb",
+				"locale/pt.json": "5bee5276deb5f8128509d66db2bfc171f2f6177e69f95aa841d2ed2c59ec0b09",
+				"locale/ru.json": "134009c5430a863d52829638c6c35f2415647522032fc1aacce737a483566c1b",
+				"locale/zh.json": "29bf5a5e4397902c0aaf4c387101dd41e68a68a23e9f06e05fdd3dc8f496e2d5",
+				"package.json": "e58e338a6e1b337e4617e3ef84d3587d25aef8d74520729afdc02b9bfa491f7e"
+			},
+			"programs": { "lib/index.js": "007bc497922220ffe1723faaa96bd367356c81558c1b50b81c1c0601bff281ab" },
+			"loadingDigest": "00f2c0ef96d40b015ee9d5d31e535202e87598f84bf62d7d6a52667fef2ff26e"
+		},
+		{
+			"name": "@deepseek-ai/dsh-commands",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-Fp272TRtozxOHKbqi9XWNA39ocf8Hy3u1XlzTjuw+/Yz/skv6ZKkEFo3abNf1P0SShGsNe+1SXwmn63PSoV8Kg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-commands/-/dsh-commands-0.4.0-rc.1.tgz",
+			"sha256": "04541888968bdfb0a21a1ee0c2d1965c21e70d5bfc238b84b2b9146bc32e6b0e",
+			"modules": {
+				"lib/index.js": "a2dac35e18b2ff827655000101da45b5e363372765f94e89b9a4d31c91401f3e",
+				"lib/typert.host.js": "c8fac269d17abc96fedcb4a5f3e2568d31e406f04d0691942b9df4939968d2f2",
+				"lib/typert.remote-client.js": "f317056b4e54dcaea1f20f125bb091a60dbf2fb5aa46274bda0d646473d810d6",
+				"lib/types/brand.js": "1ae5818dd0dc56f21ff29ba65c92ff977ff7f8d336688ea06b314c278a473698",
+				"lib/types/builtin.js": "b4edc7c4bb6ee763fbf95c233ff931567443547ff6f84c0669b52d05274007b5",
+				"lib/types/index.js": "0bad3c1cdbe065a49dbe1e175dd4a21926cb6bbdd03d223e68c4930298d1af6d",
+				"lib/types/types.js": "06f43511aa44249a435d74bf2b168bc767460930d874764c69add444510579b3",
+				"locale/de.json": "1373840d5cbad5daa1d275cf582b719ebd2b75eb310a922d4ffc7968f9065ae7",
+				"locale/en.json": "5f8ebe08efa8d103018d0874237eddeb907af7d9cb59b582068546c6f975ebba",
+				"locale/es.json": "b95d0ac15a5ca2b0da8be147653a11e1a81fa591a790fb0d50cb15b489969d8c",
+				"locale/fr.json": "e420b9dcacb8969e22afa416312c8b7eef9c444a2641e943d04c75cd52d0b47e",
+				"locale/ja.json": "b3b5dd5e6b51fc4d6f6bb7abc0baf2c88a65f75c2f5d74ad802cef6807c690f4",
+				"locale/pt.json": "08ecd80dcedffcff36b1a7d94d74eaddb74fbd27a62983cfa87db165b2fdddac",
+				"locale/ru.json": "3181a4b97b3c9d5fe5779541b5af36e902aff10f38c34b220c578b09ad969909",
+				"locale/zh.json": "0a8fb9c8dafa116fc94361d3027cc0edf9119d160a903b5fffb5228ee1ca5675",
+				"package.json": "d868442ce9c14ec60de32c23d1ada49ab4b5a285ac47c64fbf9ce3aa9bbc881c"
+			},
+			"programs": {
+				"lib/index.js": "ab19af3bfacc8e12b491f2f45f2f7fc6a6a59d3c8dab9a54a22c16de684a911c",
+				"lib/typert.host.js": "9eeaf7d1f315ea859dda11fecc2142fa0d8e6584ae5e04e56e4638c4efc404b7",
+				"lib/typert.remote-client.js": "51739c9135ea1874874e4b299be6226d89536ad465f09dc34e5edbc75aba7d60",
+				"lib/types/brand.js": "3892c532b1fcdaefadef5093c73d5b6bb6f718d1befee5ad68b1f8c66a9d817a",
+				"lib/types/builtin.js": "08640b8c33acc44c6d31aac1f9121e0f4abf44a0949ba3cb997441fe7078e40b",
+				"lib/types/index.js": "571a7683d58f18a883d184235638c23a1083c37d0ddaf24d4c6405acaa9865b1",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "b911664f835be1e9dcde3dc1f6d4631478d735b87ef34728e622cef2cb7d3ef6"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-gjBolUyMSlZOqJ86YtP47tDXEZ2YGJDJxvKh9iD/UpntGseYKObv1hQFn5MjE857jRZySR4FvCJnGsACEL+83w==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs/-/dsh-fs-0.4.0-rc.1.tgz",
+			"sha256": "243d341aebb9a741b4ad3ddcf3d9855da7b920ba8ae53ec7ac00321967cdf513",
+			"modules": {
+				"lib/index.js": "6697c2de19caa9f98d2149207974be33bfed9c21fd83ac06869a66d0e7c2188d",
+				"package.json": "91b851d0fa49b751fccc29c8f861d161c2ee9edf77d999ce5f4fad7ae6ce0b98"
+			},
+			"programs": { "lib/index.js": "d2f14518191c631a608e6b5be6efedfbc2f4868f0d70f5c1f2c9aa8c65ad31fe" },
+			"loadingDigest": "d4607530e823140de01739ec58370b815772035f928bf058ce8c583b2ad5d989"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs-local",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-/nKLbPayHSpt8AlLL2RYS95sbYX2d7Ov6zhkwEhRTd8ms3xCT3qd6aQ0qM4ADgqdXWiSiBk7WrAbFjJrM6ETXA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs-local/-/dsh-fs-local-0.4.0-rc.1.tgz",
+			"sha256": "e5eaf1276c21d5c2654931118b340c6069053edb8603e5a2087f2dbeca0910a5",
+			"modules": {
+				"lib/index.js": "d2d6173d9eb1ede8e6d88361291e80e031e2897ceb659a3ab59ca36bcf74ffc8",
+				"locale/de.json": "bfb6c6bf383ecbdeb3f4893e78ad56b69ad7b417ce5835e125fc5aad1a74f631",
+				"locale/en.json": "9d42a9b46868a33f7838ad8f2c44104133c4bf7af9724b7d0ddb345cba5f6b01",
+				"locale/es.json": "f0a5367fc560d7a6c44715b0a466e487459f2d82431f44ab097bec7201f46ef9",
+				"locale/fr.json": "16283efee47679ca627ceaf1952ff91ee9475f667c781dcc1ce17268736e66a2",
+				"locale/ja.json": "31be1c7690e41465cbe62b5f6da6e1eb1ee2252ea9458cfe9ed9f515a483fd6d",
+				"locale/pt.json": "0e781de2b506d1646e618ae8154b38a22aeff5e57506100549e7e243c23f641c",
+				"locale/ru.json": "7a9e052163dbb5d554b7c0415d9db28bd79e8cb8b9be1c78eb6b23d7f8775851",
+				"locale/zh.json": "c695e6e7567c088d2ac8a9f1af43a2bce8c7d0edbeec5e8e7a285c98e253dc74",
+				"package.json": "8b43957e9c5cfbfa89e4974ff86e665d44180e438a9c1fd4e72a7787c68b8f6e"
+			},
+			"programs": { "lib/index.js": "507be24c429c0dbf6b9c73c89edddb875d6da3d2d76c47b8336d7ed1500948b4" },
+			"loadingDigest": "c00a2c9f84674edac42d00252ea78c95d7fe43c2885c21897daa40097e36e1a8"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs-observation-policy",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-/vcYjSdpo4qsW4CNPS08+iGEsz6CSEQOL6Dri58p4Bxe5972NQedNwc8Pg7s0pZaIRx2jccSXaoB3eZQzzmCew==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs-observation-policy/-/dsh-fs-observation-policy-0.4.0-rc.1.tgz",
+			"sha256": "5e543ecccf39a4328341385225e1058ee981ea577f51aa176ec00df177fad05d",
+			"modules": {
+				"lib/index.js": "f4268f8f10f1137eb84ff4c01ef87bb924f4bffa0457e6f69d6e271ae9083b11",
+				"locale/de.json": "d0f72535a36415356c1798163fee6d148732e7d92358a89bdfb244e6ad221ff7",
+				"locale/en.json": "ed51379c69d552a5e31d446435f0654983fc7207a51e3d921d4709f077f95b7b",
+				"locale/es.json": "77394307a5bde6f8c7f6282e50a0b62b5ee9c51e3b3de10e7dfaa50204a7bf46",
+				"locale/fr.json": "823ad873e1b56c6b818b971cbcfbd7621957b575891e26284231e050e86b8788",
+				"locale/ja.json": "9e7a194760b1d78d310a3683541c948d793bff6eb4d138349dd37b5b5740e7a9",
+				"locale/pt.json": "5a723ddc90a4a8b54c55fae1e6d3cd46d8ddc75f2ad63c8f01ef9cbdebf59e78",
+				"locale/ru.json": "8daff032dd4f1c94ae81a041ef3e6bc0e7cfc6dbeb7055ae054d3df6781d6a2b",
+				"locale/zh.json": "cea0bfbbeb6b428a9343b265fe6e69055c6e5534a1aa3c818b1f96fc6070000a",
+				"package.json": "e4e1d5185b5865bfaf505d5f73ed3f872a4b39ecd7f2cf12b430395010b4af8b"
+			},
+			"programs": { "lib/index.js": "347176bfe92359bce772a2f2e6d709cd0d32ec969459aecf577f7e3f106217e5" },
+			"loadingDigest": "f5e52eaa5d7b03b52d08b95462a55d9795c33a51e21f0af9ee7f65cf49f0f522"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs-patch",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-5EMIBHUvqBPAYblS5elJaR5Gdcw2xM/f+URcDLQGGrh1719fgP+MmQzC4TdJW8+XR6QwesGKsI2t8H4MSPXtJw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs-patch/-/dsh-fs-patch-0.4.0-rc.1.tgz",
+			"sha256": "008f3b2edc9b28aed6215f6be6383d40e30373886fce90901445fd902e2ee3aa",
+			"modules": {
+				"lib/index.js": "c70df243ca6524ef1f2209736a4c1b4609b683f35ff6f031d35c22397379ca8a",
+				"package.json": "62901b4c8755237992edde53c7df15cd9e2fcab8fcb6a398a25e90e60b6ae783"
+			},
+			"programs": { "lib/index.js": "6ce5219b48d0502c071c566af92bf1741da48f700fb459a8370847cf849f3595" },
+			"loadingDigest": "8ab3f7f63f373c0fbaa41387e2d28b5b5c461bd997f90d1364f11fc45c1742ff"
+		},
+		{
+			"name": "@deepseek-ai/dsh-fs-sandbox",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-GYl0HMWcCeo6yPuc5L0PM6dytWb5bOqzJF7tNQZvZcqKRCoDUmcKsVGB1xrsnMtjqP+ue4a2AagJSvFthbFQ2Q==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-fs-sandbox/-/dsh-fs-sandbox-0.4.0-rc.1.tgz",
+			"sha256": "1e6b9164727dbeda77011ccf143a1fac34b12c1274df2743f3fa60ec8fa89ecd",
+			"modules": {
+				"lib/index.js": "5f37a11fa2629cc5d4d168c14abd5a2332c8978e55528aff864a3d9aaa477208",
+				"locale/de.json": "6d09edc6a2cbc51fa9a6bdf983538dc4f05b39f83c0b7233893c245faeebd5de",
+				"locale/en.json": "6de64de5afeaee205ff143905b7483687f529b1af6e01e8f38fb17ea0e782222",
+				"locale/es.json": "31215dd561ebbfa0a02e870fadff28ee3c54797f8b6e77b4d37a04ae51c44e8c",
+				"locale/fr.json": "dee89c4898e245b764893ef33185f69416806de864649d12cf59eff71faebeab",
+				"locale/ja.json": "e2c9d3ec31242f1e08ef61ed0a528abf78e9be36dd7ab5d8c208af8fa6647ff9",
+				"locale/pt.json": "e79e55fbfffbb80f433d2b006e5b5ff9271e00554a9bbed42d8fadb02060752e",
+				"locale/ru.json": "8c2dfca421bb58fad86cf3817aaae1c9077b6ea9b20731c240492f21676dad57",
+				"locale/zh.json": "af95aeb350bfb289b5d3d978c9d524ac88f10af0afe5e54b323bb356b570c2e2",
+				"package.json": "0b04b9fb3a93aa1958af0d94737e4b18957416a25d485f3b1fc24093f080592d"
+			},
+			"programs": { "lib/index.js": "3749a85290d86c7204d3938c5f9aaa7a9de8b161c74f5dbe18fb868b5655a155" },
+			"loadingDigest": "c5ea5e6c82a3fb58323cac3e7f8fa7a7bee8d39d74e30145421409d96ecbc2b2"
+		},
+		{
+			"name": "@deepseek-ai/dsh-goal",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-vK2ddzdzmfiPvC+bTnqUnAlxMbrosV1xq6cus4ENn8cHSo0DIuGdebqzAMEMvjgbyeY9q6Kj7VfTTYLL0lC91w==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-goal/-/dsh-goal-0.4.0-rc.1.tgz",
+			"sha256": "d0d4a0a5a0fbc27c92683b04532a4d2a32bb5a3940bc5edf541f7709d1215e93",
+			"modules": {
+				"lib/index.js": "20524a6c3f9b746484f64fd507022e7b67f381870d17058b72789df94444cc29",
+				"lib/typert.host.js": "3682eec7a445f78596501db80f2a0047bd382e426b51d69479e6a62a910fdddf",
+				"lib/typert.remote-client.js": "15605042c932c5c5679c9a35f41180f3efab5aa80316ddb68843599c2d93f7b2",
+				"lib/types/client.js": "4aba033a3236db59a8413dc50ac0640890afe381f5abb93b7bf565b7185e5e8d",
+				"lib/types/domain.js": "4e60898de0faed31865df162479770e0d77cffe654528cef7720ca6c5be419af",
+				"lib/types/fold.js": "1b7e013eb16e2db3a5dd0a44dfbc6d60233e455ecc4afe89b596a5b1312e3210",
+				"lib/types/index.js": "ae2e397ade4a7c46664a4d065fe785dadf61a7b6b1937cff3d7af67574e51488",
+				"lib/types/runtime.js": "bcd3205b4cd717b00ae81c70622481a80a08e8ded21c6f9bcd4c9c9218e5ae27",
+				"lib/types/types.js": "956a9ec9381a09458c283fba5deb4b8b695be6e078e49bbc94d1aa4e586cd32c",
+				"locale/de.json": "08c25ce992bfbcbc2db4a213baf37b49d878b3186577f2825da92a53e838cbd2",
+				"locale/en.json": "e06682291a5b6fad6d17ea8302f40925ace971a35c6a089e46c959f8820e2e8b",
+				"locale/es.json": "125c937e89b4977f7389ff8629a30a7f9307aa62cdc84df598ed6fb949330fae",
+				"locale/fr.json": "a9b885bebdf5513b772cb6e196c83f5f6503cbbfad099131abdc94a86eaa80a6",
+				"locale/ja.json": "b77ec744b54b78716f6b22c175a76457f94a5e313469fedbf884bd91726522fe",
+				"locale/pt.json": "cdf34bf9afc003ee961031a15283a45c3448f3810542846c284d76d189ba6066",
+				"locale/ru.json": "0bb2ea929da76f97b44fffba2d44afd9b71b35d449207d7d2d79424408efcd76",
+				"locale/zh.json": "6b55a7f101b214a4a3db8899197f45a6da1dce608547413a22e23f59fecf71d5",
+				"package.json": "e5136635ded78229d5a9766cdcd0e0ccc9a8470df89dfc3bc2234ef326b91382"
+			},
+			"programs": {
+				"lib/index.js": "33926da907bab02da90c34770749eba11545d784cc3c75a5598fe58eb87f34dd",
+				"lib/typert.host.js": "3bf28caf6c6cecc100f6ebb1ebb9ed7f4ffbd1b6040e87493999c5a0cf6fd88d",
+				"lib/typert.remote-client.js": "825e48db808a558f4b08083b2addc318b0ebcd4f8f46dbadc4065c00f636c791",
+				"lib/types/client.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/domain.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/fold.js": "6f7142fb2f77172721fcbf4428ed75e9f9dbaff0e27d2dc2ae7e9cd7e3c110b4",
+				"lib/types/index.js": "d8015ac23fbcaed5220432c91fff6d872c8a194b45eda7e6fb9b8bc7ce505674",
+				"lib/types/runtime.js": "056d5c05c63fa8b51bfa74fd4efc26929f2e239b214f90ca6c9b576390da2f76",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "cc5509a814fb5446ffeca4dd993b39e49089e948184477fad5e77b9f289fc3d4"
+		},
+		{
+			"name": "@deepseek-ai/dsh-goal-round-driver",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-Dv2CohjRu7UjDMw+pm+fdVu91NZGaZEHNN9HynxoJJe7oBnwcLC/jB6X8ZND6/mCgFEO4wKZaNI7oEqn4SOhWw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-goal-round-driver/-/dsh-goal-round-driver-0.4.0-rc.1.tgz",
+			"sha256": "5c4a9f54484bb978fe65b6173aa24323e9df78258c7b72f920bf282c44c9edd4",
+			"modules": {
+				"lib/index.js": "8c56696eaac68e61a38b1068ea0f0dff976440e72b49ef4814fbea93c8b48b0c",
+				"locale/de.json": "eee8b1bda0342d51221f3319962278d4426c31f5e5bc169e3cee9a80e25332ed",
+				"locale/en.json": "ed8dac74f367173685ff1abb9070787d0142949c84f58ccd212a84c32dc0d73f",
+				"locale/es.json": "fb6b60e704230dc728c1cc4e175652c1103601f89c4be4efaf4546108c8275ca",
+				"locale/fr.json": "8af42f6723ed6e103b97e7e63a50644434d1d634da42325e91916377140738b0",
+				"locale/ja.json": "e0de0bc4785cf9d0578d4a92fc5813cbdceb99e70ed9841e0a7c2b156e50d605",
+				"locale/pt.json": "e1c10d068bef749b1493170b231dfb5e6d4b6c6aac2aee9e3f5577f3340298d8",
+				"locale/ru.json": "4e35219ba6e8bf871bf92e1926aa005f2a0b22b231315f95a1b03e9a43aadadc",
+				"locale/zh.json": "94c08744fc2fd682333781b846c6b3fd16057700f32edf12a0dbea8b3c4be6e3",
+				"package.json": "53ff7bebfa00a790bc8045846d552bc72e58c30db8c17953baaa5ec3d5f108fa"
+			},
+			"programs": { "lib/index.js": "701f82682d645e07bf843f91923182c6b6f358b79e6d477b6cfabedf75074799" },
+			"loadingDigest": "91e3489d067dc8e24282c2164cfe303343117c42cc6a75e096f822bd5759cdb2"
+		},
+		{
+			"name": "@deepseek-ai/dsh-headless",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-EJuzF8++4C8ZJOOmEPPjJutbW26mGvuWLVjo7cuEA9ESafEjO7j4+NWhPj/f1m2IZgWa2Q7kIWnHUdHxfvVMxw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-headless/-/dsh-headless-0.4.0-rc.1.tgz",
+			"sha256": "8a9d8f5b9022fdbda15e9dadf1a730c0b90eb3786b97c0d25cd2cbec12767180",
+			"modules": {
+				"lib/index.js": "8619bc14be16802b67f674e6e3c481036f62b4dc553dce86204260726d1dd903",
+				"lib/json-stream-Dc3g2Bl1.js": "b3855e7169b03abf0d747dc672c7ee6a39be4cb019ddb2ba51433a308c093db1",
+				"lib/startup.js": "b1974e90a1385549bdcb083ab000577c894125923c381930da49209ae1255a58",
+				"locale/de.json": "8cd835e1a011ec64d7e32bf5b60f6fc6fe31a633e2ac285d55b429353247003e",
+				"locale/en.json": "70018020739c36facdba19e43f78877bca4d45f1a951bb7aaaae36a26ef7a5c2",
+				"locale/es.json": "42192644310bafb4dfe61c872d45c416c2843890c6528df3c0d329d93f07915e",
+				"locale/fr.json": "6534867888805a4ea79dbebcfc4e268e905de355ae9afacf53142f3bb95ccaf8",
+				"locale/ja.json": "0b870de87e40127ce2d8bbec564cd1b952653bc946bf99c09d644c1edccf4dbc",
+				"locale/pt.json": "d2a6718fe81c52d636ec8e370a2ba42fcaf53f6f4e0d5a1bba1a17774cdacea3",
+				"locale/ru.json": "8a88a3c26e27ca8dacd78225003fafbfc4d58f8c3e178786954c9c3250065e5c",
+				"locale/zh.json": "a13c06b247c4dd75030cf6c8fe39bfe3b307e01e0545f4e4bd33da0ba95bc3d6",
+				"package.json": "c448f85384127fbebf36fc77c7429d7f2302673e6a15993cbc7634ea531d58d3"
+			},
+			"programs": {
+				"lib/index.js": "e464c0de95d4d206fdba51a29a23b750e77d8cbb3c5d88ed8bcae3bc868c18c3",
+				"lib/json-stream-Dc3g2Bl1.js": "6625fd20b72c3e3b5cb10a3fa898c35101eb3f26d5433e7ce01b0c36f20afb6e",
+				"lib/startup.js": "e3555367f839ac103c81759cd0d5ee0ff7a573251ae73cb2ed85765b392041c9"
+			},
+			"loadingDigest": "ed6cea1f65a615f0b606f7c6e37ccae9c6bb0c5d857cc6f0b3c3c4f4a573cb14"
+		},
+		{
+			"name": "@deepseek-ai/dsh-host-plugin-inventory",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-yruV0GXfAvYxtCd3S/GyKMupcNVvQLoB7yYw94b9W0tvSKkIq15/Jtz7y14GTSWtJMXW+m0mjCBUeCI1ICM/xw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-host-plugin-inventory/-/dsh-host-plugin-inventory-0.4.0-rc.1.tgz",
+			"sha256": "a25399c99cce689e2581dfd69796088b53b54622a71d73d293a23ac16603aaa5",
+			"modules": {
+				"lib/index.js": "274f7c75e90ae662f5e8bcf6f97a6c92566d07336ed3d733620dc7cccb78b0d7",
+				"lib/typert.host.js": "6d32e0c264e8fee1cb929515b0b8da7780ab283eab0577014d21099942e0e820",
+				"lib/typert.remote-client.js": "3fb91f88a7afe057ee914a71ffa5d647e6b18f49ec4cc7c719e9e16a948d64ba",
+				"lib/types/index.js": "0fe1051faec657204a0468b60021ea8dfe48b76ebbb3f95b9b916177a372b0e2",
+				"lib/types/types.js": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2",
+				"locale/de.json": "e16207ae401d0049221affc63745c41ac85ca019dee74f833a61e051909d7849",
+				"locale/en.json": "c16579da05f8f8330e03c6437901628685cf5d58873bad987c83f5c8771bda3d",
+				"locale/es.json": "81ce166a9d1865778087448d88c1011a519b60e9486c24f31739a46f7e86d098",
+				"locale/fr.json": "7de4d425a1e2342eb1b7b1db139392e9279152e10dd0277ce342bf04bf1e7dfb",
+				"locale/ja.json": "b6a5e5a08cc3fb6a707203e904ca095f75f230f6f5bb5e9ce60935c9df6bef14",
+				"locale/pt.json": "8dfee960f4fe201607b28687900c25dd828e85568ae8fbcbba8f1ebfa3a2471e",
+				"locale/ru.json": "c0aa27ea9cce1e125cfc80f760e35c85ef64375bbdd024f9a174d5c677a9abc3",
+				"locale/zh.json": "d1b18974f7f16a666d3bcf5ce0fe3ac15d96ccc655bafaa909bf05964c0c9b84",
+				"package.json": "50c67af0985c2c7e41f399752a7405616e52d1b694dc6a92dd3a299887436a7e"
+			},
+			"programs": {
+				"lib/index.js": "51e20bfad54d3a217ca4597608a12835b74f14acd78bd60cc3c941c163564c1c",
+				"lib/typert.host.js": "23480c6d0bc9d3f5badae7bc21eced2500f23ea5ee10a8b85b00955c145953fb",
+				"lib/typert.remote-client.js": "c2b573ffa2cf617686bf2d9f24f79876497063aef8e7a95db1aa7dcde72889da",
+				"lib/types/index.js": "9d0d82ae84b321adeb4bcbd217dd89f9e1c68ae4f331bf1c6781bf7896655dfc",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "4c4e0fe8ef51aeb3832a94cd252e6bd7887c43b274480ecb95e84a6b238740ed"
+		},
+		{
+			"name": "@deepseek-ai/dsh-host-webserver",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-G0oqK9d8L10UAt6ZsLd6IZxJSansUn7WKK/7CkMy6JEYSqfwuT4MD+1O1q6ZNu4D3AjFW6pYNv9ivyDL/8JPgA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-host-webserver/-/dsh-host-webserver-0.4.0-rc.1.tgz",
+			"sha256": "01b705fa05e8beca87a3fefcdaaf7815c85e6364502dae3752410f5822f05b10",
+			"modules": {
+				"lib/index.js": "3bd04d826975d2ccb8a9e082d2c65959e78677ac6e2adbd11f7d411dc0685f4f",
+				"locale/de.json": "8dcdc7faf93cf094c79a4af232ef2c10ebe25daa1f9c3bb5b2ce04de0782be96",
+				"locale/en.json": "ac266b30653884433cefa579038d25827a16b9ed1e2528b8234ffdd3e17ef87a",
+				"locale/es.json": "04045a5d5f7d400603a1d7766b487e2a2f5c05ac702288907f384f863b1c5183",
+				"locale/fr.json": "286056e566c03452e23b3e5c69c84b169253c40936e4ee50d00401fb283b963c",
+				"locale/ja.json": "63bb5a00b6146b941a96c8a93d3134ea239141e4b92923cac5bfb606d1a6320a",
+				"locale/pt.json": "0ba39bf6e80738ccf4c2c5c3f8fa6a3077ec71387f13d2be6442e10f1d840bde",
+				"locale/ru.json": "0b218eaff4d23206fb49d4b7f26b0f175015c7be12cdd7df746f382e8e2ff1a5",
+				"locale/zh.json": "6fc489ad3d9bae4d24ce9ad05fffbcc5cd70d6f1d33bd314bcbd2e04bfdf6c36",
+				"package.json": "234a6fec3c0b33d8bbbce80a932251e4bfcf5cd300834459fc3f16ad613d98f0"
+			},
+			"programs": { "lib/index.js": "080d1686692d95d8485d7d028f2f2d25521344c7cbeaf62263fb071e9f9d233d" },
+			"loadingDigest": "ad167747da0a4c0ecad09b689edcc8e77bbc44e5ffbec95ce4cd6d127a9b09f0"
+		},
+		{
+			"name": "@deepseek-ai/dsh-jobs",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-sPUMGuTcEuoYEU1WgybRzQUAX/sluSNUE9qF1OvQYD24rUH1tG9UoFRGhHcpkffxpz23755UVyE4W84CmoemGA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-jobs/-/dsh-jobs-0.4.0-rc.1.tgz",
+			"sha256": "8b6d38c6c667bae7e1eb2fe82d77315359a3e2be1271984c3600a41738f81f36",
+			"modules": {
+				"lib/index.js": "2d97e4026cd27fcd984a96849479cf08e44bd7c9bb72e79af402b7baf7d060c7",
+				"lib/types/archive-admission.js": "5b30ef7199195720fe639886c6ebb5ba14cfef0b2e72cb0c37d775405da4a36d",
+				"lib/types/brand.js": "856768a9d2204ffd2d608e4e48d2798cb4eb597f8a45daa7023e8e395bb340ac",
+				"lib/types/error.js": "2b9ce4e6ce83e9c15a13c7545ae1ccba19aed39468e3212719e52a1c604e2a5f",
+				"lib/types/index.js": "044ab50f16186157fc89a44b7ea43610b210d3f1c386789f7512b6afd30e5dd5",
+				"lib/types/types.js": "50001b5fecac12326246e95f5c974ac9993d8607800721339aec1fd0ca415794",
+				"lib/types/view.js": "a83eb92b29b5f9f747211fd0cc66d44dff47784f77a2b32f96d0d6f8fdf7b4e0",
+				"package.json": "400b20a33123408ab4655413a13a8e548ffcd3606c3c60d62a8052ee3e927f3b"
+			},
+			"programs": {
+				"lib/index.js": "a3b39b4649a3a12f2d4968d3e4573285cafb2ad4fbf0a58dea39dd1e807727e0",
+				"lib/types/archive-admission.js": "c90bf603b5c3f3722b9dbd269a91f2be9cde29efb6dec6a059586911796875c3",
+				"lib/types/brand.js": "d09800469dda7b6b692aa47d0001e3013928b753878244488195986307002d67",
+				"lib/types/error.js": "54edc43a8f8a0f791fd450ea3d9ee348bc8e8bbe4e4e20ad05ed36c3449e6333",
+				"lib/types/index.js": "751c6e6a4a229403a2069b57f43d3e714e369c7d1f3c29c6f9b974f095cfcff7",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/view.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "4d57abf28f28fae6b96ead7ac678521b3306434000bb23531f7ee227d981c744"
+		},
+		{
+			"name": "@deepseek-ai/dsh-jobs-local",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-GI6VAB2X/hmZa1rXwmU8O+xnwLruBKxAoaHJRDUJCUKuks5WvD8CurHnmB307UJsD2fFszj7LBbo0NQ047J13w==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-jobs-local/-/dsh-jobs-local-0.4.0-rc.1.tgz",
+			"sha256": "ad6b8880d9ae0501669e16e0b01b73b5f8f2e40bb02d07d32268f0e98d909129",
+			"modules": {
+				"lib/index.js": "e1de4b5ad353cc5aa5fa77b33f7e7e4a08d0dd61220c882db0567c074a25f2e3",
+				"locale/de.json": "3fce155f847fead708e0137fe10698d21b86c971f9af7fe63f1474cc1ed70fee",
+				"locale/en.json": "36793a69c91552933f06f696ff8f1ab9db0c73ccc89be8e91cf115484907eaaa",
+				"locale/es.json": "69eaa26df5278b53df1f998bfec664e0a2c430880451d5d4a45b4c7c2d74e524",
+				"locale/fr.json": "87d03732c17e8e477445af4725c60b370f94642e4ab73f53cbd004cbf8fec073",
+				"locale/ja.json": "11bc8c415e8a9e50f3260d3f0587918df9afac5ae2a47a96c03396b99b9173be",
+				"locale/pt.json": "03db10c6a539d11f815928e72d4b2981618c4e511871f19cbe4686891609e697",
+				"locale/ru.json": "2706de5c043170bec92ec397a22b33a3b8a7786425bc264ee3ad55a1f27b5c46",
+				"locale/zh.json": "3e67862596bfc235708f696ecab88dd1868f7772d4af40612d7904f8d6c9b917",
+				"package.json": "34b89112cd1a87577dfa818b4116b34466c5306311ee01a22de6bb1ff5157325"
+			},
+			"programs": { "lib/index.js": "346037032d0ec748f7903c176b368c156fdf0a2bb2f4b78685af2fbd68833e10" },
+			"loadingDigest": "cd8d284d006bdf1fd6048cb91e5b45361dd1a1287dcc17517deb33ded2962681"
+		},
+		{
+			"name": "@deepseek-ai/dsh-llm",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-I5AAPv5oRzpYMpblcLeGTTVA7euWI9aBDxc8qBUi2Iq7L+Y4rwTpP0HFPpA7GceW9fofZy+E1BVjjn/f+ODGCg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-llm/-/dsh-llm-0.4.0-rc.1.tgz",
+			"sha256": "69a4e858268bcc602545144f3fdebb0982248585beacabe36468e7b38b513b6e",
+			"modules": {
+				"lib/index.js": "b23434626938745477f239bec0910eacf9fc935853a08340fd0f5ba4014a9614",
+				"lib/typert.host.js": "380320a6fafb0603a6fd213de85c11445446fa832d9d2da6fff26acac99e7033",
+				"lib/typert.remote-client.js": "73b63eb1ab60af6826b92fe84b7a76a3d8b9d3a17f143ab106bdf1b512bd7edc",
+				"lib/types/adapter-failure.js": "bf57d540294d3431c20aabd0d0c5ba26cd91224e70667546ff8b636f04ea752b",
+				"lib/types/assembler.js": "e2af0095f4647415f44f17de343aac2d4c0b1144ad23b08112d27278e0967d49",
+				"lib/types/assistant-stream.js": "b11485016cf43af94fd893caa340648fcf63eb99a6b0a2043d57a53e32d08b1c",
+				"lib/types/attribution.js": "77d35a4ce66b4087041ff5566c4d6078d931cbf426dc1fc6e0eadad5bca3c5d6",
+				"lib/types/brand.js": "b165fb4f09b2bb103bc95b39bbe7f49fddcf6d932242d666c43331c77c608542",
+				"lib/types/call-config.js": "170f3ce7c7136b93087e2f5d50faa8b69815894ec3ebdf26c36d57e4c7a17a03",
+				"lib/types/content.js": "da8be4161a3826a74bfe15683103bef6a933457a29bbabec2b4693e895cb0010",
+				"lib/types/error.js": "f6d9cacd5ab3f464a76a99493b0d6d5cc9229c0ed8e5c27531eb2a4149bf5987",
+				"lib/types/index.js": "6721127393cb0c9d50e6be0c3eb1f7ce34959f831e919ea84fed18cee75f6327",
+				"lib/types/message.js": "acdc60d6a9984ff161fdeb3a3fd95753975297914a7baa607c6b2c4b18fe511b",
+				"lib/types/output-cap.js": "1fd9bdceebb70ef127eb8bbfd133134ad690301820b5e97ac258348c10aa2bfe",
+				"lib/types/request-images.js": "0a7858d0f053952ea099b2a145c0b9b1c46fb579e70cfec8f7482d756e15ddeb",
+				"lib/types/retry-policy.js": "a9704813f131f8ecd9f9c61942b5796a5d4cfc0166adfb3191aa9f4d4ceacbd2",
+				"lib/types/types.js": "14106d660103de2db746964fbb5be90c5eb2a7ff736779e2501e9faff956cbf5",
+				"locale/de.json": "ef8d484fa753c0a9031c03d217f297ed5e7ddbd0c84442b80a4c8b5636c00abf",
+				"locale/en.json": "e791c79da2f5f24d98e39f118b76a26be6b3114e588acb58ad5bfe9d8dfcbd2f",
+				"locale/es.json": "c6c365e71cb4807f130cfc358ca9446f3b2523592d4097c00b9a04679d5b4d3a",
+				"locale/fr.json": "13914d9e4e3c99454a411b94845bad70450b54724e44152a8e38dc764b65e905",
+				"locale/ja.json": "bf36db57094dce13479e80803ef82a7d264bffb0b7185c85a1759b4e062ac1c6",
+				"locale/pt.json": "100db590b784d53deef4a0b829af69a1fb60eda61aa18ad6ac59e2e1ec016b40",
+				"locale/ru.json": "b7a0b5ce8da5eed13fb4802690f332e9d1aab79c43a7eb1a41809ab342aef512",
+				"locale/zh.json": "84b323d718b48a1d8350c9bf85c58de9b407c421a574d4e778a96f5681fdf113",
+				"package.json": "939e9d65090db63bdfc4a89fb3e2c389603f188191063d3c91769eb5b1b278ab"
+			},
+			"programs": {
+				"lib/index.js": "1f8d0fc8f278f6be72f5ec5530d49c51bfefa639e5e36f473286b423a78f9229",
+				"lib/typert.host.js": "844bca005cad8c3355346828ebeaa7fd8e15a48e1d6da0fced444caa93d7306f",
+				"lib/typert.remote-client.js": "c8ce1dc19cedeafc93c5d5684ba87e79d09c71166aa1e5687d8273cc75c7aaa1",
+				"lib/types/adapter-failure.js": "37b556b9f90c322038a5b8b0614f2ff2c44e608cbd3a5e511a17466aba790bcc",
+				"lib/types/assembler.js": "f8318a579e1276a37823faec87dc8d2fe04822cd59da62615f6c6197b856b787",
+				"lib/types/assistant-stream.js": "cfc1dd13092d98758e4fc42729e738d36ea087eca6780df5e7bd1bf5f7bd86fe",
+				"lib/types/attribution.js": "9df6f49b1459f8e6b51827438611e212c9350feeff16607b7a970563ab11ffa2",
+				"lib/types/brand.js": "74738a90eff8875d2a07900769f7fc3fb7ebfdd0ad2cc59696a35da1d5181392",
+				"lib/types/call-config.js": "2cd854c3b1ba061f29c8de2f1ee49ddd112b2948e2c5b35cf53de782a70c8c9f",
+				"lib/types/content.js": "22b31575d45f1503f4509283ffdc54ea2eb2bb8cf7931a8288f5705764085eec",
+				"lib/types/error.js": "1ca46b4370b474333301ee74c5f384c1c50a1e07a990e772ccb35f4aa4821c6d",
+				"lib/types/index.js": "de78ff51ee7d4766482f5552d006ff0f8d9fe08d93f4b4e5486e3958bb5a95ce",
+				"lib/types/message.js": "d8a4e28860b04fea0f8aa3543ff964e22b9d6e1d6a058adec88c001df5b6372c",
+				"lib/types/output-cap.js": "89a3f081d9e81a5abda61de90ba38d29bb84b0877f6cf8d5bc62f2b437d1ce7c",
+				"lib/types/request-images.js": "5b9379b7b7706d0b96cde33d211dc11f553300c44567d92bfa861e8c8461fa04",
+				"lib/types/retry-policy.js": "44167f52d76488e78c533261c0a04f135739fb5e4f1f46b437c0339f0697b389",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "03abded41820cb6973b007558fb8379c39c82007cc7357f5374a8e1535b447df"
+		},
+		{
+			"name": "@deepseek-ai/dsh-official-bundles",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-VxViWoP1p53P4B+EMZWpEYv0TAhmKSNnWR8kv5DxQjAeT0k4urguDZ1lgYW4+452lA2eMqM1Esi3vDW1cfSH7w==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-official-bundles/-/dsh-official-bundles-0.4.0-rc.1.tgz",
+			"sha256": "ac38cb6f26a82b33d6404d0d8bfb652e90d8f3a7121aa707d563908a02a45dc6",
+			"modules": {
+				"lib/index.js": "632a7661706b8f06a3165c645836edaeedaedd32c7d1dade1911e8a567d1f323",
+				"package.json": "e79c465f45730491155244848f2720ce44cfb3aaa5246ae94619d52c196cfa4c"
+			},
+			"programs": { "lib/index.js": "38304bf8990322f93b1a5156412105420f363674fd4065450989d521b8bce369" },
+			"loadingDigest": "cb11c7850981eb5e195d28a6f1ac7e06b368cc7dfcd01177e0a8cadc6d340a08"
+		},
+		{
+			"name": "@deepseek-ai/dsh-plugin-manager",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-/RSKEUC0xJJyV89E/rRi6v/KPOX7xJnNjeifelUAsmyb20mPrw0z0mnp8dJGyt9jJC5gdWvV7Ni75GF2+10EDw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-plugin-manager/-/dsh-plugin-manager-0.4.0-rc.1.tgz",
+			"sha256": "5533727ccb91b6c35eb7a09a3166af19b0df28bfedf7575242029402fc4be945",
+			"modules": {
+				"lib/index.js": "f3459ea45b7709f9f944d9341b40ac760543835362bd1284e0b57f175f851ced",
+				"lib/typert.host.js": "59253901ccc0375cc5ffd47c4cabe43ac4f8de72c2d6b9534814589b9d1a0621",
+				"lib/typert.remote-client.js": "81ab4a1889a27b532ab4b24712ebf95ef9fcf8a048c9ae4b7069f62c3517894c",
+				"lib/types/build-approval.js": "54c806dbd6329487dc45feb06d31464d89be333ecc6e3af82ed89a67020e3286",
+				"lib/types/bundle-detail.js": "3d175a7bd42608e29d681d829b85ec288feb64d1a8fb49cb959d3b12dc5215dc",
+				"lib/types/catalog.js": "50cb43d3067305d15c08cf9363be66299b90550321cfa95a3d4faad811d270df",
+				"lib/types/diagnostic.js": "53b3636fc7aadd46fc1faeb7c01531150cda82d66dcafadacdc2c12ca1d1e477",
+				"lib/types/error.js": "d8afef0e3e8dc3f0746c54f07ede40653d9eac0ce4a0ec6f63346b92f45ba3fb",
+				"lib/types/failure.js": "55d33bddce5a545f821902bbefa6a58053715227f2922d8d7451b6c5b7ab44a4",
+				"lib/types/git-transport.js": "280e1137d10eaa64385c31ccaa0515da1faa86fd6c3e14670643dea7dea95e21",
+				"lib/types/github-connection.js": "e00b27644c514706c227f04ea781f2dc42477912e9a48dfa0d72f638653386df",
+				"lib/types/grammar.js": "ec72652387c9f40bf105c9ed74ba8e00029172c355cd9bd8f1ee82f5ec8d6e3b",
+				"lib/types/index.js": "f7daad9052480ded4f94958a4f06fa08565c1c20774c7f0063353519c753bbb8",
+				"lib/types/install-failure.js": "c9436f33805b361650ac3cb221b85eb3969028f37aa6e85e1627d38d4aa7089b",
+				"lib/types/install-spec.js": "9f56a95f0f289fa45dd2178ace8e0a1ee7a46c222714bf5636652c61ffe098bd",
+				"lib/types/official-install-target.js": "2356f3c2b0182260de9351d83fc3bb6a982ea82c1d049c27408e24a009155fd2",
+				"lib/types/operations.js": "289faef7ecb48f162c48bb0657f56e8c5035a90ae81534d084338e82d319a80e",
+				"lib/types/patch.js": "8ef0de60d03c8cbfc132b8560118e1cb817345381f072c9cad215f2654702626",
+				"lib/types/plugin-reference.js": "81dd356b316fa1a341eec1f44d34ff0d2ca6f775e236ff7f6706c7da3fc0699a",
+				"lib/types/registry.js": "f72a3422efb4b59fed27d35480071bf8b6738434c6ee0ac7133e2a738720a2a5",
+				"lib/types/run-tree.js": "3e65f458bd298dd2d3a8e3b48b30d771bb8e60a097bc2e6e924dad647f953e4b",
+				"lib/types/tools.js": "6140003629f35014c669419aefd130a366bfec8275bb16a5dce498533d2a10dd",
+				"lib/types/types.js": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2",
+				"lib/types/versions.js": "2aadf5119e3095e097fd22629a90de012b7a3ea97a355c00c791ae1a96613b54",
+				"locale/de.json": "b50ca256cb331297a8fcfdee476825bcc5adb4ad1d496dbfd2044a52fe987c67",
+				"locale/en.json": "3c1623fd609cc381a0a21b94e9ab786d266da3349bc3e4f1d7ccb7fbc8e14856",
+				"locale/es.json": "a0ec8103fa783763cada0729a0c8845719d9fde18ac35a648593160bece9c9cc",
+				"locale/fr.json": "cd3dd0453635009511b3238502d5a9df901c2d34c0b1c4e339e73f79f9903c83",
+				"locale/ja.json": "5e4cdf220f25000f2c83e64eb4239b21336218251cda8979d97b33fbf1bba18b",
+				"locale/pt.json": "add611dec700699d31300d4ea9e9505ab1295b83dfa033c4b07ae0bb6faa5d15",
+				"locale/ru.json": "400e2367f22809bdfef2d00b1fdbfb4cb069b05f0a1f0fe69d7213465f64af20",
+				"locale/tools/de.json": "4aed81b006cd1bed8a54ecb6eccc2c30d93faa0a68b1e940ec2c3d6c3a226d81",
+				"locale/tools/en.json": "e87ed08a92fa10143a7a78e78dfa8c18a69ba063bd8f36e673091b2d8604c27b",
+				"locale/tools/es.json": "b2a2c038166fb7304a39573bd1a61215b55b90edaaed808c093fe39b4fac870a",
+				"locale/tools/fr.json": "52434601b1de9dace6160a0e1bc75a9049b452ca945e6a7aff24d65393e4941c",
+				"locale/tools/ja.json": "2d8e33eea996477c898175647a902cb9b1af619c7d55341fcb55699aaa227f0a",
+				"locale/tools/pt.json": "749f5074e9ded9d980f91b8f7969c88136ccb3aeccb7b7962c73dc8a97ef0d1e",
+				"locale/tools/ru.json": "5237bcc3f399530cfe591594bafe5711e8ddd22897de9b12cc5853bd4b25b8df",
+				"locale/tools/zh.json": "e52cac2c66ca2f93bafe6c83fc8393d0f2c51e67c4c6dd3ac438859bac772763",
+				"locale/zh.json": "a3ea0911b464439523eb61b04c68abf6d10f50e7cc5b05e600423e40788a4cb3",
+				"package.json": "25e11ef713b82a15037e5906b5a55b3c0553bb59de6744cbfef02e080a3060f4"
+			},
+			"programs": {
+				"lib/index.js": "0fb60745a6fcd4e16764f024a4aea1eeb3fb73da2378c60f4460e97aae193930",
+				"lib/typert.host.js": "b746598e802b9bd605990e9f78c61d54f0b3aaeb170c6e11ef155ae6c2e902f9",
+				"lib/typert.remote-client.js": "5dfdf450e8d9639f18fab8ce1d15ce83f3b7ff37fd3520260b8b66ec33d3d6eb",
+				"lib/types/build-approval.js": "2249f7968470551a5b09ecf28f2d1ba823a196d2fad9db8fe273bded95b6dda1",
+				"lib/types/bundle-detail.js": "e775dab3347dadc36aea7cece18f515a603616858782c7728f8d82b5adba3f6a",
+				"lib/types/catalog.js": "160f194eaa4c469c8c19c98bfdee10b048e4f706af84eea9d5347dc52d3dc844",
+				"lib/types/diagnostic.js": "71aa4e154525b8213fb9007e4e5b7df42dce9f76df2ea8e168c068e4fec46298",
+				"lib/types/error.js": "485169035d3c0f1826e875023414c88de6cec0dac37bec0984c259adb6414390",
+				"lib/types/failure.js": "7572802aeeed1c689370dcbe1edd4eefdff451a9bd78310a7f27c02ffa3b891f",
+				"lib/types/git-transport.js": "923f45224cbc3762aa4a77e65ea93066c7343b463d19b1a9db8c21cc3ab52a79",
+				"lib/types/github-connection.js": "c9e43b8d2514c6647bc5afe5bbc11e9df37162a288b98995dc572557a227aa45",
+				"lib/types/grammar.js": "cb18eac60e7ce6e40adfb8314d15ecb05a27446c898cba31024698eb9da502d9",
+				"lib/types/index.js": "7798a0b677b4a6022a98ef12f8d19edc933960159e70a0c67c6eb19f3b72dfbe",
+				"lib/types/install-failure.js": "dc5db07cd2ec75a22672a23e2d9e2e7c9b2ca30585053e4f82ffd8a3c7bad874",
+				"lib/types/install-spec.js": "d90481e5bac10eb591587dffe39678a25a8e2df25122e660a7d585ce39fc7d24",
+				"lib/types/official-install-target.js": "e5b800562124477d7a15d2cc94884d982e28a68a7ac2b8b923bf14e5c94859ae",
+				"lib/types/operations.js": "8d3bf242b259d927db04031982800d040e1dec5f216bf94d5202ae48c7b07768",
+				"lib/types/patch.js": "0e8809bc914aa5cd596a18908aece0473ecc26a1f0533e93305d3c588218a033",
+				"lib/types/plugin-reference.js": "bb57dae53847a3453a07ad48809c256a8a2c53e97db0da0bf17d29eae26522ba",
+				"lib/types/registry.js": "54edbcc3e9071a234adc674ad4eadf17f7bd47cd8f0c3482960dfee1f5ae3140",
+				"lib/types/run-tree.js": "f8be76dc4b9890935c4db2e636774c0a2f30576beedb1c2fcf636d86f68903f5",
+				"lib/types/tools.js": "efe1cb496db7a9d5fe784a0dacf0c46c2d5aa98812b9946e8194cac3fce518bd",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/versions.js": "4770a7008f64f8720e7f1f2512ed42f6ae159889b5479514ef84ab4240fbad39"
+			},
+			"loadingDigest": "db75f15f14a3e1eca2f6170697b0fd574a5f90c02f7d5055dd409c974cc44060"
+		},
+		{
+			"name": "@deepseek-ai/dsh-ptc-runtime",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-2L7iOVIuwGTSL1aYdnr80DNo08AqD5+abzkscXhiLnrtHPZ6bc3bB4Rb6TLjU53RIqZFYPPK5Bou3eNDdR0M/Q==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-ptc-runtime/-/dsh-ptc-runtime-0.4.0-rc.1.tgz",
+			"sha256": "587776dd95bcd6499c734bea2a3ebf299f7f62b5edd1c0f77a2fdb375614dae2",
+			"modules": {
+				"lib/index.js": "57b7c93153a5bd3be1527616c1f079bc33e6db4c84aae9fb21f4481671961b9a",
+				"package.json": "8c027e97fd9cbc40522ea97a5113904811900df6d2f67532ae1157e2cddbd7a4"
+			},
+			"programs": { "lib/index.js": "de0ffe34671d74bcc0555e176d5b896a7f3438dc54fe72370f89b9b251fe4991" },
+			"loadingDigest": "855d8cae697d7bbfef31e4bc462d49662a5f128f2fc6c1d72d6bfb6545e8c2c4"
+		},
+		{
+			"name": "@deepseek-ai/dsh-pwsh-local",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-BqMqWKESbq7Dk3nM4eH+/0REs5wwObYQVYdQRseUnJENaTQJE/AD0BwNSh5NL1yEX/ydhqJvZRbyXkwbp6LoqQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-pwsh-local/-/dsh-pwsh-local-0.4.0-rc.1.tgz",
+			"sha256": "e79db5a6a8856ab5c62b277e258f7dfe6fe4f25dc5cd8f6936604e6906beab20",
+			"modules": {
+				"lib/index.js": "b43f225ae48aac90a64cab65bd729cd8e3502c57df4f8d5f7adc25c2b769862e",
+				"locale/de.json": "85d180ef2be78ad03b4fae3824659203c5fc3388dd04097a84f6361f1b6ae044",
+				"locale/en.json": "79287b97f2773db967ae0a212d269a1100856f0191aa384319acafdfcfe62f6c",
+				"locale/es.json": "8738cf3c2bf7fcedfabbb001ab1fb6e5c6e75d151fdcd32fd408f035485ea29b",
+				"locale/fr.json": "135f40c715a0fa2a5fa0c66aeba475d9180ac808dfaf24dad4ead1df95b196fe",
+				"locale/ja.json": "df242ad0277ea49057139ca8d4ee74c85c2deeb78a4ab11abe293a0a82595374",
+				"locale/pt.json": "14bd4b78abcf90a040d69dc4e97009bd8c9992a272d2f99b6857f476312a1673",
+				"locale/ru.json": "81d15fea4ebae7f597abe7dde05c4683e6929d8287fa43b6fc43a456d65d0359",
+				"locale/zh.json": "e09942536dd47bc149f1fb519eea4d495c4bd78a246a103115130628a94d1c80",
+				"package.json": "3906fabeee890a2338306db74be4e2d5201e9dc8ac25964c18944c3ca8d50636"
+			},
+			"programs": { "lib/index.js": "7260004a79f6dbfad032292ff646a554e9e5adfba68e0f25ee6a3a7318f87245" },
+			"loadingDigest": "7c6c648d266e7e93a18710b63b5be4044646a4a51fcdb17db5f0f13c2293dbff"
+		},
+		{
+			"name": "@deepseek-ai/dsh-pwsh-sandbox",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-7+zg3uuRbfW3ouQW5J1xy5Mf+Mf+ySAc2jY+F4cmfpv3+n51frEn7ZQKK2PINWqLyq6z+inn716S4fTaJWAlCA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-pwsh-sandbox/-/dsh-pwsh-sandbox-0.4.0-rc.1.tgz",
+			"sha256": "bae5a4481acf6ad8c97c4ed958c7e7b0894bdd7481e23d3505561d860c01dedc",
+			"modules": {
+				"lib/index.js": "13a73e882f8b56d4766cc6d8bb02e8186100c0e321968a11af0006a65869c386",
+				"locale/de.json": "0278f91a4cedc25f7c9fe726d80d7323862aac3eca3447752fd91e6709f4c430",
+				"locale/en.json": "8a0fbfa0fd6192746150fcc54f9303d292493706a438d7b172ed086e1e13f7d6",
+				"locale/es.json": "67b8f6fb49cbe94e5c2465f4b5bba6b7de0e8c08b7b7dfccd00b140cbad1a42d",
+				"locale/fr.json": "d0bda81544015f50012e0e7f9846d88346243365c402f0b9faad9d4b6fefb1a7",
+				"locale/ja.json": "cb3adcc982f854e2eacd8286538a9f4352ad0779c69f3ac95f84f6c9a71596f3",
+				"locale/pt.json": "f909f8c62da6457112631b13b69b67cbfb704f03332480fc3269a317bc51a4c3",
+				"locale/ru.json": "49f0ac57adfcb35c0ef5cde335f951b6f2d03ec1e084eafe4aa16c286228c5dc",
+				"locale/zh.json": "f4bbba766e96ab4ccf29d8014345f544f911bae3a9150ba34c0dba67736c5330",
+				"package.json": "b8ad9110de443d4e500178df501c519bd906f513a678d0e782f549e321f45863"
+			},
+			"programs": { "lib/index.js": "23755f4bc2a1797364c319e7a7954998925e39eaaa7e3bb223c7b15544a826bb" },
+			"loadingDigest": "3ca1374d38ac78a862b7552abd7fe271171e4f8300abb28ec39a00b016dd9c6e"
+		},
+		{
+			"name": "@deepseek-ai/dsh-sandbox",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-vbiOFVorh3iBqXog8MjmoMiV/LjnZ0tHgIdiZU64rCKIYFyv0GNiZNINiWMgGN97r3ePaAyaKJz/Ervb+/6jNA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-sandbox/-/dsh-sandbox-0.4.0-rc.1.tgz",
+			"sha256": "0f6075a14184fa436ae4b4d79a86c52b4fdec4931ad5d7fdebee65c6079b429c",
+			"modules": {
+				"lib/index.js": "69a74b7b64ef37dab1d01aae1f59e5accdfc5fdf0ee5e2bef40c87215b278152",
+				"package.json": "24f2f6ae56b8649518b18f9aac5393b3c155cca8a940b3dc7d68bb166974c5a6"
+			},
+			"programs": { "lib/index.js": "7c2ea0d69714d0b53fa5d50dea19f5aa44a70f0cc399f18927a2d8268bd170e3" },
+			"loadingDigest": "8c337f4791898b21f8a07a90304d32c2d747c207f20db87d09a4ec95c1798b22"
+		},
+		{
+			"name": "@deepseek-ai/dsh-sandbox-policy",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-9ZefiAkehBHSQ4mXj1eTtso8l2qmoVTnTT6uiJMxRs2VzvL1v8BPDr0hXfbv6+k0hubvkLC3xjZPs0s/OHA+jg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-sandbox-policy/-/dsh-sandbox-policy-0.4.0-rc.1.tgz",
+			"sha256": "211b1d347a25a2ac975a1f260c1aa68e7b3d0f8a16a1d432e52ab7228f70e8ba",
+			"modules": {
+				"lib/index.js": "1038d04da6adadb7bb9e81980ef95d445c32ef1964d09647031b207fb4607df1",
+				"locale/de.json": "54264980f0feafe0872ee1a9a0dba54c4a9b88416f9a5b6ff8c27aa881d35788",
+				"locale/en.json": "a7f4e8c7cbe53690d2b0626494bc6c010e6d239eaa871666547d562f5f824001",
+				"locale/es.json": "4edbdb2e11c558c3e05538570c3525cc6a4021b7c876c089d862888e5dc54a1a",
+				"locale/fr.json": "dfc458c94d06d039bb36426307c5787b191933a96f9297ec77b748953cd01f36",
+				"locale/ja.json": "a0114025e7780765c54e8430d9958c2824ec435fd829063e71b7112ef1e2f380",
+				"locale/pt.json": "d713d04d71c7baa69ed372450dc4e1cc7f938c2e3eaa6459f171a1a4a545b6b0",
+				"locale/ru.json": "857755007eb2f092e0cf552c47c94ba3ff15d3867109095101b391fd3a998257",
+				"locale/zh.json": "f450c9e09799ab5e5eae37b2591d44a607a91251a2db69b528f36d3dbede707b",
+				"package.json": "dbcb4939e71ffa94b71a1f45380d5770746ff64da2261712ba0dd08c9e221ce8"
+			},
+			"programs": { "lib/index.js": "f49baf0e9cbf96f0e162e5174ec312285d7f162237e19ef76371768d8f400385" },
+			"loadingDigest": "bcf18f5f2f90daeda3ba90fe09a73c134630bad4c64ecd50fb34ff6d37b8d979"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-ryuRF5Clivz/cAuu/m64hKikZQ7FjigvLtgdajV8D93sqanM23ZVUCmxK4wkvIaeapooDiRk18+pn1wOP44eDw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session/-/dsh-session-0.4.0-rc.1.tgz",
+			"sha256": "a06f852a519d147d0c303989106e0a6056398b7081300666234cc8afb9ff4754",
+			"modules": {
+				"lib/index.js": "4fd9e351238c1493a1adbdb7f714f8094a333c8e8e57464f271e3a75b7acd0f8",
+				"lib/types/fork-error.js": "c7695dc1a139ee108bf94cd92ea876fe417e23ddeedfa4388457ae27b3db4ffe",
+				"lib/types/fork.js": "63a48720075951480fda3b129c8670b692e923050730b7263c5a1bb974851bc5",
+				"lib/types/index.js": "56425fbc33c6f2055547e3cc28e40c3f4760bdcf70fa458617ceb21d66a615b1",
+				"lib/types/known-event-types.js": "9187e22cf4f55f0af853e27bf5931293b77afba246bf62a93cef18a6e2157034",
+				"lib/types/repair.js": "2cc6086bca982abf82267a0b8a93266e02179f335aadd53a2e1f76d3b057ed26",
+				"lib/types/retired-events.js": "55953e89b348cbe85ba63e4fb61a1a5489ec7ad7cd326b9091153a95d4192c16",
+				"lib/types/seq-ranges.js": "5b20d59cc145082e88d159ccce64255579fefb4eab8e1ec5e5d7e50442f6bbef",
+				"lib/types/session.js": "0218f95bc21edcf1b05a22eb4fda153a5bced9423b54691663f81dfae14bc8fe",
+				"lib/types/store.js": "8e95b981a77e409af936ebf997e43243bc0668f2d4ca734542fc367b8b763dbf",
+				"lib/types/surface.js": "1e4fb30307f2dcdc13516273da4afbcfb599eb9213e648b33f81aebc7ba6ef74",
+				"lib/types/types.js": "fe5b000f4c6eaccac336a5076a6dac218a60e7cf122b766fb1cb75387f4221fe",
+				"lib/types/validation.js": "028014b4bcab63d0cea3481b064ae9430b31c18e6442e0bce120138c9aa063fc",
+				"package.json": "a68f6005a981357508d35da00a2632986b587d554eb1767fbd2f6368cf5f813e"
+			},
+			"programs": {
+				"lib/index.js": "aafddd495f8d8532b6accf3863d8c13a0dfa3e1d8a1d14f3dff938a4e440f18e",
+				"lib/types/fork-error.js": "d058cfc7ad56c2cd7608963e0218f734ddbcf4ac6b27d444f7fe512b0a94223c",
+				"lib/types/fork.js": "3e0864827e6549c55671f223ad42f155edaf4fef0268b2a203db7c60b15c7199",
+				"lib/types/index.js": "05588528bc5919b675daa58cec9bf6845b1545c2d1bd891e7b9d859adff716f2",
+				"lib/types/known-event-types.js": "e523700ab0379fb66c3779dffcefe42dc82535011cb575309f4f43c330da111f",
+				"lib/types/repair.js": "05ccaf6d1fa81e8715a34a8d82317e91f714a399067dadd83230c3a84d8f1b20",
+				"lib/types/retired-events.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/seq-ranges.js": "89edd0f398abfac359eba0130c9b1f525a363c48a656d34edabd9f9aaea8499d",
+				"lib/types/session.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/store.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/surface.js": "188195c13ef1b4d1c057ef8e5fb22ab06b2f48b58b45dee752a96198deea4eec",
+				"lib/types/types.js": "cf3163c13c18b0be420ba97a730e9d261d36a7e869fecff4b3e2e3eac004f76a",
+				"lib/types/validation.js": "b6cfd8e186bd6acd25539a06c86da6ade42edd1f6c11f76712b88e71f6664ef1"
+			},
+			"loadingDigest": "756f49a36077184b8b7978cb8ef44a1945c634893191c62ae46db74af9c7a6d7"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-data",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-+5olRNEFIdW0LMSl0JSWDlJ4jM1O95KY401YAuK14olYje/JeD1mtCMxDWb8U6w2mhxNnL0qBLV4MqJ5xo66Kg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-data/-/dsh-session-data-0.4.0-rc.1.tgz",
+			"sha256": "50706904dafb8a949889416cbfb5a8a2b5ffd08b6c5969a70774b441ce8b6533",
+			"modules": {
+				"lib/index.js": "e855af0d462880a939c00ac4d70b073e7dd3ec09da9bf535d7f89b5a341a10a0",
+				"package.json": "6cb8dd83cb915f476367e60b6d50310582ec4c73015655c96847f422ba6d63d5"
+			},
+			"programs": { "lib/index.js": "a343d2e0f7c2360a8aca8c9dd6be6a5446d6106dd0304411eaeca1b425e9e77a" },
+			"loadingDigest": "31bfbb3abc883b89217e114a485b55d4af90246181b9bcfffccfc98ef873be74"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-data-persisted",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-/cFeBRxyFHmj8l+JrpUliDS1jePQoDd8ooa5nxkQSLzrWqHvzI2AXgPRVrtoAP65ovqMndiGNsecHSTRyxLcmw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-data-persisted/-/dsh-session-data-persisted-0.4.0-rc.1.tgz",
+			"sha256": "9c3ed0f06912abdfabff775dcc99e6900af5eca41810849d17c146f0600229b1",
+			"modules": {
+				"lib/index.js": "98a229523b89b8a2063cbfc9ef257b25bf40f11f57278191e9658753b7d99cae",
+				"locale/de.json": "bc033730657ff991408f38e6978e57bedd909d415fe06e9c4ca162b8e122c642",
+				"locale/en.json": "d8b7b08005e5cd2ec59ea19098dae1953f9c7501f0f20fb63fed18afde8c135c",
+				"locale/es.json": "c152914c65be7197840ed2ac0504b6351632d9067e839ad6cc47d6345b0bc339",
+				"locale/fr.json": "3a79830cacd03d2abf9bc5ea3eb10b590d6c5087bfd1585605bec51f760dd0f2",
+				"locale/ja.json": "6470aea38e3bf5061b18f4b0ec0a443905f7c7883bfab97b7e5a0092c3445705",
+				"locale/pt.json": "b397c6e8820c3012d6a74a12b40d3513cd0df80a2c70d3c83284ad3ac3f3e42b",
+				"locale/ru.json": "96bb7b3f60111063da245d914e8ef899233ecb4d8f2a0b645f43a7f0964d6f38",
+				"locale/zh.json": "9ce50a612949846d9e4ea66ff1d6b23e44b1374fb437cfd539cacf3dad7daa8b",
+				"package.json": "af1bd92c892d019b62a987972aa0792ec4e2cc844904b287d83e1af4aa0a19ad"
+			},
+			"programs": { "lib/index.js": "ba35732f102592edd76366852707ada86767b01ee707ff9fff8eacef5c423f51" },
+			"loadingDigest": "c8bb5c76edddc5f640f4ed5ce7e17406e2cdaebe70206c0c87067ba925b117b1"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-format-v3-to-v4",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-QhHqhbZB0rVgs8uQT/CeFFmF926iCX7eJlljr+8oRs2Cp6ZZ9jtX0zhtoCPHaOI121nD9ZmVgqPJCjqGGarMHQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-format-v3-to-v4/-/dsh-session-format-v3-to-v4-0.4.0-rc.1.tgz",
+			"sha256": "9c07f7c3aee213e128f6aa1fa44c099ea285f92e599393ba0a84960fe3a2e0f4",
+			"modules": {
+				"lib/index.js": "9e643199d522a4fb729fe512fe60216c49cc9066ac7829590ddf27d2264e4817",
+				"package.json": "373c958c6519bb0ab0559333d51c2780a6372cf86fa600e34dfd3db51e54459e"
+			},
+			"programs": { "lib/index.js": "64340118a28db3ced0e81defeb9283edef5120f71ea020c567b8099f57c6116c" },
+			"loadingDigest": "15fabed3c4756054e6ffd93087cf6345c1355653a5da015e4c52723a669abb4b"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-persistence",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-wYLeVH8+ehK1lAF5q8+F29qjr3hen4WnVGXfQC33FMw0CDEutK4G46Ulh9+YBVrZY3TC+gsNrthoHQGYWtelQQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-persistence/-/dsh-session-persistence-0.4.0-rc.1.tgz",
+			"sha256": "edf4069b245304babb166ad695555eb2f5afe17184520078e12a26899370f7f9",
+			"modules": {
+				"lib/index.js": "1eb448d8768c9930b71f48e58e4d5b31097d14e9eb6d67e3576f3384dcf6b987",
+				"package.json": "1bbf1bd88e9a3c8f69507959cdfef3edfd7e147dddb03af8e00a5bdd4e1fed6c"
+			},
+			"programs": { "lib/index.js": "63111991f70b8c8462aa8acd04887ea451e85b38a64d2275dd92aba9c6ecd503" },
+			"loadingDigest": "70ee6648770ade6d4ac07bb182b585bffe077def6d8a9d3e8373584e672d93f8"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-persistence-jsonl",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-+AJb5SYFg8uqaXfvHE6oYoYTLbjCBl8bKNH++a4tuzZK30h/clFcnwQzNAX/+7+sVoMhDQtTn9hBCOlQX4hd2w==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-persistence-jsonl/-/dsh-session-persistence-jsonl-0.4.0-rc.1.tgz",
+			"sha256": "10356e87d93d499f65a4998efb5009315a27d5bc4447d5dc77e0db4b104228d2",
+			"modules": {
+				"lib/index.js": "8a7d835d1f21f8a2aa0b3c450a845cd141e2c1c5a3d3867bdca98246af1e43f6",
+				"lib/worker.cjs": "694c25c5cb4af1d9dacc41359654bab30c644565cf272dcb0b15ba29978f3c0e",
+				"locale/de.json": "513f194372a1a4d1197ff36c073e5be275c73da0381dba30444fc00a1cff4426",
+				"locale/en.json": "42954c226713cf426aad6999000f1e92c03c766e78dfb266931dd84bfae94a8b",
+				"locale/es.json": "e4c251120fdbcdb2f14dacee79587a81a9a664eeeadb7d0610a2fd181ef8ca08",
+				"locale/fr.json": "218a88172c9602a5e4fb7cb9ee0f99967da551f65c8c64eb7c64f6c2156a62f8",
+				"locale/ja.json": "04a12ccf50280430a84b19c9dbb0815741503f127ea01e5ae9e3e0b734da9647",
+				"locale/pt.json": "81c25f5b97f0fa918fea6c2c37ae36a33399d2aa59161b8d130844df0e6924c3",
+				"locale/ru.json": "b427fc511635ace7feebf9c242fdba43aaa65534f4a9424556c2ecfbf71094d4",
+				"locale/zh.json": "35bc0cb94928be56b65e04758ab21b240160385d9046698f54c84dba3f4f51e5",
+				"package.json": "aff9fa6ce8334102b45855ab71af74d83233c575eefb91dc40af7e57a8af03db"
+			},
+			"programs": {
+				"lib/index.js": "54ecc8c299320e8a5ff99159c94120cf308660f0681bd483ca4f31fbef102717",
+				"lib/worker.cjs": "c3a85c6748ed66fc4b65bbc968a6c7dd5ce07e6aacbc4c490fb07ec546b1af68"
+			},
+			"loadingDigest": "77876c56aa579a7f35399fb19dc00bf583dfec1b3bfee83245c05844f49df283"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-projection",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-0fdaBlrdYQbKLYD5yPWsw3Z9G12+jMVGHIx/PfVuiIMs8An2Lc8eSFUeZKsMTeLOnguJS46K2KKOA+tDrmQOIg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-projection/-/dsh-session-projection-0.4.0-rc.1.tgz",
+			"sha256": "a8ebd187b755696f0914982bf29c992d244d02478f961258985226964ef700c7",
+			"modules": {
+				"lib/index.js": "e3c2d80136a62a098c6cf38cf78d9a4f84d8713f2bc84052fe55a2dd37ca52dc",
+				"lib/types/index.js": "670ce9dedf53a8abd4951cf34f2636b0a1a6ea3bd4c9586d385b4673d5cb47b6",
+				"lib/types/types.js": "d6b9f7a57fe4dacd7b1a6403a34e6cd1ccd088c2e024e02cbf577166faca6ffb",
+				"locale/de.json": "30d9cb09022cc88c89f9c26900fad006a130b9f68538db6797e55e867779e97b",
+				"locale/en.json": "b2291152e4c6893bfdaeb54684da9051279a02991147442753f39ca06410a408",
+				"locale/es.json": "77f6278d57bdabb945298786082fa48ac37094438248f7b200caee08efabe931",
+				"locale/fr.json": "985c24e083bab36daac6e3482d14a07e13d176c30269de8bb3538cc92509fe0c",
+				"locale/ja.json": "70c9315f5802b8bb4d1ff4a634ecbde21952fa643de7a1650a13810b9bc254af",
+				"locale/pt.json": "54d417ef2e6da3d7918b9bc69970325da3253d0bee2e31fe29a037a3bde5c54b",
+				"locale/ru.json": "1f0c9564a80bf86021a45937151b7dfb25f5018f9b830e2ab8f92d4a98a80ffe",
+				"locale/zh.json": "04926d4f04844f0c8876ae866ba30b73e11b7bdec36077505aa50eb49d86645f",
+				"package.json": "1324444e17fb48c09898242d583d6bb81038346e46c84507c3015da4bbfe6531"
+			},
+			"programs": {
+				"lib/index.js": "ff9b573c2d13072c7772abcf1bc5ad864382d00ad701b360d2c8b029ff8d3e42",
+				"lib/types/index.js": "93fa28d6abf1f393eee7e118e3ed7c4aa4df7ee3d580a125c2889a0dfb17cfb6",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "5d9a0387c9608514aad6aaaf13e2fb3702f79b6a1737e1ff472c59b9c648570e"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-projection-cache",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-ID/8X0kI33PGCL+paB5vYe7QV67X0jgJO3DJr6IwVHm9ItcBEjL+RzTl3LLTHVYF75sgV/pw4iF2buUdo0RadA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-projection-cache/-/dsh-session-projection-cache-0.4.0-rc.1.tgz",
+			"sha256": "b7fe50eb7f836303c37da5e0a1da4f09ac150d869476cf45057e158aa953de3f",
+			"modules": {
+				"lib/index.js": "d5b37efb821d1dde1aa5ec4082f8cd1d11f45f1ab99a0a7941e8437cd31445f9",
+				"locale/de.json": "3671435cd49d74678eec8fa1be12390450e182f545b216e4c7f80111c7e100eb",
+				"locale/en.json": "80cf67ef9bc0ee7e41314ff72dcbf90e0ed6595a1cfb33f9387886ea19800b57",
+				"locale/es.json": "4c860a69c4433c95d95746cd31128c6ee4e50d534db9e17ec0cbef4d22166875",
+				"locale/fr.json": "3afd7b735bf927ad1cec5d2c6a4c9e1d466b15d6a2beb597f1efae7ac68e0845",
+				"locale/ja.json": "71b6a2538b0e8539c607c54c2c32f6ed200b6d9cea188afa244676fd1b67dffe",
+				"locale/pt.json": "a5f514d2ea8175f787145591456b834bdce390be3463ec88cba9ff4cbfb2bf4f",
+				"locale/ru.json": "a28d4a33bee4fc0dd818505991ad1fbcf563439fe741d02aeb931d204abed6fb",
+				"locale/zh.json": "ec17f39ff8a9a4eb67e57db5780a12154bfe3ec0c3c7cd7b15250b3fa203e786",
+				"package.json": "254f3ec40630994f9522faa32bc803666f5dc4befef0d64eaf4f11fcf4e263b8"
+			},
+			"programs": { "lib/index.js": "11f756837cd23ec6e943dc7b395d2311e0b990b28d1ace139172bef861c319c5" },
+			"loadingDigest": "fe18ff197d31854aee0b4ac5d5656f0748d6dbe0d60072603ef797614a2e6494"
+		},
+		{
+			"name": "@deepseek-ai/dsh-session-store",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-oAgBpH9N7a4Mku9BLI0gaWCW1UqrHSgQ42JDMoaKEcrRBniP+LV329V5oDm46q+YpvgSHWyfHIGzzBo/7U4JyA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-session-store/-/dsh-session-store-0.4.0-rc.1.tgz",
+			"sha256": "76b4d4b69a27c290fed9103bcaf71d36f510c1559e209af341fb543061159bfa",
+			"modules": {
+				"lib/index.js": "2b8945fa340e3b22fe29b2c28d9786affc3d1a2cfef283b4affa6ca627f2e2c6",
+				"locale/de.json": "8187d4ef073ba7f2cdcfb47c31225e943489db53f1c07da9621731f3948dcb42",
+				"locale/en.json": "b201655c72e1dc61d393b46dae7bf5cb45463b8f94b2db390c98dc6f78210e28",
+				"locale/es.json": "5c5372f5b30af2ded8523a6c62bb4035cae6ad8f3a77d3df4c4f710329e2890f",
+				"locale/fr.json": "83dc8e3c8757bda2871b46cabca57393b8c8f337bda956616faccd1f811b7cef",
+				"locale/ja.json": "6ac8a9e9d326b0f15fe9be991bf9de332fc1d2da9e94d1956569ea15a9048eae",
+				"locale/pt.json": "fa9bbd95c41f757f027db0832bd8e4b5af36aec30f667fc6e46fafe185168273",
+				"locale/ru.json": "e0d8891d82be64b49651551d8bcafa252c84756b5c36e580519eb73ef7bac107",
+				"locale/zh.json": "705afb5363274b498b805fb013311970793f9fc355dc1ad13995e69dc5a31ecf",
+				"package.json": "e5fa542c0ec50af033de405afc38f56a60aa0607b23eda409a2cf8811d988348"
+			},
+			"programs": { "lib/index.js": "7edb20cdc166736c3e4d07253cb30311093a3c0312ad5d829ac48c60af571052" },
+			"loadingDigest": "00aeb89740505e300e23caad400c1ac4504b2d6392b9cc40c8f64c5a5d221f0b"
+		},
+		{
+			"name": "@deepseek-ai/dsh-shell",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-k9Y6KLxhtaawSRZt0Sh+tja5uTVRnZbMCyDShbiwLSryYLStXWVZsL/VPTnlvVczlgRZv2b0F0IRYe9w7XEmwg==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-shell/-/dsh-shell-0.4.0-rc.1.tgz",
+			"sha256": "fc25660ec8e8a698c2fa5d2640ff133c5d1444127229b50a68ff3930cebf4320",
+			"modules": {
+				"lib/index.js": "258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665",
+				"package.json": "b399a644e98bbc6df12132cab4086374238c08c6375151bb14d89505144c37c3"
+			},
+			"programs": { "lib/index.js": "459f4f4372a00d29e4d82ed7a56ea204ee8125b59c64ca42a20c13f102d5bbcc" },
+			"loadingDigest": "115d57ed477b4a55ab12892962ee7d1f9199d0bbe799873cafe6b601c46ca31c"
+		},
+		{
+			"name": "@deepseek-ai/dsh-shell-env",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-fv0RUeMlnHP9tWi1X4oP4Sp/X4YVxwChGB6atkrJ8R6YvsvkMoMSiEjsi3gfWQfcKzrgCUUqzQGXhU44zK7o9g==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-shell-env/-/dsh-shell-env-0.4.0-rc.1.tgz",
+			"sha256": "df3c6740c91981d092aba1ebc9cb6b953a1056e8953a14b3002d2f5e96fdaa85",
+			"modules": {
+				"lib/index.js": "47028c8ca515b5d31989ac269d2051c9f63250d64573b1b6a70e00c3304ec047",
+				"locale/de.json": "cedbe637cf822d2b6e2e88309389a2cee61e5950e88d915335ab7aecc87ff070",
+				"locale/en.json": "a580afbee33c696acbf55c8c20933b17289f45de40300f5182d2c9bd11a9a3fc",
+				"locale/es.json": "c65c5649c280438a4ffcb3da38a9390071f20def74f68800c00839113ac05cfa",
+				"locale/fr.json": "4654cc0769bb83b794f377ffb1e3f9818687d5719ac52eb75f50e3e25d798d2a",
+				"locale/ja.json": "a0117b59ca758a678492d8f25649bb7f033d16ae659994ccda4527cb3ae9924e",
+				"locale/pt.json": "2056633d9dc83f3db956ce62ba72edb7ef5a7113483431d1f7ace80f0f3a5033",
+				"locale/ru.json": "ccc4fae34ebd0e66263a03f37772fa5a9660ff5550a4390dedc6301fb1515d1b",
+				"locale/zh.json": "7770be6a8b7cfb49bd6078801c0bb1366e2ed257782eda050e3acf9eb80af37a",
+				"package.json": "22e835b083420c051055c8c9bf4d79e5b982f2532c06110b245b3888c782e7c9"
+			},
+			"programs": { "lib/index.js": "31d3bf0962757c486391754d3b99b856408a16c63b6c94de3e50312f4539db0f" },
+			"loadingDigest": "e55ad6ede7ea2b5e90c174db0039e0942771de26f4aad67c1d4b246ab869e6fa"
+		},
+		{
+			"name": "@deepseek-ai/dsh-subprocess-local",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-Cg1t9+Le0QvHGkraBBsZ+hbD+PNyN1Xw3IZ/5hMnd0n9co3yZEol6w1yhP/yIakFi2wD82AtC6qqbgRa0odV5w==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-subprocess-local/-/dsh-subprocess-local-0.4.0-rc.1.tgz",
+			"sha256": "989e27ef321472cd9756f160c15835ee162b3183bcc5cc18de01ce8718fd97d2",
+			"modules": {
+				"lib/index.js": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a",
+				"lib/output.js": "a522613f649c31862d8d9d80f0c1643e0584c8f5efdc53f18107e1cf1758dd1f",
+				"lib/runner-launch-2f_K_dxk.js": "eb9c3d153c60f17299ed253e1e8d40f2c5f532662a39e04e798931c9c32716c2",
+				"lib/runner.js": "4b9dbddd35985d0d6d64722c52d3a6fc02940e7642478a81c7060efe82036e18",
+				"locale/de.json": "c3cff46f5f5cc745b2730164e39b1dbd8c01ce62e37315a368d3ccec22716436",
+				"locale/en.json": "06bacd3af14eb50d1a4bdd63dd18e57188a6da43bbb4dcfbb43bcf3d566d3163",
+				"locale/es.json": "55536426cac719a34c9fc077ec0969dcab075d8c6a57ce2c4b39f823f42b14dc",
+				"locale/fr.json": "44f3e45774ea88bd92c5a95262b9ad350b0b809aff8cb304669b71c0883d10f3",
+				"locale/ja.json": "7ef20b81a2be3761e86c263eba4c265a717270a9d9ba4389bd4848a96be1e11c",
+				"locale/pt.json": "509e91115a11ebe20516415498a60207b0c52f431f016cb132370fe9e8bc81fa",
+				"locale/ru.json": "2962a070e5dec84ec09102d3e2f431888bce84d2d6199d20c65ea8a3fe062688",
+				"locale/zh.json": "e8c1329cd69b2a75aded5dad32f4c4008e3f96922e9e4c952afa4cfb5eec793b",
+				"package.json": "dc03f93c0ed2547c9a7a984a55532754518d7b9ddda8d4d3c7b7c31a117c55cc",
+				"scripts/ensure-spawn-helper.mjs": "ca5509febf1e6ec1356df121835ebe5ed2f9cace4bdc2ba6d83d41c7e45e0f1b"
+			},
+			"programs": {
+				"lib/index.js": "980b0aa2ea5e7fb210da37970a88a5e1f9f02ddb4b77b070addd1313ec01d2a5",
+				"lib/output.js": "0549131b46ceca23cadd6febe9776b05aac4422e4b0896e4a8d13a6434e76be8",
+				"lib/runner-launch-2f_K_dxk.js": "55286ae91ee3d7071519d7d13f970219f35213b31c82257df4eb4589870583f8",
+				"lib/runner.js": "62b751290c621d7ccd45ecf9ed39b6bd87a8b6b0e21bc1f6e866ebcd980b106c",
+				"scripts/ensure-spawn-helper.mjs": "029255dea2faa10541345ddeb1e55748c27e058aea3d43c0bfb6cf47a6ae954e"
+			},
+			"loadingDigest": "e26d61940ce567cf752248cd0cbd307f179a1372f41cf2dd96afc453c3c76b89"
+		},
+		{
+			"name": "@deepseek-ai/dsh-system-prompt",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-NzF+s1kkTYaCNW50Pl/IowQehuwGNAC7ZTtAScj5YygxMsuvKE8fJAxpah4hezvpFaBSOU/V9EAHDTEhPcRjeQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-system-prompt/-/dsh-system-prompt-0.4.0-rc.1.tgz",
+			"sha256": "b87b27b7585bf157e729219ffbdcac4652159fdb630e2e5df1d113595b8eced2",
+			"modules": {
+				"lib/index.js": "556fe17b5079a1b2a4f69a6fc9fece7fb3b3ad4c7f9d7d1e4946bd4365aac600",
+				"locale/de.json": "ea2fae1db67d547821290506bca0dd59f03e06ccf3d0b35f8ac7ebdfe694b379",
+				"locale/en.json": "aca3560997e0aa9f35cc25a4459b96a38ce245fbdb41b83694807c1db001231c",
+				"locale/es.json": "808e86aabe004a54a33d7a95c7bbb0ad40d5f1fc90eb1de2cd0d631fa563d533",
+				"locale/fr.json": "baee2ce4d073ef62912e3d99c063c77145ce335a0c60a3f73592e785aaa92672",
+				"locale/ja.json": "5579f4e8b6365145e3d0ec94bdb64a613411d223c7f4d6d93c582fba74e431af",
+				"locale/pt.json": "1db1437ca68c03996d6705bc5a50796bf383b21083cd071d6ae4d0ecf01083b4",
+				"locale/ru.json": "3317071b4f2cd734688d6726bd321a66e9fd2421d5d6453fd3ecb0fe73326813",
+				"locale/zh.json": "4c296e6b74ff61fb30e175d723485d247121292ee06094993c9ea9fba96ba25c",
+				"package.json": "fce23a9ba8d8f7340c4442751f4d34252a8b6f049b2b1d31b990cc4fdaf17aa7"
+			},
+			"programs": { "lib/index.js": "1ace691a90845c2355023bb580c7c8cedfbf05259e951d00f91f2f18ac7d47d7" },
+			"loadingDigest": "6f58da120e8ee1b8ca0479da919975f62718577e7b43a6a89d5a644fcf78dcfa"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-bash",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-huPH1C7llMpns+udtUR9rF0e6MefLox62ySCC4WvgA9aAN/AKYtjuGSBkIcC5rT/eLyJP4mQLBmSZIa5V00kAA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-bash/-/dsh-tool-bash-0.4.0-rc.1.tgz",
+			"sha256": "28377bf12f64f5d366a97c463b9475d7870e7ace5e77553d3c42bf2027f3c978",
+			"modules": {
+				"lib/index.js": "fd473e46806db2197f1f13429696b0b5ff6c0b2ddc7289c1f353602cab857fa3",
+				"locale/de.json": "1e6b02dabf1a6413e583cbb408541fc74e58924fde944c36c89fbf2481fbc512",
+				"locale/en.json": "024728de2890c931e3f06286648f5033b318e741c653ca37e78487f17aaa8d72",
+				"locale/es.json": "9542933eb553ff22915524dc911f3207a9e5f533848b6a6c250585021f675c64",
+				"locale/fr.json": "88430e06ec83bd9f021b0659ee685e9dcecd1de1cfd6ffc29bc844be28f7509d",
+				"locale/ja.json": "34d5c386b547b8b7acc1ef459b40377c8bc247104a3973e7b107f6894b6d9d41",
+				"locale/pt.json": "630c209775c32361e888470cf54c8bf7bb9b9412cda4b2157c8646ec5a19351d",
+				"locale/ru.json": "17145df6c06d32d52926ee965f68e8f988547e3a86005a3df5fa4e02d81d65b1",
+				"locale/zh.json": "e350dccf742589873b196d5fe4034d86f3a5ce004e632649e16cbbb616555aad",
+				"package.json": "99b26b63976630d3d2a7d6cfe594e175f3eb157b9b1b03d4414cc1717703418f"
+			},
+			"programs": { "lib/index.js": "c3f60a1f4f554e463b91ada0901659ffd97ec42af178d90512f2bd9b05a504d7" },
+			"loadingDigest": "03c9ab41b0d2186f7557a58732284d42a2a0af8784c83c2e40b97c6e5152f945"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-fs",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-qdWdt/+ZACkcttaY6Wz163CeoMNc6ybaO6tplj5AIfkemiXorXT6dMBLYk4Y1MyhcXabohJEoEKmMrDL20ASZQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-fs/-/dsh-tool-fs-0.4.0-rc.1.tgz",
+			"sha256": "376e5c1458f7cefd5ff2f089d4662db592df92ec08899c1c199562cbba1bdf1f",
+			"modules": {
+				"lib/index.js": "f835f88ba01b9131ee1c3ca8f9e02593c822b1841b010ec3290206b39c4b00ec",
+				"locale/de.json": "8c253f33ae4ff55a96f3ff4bc611ce69842898e8d7fb06bce3c4b3ae322a89c9",
+				"locale/en.json": "a87b4bdd867e4daea1597c7cb811c6f72e3636d564d71bca24aeeb6aca2e8adb",
+				"locale/es.json": "0ea2f9c0c1d78ffe03b38f6a5bd9736a62c062edf154750cd6e1e4bfbfb21620",
+				"locale/fr.json": "78416664ff9d32146122dc05b7dd25d377dcaaac6ac85cd6b28bc85a51be18d2",
+				"locale/ja.json": "993319f95c4574303d7deee761b005abf6809875cde710f5f0fc261fbd7ecac5",
+				"locale/pt.json": "42a2782d217e08488d5ff2d2b5b59f276b00de8569538fdf614eddac78af2102",
+				"locale/ru.json": "da9e4ce362616e5a34e9299872b7a52c83764cdd9ebf831648c76e2b65b9aaea",
+				"locale/zh.json": "f3c62df21828e8358237cb7db674ef61c2139793083137bfd6b24dba920297de",
+				"package.json": "0ea317b92863039a31716011c56913f4ff60cc250f798ac29204c908036f7050"
+			},
+			"programs": { "lib/index.js": "3f0f50b538f853bd520941011414283d4d813315ac725a6d50348cbd13caf5a8" },
+			"loadingDigest": "7ed986f957de85fe9c4fc3a91568e761e0d2f05a2eb7605276c59a0fe677ca56"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-goal",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-95FhPArJYyhdtlPmFwFjonvveik9VtdqRptjpr5MXUPibQx6bbymsmxwT1Ug9K6rBWn4y7i95CLrvW2ia6GpdQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-goal/-/dsh-tool-goal-0.4.0-rc.1.tgz",
+			"sha256": "e78274341bda93fcafa68f5434ad1f5d4f7ed8fdb95ee4cf55220473e926e609",
+			"modules": {
+				"lib/index.js": "fe3615ab14e7f188a3d469cb33efedeaf393f61669306e4ef586d9554244f647",
+				"locale/de.json": "cb243191358bd884601b5a5713834482404ea8f7c83a79a8278e13724ff4bfdb",
+				"locale/en.json": "627e67bd93ed5fdcd78778f5566bd8ea3378ed38950025bb0e490f000128924a",
+				"locale/es.json": "d96c0297971b8bd1cdf8c2df430632beaca0e26f3a190d4e3d9f86927a5a05b6",
+				"locale/fr.json": "448a84c38e573e4eda3dd0d4de268a2c32f20346fd52353049f195be1bb22f56",
+				"locale/ja.json": "59a413270911d0e3a60e09c568b00df30a6a637588c3e5142bc2b077de5cd4a4",
+				"locale/pt.json": "195269cde856e88b97ad1a103925fdc9d807d245786f5e0a37803b9fb53fea65",
+				"locale/ru.json": "8fb13c60e99c3592d7db44e3453a295cc8e81845f6cec1fbc7ac3b138f586bb5",
+				"locale/zh.json": "812548da0c193e0aa94803ca032bfed92a53fc508b42ff9be1665782bea6bb5f",
+				"package.json": "867c4a094be0554d093772f12df9438486f0c1a7d46a5522d3bcb7c741f60800"
+			},
+			"programs": { "lib/index.js": "a05fed682de336612a9432e83c4897dc3b30c3547c67095dc08e601347eeebec" },
+			"loadingDigest": "093886b464e221949420855d4c6eee2502a19757a1554227e4ff97b5c763bad3"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-jobs",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-S0sPvjjyG8elc5w3tSaDzfOLicZIbhdMTzVzIFI39Czl8zl2AiONXpuyTBV1cA8ximYO3I4MQ4LNlPx4920ymQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-jobs/-/dsh-tool-jobs-0.4.0-rc.1.tgz",
+			"sha256": "2698f69df971ab7555df97e9d8d837dd0b2f4d1d2de602bee1cafd013e414f48",
+			"modules": {
+				"lib/index.js": "bdb8a7ca3e74f4e2349b65eafde03bdfdea377f772a45755b9279b5e51a876c9",
+				"locale/de.json": "6ab6473da6fe000ff18e8a8415fb6745762d59e23623b1729c5837412beb4d90",
+				"locale/en.json": "b808d2e652d4c4776849e195800561f62a84edb42691be32de82bc1040041f88",
+				"locale/es.json": "973b97d1b3d8c8ca8cb062e490301f4e8fa7e38ae32fb8a57944c322c1e60e43",
+				"locale/fr.json": "35dbcca64739e4539aabee092d6a584a0389700a389102597b66aff576e2acc5",
+				"locale/ja.json": "2b3247732f6f13b1836454010a7c5c1ee0ead87419ab7c4af2b60adb8c472755",
+				"locale/pt.json": "4280f2e5c7a6a6af395baaadf3e53dd8ef811c15f88b4a4acce9dba3afef9c49",
+				"locale/ru.json": "ccbe1702f1d5a1d67bc0ba759122184e16a933b558c24d03a85fbcd018fa9a18",
+				"locale/zh.json": "12ad315dfa6964c4ff9f9dce9201fdcfa930d8db9134616ca706a1e460f79578",
+				"package.json": "fd519b9703e9bfbf9dee508ec92ea503e50cbf19814d4c4f9fc3667744e2d406"
+			},
+			"programs": { "lib/index.js": "1c74bd402ba7f01488fafdb077470faf21cbda734bd6e5a339315d47753be261" },
+			"loadingDigest": "1613571304424a2e8e1208128aec04d50bb4655b31a1f30caeed41742aff20f1"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-pwsh",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-zXXiwkswllgvkZEqEBVirMbzMKv31mlv9Vyg6a/XTOXdM030xCsXqrI9e75nIgDtZ/mVFCWpRM0MFYXWxYjpnQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-pwsh/-/dsh-tool-pwsh-0.4.0-rc.1.tgz",
+			"sha256": "d95603ca70babd7bac982cd898d146bf7b3fa252d4bbc6085a63bbb646080efa",
+			"modules": {
+				"lib/index.js": "41c4f4fedef156bedf2f24b8b3e4dbedc003c585bd1b86a86d6944bd06445f44",
+				"locale/de.json": "b89f0062d6a46aae7d0cb7cc0fd4f09f27962c09ca452ddd9aa7ab85b480a4f8",
+				"locale/en.json": "c2b98f8ca857b119c7a204272acd65b58dce7f6e7d0e397925110a4ce42e20cc",
+				"locale/es.json": "105196e9b28e04ad5aecddc6a94208c9abf4f113c534bdf6ca9ef421b1487f08",
+				"locale/fr.json": "d78e6d77e7f5dc6a68467a4a5acc953c9edf76298ed137ceff251c8c8ea442a6",
+				"locale/ja.json": "bf3314941549aa22eb0d44b0cd31e50ae423e3338332bf53ccd78126650b90cd",
+				"locale/pt.json": "ef412d763f05f4030208fad5c47a9e3d04fd95a7685a7e6acf32d0061b7597ec",
+				"locale/ru.json": "de2a4a4b2100b55b71314772753dddffb97cb29a07c76fb9f4b9ac0a44da2907",
+				"locale/zh.json": "79df94a9ef398da0598be336ccbe65751429e9c3754c5c21b77cfac80bc0ba36",
+				"package.json": "b9ffcf587ff139fa20fa0fada0a2eb0e16411e767a6ff7e4355b20b44e7cb86e"
+			},
+			"programs": { "lib/index.js": "e544fb830a2f6fa8dd21bdde928ae3f71142232d0d61306836ad97da1e441a92" },
+			"loadingDigest": "3aef40e0ab7bf0e4e90599c5eac9eb4da048dfa73861a36388240d57e4d5e9a0"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-registry-native",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-vUAMyhxnC/CaGDIp3tmzHnm4ThqFxCWnukcAJcZCxtc3TC4lQf/T3A2/VUO08YMJc5yW3mtgNg7ZrwzDTdkp4Q==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-registry-native/-/dsh-tool-registry-native-0.4.0-rc.1.tgz",
+			"sha256": "0b6d821dbf523315634fb1a5948c23eac54b4e347a83776e65b3489086b0c9c0",
+			"modules": {
+				"lib/index.js": "0053269e4b34d53a249060f9b7df364fb1d0eba9425e29c35a84141e1683ca2a",
+				"locale/de.json": "9d93de2b42f2ad4b620051715045c440ecddada3bd4a07f912767d9719f6a0b0",
+				"locale/en.json": "704df1882f8c8c671a7ff0d5956c6f414cd88a5896920da5f5614764870fc2cf",
+				"locale/es.json": "5146850dcf6d2a8c3050b68e2bd92542e3e8ec84e296c06eb0b646363a5742b3",
+				"locale/fr.json": "276f207e736e4be7304024f4dc59097ce9f3809c329acac0f0278b64a57e50fd",
+				"locale/ja.json": "21d38e062f4ed97573266385d48e0e3f04e84326e3a56b6482ecb9e06a9ebb6c",
+				"locale/pt.json": "9fda513c8e452e3c5814aeaf8a169794434e43ada76cc1d46af458dd166320a3",
+				"locale/ru.json": "2f14adb7c4d7647ef250280b5dd89d6fadd45f3958a20741d0d591415c078f4f",
+				"locale/zh.json": "8654a0630b22b72db877fa73cbb803bfd5e707532fbabf6fe9bfed06fd5f5121",
+				"package.json": "2eef56768d126e58ab65731c414a6c8d4338fcd3b0d13ac113a2365638d82d0e"
+			},
+			"programs": { "lib/index.js": "ef44250cb877770d33fddf09da6377fe518143bf6bb1581cc948935953701411" },
+			"loadingDigest": "9774ba8a35f1b676169b6b8cde9cc7304492485c188ee88ab8e588a530ca916a"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tool-registry-ptc",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-60VQh1TAZkqn93JcmIA49VITXmH+DYyN7UrS5IwAfJJQ2xQDbEZsLHxhQCpKtmfxQnI64Yk5MSkAoY1fFe+1dw==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-registry-ptc/-/dsh-tool-registry-ptc-0.4.0-rc.1.tgz",
+			"sha256": "51c5fc14bdd5e9fe370288e4e547a4010c67cadf6d884e253d7d323fb79c389f",
+			"modules": {
+				"lib/index.js": "a073cbf454814672acca052e0a209eed3a28cc59dda118354cf27201c4536776",
+				"lib/types/client.js": "e4bbdf229c3e9013990617f1a64f9cacdc2dc6f3af34f9098f82223e5f2d3cae",
+				"lib/types/config.js": "9f6f2e84d3ac5d539b66c60bc9df0e5471b53b69c2f4aa595a0bf318a3608071",
+				"lib/types/errors.js": "fc782b00ce54bab0bd9f9fe85bd25429883864412a3ffd679b62b7dd99e0d64c",
+				"lib/types/index.js": "271e74997efd7ddc7998929c4e18dabb25d47eae5d56da9889f005f25ef76b5a",
+				"lib/types/program-images.js": "a38b44d7c0b41348c384f83ce71b07c4fca316bb1e94f158f3d15e1a512c5080",
+				"lib/types/ptc-calls.js": "7b00dcb38139b7cbb2af3d6894fc9311a67f5c27be95bf8f26f3a073fb0a1db3",
+				"lib/types/ptc.js": "d50c69330427a51f8d1b4446d72f1fdd5095c07e177e79a50285ea747d5df84c",
+				"lib/types/runtime-types.js": "381a4eb6da1ef4914a59593130d8fc9314d3896df3ba686af54c34cd61bcaec7",
+				"lib/types/ts-types.js": "e98748b5df42c503e13d68add078faf303ff6ba24cc1c4f6c71ccbe8a0277854",
+				"lib/types/types.js": "2ba8fc39cc001c2735d1055d63d27ce66ac3acb7638c4d3f52451e55e4b144f2",
+				"locale/de.json": "998be691225a60a99c4a25c0225797a9e61717937e37515c6f2024f47d66d84d",
+				"locale/en.json": "229fccd7be2275dfc9cb3ad2d3ea0e2615f6aa7b10f5ae303718a782b47cca4e",
+				"locale/es.json": "9ed3f849299edd0041f399996941aa83c28c04a47e5fb417bb94c07dbf632079",
+				"locale/fr.json": "3dbaf13ce165ebe34773018d2b6b94b31694363e5ca0a6a823b3c112fb596a88",
+				"locale/ja.json": "543cd76aca55f9511f2ff42c1978f3453bdfc69b2af0c610ebc50c09adc60191",
+				"locale/pt.json": "03d888f97c487a2893a9020311e3c5a1252d2f93a9fa6b3fb0b2981813b1b027",
+				"locale/ru.json": "15f845a7aa5e76e15f1e85d6197255e27a808432ad2f292c153f0100c312d0d7",
+				"locale/zh.json": "d4eab5af11289714d3c42edfee49693a2d38e570d49cae9b2d848df7517d821a",
+				"package.json": "560d327ccec8aa05a012cf31c2c692eb1203160b689cdc0feb63a0f2a3fd92b3"
+			},
+			"programs": {
+				"lib/index.js": "b264df744ffdfb891460729200324e195a5c08297e3d57e117da604cd32a0ed2",
+				"lib/types/client.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/config.js": "ffea12f7899ccf32ec76aefae6bbce0091d14cafde2c41cc9ed3044bdcf3ded7",
+				"lib/types/errors.js": "1771eae0115c6000b0d511a826c67f12244ecb651ef1f706caafb3a75174d4f0",
+				"lib/types/index.js": "06cdf7e8859f25ea85acfa8ad61cc293bc51ecc1c5a6a7d32c15ce7673341ad5",
+				"lib/types/program-images.js": "7b997a66625f0b49dca04cd26ca92ef6b72a8a01f579c683854972e6a5989cc6",
+				"lib/types/ptc-calls.js": "fc17528115e85bc72733d6b8355df21f8350b3707bc9fd688015d8d07cd90f03",
+				"lib/types/ptc.js": "282af350b009413f25ecf81bc8ee1927ced23316daec156813db3eaa9f64bf9a",
+				"lib/types/runtime-types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/ts-types.js": "b748c662d72d5666f51bf611012b5a3e3782e7aab7afd48669e6fca4ebf890ac",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "245b15f246ded0096b091cabebce04da36a069e36e340127b532dc513f786d91"
+		},
+		{
+			"name": "@deepseek-ai/dsh-tools",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-Puuk4sr6BdxwtiC3eA24rRt2cDex1OPP16SQY4+WztAZc7yW9d1IlklLZVF1bkLMjrbK72YZeQUKT2XM2Hc2ow==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tools/-/dsh-tools-0.4.0-rc.1.tgz",
+			"sha256": "d9ed8099997e50ff4b006e058c075cc64aca57722e824ad6714e1b8f062d014e",
+			"modules": {
+				"lib/index.js": "eb3d4e10ef64681bb37c9a21d3756e58034779292d3a10f4b962e93da9950c87",
+				"lib/pipeline.js": "bdc47a8b50710d07504c7c8690f0c646f817798fdccf63cd276e6414d170530a",
+				"lib/shared-C64KO75P.js": "5b7366be0566dc6e0da1d0356aec0dfee8554750f3f17592aff3512cf5fb555b",
+				"lib/types/agent-tools.js": "d00665557445dc10358b6147d5b6f9dee909b461cc357483104897547e1fec42",
+				"lib/types/batch.js": "182c168d7051459b4289c51d7c3143c0b680e88aa148ec6f063a8a092b88f299",
+				"lib/types/contracts.js": "348936bfb2b776b55db94bef4ea3fa1b00a89f16b49601fd166289f1a14060e6",
+				"lib/types/entries.js": "31c74dbd2e1ba99811c80103907ccce673115c20fbadc1e3371dbe78d0be811d",
+				"lib/types/error-codes.js": "dc79c97dd3223bb970f0b82169d5c284d344aeb150cf0935158b6724dcf57102",
+				"lib/types/events.js": "ab7ab1bc958390572a353df1670ba85f021bde06c45d4268ecd1b37f69026959",
+				"lib/types/index.js": "364806e4e783d19f3df2fcdec8de109b5584e7450cf7f9828c5dc805e2874b2c",
+				"lib/types/json-schema.js": "df501436fed36ad566fb7111839694e2b61d77d6b2b341912d34b10bf8404823",
+				"lib/types/native-registry.js": "cd047d092017502f6fa4708fc79568f0ef57bb6c71b8422cef5acf8b7f9b7790",
+				"lib/types/pipeline.js": "370512c5c84ca9422a26b75b70f4be355bb23e89597b4cd96658adb677aed734",
+				"lib/types/presentation.js": "253894265253e38fa9db12f3696d9dac9fd2bed1363c04ce3f95c0f19a6c16da",
+				"lib/types/registry.js": "69ec0543c38a8b259769b4915c102969ab2d44be0b243e13a105a6a5b60b7c8d",
+				"lib/types/schema.js": "ac01359d9c043d492e174d1f8eb73ceb48ea70c20446fde6f13781618ebda94b",
+				"lib/types/step.js": "16b67e31da96b53297e1c73e257ed68c8c277126e0f426f4f46b3ece2b83b9b5",
+				"lib/types/types.js": "9724e35b0559bafba1f3d7e0ff49cb796feb27ba245bdc93a0eb84f1bebe8e51",
+				"locale/de.json": "d387d542a571d2931098fc3452cd0ca23da658bd1fa1192cc4711df9729c28aa",
+				"locale/en.json": "e5702c5d44298301f0814ea45d93b9787ff945784be8ef7a4d90307bb4113054",
+				"locale/es.json": "86db48381394e6071e3cb9e304bd374c90701766a273b5028dea524b415f4c6a",
+				"locale/fr.json": "8a45d98961e02550b2d62c568970a42dd5dd7b82dac09c7c6e056001c4bcdcbd",
+				"locale/ja.json": "a54fb0d4c672a3db980c203944b4739f58e54565ce6448f203209cde28901a36",
+				"locale/pt.json": "2ee5ba96a3b8cc978ef547e2b63436e95f7d13ab2eee5b24018ce4917e13c093",
+				"locale/ru.json": "bd99c2ecfe6bafd50ef9c8d573af20e460aea8f38294c50fa7e9c79c15ff79b2",
+				"locale/zh.json": "fee882a7a8482ac683f6f0cf12c053637684dac59c9ae1cc86bd5f044862cbdc",
+				"package.json": "67a87fa449860c638a19b7c25fee5038d47b0a9c1767a8147d13cb576ea5d5c5"
+			},
+			"programs": {
+				"lib/index.js": "384f018d6f905aadfa1882e88d61370a1a38c48caa60b82eac7c50fa6bf5ad28",
+				"lib/pipeline.js": "757b7d2c80e4c67f9f8582f58c8de2a6dc9e334312a2c580b174320bae9c5b78",
+				"lib/shared-C64KO75P.js": "758c43a9fa2817587170397c2f08227e115064fdcd2a7315e473c0d8838af1b1",
+				"lib/types/agent-tools.js": "bf99c7e2bd7d3668fd26de2c4707b1eeb21e3828db99797de8ea75d1a6bfcdbe",
+				"lib/types/batch.js": "45655a7a8cec79e7c6807c6fc1c8fc652389909b26c80da3f898706326c951a1",
+				"lib/types/contracts.js": "b4129d261eff40f2837a3bc7cfd674f42dc59f03c85f661182acfb6a68185259",
+				"lib/types/entries.js": "f469975e1496de793f13b9b4c591f97c703075339ff9584aac8d21992a384112",
+				"lib/types/error-codes.js": "6a125dbc787cfca03fb741f794dd5b6ea063eb6c518401b7e212da81fc90b506",
+				"lib/types/events.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/index.js": "24e6fe9f83bcffa41a20b0e6325113de065340adcc2d2976ffc28db8e2445947",
+				"lib/types/json-schema.js": "1433fce82f3d1116587eb8b7a2f2cabaf16b4800744cc95cd4404b6041e4ebd1",
+				"lib/types/native-registry.js": "304ce79fb3766c5f9196e6f30c56a40569de6d585dc7054b3190dbf1ae48e332",
+				"lib/types/pipeline.js": "57ea10828f73b6c34a3ffea9ddec195c0b8f3b702fda5b7607d8ec22ccd78d7a",
+				"lib/types/presentation.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8",
+				"lib/types/registry.js": "410b3478512d5210016532c2ca291c5f49acae71aabbffa259a38aa5c918f7c6",
+				"lib/types/schema.js": "07a9fda4fe0317181ffb993153b935747e465a764ae352ac8fab2012c285adb5",
+				"lib/types/step.js": "756398ba85ec2e3599e8fc285d5aeb296a1052d615a332453fa263e4abf8de49",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "646cb47156eba77c54c7a59a9e22edd59c23d6c4e2c2f19a1551a17fbd293960"
+		},
+		{
+			"name": "@deepseek-ai/dsh-user-approval",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-BDbg+Uko6gwHnnb4+RNkG0cD87fyE6N/6Or7bbpL6Ol73p9fXm7tkicoC/92hVwSGCbGRD2jCIlDOdtS8sDgSQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-user-approval/-/dsh-user-approval-0.4.0-rc.1.tgz",
+			"sha256": "60db35c40ba75806ba3626651af607ec8eada219afe9800611d247b2dc2a2cfa",
+			"modules": {
+				"lib/index.js": "5acee073c93fd3703f5ae213a6b617588089bd5b1f98721d62fcf15b1529e859",
+				"lib/types/index.js": "8a38a76715beefc50936ee81022db1a2f650ffbd8092d8df8189bc59fd0813c7",
+				"lib/types/types.js": "525e6f38c039c0b20c6d071bfe06799e8fbc41b2af2ce8db7b1feb3faebad75f",
+				"locale/de.json": "bc53487fb19490ac6fa9d22e3f6373622a143832f5cd26d2fa93e6e72143f2e9",
+				"locale/en.json": "f83d9ad967cb3e6174a4424dc5fca9849dbe68f2057ceaf0e4926b389bce1f7b",
+				"locale/es.json": "96676bdff8f06111806575dcc41e0f11805648f583ecd6791d8b71e01f7614f2",
+				"locale/fr.json": "9f3093bf44606dda23b5f579a4004fdd6e851b2113cbad315556d4911b658639",
+				"locale/ja.json": "8d358d9e9f19133c976c260e3a6e5f7914361ff13531b9deb9385107245c8d24",
+				"locale/pt.json": "1b505635c9c54e75b084febc4704199e520cdbb313ef6bd97bd1465358744aa9",
+				"locale/ru.json": "d9ce0fcc89793cf326b3cac6f772657c06837da32a92ccd33d0d3e7ae7827b8a",
+				"locale/zh.json": "c09baf56ed75193106e8430a857f463019b43130b65ba00d910ef43e105d503b",
+				"package.json": "72a4452ac58a477c9b1eae89f10a01de67a6f7979d7de581154920b2d4927905"
+			},
+			"programs": {
+				"lib/index.js": "63d8e2678d5f118cc58202e5725482d74bcc0a2dd594e320ea9a42b253ef882e",
+				"lib/types/index.js": "4b453c77ddd958a16dfb3654b5542ec023accdf25f45ebbc8ac2e9c25e29bc6d",
+				"lib/types/types.js": "59c2241ede0957a0d4e93789fff530e3fc3eb5f358267346777eaf82a7fe0058"
+			},
+			"loadingDigest": "871e54334dab6cf1691647cbca3b9ecca4b17afaed5b77325a25b54e84167b97"
+		},
+		{
+			"name": "@deepseek-ai/dsh-util-values",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-AmfLGAYWV5J0RtfqfByZKjlSVYktrDxvF00W8FjjlJW7aELrmGmBWxSSlXZpN3D1h/ba2y5D3bbCjhV1mZMbaA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-util-values/-/dsh-util-values-0.4.0-rc.1.tgz",
+			"sha256": "9a5b46a64c331f49653ce99c59087e32a58b8ac1f07b0987aaf9d6b931b00b29",
+			"modules": {
+				"lib/index.js": "f0a19f9dea540d84f3c6048c35468d6530150d75e507f21aad66aec85f6d255f",
+				"package.json": "aef69fc9da4f9611017c1b4ce34e4fd0b795715402b3b212470549f64a8a9064"
+			},
+			"programs": { "lib/index.js": "4ca233f52bb43149a87552b7df403c09d3d44ec79ea84b381a0c0b4a091ce95d" },
+			"loadingDigest": "7327f128d1ec6cbb04443bbc1bde5f30258a3adac6ff37abe80179e485b16843"
+		},
+		{
+			"name": "@deepseek-ai/dsh-web-app",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-jZaCVYR5jcc9h8WWKbWiykPBQn7GW1+bmqQ45G9GfGi8BaYAxMszSV9N6GnfzDT7aBGxDDma5PoYf9DIzitIWQ==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-web-app/-/dsh-web-app-0.4.0-rc.1.tgz",
+			"sha256": "a5d981f456f6e1b73c5cf35690f4dcb6e3983e75e788ef62afaf1608ecac3954",
+			"modules": {
+				"lib/index.js": "cdea365c4bd4104daf03be390d2ba57392bd67e0cd484536869b165a160e79dc",
+				"lib/public-url-D_dMK-yI.js": "5e3afc38412dca3f3601e3328b7914a41d3cd7ebc6b0873777c2ae88bf82e9bf",
+				"lib/startup.js": "7b908c0194231691e39a346323d60dab9a7add78a3435a89d60a0e5b6fab87f4",
+				"locale/de.json": "d02e9355c80b6d92dd38761f4d569051f8b55e2e8569bae21a43fd382716aa67",
+				"locale/en.json": "fb54a52d363b9326f7a766f404a34caa8beaf5b3a0002f7455ae2ccd73b62a13",
+				"locale/es.json": "6a26dc8a8b7448633927953faf1269562a4029c491a3296c5038f059fb0db569",
+				"locale/fr.json": "0032a8098a27492a5e97f4beb3f3e5e51112f9462a5d10b03cfa7d8fff0cdb53",
+				"locale/ja.json": "64d805f887b978f02438979d4408fa6d791a8669bea64e4f97b2bb7ca88f2c24",
+				"locale/pt.json": "242c0801c8a0157b112bb16faa41e6510e9b839151b6670566c4dc1e126bf322",
+				"locale/ru.json": "ea34dfe2d0016766680820742e1ad5882e9a0c4888d105980373b34549c9715e",
+				"locale/startup/de.json": "7581250966ae4cecd13fd5a7da980f98def5185459a174494ffb912de0653afb",
+				"locale/startup/en.json": "1215423a99cf15ca80d3cc5bdd1d1c796eaf541ff33f7a1e7f48ad4a8a214fd4",
+				"locale/startup/es.json": "bc19fd3b7362d6f423c451282ef502e434c642007f665292ce8f067330110982",
+				"locale/startup/fr.json": "4c7c49cbbbe8846a84bcf87460825f55c16a26862717151d70e8a22b66398b66",
+				"locale/startup/ja.json": "4dd62e3fb18337ed557bbbe75404800bb0cd1b3225975297546884ac4ebc973f",
+				"locale/startup/pt.json": "62902b0002eb676d3bc34101cfd2262f804d98ca2cd7fafacb52dd40a490f8c3",
+				"locale/startup/ru.json": "17e4b40005af7b26a0f170d8eaaeff52698adf58a0fda52183404f1041182aeb",
+				"locale/startup/zh.json": "2d774916a08b3c7d5ce21269c31b8388d07b2068a27b7c5876330a7523ee09c4",
+				"locale/zh.json": "5620c558d8f6bb2b58ad4f8f910f3920a645e304f9203522a96a1a676b52dbca",
+				"package.json": "e36715a3f5a4db5e83639ae0e5515224017ca90c36c7864f8d7009dfe8118ed5"
+			},
+			"programs": {
+				"lib/index.js": "7f9822ca0f1d6b7e63f5c11f112c53dd9aec7795acec926234ce2f2b0478ab74",
+				"lib/public-url-D_dMK-yI.js": "caf355c89e5766bbcce58ff2fe9f79f24e3935d0123389af16b379ecc56f56c3",
+				"lib/startup.js": "d99475172ed37413f843d0e975c9a034f8b1a2be064c35db216df16494784afb"
+			},
+			"loadingDigest": "3d563f1a00c2d4290f23036836229a3af5eae6eb49565719e162dbbf38585f5d"
+		},
+		{
+			"name": "@deepseek-ai/dsh-working-directory",
+			"version": "0.4.0-rc.1",
+			"integrity": "sha512-HLu/jgwE4/P7ik0/BQDjq36uNqldd3TU2oCk9YnwL23oxyW0ODvO4J7afqwWFyjS3iinYFWbJynYKEQEJRb9AA==",
+			"tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-working-directory/-/dsh-working-directory-0.4.0-rc.1.tgz",
+			"sha256": "efb919cfb9cfbece3920311f6e390728c3c1d926e8f8331f2b862e03705cdf61",
+			"modules": {
+				"lib/index.js": "e29d27e15745e87987357e67e58f4314ad8fb54a67fdeb6969f9eaf7b0e96c7e",
+				"lib/types/error.js": "cdc317fb369ea7d7c51d3fff19b846df147e3e579fe3dbf5c26d45e22e8692ae",
+				"lib/types/index.js": "32df2015af806595c4a3b466ae448e626e006c2b6cef3cb2f87487bc2a90ed03",
+				"lib/types/types.js": "4559062b3c0c404699b6e8ace1352ecea112536d79bf00194b4c607adb777638",
+				"locale/de.json": "4d12bcb9f997beceee0ff6b7cf08fff65fbe9fa9c1ee01665f6db255d1cdfef9",
+				"locale/en.json": "7b8f58d0771df40b6ccb828e7131f8bff119838d85002e83b43c73736d05aa0d",
+				"locale/es.json": "9be80a5ff99bab4c668051c4c3e83ba073b15cf6e3be42a27aaefaf7af92519b",
+				"locale/fr.json": "d81d0d0570579800ac94c022e786b65aa22e9b4837b891b669ab1ee9f8cdec28",
+				"locale/ja.json": "619f32b873cbcb0acb26631d3ae9bc8bb9b5dc82402293592b29d13c37e68115",
+				"locale/pt.json": "6a0715c02593be6f8b2c9e6c9db9e586f99055106a8cc155e71bb683802f64e1",
+				"locale/ru.json": "ec613a3b8636e74846cf996bd9644ec9c5fe85097812fc0094df6f5e6f08eb9c",
+				"locale/zh.json": "e78d8af362d8f5c1110a9618dca312b81ba3a910d831effccd267150ad3769ee",
+				"package.json": "388431783a041adadd8c52eb71169d08a00c01d97d7f961a26ef180c91ad8994"
+			},
+			"programs": {
+				"lib/index.js": "44461e84083e3fac3f6c631770eb1eb58059b4a8f13b48459bca58ea5ced4ce3",
+				"lib/types/error.js": "31c84bce1a26bb6a4184e2cdac08271baa670adb16e654305722cd263f34d1a8",
+				"lib/types/index.js": "b9332f81ab30e98fe7aaa3e2e8c6ae650c60ad294fcb28c955bd96f0e69f5677",
+				"lib/types/types.js": "6d4c56442eea53afbdee5dda8e3ebb48ebc9af423f69c8ba3c36d084ce7b42a8"
+			},
+			"loadingDigest": "8e91fdfbbf3c99844440eee22bd623073480d94d125afbe8847ac2a262ed4645"
+		}
+	]
+};
+
+//#endregion
+//#region src/domain/rc040-rc1-byte-audit-manifest.ts
+/** Registry-authenticated 0.4.0-rc.1 bytes, independently retained from older hosts. */
+var rc040_rc1_byte_audit_manifest_default = rc040_rc1_byte_audit_default;
+
+//#endregion
 //#region src/domain/audited-cohort-selection.ts
 /** Each audited release retains its own module and manifest digests.
 * Only the current baseline supplies expectations for unlisted graphs. */
@@ -14384,15 +15764,16 @@ const AUDITED_HOST_MANIFESTS = [
 	rc022_rc5_byte_audit_manifest_default,
 	rc030_rc2_byte_audit_manifest_default,
 	rc030_rc4_byte_audit_manifest_default,
-	rc030_rc5_byte_audit_manifest_default
+	rc030_rc5_byte_audit_manifest_default,
+	rc040_rc1_byte_audit_manifest_default
 ];
 /** The audited manifest whose hostVersion matches, defaulting to the
-* 0.3.0-rc.5 baseline for callers whose graph version is not one of the
+* 0.4.0-rc.1 baseline for callers whose graph version is not one of the
 * audited releases (those fail closed downstream on the version mismatch).
 * The rows below the current floor remain available as historical
 * evidence sources; they never reopen admission. */
 function auditedManifestFor(version$1) {
-	return AUDITED_HOST_MANIFESTS.find((manifest) => manifest.hostVersion === version$1) ?? rc030_rc5_byte_audit_manifest_default;
+	return AUDITED_HOST_MANIFESTS.find((manifest) => manifest.hostVersion === version$1) ?? rc040_rc1_byte_audit_manifest_default;
 }
 /** True when the version has a registered audited manifest. */
 function hasAuditedManifest(version$1) {
@@ -16947,6 +18328,15 @@ const RC030_RC4_HOST_PACKAGES = rc030_rc4_byte_audit_manifest_default.packages.m
 }));
 
 //#endregion
+//#region src/domain/rc040-rc1-host.ts
+/** Exact published 0.4.0-rc.1 core identities. Native acceptance is separate. */
+const RC040_RC1_HOST_PACKAGES = rc040_rc1_byte_audit_manifest_default.packages.map(({ name, version: version$1, integrity }) => ({
+	name,
+	version: version$1,
+	integrity
+}));
+
+//#endregion
 //#region src/domain/rc030-rc5-host.ts
 /** Exact published 0.3.0-rc.5 core identities. Native acceptance is separate. */
 const RC030_RC5_HOST_PACKAGES = rc030_rc5_byte_audit_manifest_default.packages.map(({ name, version: version$1, integrity }) => ({
@@ -17289,10 +18679,10 @@ function hostLockDigest(manifest) {
 	}
 	const rawPackages = manifest.packages;
 	if (rawPackages !== void 0 && !Array.isArray(rawPackages)) throw new DigestError("packages must be a list or absent");
-	const packages$12 = rawPackages ?? [];
-	const names = packages$12.map((p) => expectString(p.name, "package.name"));
+	const packages$13 = rawPackages ?? [];
+	const names = packages$13.map((p) => expectString(p.name, "package.name"));
 	if (new Set(names).size !== names.length) throw new DigestError("duplicate package rows");
-	for (const pkg of [...packages$12].sort((a, b) => byUtf8(a.name, b.name))) {
+	for (const pkg of [...packages$13].sort((a, b) => byUtf8(a.name, b.name))) {
 		requireExactKeys(pkg, PACKAGE_KEYS, "package row");
 		for (const label of ["version", "integrity"]) {
 			const value = pkg[label];
@@ -18118,10 +19508,10 @@ function validateActionManifest() {
 
 //#endregion
 //#region src/domain/host-version.ts
-/** Guard 0.15.1 requires DSH >=0.3.0-rc.5. A version above the floor
+/** Guard 0.16.0 requires DSH >=0.4.0-rc.1. A version above the floor
 * still needs its own package graph, installed bytes and capability checks.
 * Historical records remain readable independently of host admission. */
-const MIN_SUPPORTED_HOST_VERSION = "0.3.0-rc.5";
+const MIN_SUPPORTED_HOST_VERSION = "0.4.0-rc.1";
 const SUPPORTED_HOST_RANGE = `>=${MIN_SUPPORTED_HOST_VERSION}`;
 /** Versions with recorded first-hand host evidence. This is an EVIDENCE
 * ledger, NOT an admission whitelist: a missing row never refuses a
@@ -18140,7 +19530,8 @@ const HOST_VALIDATED_VERSIONS = [
 	"0.2.2-rc.5",
 	"0.3.0-rc.2",
 	"0.3.0-rc.4",
-	"0.3.0-rc.5"
+	"0.3.0-rc.5",
+	"0.4.0-rc.1"
 ];
 /** Historical alias retained for evidence-list readers; the admission rule is
 * the floor above, never this list. */
@@ -18223,8 +19614,8 @@ function evaluateMinimumHostVersion(version$1, minimum = MIN_SUPPORTED_HOST_VERS
 	};
 }
 /** Version admission: at or above the floor by strict SemVer precedence
-* (prerelease-aware; build metadata ignored). `0.3.0-rc.4` and every
-* earlier version stay below the floor; `0.3.0-rc.5`, later patch/minor
+* (prerelease-aware; build metadata ignored). `0.3.0-rc.5` and every
+* earlier version stay below the floor; `0.4.0-rc.1`, later patch/minor
 * RCs and releases all admit without an upper bound. */
 function satisfiesSupportedHostRange(version$1) {
 	const parsed = parseHostVersion(version$1.trim());
@@ -18328,15 +19719,15 @@ const AUDITED_CAPABILITY_ROWS = [
 		}
 	}))
 ];
-function defineCohort(id, supportedGoalVersions, auditedPlatforms$10, packages$12, auditProvenance = "native-audited", acceptedPlatforms = auditedPlatforms$10) {
+function defineCohort(id, supportedGoalVersions, auditedPlatforms$11, packages$13, auditProvenance = "native-audited", acceptedPlatforms = auditedPlatforms$11) {
 	return {
 		id,
 		manifestVersion: 1,
 		supportedGoalVersions,
-		auditedPlatforms: auditedPlatforms$10,
+		auditedPlatforms: auditedPlatforms$11,
 		acceptedPlatforms,
 		auditProvenance,
-		packages: packages$12,
+		packages: packages$13,
 		capabilities: [
 			{
 				name: "host_cohort",
@@ -18356,16 +19747,17 @@ function defineCohort(id, supportedGoalVersions, auditedPlatforms$10, packages$1
 		]
 	};
 }
-/** 0.3.0-rc.5 is the current floor and only active reviewed cohort. Earlier
+/** 0.4.0-rc.1 is the current floor and only active reviewed cohort. Earlier
 * graphs retain their historical identities for migration and refusal. */
-const ACTIVE_HOST_COHORT_ID = "dsh-0.3.0-rc.5";
+const ACTIVE_HOST_COHORT_ID = "dsh-0.4.0-rc.1";
 const ACTIVE_HOST_COHORT_IDS = [ACTIVE_HOST_COHORT_ID];
 /** Core-lock/v1 separates optional market identity from the audited critical
 * graphs. Version ordering cannot authorize an unregistered graph, and graph
 * identity is separate from native acceptance of a Guard artifact.
 */
 const DEFINED_HOST_COHORTS = [
-	defineCohort(ACTIVE_HOST_COHORT_ID, ["0.3.0-rc.5"], [], RC030_RC5_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
+	defineCohort(ACTIVE_HOST_COHORT_ID, ["0.4.0-rc.1"], [], RC040_RC1_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
+	defineCohort("dsh-0.3.0-rc.5", ["0.3.0-rc.5"], [], RC030_RC5_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
 	defineCohort("dsh-0.3.0-rc.4", ["0.3.0-rc.4"], [], RC030_RC4_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
 	defineCohort("dsh-0.3.0-rc.2", ["0.3.0-rc.2"], [], RC030_RC2_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
 	defineCohort("dsh-0.2.2-rc.5", ["0.2.2-rc.5"], [], RC022_RC5_HOST_PACKAGES, "registry-derived-pending-native-audit", ["posix", "windows"]),
@@ -18693,7 +20085,7 @@ function evaluateGraphDerivedHostLock(rows, context = {}, verifyLockfileSri = ()
 	};
 }
 function capabilityEvaluations(rows, cohort) {
-	return Object.fromEntries(Object.entries(HOST_CAPABILITY_PACKAGE_GROUPS).map(([id, packages$12]) => [id, statusForPackages(id, rows, packages$12, cohort)]));
+	return Object.fromEntries(Object.entries(HOST_CAPABILITY_PACKAGE_GROUPS).map(([id, packages$13]) => [id, statusForPackages(id, rows, packages$13, cohort)]));
 }
 function cohortForEvaluation(evaluation) {
 	return evaluation.derivedCohort ?? HOST_COHORTS.find((cohort) => cohort.id === evaluation.cohortId) ?? HOST_COHORTS[0];
@@ -18713,7 +20105,7 @@ function evaluateHostLock(rows, context = {}) {
 	const registryNames = new Set(DEFINED_HOST_COHORTS.flatMap((entry) => entry.packages.map((row$3) => row$3.name)));
 	const unknown = supplied.find((row$3) => !registryNames.has(row$3.name));
 	const hostVersionValue = context.hostVersion ?? hostVersionFromPackages(supplied);
-	const hostVersion$10 = hostVersionValue === void 0 ? void 0 : evaluateMinimumHostVersion(hostVersionValue);
+	const hostVersion$11 = hostVersionValue === void 0 ? void 0 : evaluateMinimumHostVersion(hostVersionValue);
 	const baseResult = {
 		digest: digest$1,
 		goalAvailable,
@@ -18722,7 +20114,7 @@ function evaluateHostLock(rows, context = {}) {
 		cohortId: cohort.id,
 		auditProvenance: cohort.auditProvenance,
 		missingPackages,
-		...hostVersion$10 ? { hostVersion: hostVersion$10 } : {},
+		...hostVersion$11 ? { hostVersion: hostVersion$11 } : {},
 		...context.platform ? { platform: context.platform } : {},
 		...context.profileKind ? { profileKind: context.profileKind } : {}
 	};
@@ -18798,11 +20190,11 @@ function evaluateHostLock(rows, context = {}) {
 			reasonCode: failure.reasonCode
 		};
 	}
-	if (hostVersion$10?.status === "below_minimum" || hostVersion$10?.status === "unparseable") return {
+	if (hostVersion$11?.status === "below_minimum" || hostVersion$11?.status === "unparseable") return {
 		...baseResult,
 		status: "unsupported",
 		goalAvailable: false,
-		reasonCode: hostVersion$10.status === "below_minimum" ? "host_lock_version_below_minimum" : "host_lock_version_unparseable"
+		reasonCode: hostVersion$11.status === "below_minimum" ? "host_lock_version_below_minimum" : "host_lock_version_unparseable"
 	};
 	return {
 		...baseResult,
@@ -18934,7 +20326,7 @@ function inspectToolSurface(evaluation, surface) {
 	};
 	return result;
 }
-function safeHostLockDigest(packages$12, context = {}, cohort) {
+function safeHostLockDigest(packages$13, context = {}, cohort) {
 	try {
 		const capabilities = [
 			...cohort.capabilities,
@@ -18971,11 +20363,11 @@ function safeHostLockDigest(packages$12, context = {}, cohort) {
 			manifestVersion: cohort.manifestVersion,
 			supportedGoalVersions: [...cohort.supportedGoalVersions],
 			capabilities,
-			packages: [...packages$12]
+			packages: [...packages$13]
 		});
 	} catch {
 		const bounded = {
-			packages: packages$12.map((row$3) => [
+			packages: packages$13.map((row$3) => [
 				String(row$3.name),
 				row$3.version ?? null,
 				row$3.integrity ?? null
@@ -19043,6 +20435,20 @@ function bindExecutableIdentity(resolution, effect) {
 	};
 }
 const DEFAULT_HOST_LOCK = evaluateHostLock(EXPECTED_HOST_PACKAGES);
+
+//#endregion
+//#region src/domain/host-probe-graph.ts
+const MAX_PROBE_PACKAGES = 1024;
+const MAX_PROBE_EDGES = 8192;
+const probePackageName = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
+const probeInstanceId = /^[A-Za-z0-9_.:@+/-]{1,256}$/;
+function probeArchiveKey(row$3) {
+	return JSON.stringify([
+		row$3.name,
+		row$3.version,
+		row$3.integrity
+	]);
+}
 
 //#endregion
 //#region node_modules/.pnpm/acorn@8.15.0/node_modules/acorn/dist/acorn.mjs
@@ -24158,6 +25564,11 @@ for(const name of spec.targets){try{const required=realpathSync(require.resolve(
 if(spec.lane==='resolve')checks.push('loading.require.behavior_unavailable');else checks.push('loading.'+spec.lane+'.behavior');
 
 const sessionPackages=['@deepseek-ai/dsh-session','@deepseek-ai/dsh-session-data','@deepseek-ai/dsh-session-data-persisted','@deepseek-ai/dsh-session-store'];
+const setupToolPrompt=async ctx=>{
+ const {SystemPrompt}=await load('@deepseek-ai/dsh-system-prompt');
+ // The SDK config schema builds its own live values on both host generations.
+ new SystemPrompt(ctx,SystemPrompt.Config({includeHarnessIdentity:false,includeRuntimeContext:false}));
+};
 const exerciseSession=async()=>{
  const session=await load('@deepseek-ai/dsh-session');
  const cordis=await load('@deepseek-ai/cordis');
@@ -24290,7 +25701,7 @@ for(const name of spec.lane==='resolve'?[]:spec.targets){let behavior=false;try{
   '@deepseek-ai/dsh-session-data':{SessionDataService:['create','register','getState','getStates'],ArraySessionData:['append','snapshotEvents','eventAt','readEvents']},
   '@deepseek-ai/dsh-session-data-persisted':{PersistedSessionDataService:['create','open','getStatesFromCache']},
   '@deepseek-ai/dsh-session-store':{Session:['append','snapshotEvents','eventAt','readEvents','ownEvents','readonlyView'],SessionStore:['prepare','enter','announce','flush','get','list']},
-  '@deepseek-ai/dsh-agent':{AgentRegistry:['create','resume','createFromData','register','enter','announce','setFactory','get','list']},
+  '@deepseek-ai/dsh-agent':{AgentRegistry:['create','resume','createFromData','enter','announce','setFactory','get','list']},
   '@deepseek-ai/dsh-tools':{ToolRuntime:['register','guard','setRoot','execute','checkGuards']},
   '@deepseek-ai/dsh-tool-registry-native':{NativeToolRegistry:['register','include','get','getAll']},
   '@deepseek-ai/dsh-commands':{CommandRuntime:['register']},
@@ -24353,11 +25764,26 @@ for(const name of spec.lane==='resolve'?[]:spec.targets){let behavior=false;try{
    const fork=await forkCtx.agents.createFromData(forkData,{mode:'create',agentOptions:{provider:'fixture',model:'fixture-model'}});check('loop.fork_unknown',unknown(fork?.agent.session.snapshotEvents()??[],'forked')&&effects===1);await fork.dispose();
   }
   if(name==='@deepseek-ai/dsh-agent'){
-   const cordis=await load('@deepseek-ai/cordis'),sessions=await load('@deepseek-ai/dsh-session'),scope=await load('@deepseek-ai/dsh-scope');const ctx=new cordis.Context();const registry=new m.AgentRegistry(ctx);const session={id:sessions.SessionId('contract-agent')};const agent={id:session.id,session,ctx,status:'idle',steer:()=>{}};agent.ctx=scope.createScope(ctx,agent).ctx;let initialized=false;ctx.on('agent/created',async()=>{await new Promise(resolve=>setTimeout(resolve,10));initialized=true});const dispose=await registry.register(agent);check('agent.awaited_created',initialized&&registry.get(agent.id)===agent);await dispose();check('agent.disposal',registry.get(agent.id)===undefined);
+   const cordis=await load('@deepseek-ai/cordis'),sessions=await load('@deepseek-ai/dsh-session'),scope=await load('@deepseek-ai/dsh-scope');
+   const ctx=new cordis.Context();
+   const registry=new m.AgentRegistry(ctx);
+   const session={id:sessions.SessionId('contract-agent')};
+   const agent={id:session.id,session,ctx,status:'idle',steer:()=>{}};
+   agent.ctx=scope.createScope(ctx,agent).ctx;
+   let initialized=false;
+   ctx.on('agent/created',async()=>{await new Promise(resolve=>setTimeout(resolve,10));initialized=true});
+   const detach=registry.enter(agent);
+   try {
+    await registry.announce(agent,'startup');
+    check('agent.awaited_created',initialized&&registry.get(agent.id)===agent);
+   } finally {
+    detach();
+   }
+   check('agent.disposal',registry.get(agent.id)===undefined);
   }
   if(name==='@deepseek-ai/dsh-tools'){
-   const cordis=await load('@deepseek-ai/cordis'),prompt=await load('@deepseek-ai/dsh-system-prompt'),nativeReg=await load('@deepseek-ai/dsh-tool-registry-native');
-   const ctx=new cordis.Context();new prompt.SystemPrompt(ctx,{includeHarnessIdentity:false,includeRuntimeContext:false,personaPrefix:'',personaSuffix:''});const runtime=new m.ToolRuntime(ctx);
+   const cordis=await load('@deepseek-ai/cordis'),nativeReg=await load('@deepseek-ai/dsh-tool-registry-native');
+   const ctx=new cordis.Context();await setupToolPrompt(ctx);const runtime=new m.ToolRuntime(ctx);
    runtime.setRoot(new nativeReg.NativeToolRegistry());
    const agent={id:'contract-tools',ctx};let effects=0;const unregister=runtime.register(m.defineTool({name:'contract_effect',description:'confined effect counter',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{effects++;return {status:'ok'}}}));
    const sole=(batch)=>{if(batch.results.length!==1)throw new Error('probe_batch_shape');return batch.results[0].result};
@@ -24373,13 +25799,13 @@ for(const name of spec.lane==='resolve'?[]:spec.targets){let behavior=false;try{
    check('tools.valid_schema_value',m.validateJsonSchemaValue({type:'string'},'probe').length===0);check('tools.invalid_schema_value',m.validateJsonSchemaValue({type:'string'},12).length>0);
   }
   if(name==='@deepseek-ai/dsh-tool-registry-native'){
-   const cordis=await load('@deepseek-ai/cordis'),prompt=await load('@deepseek-ai/dsh-system-prompt'),tools=await load('@deepseek-ai/dsh-tools');
-   const ctx=new cordis.Context();new prompt.SystemPrompt(ctx,{includeHarnessIdentity:false,includeRuntimeContext:false,personaPrefix:'',personaSuffix:''});const runtime=new tools.ToolRuntime(ctx);
+   const cordis=await load('@deepseek-ai/cordis'),tools=await load('@deepseek-ai/dsh-tools');
+   const ctx=new cordis.Context();await setupToolPrompt(ctx);const runtime=new tools.ToolRuntime(ctx);
    const registry=new m.NativeToolRegistry();runtime.setRoot(registry);
    let effects=0;const unregister=runtime.register(tools.defineTool({name:'registry_effect',description:'confined registry effect',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{effects++;return {status:'ok'}}}));
    const batch=await runtime.execute({agent:{id:'contract-registry',ctx},calls:[{type:'tool-call',id:'native',name:'registry_effect',arguments:'{}'}],signal:new AbortController().signal});
    check('tool_registry.dispatch',batch.results.length===1&&batch.results[0].result.isError===false&&effects===1);unregister();
-   const ctx2=new cordis.Context();new prompt.SystemPrompt(ctx2,{includeHarnessIdentity:false,includeRuntimeContext:false,personaPrefix:'',personaSuffix:''});const runtime2=new tools.ToolRuntime(ctx2);
+   const ctx2=new cordis.Context();await setupToolPrompt(ctx2);const runtime2=new tools.ToolRuntime(ctx2);
    await m.apply(ctx2);
    let applied=0;runtime2.register(tools.defineTool({name:'registry_apply_effect',description:'confined applied registry effect',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{applied++;return {status:'ok'}}}));
    const batch2=await runtime2.execute({agent:{id:'contract-registry-apply',ctx:ctx2},calls:[{type:'tool-call',id:'applied',name:'registry_apply_effect',arguments:'{}'}],signal:new AbortController().signal});
@@ -24397,16 +25823,75 @@ for(const name of spec.lane==='resolve'?[]:spec.targets){let behavior=false;try{
 }
 console.log('DSH_CONTRACT_RESULT='+JSON.stringify({schema:'guard-host-contract/v2',checks:checks.sort(),failures:failures.sort()}));
 `;
-function runHostContractProbe(archives, targets) {
+function validateArchiveMember(archive, file) {
+	if (!probePackageName.test(archive.name) || file.startsWith("/") || file.includes("\\") || file.split("/").some((part) => !part || part === "." || part === ".." || part.toLowerCase() === "node_modules")) throw new Error("host_contract_probe_archive_invalid");
+}
+function stageProbeGraph(root, driver, archives, graph, targets) {
+	if (graph.nodes.length > MAX_PROBE_PACKAGES || graph.edges.length > MAX_PROBE_EDGES) throw new Error("host_contract_probe_graph_too_large");
+	const identities = new Map(archives.map((archive) => [probeArchiveKey(archive), archive]));
+	const instances = /* @__PURE__ */ new Map();
+	const staged = /* @__PURE__ */ new Map();
+	for (const { id,...identity } of graph.nodes) {
+		const key = probeArchiveKey(identity), archive = identities.get(key);
+		if (!archive || !probeInstanceId.test(id) || instances.has(id) || !probePackageName.test(identity.name)) throw new Error("host_contract_probe_graph_invalid");
+		const destination = join(root, "instances", String(instances.size), identity.name);
+		instances.set(id, {
+			name: identity.name,
+			root: destination
+		});
+		const previous = staged.get(key);
+		for (const [file, content] of Object.entries(archive.files)) {
+			validateArchiveMember(archive, file);
+			const path$1 = join(destination, file);
+			mkdirSync(dirname(path$1), { recursive: true });
+			if (previous) linkSync(join(previous, file), path$1);
+			else writeFileSync(path$1, content, { flag: "wx" });
+		}
+		staged.set(key, destination);
+	}
+	function link(parent, name, id) {
+		const resolved = instances.get(id);
+		if (!resolved || resolved.name !== name || !probePackageName.test(name)) throw new Error("host_contract_probe_graph_invalid");
+		const route = join(parent, "node_modules", name);
+		mkdirSync(dirname(route), { recursive: true });
+		symlinkSync(resolved.root, route, process.platform === "win32" ? "junction" : "dir");
+	}
+	const driverRoutes = new Map(Object.entries(graph.roots));
+	for (const target of new Set(targets)) {
+		if (driverRoutes.has(target)) continue;
+		const candidates = graph.nodes.filter((node) => node.name === target);
+		if (candidates.length !== 1) throw new Error("host_contract_probe_graph_invalid");
+		driverRoutes.set(target, candidates[0].id);
+	}
+	const agentName = "@deepseek-ai/dsh-agent";
+	const scopeName = "@deepseek-ai/dsh-scope";
+	if (targets.includes(agentName)) {
+		const agent = driverRoutes.get(agentName);
+		const bindings = graph.edges.filter((edge) => edge.from === agent && edge.dependency === scopeName);
+		const alreadySelected = driverRoutes.get(scopeName);
+		if (bindings.length !== 1 || alreadySelected && alreadySelected !== bindings[0].to) throw new Error("host_contract_probe_graph_invalid");
+		driverRoutes.set(scopeName, bindings[0].to);
+	}
+	for (const [name, id] of driverRoutes) link(driver, name, id);
+	for (const edge of graph.edges) {
+		const source = instances.get(edge.from);
+		if (!source) throw new Error("host_contract_probe_graph_invalid");
+		link(source.root, edge.dependency, edge.to);
+	}
+}
+function runHostContractProbe(archives, targets, graph) {
 	const root = realpathSync(mkdtempSync(join(tmpdir(), "guard-host-contract-")));
 	try {
-		for (const archive of archives) for (const [file, content] of Object.entries(archive.files)) {
-			if (!/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(archive.name) || file.startsWith("/") || file.includes("\\") || file.split("/").some((part) => !part || part === "." || part === "..")) throw new Error("host_contract_probe_archive_invalid");
-			const path$1 = join(root, "node_modules", archive.name, file);
+		const driver = join(root, "driver");
+		mkdirSync(driver);
+		if (graph) stageProbeGraph(root, driver, archives, graph, targets);
+		else for (const archive of archives) for (const [file, content] of Object.entries(archive.files)) {
+			validateArchiveMember(archive, file);
+			const path$1 = join(driver, "node_modules", archive.name, file);
 			mkdirSync(dirname(path$1), { recursive: true });
-			writeFileSync(path$1, content);
+			writeFileSync(path$1, content, { flag: "wx" });
 		}
-		writeFileSync(join(root, "probe.mjs"), DRIVER);
+		writeFileSync(join(driver, "probe.mjs"), DRIVER);
 		const env = {};
 		if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
 		const conditions = hostNodeConditions();
@@ -24416,7 +25901,7 @@ function runHostContractProbe(archives, targets) {
 			failures: []
 		};
 		for (const lane of ["import", conditions.requireModule ? "require" : "resolve"]) {
-			writeFileSync(join(root, "probe.json"), JSON.stringify({
+			writeFileSync(join(driver, "probe.json"), JSON.stringify({
 				targets,
 				lane
 			}));
@@ -24424,9 +25909,9 @@ function runHostContractProbe(archives, targets) {
 				...conditions.childArgs,
 				process.allowedNodeEnvironmentFlags.has("--permission") ? "--permission" : "--experimental-permission",
 				`--allow-fs-read=${root}`,
-				join(root, "probe.mjs")
+				join(driver, "probe.mjs")
 			], {
-				cwd: root,
+				cwd: driver,
 				env,
 				encoding: "utf8",
 				timeout: 2e4,
@@ -24470,8 +25955,15 @@ function canonical$1(value) {
 	return JSON.stringify(value, (_key, current) => current && typeof current === "object" && !Array.isArray(current) ? Object.fromEntries(Object.entries(current).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) : current);
 }
 const hash$3 = (value) => createHash("sha256").update(canonical$1(value)).digest("hex");
-function bindingDigest$1(packages$12, dependencies = []) {
-	return hash$3([...packages$12, ...dependencies].sort((a, b) => a.name < b.name ? -1 : 1));
+const MAX_GRAPH_RECEIPT_BYTES = 64 * 1024 * 1024;
+function bindingDigest$1(packages$13, dependencies = [], graph) {
+	if (graph) return hash$3({
+		schema: "guard-host-instance-graph/v1",
+		packages: packages$13,
+		dependencies,
+		graph
+	});
+	return hash$3([...packages$13, ...dependencies].sort((a, b) => a.name < b.name ? -1 : 1));
 }
 function receiptPath(profileRoot, digest$1) {
 	return join(profileRoot, ".dsh-completion-guard", "host-contracts", digest$1 + ".json");
@@ -24480,16 +25972,55 @@ function readReceipt(profileRoot, trust) {
 	if (!profileRoot || trust.contract?.schema !== HOST_CONTRACT_SCHEMA || !/^[a-f0-9]{64}$/.test(trust.contract.receiptDigest)) return fail$2("host_trust_contract_receipt_missing");
 	const root = realpathSync(profileRoot), path$1 = receiptPath(root, trust.contract.receiptDigest);
 	try {
-		if (!lstatSync(path$1).isFile() || lstatSync(path$1).isSymbolicLink() || realpathSync(path$1) !== path$1 || !path$1.startsWith(root + sep)) return fail$2("host_trust_contract_receipt_invalid");
+		const stat = lstatSync(path$1);
+		if (!stat.isFile() || stat.isSymbolicLink() || realpathSync(path$1) !== path$1 || !path$1.startsWith(root + sep)) return fail$2("host_trust_contract_receipt_invalid");
+		const limit = trust.binding === "instance-graph/v1" ? MAX_GRAPH_RECEIPT_BYTES : 256 * 1024;
+		if (stat.size > limit) return fail$2("host_trust_contract_receipt_invalid");
 		const bytes$1 = readFileSync(path$1);
-		if (bytes$1.length > 256 * 1024) return fail$2("host_trust_contract_receipt_invalid");
+		if (bytes$1.length > limit) return fail$2("host_trust_contract_receipt_invalid");
 		const receipt = JSON.parse(bytes$1.toString());
-		if (receipt.schema !== HOST_CONTRACT_SCHEMA || hash$3(receipt) !== trust.contract.receiptDigest || receipt.bindingDigest !== bindingDigest$1(trust.packages, trust.probeDependencies) || receipt.bindingDigest !== trust.contract.bindingDigest || receipt.conditionsDigest !== hostNodeConditions().digest || receipt.conditionsDigest !== trust.contract.conditionsDigest || !Array.isArray(receipt.checks) || !receipt.checks.length || !Array.isArray(receipt.unqualifiedOptionalPackages)) return fail$2("host_trust_contract_binding_mismatch");
+		if (receipt.schema !== HOST_CONTRACT_SCHEMA || hash$3(receipt) !== trust.contract.receiptDigest || receipt.bindingDigest !== trust.contract.bindingDigest || receipt.conditionsDigest !== hostNodeConditions().digest || receipt.conditionsDigest !== trust.contract.conditionsDigest || !Array.isArray(receipt.checks) || !receipt.checks.length || !Array.isArray(receipt.unqualifiedOptionalPackages)) return fail$2("host_trust_contract_binding_mismatch");
 		return receipt;
 	} catch (error) {
 		if (error instanceof HostTrustError) throw error;
 		return fail$2("host_trust_contract_receipt_missing");
 	}
+}
+function validateGraph(graph, packages$13, dependencies) {
+	if (!graph || !graph.roots || typeof graph.roots !== "object" || Array.isArray(graph.roots) || !Array.isArray(graph.nodes) || graph.nodes.length > MAX_PROBE_PACKAGES || !Array.isArray(graph.edges) || graph.edges.length > MAX_PROBE_EDGES) return fail$2("host_trust_identity_invalid");
+	const total = [...packages$13, ...dependencies];
+	const archives = new Set(total.map(probeArchiveKey));
+	const names = new Set(packages$13.map((row$3) => row$3.name));
+	const instances = /* @__PURE__ */ new Map();
+	const used = /* @__PURE__ */ new Set();
+	for (const node of graph.nodes) {
+		if (!node || !probeInstanceId.test(node.id) || instances.has(node.id) || !archives.has(probeArchiveKey(node)) || names.has(node.name) && graph.roots[node.name] !== node.id) return fail$2("host_trust_identity_invalid");
+		instances.set(node.id, node);
+		used.add(probeArchiveKey(node));
+	}
+	if (used.size !== archives.size || Object.keys(graph.roots).length !== packages$13.length) return fail$2("host_trust_identity_invalid");
+	for (const row$3 of packages$13) {
+		const node = instances.get(graph.roots[row$3.name]);
+		if (!node || probeArchiveKey(node) !== probeArchiveKey(row$3)) return fail$2("host_trust_identity_invalid");
+	}
+	const routes = /* @__PURE__ */ new Map();
+	const outgoing = /* @__PURE__ */ new Map();
+	for (const edge of graph.edges) {
+		if (!edge || !instances.has(edge.from) || instances.get(edge.to)?.name !== edge.dependency) return fail$2("host_trust_identity_invalid");
+		const prior = routes.get(edge.from) ?? /* @__PURE__ */ new Set();
+		if (prior.has(edge.dependency)) return fail$2("host_trust_identity_invalid");
+		prior.add(edge.dependency);
+		routes.set(edge.from, prior);
+		const targets = outgoing.get(edge.from) ?? [];
+		targets.push(edge.to);
+		outgoing.set(edge.from, targets);
+	}
+	const reachable = new Set(Object.values(graph.roots)), queue = [...reachable];
+	for (const importer of queue) for (const target of outgoing.get(importer) ?? []) if (!reachable.has(target)) {
+		reachable.add(target);
+		queue.push(target);
+	}
+	if (reachable.size !== instances.size) return fail$2("host_trust_identity_invalid");
 }
 /** Use the same version-specific bytes for trust acquisition and runtime checks. */
 function baselineFor(rows) {
@@ -24500,19 +26031,52 @@ function baselineFor(rows) {
 * receipt, whose complete byte graph and startup conditions are bound. */
 function qualifyHostTrust(value, profileRoot) {
 	const trust = value;
-	if (trust?.schema !== "dsh-host-registry-trust/v1" || trust.source !== "https://registry.npmjs.org/" || trust.qualification !== HOST_CONTRACT_SCHEMA || !Array.isArray(trust.packages)) return fail$2("host_trust_source_untrusted");
-	const known = new Set(baselineFor(trust.packages).packages.map((p) => p.name)), names = /* @__PURE__ */ new Set();
-	for (const row$3 of [...trust.packages, ...trust.probeDependencies ?? []]) {
-		if (!row$3 || names.has(row$3.name) || !parseHostVersion(row$3.version) || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(row$3.integrity) || !row$3.modules || Array.isArray(row$3.modules) || !/^[a-f0-9]{64}$/.test(row$3.modules["package.json"])) return fail$2("host_trust_identity_invalid");
+	if (trust?.schema !== "dsh-host-registry-trust/v1" || trust.source !== "https://registry.npmjs.org/" || trust.qualification !== HOST_CONTRACT_SCHEMA || trust.binding !== void 0 && trust.binding !== "instance-graph/v1") return fail$2("host_trust_source_untrusted");
+	const receipt = readReceipt(profileRoot, trust);
+	const graphMode = trust.binding === "instance-graph/v1";
+	if (graphMode !== Boolean(receipt.graphAuthority)) return fail$2("host_trust_contract_binding_mismatch");
+	const packages$13 = receipt.graphAuthority?.packages ?? trust.packages;
+	const dependencies = receipt.graphAuthority?.probeDependencies ?? trust.probeDependencies;
+	const graph = receipt.graphAuthority?.probeGraph;
+	if (!Array.isArray(packages$13) || dependencies !== void 0 && !Array.isArray(dependencies) || packages$13.length + (dependencies?.length ?? 0) > MAX_PROBE_PACKAGES) return fail$2("host_trust_identity_invalid");
+	if (!packages$13.every((row$3) => row$3 && typeof row$3.name === "string")) return fail$2("host_trust_identity_invalid");
+	const known = new Set(baselineFor(packages$13).packages.map((p) => p.name)), names = /* @__PURE__ */ new Set(), identities = /* @__PURE__ */ new Set();
+	for (const row$3 of [...packages$13, ...dependencies ?? []]) {
+		if (!row$3 || !probePackageName.test(row$3.name) || row$3.name.length > 214 || !parseHostVersion(row$3.version) || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(row$3.integrity) || !row$3.modules || Array.isArray(row$3.modules) || !/^[a-f0-9]{64}$/.test(row$3.modules["package.json"])) return fail$2("host_trust_identity_invalid");
+		const identity = graphMode ? probeArchiveKey(row$3) : row$3.name;
+		if (identities.has(identity)) return fail$2("host_trust_identity_invalid");
+		identities.add(identity);
 		for (const [file, digest$1] of Object.entries(row$3.modules)) if (!/^[a-f0-9]{64}$/.test(digest$1) || file.startsWith("/") || file.includes("\\") || file.split("/").some((part) => !part || part === "." || part === "..")) return fail$2("host_trust_identity_invalid");
+	}
+	for (const row$3 of packages$13) {
+		if (names.has(row$3.name) || !known.has(row$3.name)) return fail$2("host_trust_identity_invalid");
 		names.add(row$3.name);
 	}
-	if (trust.packages.some((row$3) => !known.has(row$3.name))) return fail$2("host_trust_identity_invalid");
-	const receipt = readReceipt(profileRoot, trust);
-	return JSON.parse(JSON.stringify({
+	if (graphMode) {
+		if (!graph || trust.probeGraph && hash$3(trust.probeGraph) !== hash$3(graph) || trust.packages && hash$3(trust.packages) !== hash$3(packages$13) || trust.probeDependencies && hash$3(trust.probeDependencies) !== hash$3(dependencies)) return fail$2("host_trust_contract_binding_mismatch");
+		validateGraph(graph, packages$13, dependencies ?? []);
+	} else if (trust.probeGraph !== void 0) return fail$2("host_trust_contract_binding_mismatch");
+	if (bindingDigest$1(packages$13, dependencies, graph) !== receipt.bindingDigest) return fail$2("host_trust_contract_binding_mismatch");
+	if (!graphMode) return JSON.parse(JSON.stringify({
 		...trust,
 		unqualifiedOptionalPackages: receipt.unqualifiedOptionalPackages
 	}));
+	const reference = {
+		schema: trust.schema,
+		source: trust.source,
+		qualification: trust.qualification,
+		binding: trust.binding,
+		contract: trust.contract
+	};
+	const restored = {
+		...reference,
+		packages: packages$13,
+		probeDependencies: dependencies,
+		probeGraph: graph,
+		unqualifiedOptionalPackages: receipt.unqualifiedOptionalPackages
+	};
+	Object.defineProperty(restored, "toJSON", { value: () => reference });
+	return restored;
 }
 function parseHostTrust(text, profileRoot) {
 	if (text.length > 4 * 1024 * 1024) return fail$2("host_trust_identity_invalid");
@@ -24524,7 +26088,7 @@ function parseHostTrust(text, profileRoot) {
 	}
 }
 function hostTrustDigest(trust) {
-	const packages$12 = [...trust.packages].sort((a, b) => a.name.localeCompare(b.name)).map((row$3) => ({
+	const packages$13 = [...trust.packages].sort((a, b) => a.name.localeCompare(b.name)).map((row$3) => ({
 		name: row$3.name,
 		version: row$3.version,
 		integrity: row$3.integrity,
@@ -24532,7 +26096,7 @@ function hostTrustDigest(trust) {
 	}));
 	return createHash("sha256").update(JSON.stringify({
 		...trust,
-		packages: packages$12
+		packages: packages$13
 	})).digest("hex");
 }
 const paxMetadataKeys = new Set([
@@ -24680,8 +26244,6 @@ function registryArchiveFiles(bytes$1, row$3) {
 function registryArchiveModules(bytes$1, row$3) {
 	return Object.fromEntries(Object.entries(registryArchiveFiles(bytes$1, row$3)).map(([file, content]) => [file, createHash("sha256").update(content).digest("hex")]));
 }
-const MAX_PROBE_PACKAGES = 1024;
-const MAX_PROBE_EDGES = 8192;
 const MAX_PROBE_ARCHIVE_BYTES = 512 * 1024 * 1024;
 const MAX_PROBE_PROJECTED_BYTES = 1024 * 1024 * 1024;
 const HOST_TRUST_DURATION_MS = 10 * 6e4;
@@ -24794,8 +26356,116 @@ async function registryRequest(fetcher, url, detail, deadline) {
 	}
 	return fail$2("host_trust_registry_unavailable", detail);
 }
+function requiredProbeDependencies(archive) {
+	const manifest = JSON.parse(archive.files["package.json"].toString());
+	return Object.keys({
+		...manifest.dependencies,
+		...manifest.peerDependencies
+	}).filter((name) => !manifest.peerDependenciesMeta?.[name]?.optional || name in (manifest.dependencies ?? {}));
+}
+async function acquireProbeGraph(packages$13, targets, normalized, resolveRoot, resolveDependency, signal, acquire, archives) {
+	const roots = Object.fromEntries(packages$13.map((row$3) => [row$3.name, resolveRoot(row$3)]));
+	const nodes = /* @__PURE__ */ new Map();
+	const outgoing = /* @__PURE__ */ new Map();
+	const declaredIntegrity = /* @__PURE__ */ new Map();
+	const dependencies = [];
+	let edgeCount = 0;
+	const addNode = (id, identity) => {
+		if (typeof id !== "string" || !probeInstanceId.test(id) || !identity.version || !identity.integrity) return fail$2("host_contract_probe_dependency_unbound");
+		const existing = nodes.get(id);
+		if (existing && probeArchiveKey(existing) !== probeArchiveKey(identity)) return fail$2("host_contract_probe_dependency_conflict");
+		if (Object.hasOwn(roots, identity.name) && roots[identity.name] !== id) return fail$2("host_contract_probe_dependency_conflict");
+		const registryKey = JSON.stringify([identity.name, identity.version]);
+		const integrity = declaredIntegrity.get(registryKey);
+		if (integrity && integrity !== identity.integrity) return fail$2("host_contract_probe_dependency_conflict");
+		declaredIntegrity.set(registryKey, identity.integrity);
+		if (existing) return existing;
+		if (nodes.size >= MAX_PROBE_PACKAGES) return fail$2("host_contract_probe_graph_too_large");
+		const node = {
+			id,
+			name: identity.name,
+			version: identity.version,
+			integrity: identity.integrity
+		};
+		nodes.set(id, node);
+		return node;
+	};
+	for (const row$3 of packages$13) addNode(roots[row$3.name], row$3);
+	const bind = async (requests) => {
+		if (requests.length + edgeCount > MAX_PROBE_EDGES) return fail$2("host_contract_probe_graph_too_large");
+		const selected = await mapRegistryRows(requests, async ({ importer, dependency, version: version$1 }) => {
+			if (!probePackageName.test(dependency)) return fail$2("host_contract_probe_dependency_unbound");
+			const identity = await awaitSignal(Promise.resolve().then(() => resolveDependency?.(dependency, importer.name, signal, {
+				name: importer.name,
+				version: importer.version,
+				integrity: importer.integrity,
+				instanceId: importer.id
+			})), signal);
+			if (!identity || identity.name !== dependency || version$1 !== void 0 && identity.version !== version$1 || !identity.instanceId || !identity.version || !identity.integrity) return fail$2("host_contract_probe_dependency_unbound");
+			return identity;
+		});
+		const newArchives = /* @__PURE__ */ new Map();
+		const reached = [];
+		for (let index$1 = 0; index$1 < requests.length; index$1++) {
+			const { importer, dependency } = requests[index$1];
+			const identity = selected[index$1], target = addNode(identity.instanceId, identity);
+			const edges$1 = outgoing.get(importer.id) ?? /* @__PURE__ */ new Map();
+			const prior = edges$1.get(dependency);
+			if (prior !== void 0 && prior !== target.id) return fail$2("host_contract_probe_dependency_conflict");
+			if (!prior) edgeCount++;
+			edges$1.set(dependency, target.id);
+			outgoing.set(importer.id, edges$1);
+			const key = probeArchiveKey(target);
+			if (!archives.has(key)) newArchives.set(key, target);
+			reached.push(target);
+		}
+		const obtained = await mapRegistryRows([...newArchives.values()], acquire);
+		for (const archive of obtained) {
+			archives.set(probeArchiveKey(archive.identity), archive);
+			dependencies.push(archive.identity);
+		}
+		return reached;
+	};
+	const extra = await bind(normalized.map((edge) => ({
+		importer: nodes.get(roots[edge.importer]),
+		dependency: edge.dependency,
+		version: edge.version
+	})));
+	const visited = /* @__PURE__ */ new Set();
+	let layer = [...packages$13.filter((row$3) => targets.has(row$3.name) || HOST_CONTRACT_CONSUMERS.includes(row$3.name)).map((row$3) => nodes.get(roots[row$3.name])), ...extra];
+	while (layer.length) {
+		const requests = [];
+		for (const importer of layer) {
+			if (visited.has(importer.id)) continue;
+			visited.add(importer.id);
+			for (const dependency of requiredProbeDependencies(archives.get(probeArchiveKey(importer)))) {
+				if (requests.length >= MAX_PROBE_EDGES) return fail$2("host_contract_probe_graph_too_large");
+				requests.push({
+					importer,
+					dependency
+				});
+			}
+		}
+		layer = await bind(requests);
+	}
+	const edges = [];
+	for (const [from, targets$1] of outgoing) for (const [dependency, to] of targets$1) edges.push({
+		from,
+		dependency,
+		to
+	});
+	return {
+		graph: {
+			roots,
+			nodes: [...nodes.values()],
+			edges
+		},
+		dependencies
+	};
+}
 async function acquireHostTrust(rows, fetcher = fetch, options) {
-	const packages$12 = [], dependencies = [], archives = [];
+	const packages$13 = [], dependencies = [], archives = [];
+	const acquired = /* @__PURE__ */ new Map();
 	const identities = /* @__PURE__ */ new Map();
 	let archiveBytes = 0, projectedBytes = 0;
 	const duration = AbortSignal.timeout(HOST_TRUST_DURATION_MS);
@@ -24829,6 +26499,7 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 				name: row$3.name,
 				version: row$3.version,
 				integrity: row$3.integrity,
+				...options?.rootInstance ? { loadingDigest: hostManifestLoadingDigest(files$1["package.json"].toString("utf8")) } : {},
 				modules: Object.fromEntries(Object.entries(files$1).map(([file, content]) => [file, createHash("sha256").update(content).digest("hex")]))
 			}
 		};
@@ -24836,12 +26507,18 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 	const register = ({ files: files$1, identity }) => {
 		archives.push({
 			name: identity.name,
+			version: identity.version,
+			integrity: identity.integrity,
 			files: files$1
+		});
+		acquired.set(probeArchiveKey(identity), {
+			files: files$1,
+			identity
 		});
 		identities.set(identity.name, identity);
 		return identity;
 	};
-	for (const result$1 of await mapRegistryRows(rows, acquire)) packages$12.push(register(result$1));
+	for (const result$1 of await mapRegistryRows(rows, acquire)) packages$13.push(register(result$1));
 	if (!options?.profileRoot) return fail$2("host_trust_receipt_root_missing");
 	const targets = [], checks = [], equivalent = /* @__PURE__ */ new Set();
 	const normalizedEdges = [];
@@ -24897,75 +26574,115 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 		}
 		return false;
 	};
-	for (const row$3 of packages$12) {
+	for (const row$3 of packages$13) {
 		if (!baseline.packages.find((p) => p.name === row$3.name)) return fail$2("host_trust_identity_invalid");
 		const files$1 = archives.find((a) => a.name === row$3.name).files;
 		if (reviewedEquivalent(row$3, files$1, true)) equivalent.add(row$3.name);
 		else targets.push(row$3.name);
 	}
-	const normalizedIntegrity = /* @__PURE__ */ new Map();
-	if (normalizedEdges.length > MAX_PROBE_EDGES) return fail$2("host_contract_probe_graph_too_large");
-	for (const edge of normalizedEdges) {
-		const importerIdentity = identities.get(edge.importer);
-		const identity = await awaitSignal(Promise.resolve().then(() => options.dependencyIdentity?.(edge.dependency, edge.importer, deadline, importerIdentity)), deadline);
-		if (!identity || identity.name !== edge.dependency || identity.version !== edge.version || !identity.integrity) return fail$2("host_contract_probe_dependency_unbound");
-		const known = identities.get(identity.name);
-		if (known && (known.version !== identity.version || known.integrity !== identity.integrity)) return fail$2("host_contract_probe_dependency_conflict");
-		const previous = normalizedIntegrity.get(identity.name);
-		if (previous && previous !== identity.integrity) return fail$2("host_contract_probe_dependency_conflict");
-		if (!known && !previous) {
-			const detail = `package ${identity.name}@${identity.version}: metadata request failed`;
-			const fetched = await request(`https://registry.npmjs.org/${encodeURIComponent(identity.name)}/${encodeURIComponent(identity.version)}`, detail);
-			const metadata$1 = parseRegistryMetadata(await readBoundedResponse(fetched.response, 4 * 1024 * 1024, "host_trust_registry_metadata_too_large", fetched.signal, detail), detail);
-			if (metadata$1.name !== identity.name || metadata$1.version !== identity.version || metadata$1.dist?.integrity !== identity.integrity) return fail$2("host_trust_registry_identity_mismatch");
-			normalizedIntegrity.set(identity.name, identity.integrity);
+	let graph;
+	if (options.rootInstance) {
+		const closure = await acquireProbeGraph(packages$13, new Set(targets), normalizedEdges, options.rootInstance, options.dependencyIdentity, deadline, acquire, acquired);
+		graph = closure.graph;
+		dependencies.push(...closure.dependencies);
+		for (const row$3 of dependencies) {
+			const archive = acquired.get(probeArchiveKey(row$3));
+			archives.push({
+				name: row$3.name,
+				version: row$3.version,
+				integrity: row$3.integrity,
+				files: archive.files
+			});
 		}
-	}
-	const visited = /* @__PURE__ */ new Set(), queue = [...new Set([...targets, ...packages$12.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name)).map((p) => p.name)])];
-	let edges = 0;
-	while (queue.length) {
-		const name = queue.shift();
-		if (visited.has(name)) continue;
-		visited.add(name);
-		if (visited.size > MAX_PROBE_PACKAGES) return fail$2("host_contract_probe_graph_too_large");
-		const archive = archives.find((a) => a.name === name);
-		const manifest = JSON.parse(archive.files["package.json"].toString());
-		for (const dependency of Object.keys({
-			...manifest.dependencies,
-			...manifest.peerDependencies
-		}).filter((dependency$1) => !manifest.peerDependenciesMeta?.[dependency$1]?.optional || dependency$1 in (manifest.dependencies ?? {}))) {
-			if (++edges > MAX_PROBE_EDGES) return fail$2("host_contract_probe_graph_too_large");
-			if (!identities.has(dependency) && identities.size >= MAX_PROBE_PACKAGES) return fail$2("host_contract_probe_graph_too_large");
-			const importerIdentity = identities.get(name);
-			const identity = await awaitSignal(Promise.resolve().then(() => options.dependencyIdentity?.(dependency, name, deadline, importerIdentity)), deadline);
-			if (!identity || identity.name !== dependency || !identity.version || !identity.integrity) return fail$2("host_contract_probe_dependency_unbound");
-			const existing = identities.get(dependency);
-			if (existing && (existing.version !== identity.version || existing.integrity !== identity.integrity)) return fail$2("host_contract_probe_dependency_conflict", `dependency ${dependency} resolves to conflicting identities`);
-			if (!existing) {
-				if (identities.size >= MAX_PROBE_PACKAGES) return fail$2("host_contract_probe_graph_too_large");
-				dependencies.push(register(await acquire(identity)));
+		const byInstance = new Map(graph.nodes.map((node) => [node.id, node]));
+		const outgoing = /* @__PURE__ */ new Map();
+		for (const edge of graph.edges) {
+			const routes = outgoing.get(edge.from) ?? [];
+			routes.push(edge.to);
+			outgoing.set(edge.from, routes);
+		}
+		const knownEquivalent = new Set(packages$13.filter((row$3) => equivalent.has(row$3.name)).map(probeArchiveKey));
+		const consumers = new Set(HOST_CONTRACT_CONSUMERS);
+		const graphEquivalent = (id, seen = /* @__PURE__ */ new Set()) => {
+			if (seen.has(id)) return true;
+			seen.add(id);
+			return knownEquivalent.has(probeArchiveKey(byInstance.get(id))) && (outgoing.get(id) ?? []).every((target) => graphEquivalent(target, seen));
+		};
+		for (const node of graph.nodes) {
+			if (!consumers.has(node.name) && graph.roots[node.name] !== node.id) continue;
+			const key = probeArchiveKey(node);
+			if (!knownEquivalent.has(key)) {
+				if (consumers.has(node.name)) targets.push(node.name);
+			} else if (consumers.has(node.name) && !graphEquivalent(node.id)) {
+				targets.push(node.name);
+				checks.push("reviewed_program_bytes:" + node.name);
+			} else checks.push("reviewed_program_equivalence:" + node.name);
+		}
+	} else {
+		const normalizedIntegrity = /* @__PURE__ */ new Map();
+		if (normalizedEdges.length > MAX_PROBE_EDGES) return fail$2("host_contract_probe_graph_too_large");
+		for (const edge of normalizedEdges) {
+			const importerIdentity = identities.get(edge.importer);
+			const identity = await awaitSignal(Promise.resolve().then(() => options.dependencyIdentity?.(edge.dependency, edge.importer, deadline, importerIdentity)), deadline);
+			if (!identity || identity.name !== edge.dependency || identity.version !== edge.version || !identity.integrity) return fail$2("host_contract_probe_dependency_unbound");
+			const known = identities.get(identity.name);
+			if (known && (known.version !== identity.version || known.integrity !== identity.integrity)) return fail$2("host_contract_probe_dependency_conflict");
+			const previous = normalizedIntegrity.get(identity.name);
+			if (previous && previous !== identity.integrity) return fail$2("host_contract_probe_dependency_conflict");
+			if (!known && !previous) {
+				const detail = `package ${identity.name}@${identity.version}: metadata request failed`;
+				const fetched = await request(`https://registry.npmjs.org/${encodeURIComponent(identity.name)}/${encodeURIComponent(identity.version)}`, detail);
+				const metadata$1 = parseRegistryMetadata(await readBoundedResponse(fetched.response, 4 * 1024 * 1024, "host_trust_registry_metadata_too_large", fetched.signal, detail), detail);
+				if (metadata$1.name !== identity.name || metadata$1.version !== identity.version || metadata$1.dist?.integrity !== identity.integrity) return fail$2("host_trust_registry_identity_mismatch");
+				normalizedIntegrity.set(identity.name, identity.integrity);
 			}
-			queue.push(dependency);
 		}
+		const visited = /* @__PURE__ */ new Set(), queue = [...new Set([...targets, ...packages$13.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name)).map((p) => p.name)])];
+		let edges = 0;
+		while (queue.length) {
+			const name = queue.shift();
+			if (visited.has(name)) continue;
+			visited.add(name);
+			if (visited.size > MAX_PROBE_PACKAGES) return fail$2("host_contract_probe_graph_too_large");
+			const archive = archives.find((a) => a.name === name);
+			const manifest = JSON.parse(archive.files["package.json"].toString());
+			for (const dependency of Object.keys({
+				...manifest.dependencies,
+				...manifest.peerDependencies
+			}).filter((dependency$1) => !manifest.peerDependenciesMeta?.[dependency$1]?.optional || dependency$1 in (manifest.dependencies ?? {}))) {
+				if (++edges > MAX_PROBE_EDGES) return fail$2("host_contract_probe_graph_too_large");
+				if (!identities.has(dependency) && identities.size >= MAX_PROBE_PACKAGES) return fail$2("host_contract_probe_graph_too_large");
+				const importerIdentity = identities.get(name);
+				const identity = await awaitSignal(Promise.resolve().then(() => options.dependencyIdentity?.(dependency, name, deadline, importerIdentity)), deadline);
+				if (!identity || identity.name !== dependency || !identity.version || !identity.integrity) return fail$2("host_contract_probe_dependency_unbound");
+				const existing = identities.get(dependency);
+				if (existing && (existing.version !== identity.version || existing.integrity !== identity.integrity)) return fail$2("host_contract_probe_dependency_conflict", `dependency ${dependency} resolves to conflicting identities`);
+				if (!existing) {
+					if (identities.size >= MAX_PROBE_PACKAGES) return fail$2("host_contract_probe_graph_too_large");
+					dependencies.push(register(await acquire(identity)));
+				}
+				queue.push(dependency);
+			}
+		}
+		for (const row$3 of dependencies.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name))) if (reviewedEquivalent(row$3, archives.find((a) => a.name === row$3.name).files)) equivalent.add(row$3.name);
+		else targets.push(row$3.name);
+		const graphEquivalent = (name, seen = /* @__PURE__ */ new Set()) => {
+			if (seen.has(name)) return true;
+			seen.add(name);
+			if (!equivalent.has(name)) return false;
+			const archive = archives.find((a) => a.name === name);
+			const manifest = JSON.parse(archive.files["package.json"].toString());
+			return Object.keys({
+				...manifest.dependencies,
+				...manifest.peerDependencies
+			}).filter((n) => !manifest.peerDependenciesMeta?.[n]?.optional || n in (manifest.dependencies ?? {})).every((n) => graphEquivalent(n, seen));
+		};
+		for (const row$3 of [...packages$13, ...dependencies.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name))]) if (equivalent.has(row$3.name)) if (HOST_CONTRACT_CONSUMERS.includes(row$3.name) && !graphEquivalent(row$3.name)) {
+			targets.push(row$3.name);
+			checks.push("reviewed_program_bytes:" + row$3.name);
+		} else checks.push("reviewed_program_equivalence:" + row$3.name);
 	}
-	for (const row$3 of dependencies.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name))) if (reviewedEquivalent(row$3, archives.find((a) => a.name === row$3.name).files)) equivalent.add(row$3.name);
-	else targets.push(row$3.name);
-	const graphEquivalent = (name, seen = /* @__PURE__ */ new Set()) => {
-		if (seen.has(name)) return true;
-		seen.add(name);
-		if (!equivalent.has(name)) return false;
-		const archive = archives.find((a) => a.name === name);
-		const manifest = JSON.parse(archive.files["package.json"].toString());
-		return Object.keys({
-			...manifest.dependencies,
-			...manifest.peerDependencies
-		}).filter((n) => !manifest.peerDependenciesMeta?.[n]?.optional || n in (manifest.dependencies ?? {})).every((n) => graphEquivalent(n, seen));
-	};
-	for (const row$3 of [...packages$12, ...dependencies.filter((p) => HOST_CONTRACT_CONSUMERS.includes(p.name))]) if (equivalent.has(row$3.name)) if (HOST_CONTRACT_CONSUMERS.includes(row$3.name) && !graphEquivalent(row$3.name)) {
-		targets.push(row$3.name);
-		checks.push("reviewed_program_bytes:" + row$3.name);
-	} else checks.push("reviewed_program_equivalence:" + row$3.name);
-	const result = targets.length ? runHostContractProbe(archives, [...new Set(targets)]) : {
+	const result = targets.length ? runHostContractProbe(archives, [...new Set(targets)], graph) : {
 		schema: HOST_CONTRACT_SCHEMA,
 		checks: [],
 		failures: []
@@ -24975,17 +26692,24 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 	const optional = result.failures.length ? targets.filter((name) => ["@deepseek-ai/dsh-goal", "@deepseek-ai/dsh-tool-goal"].includes(name)) : [];
 	const receipt = {
 		schema: HOST_CONTRACT_SCHEMA,
-		bindingDigest: bindingDigest$1(packages$12, dependencies),
+		bindingDigest: bindingDigest$1(packages$13, dependencies, graph),
 		conditionsDigest: hostNodeConditions().digest,
 		checks: [...checks, ...result.checks].sort(),
-		unqualifiedOptionalPackages: optional.sort()
+		unqualifiedOptionalPackages: optional.sort(),
+		...graph ? { graphAuthority: {
+			packages: packages$13,
+			probeDependencies: dependencies,
+			probeGraph: graph
+		} } : {}
 	};
-	const receiptDigest = hash$3(receipt), path$1 = receiptPath(realpathSync(options.profileRoot), receiptDigest);
+	const receiptText = canonical$1(receipt);
+	if (Buffer.byteLength(receiptText) > (graph ? MAX_GRAPH_RECEIPT_BYTES : 256 * 1024)) return fail$2("host_trust_contract_receipt_invalid");
+	const receiptDigest = createHash("sha256").update(receiptText).digest("hex"), path$1 = receiptPath(realpathSync(options.profileRoot), receiptDigest);
 	const profile = realpathSync(options.profileRoot);
 	for (const parent of [join(profile, ".dsh-completion-guard"), join(profile, ".dsh-completion-guard", "host-contracts")]) if (existsSync(parent)) {
 		if (lstatSync(parent).isSymbolicLink() || !lstatSync(parent).isDirectory() || realpathSync(parent) !== parent) return fail$2("host_trust_contract_receipt_invalid");
 	} else mkdirSync(parent, { mode: 448 });
-	if (!existsSync(path$1)) writeFileSync(path$1, canonical$1(receipt), {
+	if (!existsSync(path$1)) writeFileSync(path$1, receiptText, {
 		flag: "wx",
 		mode: 384
 	});
@@ -24993,8 +26717,12 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 		schema: "dsh-host-registry-trust/v1",
 		source: "https://registry.npmjs.org/",
 		qualification: HOST_CONTRACT_SCHEMA,
-		packages: packages$12,
+		packages: packages$13,
 		probeDependencies: dependencies,
+		...graph ? {
+			binding: "instance-graph/v1",
+			probeGraph: graph
+		} : {},
 		contract: {
 			schema: HOST_CONTRACT_SCHEMA,
 			bindingDigest: receipt.bindingDigest,
@@ -25002,6 +26730,233 @@ async function acquireHostTrust(rows, fetcher = fetch, options) {
 			conditionsDigest: receipt.conditionsDigest
 		}
 	}, options.profileRoot);
+}
+
+//#endregion
+//#region src/domain/host-cli-probe.ts
+const MAX_MAP_BYTES = 16 * 1024 * 1024;
+const MAX_LOCK_BYTES = 16 * 1024 * 1024;
+const isWithin = (root, path$1) => {
+	const diff = relative(root, path$1);
+	return Boolean(diff && !isAbsolute(diff) && diff !== ".." && !diff.startsWith(".." + sep));
+};
+const bindingKey = (name, version$1) => name + "\0" + version$1;
+function unbound$1(detail) {
+	throw new HostTrustError("host_contract_probe_dependency_unbound", detail);
+}
+function conflict(detail) {
+	throw new HostTrustError("host_contract_probe_dependency_conflict", detail);
+}
+function readScopedFile(session, path$1, maxBytes) {
+	const stat = session.stat(path$1);
+	if (!stat.isFile() || stat.size > maxBytes || session.realpath(path$1) !== path$1) return unbound$1("package graph or lock invalid");
+	const bytes$1 = session.readFile(path$1);
+	if (bytes$1.length > maxBytes) return unbound$1("package graph or lock too large");
+	return bytes$1.toString("utf8");
+}
+function loadScope(root, kind, session) {
+	const namedModules = join(root, "node_modules"), mapPath = join(namedModules, ".package-map.json");
+	if (kind === "profile" && !session.exists(mapPath)) return;
+	const physicalRoot = session.realpath(root), modules = session.realpath(namedModules);
+	if (!isWithin(physicalRoot, modules)) return unbound$1("package graph escapes its installation");
+	const text = readScopedFile(session, join(modules, ".package-map.json"), MAX_MAP_BYTES);
+	const graph = session.memo(`graph:${mapPath}`, () => activeGraphRecords(text));
+	const hoisted = hoistedPathGraph({
+		...graph,
+		modules,
+		packages: /* @__PURE__ */ new Map()
+	});
+	const scope = {
+		...graph,
+		kind,
+		modules,
+		hoisted,
+		byRecord: /* @__PURE__ */ new Map(),
+		byName: /* @__PURE__ */ new Map(),
+		lockRows: /* @__PURE__ */ new Map()
+	};
+	const ids = hoisted ? Object.keys(graph.records) : graph.reachable;
+	const byLocation = /* @__PURE__ */ new Map();
+	for (const id of ids) {
+		if (id === ".") continue;
+		const record = graph.records[id];
+		if (!record || typeof record.url !== "string" || !record.url.startsWith("./") || record.url.includes("\0")) continue;
+		const path$1 = resolve(modules, record.url);
+		if (!isWithin(modules, path$1) || !session.exists(path$1)) continue;
+		const actual = session.realpath(path$1), manifestPath = join(actual, "package.json");
+		if (!isWithin(modules, actual) || !session.exists(manifestPath)) continue;
+		if (session.realpath(manifestPath) !== manifestPath || hoisted && path$1 !== actual) continue;
+		const manifest = session.readJson(manifestPath);
+		if (typeof manifest.name !== "string" || typeof manifest.version !== "string" || !probePackageName.test(manifest.name)) continue;
+		const portablePath = relative(modules, actual).split(sep).join("/");
+		const instanceId = createHash("sha256").update(kind + "\0" + portablePath).digest("hex");
+		const prior = byLocation.get(actual);
+		if (prior !== void 0 && prior !== id) return conflict("package graph contains duplicate physical records");
+		byLocation.set(actual, id);
+		const instance = {
+			scope,
+			id: instanceId,
+			root: actual,
+			record: id,
+			manifestPath,
+			manifest: {
+				...manifest,
+				name: manifest.name,
+				version: manifest.version
+			}
+		};
+		scope.byRecord.set(id, instance);
+		const instances = scope.byName.get(manifest.name) ?? [];
+		instances.push(instance);
+		scope.byName.set(manifest.name, instances);
+	}
+	const lockText = readScopedFile(session, join(physicalRoot, "pnpm-lock.yaml"), MAX_LOCK_BYTES);
+	if (!/^lockfileVersion: ['"]?9\.0['"]?\s*$/m.test(lockText)) return unbound$1("lockfile version is invalid");
+	for (const row$3 of packageRowsFromPnpmLock(lockText, [...scope.byName.keys()])) {
+		if (!row$3.version || !row$3.integrity) continue;
+		const key = bindingKey(row$3.name, row$3.version), candidates = scope.lockRows.get(key) ?? [];
+		candidates.push(row$3);
+		scope.lockRows.set(key, candidates);
+	}
+	return scope;
+}
+function localIdentity(instance) {
+	const { name, version: version$1 } = instance.manifest;
+	const rows = instance.scope.lockRows.get(bindingKey(name, version$1));
+	if (rows?.length !== 1 || typeof rows[0].integrity !== "string") return unbound$1("package lacks a unique locked registry identity");
+	return {
+		id: instance.id,
+		name,
+		version: version$1,
+		integrity: rows[0].integrity
+	};
+}
+function present(path$1, session) {
+	return session.memo(`cli-probe-entry:${path$1}`, () => {
+		try {
+			physicalFs.lstatSync(path$1);
+			return true;
+		} catch (error) {
+			if (error.code === "ENOENT") return false;
+			throw error;
+		}
+	});
+}
+function dependencyNames(manifest) {
+	const dependencies = manifest.dependencies ?? {};
+	const peers = manifest.peerDependencies ?? {};
+	const meta = manifest.peerDependenciesMeta ?? {};
+	return new Set(Object.keys({
+		...dependencies,
+		...peers
+	}).filter((name) => !meta[name]?.optional || Object.hasOwn(dependencies, name)));
+}
+function buildResolver(runtime, profile, session) {
+	const runtimeScope = loadScope(resolve(runtime), "runtime", session);
+	const profileScope = resolve(runtime) === resolve(profile) ? void 0 : loadScope(resolve(profile), "profile", session);
+	const scopes = profileScope ? [runtimeScope, profileScope] : [runtimeScope];
+	const instances = new Map(scopes.flatMap((scope) => [...scope.byRecord.values()].map((instance) => [instance.id, instance])));
+	const byRoot = new Map([...instances.values()].map((instance) => [instance.root, instance]));
+	if (byRoot.size !== instances.size) return conflict("package graph roots overlap");
+	function rootInstance(row$3) {
+		const candidates = scopes.flatMap((scope) => {
+			const local = scope.byName.get(row$3.name) ?? [];
+			if (local.length > 1) return conflict("critical package has multiple reachable instances");
+			return local;
+		});
+		if (!candidates.length || candidates.some((instance) => probeArchiveKey(localIdentity(instance)) !== probeArchiveKey(row$3))) return unbound$1("critical root identity mismatches installed graph");
+		return candidates[0].id;
+	}
+	function route(importer, name) {
+		if (!probePackageName.test(name) || !dependencyNames(importer.manifest).has(name)) return unbound$1("undeclared required dependency");
+		const mapped = importer.scope.records[importer.record].dependencies;
+		const marked = Object.hasOwn(mapped, name) ? importer.scope.byRecord.get(mapped[name]) : void 0;
+		if (Object.hasOwn(mapped, name) && !marked) return unbound$1("dependency edge escapes the reachable package map");
+		const profileBoundary = profileScope ? dirname(profileScope.modules) : void 0;
+		const nativePaths = session.resolvePaths(importer.manifestPath, name);
+		const first = (importer.scope.kind === "profile" ? nativePaths.filter((path$1) => profileBoundary && isWithin(profileBoundary, path$1)) : nativePaths).map((path$1) => join(path$1, name)).find((path$1) => present(path$1, session));
+		if (first) {
+			const target = byRoot.get(session.realpath(first));
+			if (!target || target.scope !== importer.scope || target.manifest.name !== name) return unbound$1("dependency does not resolve to a mapped installed instance");
+			if (!marked && !importer.scope.hoisted) return unbound$1("isolated dependency lacks its package-map edge");
+			if (marked && marked.id !== target.id) return conflict("visible dependency differs from the package-map edge");
+			return target;
+		}
+		if (marked) return unbound$1("mapped dependency is not visible from its importer");
+		if (importer.scope.kind === "profile") {
+			const local = runtimeScope.byName.get(name) ?? [];
+			const rootRecord = runtimeScope.records["."].dependencies;
+			const fallback = Object.hasOwn(rootRecord, name) ? runtimeScope.byRecord.get(rootRecord[name]) : void 0;
+			if (fallback && local.length === 1 && fallback === local[0] && present(join(runtimeScope.modules, name), session) && session.realpath(join(runtimeScope.modules, name)) === fallback.root) return fallback;
+		}
+		return unbound$1("dependency cannot be resolved from its importer");
+	}
+	function dependencyIdentity(name, importerName, _signal, identity) {
+		const importer = instances.get(identity.instanceId ?? "");
+		if (!importer || importer.manifest.name !== importerName || probeArchiveKey(localIdentity(importer)) !== probeArchiveKey(identity)) return unbound$1("caller instance identity mismatches installed graph");
+		const target = localIdentity(route(importer, name));
+		return {
+			name: target.name,
+			version: target.version,
+			integrity: target.integrity,
+			instanceId: target.id
+		};
+	}
+	return {
+		instances,
+		rootInstance,
+		route,
+		dependencyIdentity
+	};
+}
+function createCliProbeResolver(runtime, profile, session = createHostAuditSession()) {
+	const { rootInstance, dependencyIdentity } = buildResolver(runtime, profile, session);
+	return {
+		rootInstance,
+		dependencyIdentity
+	};
+}
+function verifyModules(session, instance, archive) {
+	const expected = Object.keys(archive.modules).sort();
+	if (JSON.stringify(qualifiedModuleFiles(session, instance.root).sort()) !== JSON.stringify(expected)) throw new HostTrustError("host_lock_installed_graph_drift", "installed archive member inventory differs");
+	const importerDirectories = /* @__PURE__ */ new Set();
+	for (const member of expected) {
+		const location = join(instance.root, member), actual = session.realpath(location);
+		if (actual !== location || !isWithin(instance.root, actual) || !session.stat(actual).isFile() || session.fileDigest(actual) !== archive.modules[member]) throw new HostTrustError("host_lock_installed_graph_drift", "installed archive member bytes differ");
+		if (/\.[cm]?js$/.test(member)) for (let directory = dirname(location); directory !== instance.root; directory = dirname(directory)) importerDirectories.add(directory);
+	}
+	return [...importerDirectories];
+}
+function verifyCliProbeGraph(runtime, profile, trust, session = createHostAuditSession()) {
+	const graph = trust.probeGraph;
+	if (!graph) return unbound$1("instance graph receipt is required");
+	const resolver = buildResolver(runtime, profile, session);
+	const archives = new Map([...trust.packages, ...trust.probeDependencies ?? []].map((row$3) => [probeArchiveKey(row$3), row$3]));
+	const state = /* @__PURE__ */ new Map();
+	for (const row$3 of trust.packages) if (resolver.rootInstance(row$3) !== graph.roots[row$3.name]) return conflict("critical root instance has changed");
+	for (const node of graph.nodes) {
+		const instance = resolver.instances.get(node.id), archive = archives.get(probeArchiveKey(node));
+		if (!instance || !archive || probeArchiveKey(localIdentity(instance)) !== probeArchiveKey(node)) return unbound$1("bound instance has changed");
+		state.set(node.id, {
+			instance,
+			directories: verifyModules(session, instance, archive),
+			declared: dependencyNames(instance.manifest)
+		});
+	}
+	for (const edge of graph.edges) {
+		const source = state.get(edge.from), target = state.get(edge.to);
+		if (!source || !target || !source.declared.has(edge.dependency)) return unbound$1("bound dependency changed");
+		if (resolver.route(source.instance, edge.dependency).id !== target.instance.id) return conflict("bound dependency instance has changed");
+		for (const directory of source.directories) {
+			const localPackage = join(directory, "package.json");
+			if (session.exists(localPackage)) {
+				const scope = session.readJson(localPackage);
+				if (scope.name === edge.dependency && "exports" in scope && directory !== target.instance.root) return conflict("nested self scope changes dependency resolution");
+			}
+			const candidate = join(directory, "node_modules", edge.dependency);
+			if (present(candidate, session) && session.realpath(candidate) !== target.instance.root) return conflict("nested import reaches a different dependency instance");
+		}
+	}
 }
 
 //#endregion
@@ -25201,6 +27156,10 @@ var desktop_distribution_v1_default = {
 		"rc030Rc5Acquisition": {
 			"observedDate": "2026-12-25",
 			"method": "Official stable feeds. The macOS ZIP matched the published SHA-512 and contained the installed, codesign-verified ASAR. The Windows installer matched the published SHA-512 and both installer and installed carrier passed Authenticode verification. Each signed header digest matched the installed ASAR header. The Desktop build commit is distinct from the DSH source tag."
+		},
+		"rc040Rc1Acquisition": {
+			"observedDate": "2026-12-27",
+			"method": "Official stable feeds. Both installed ASAR headers matched the signed carriers. macOS codesign and Windows Authenticode checks passed. The Windows installer matched the published SHA-512. Desktop build and DSH source tag are separate identities."
 		}
 	},
 	files: [
@@ -25629,6 +27588,69 @@ var desktop_distribution_v1_default = {
 				"installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
 				"sandboxSelectorSha256": "193cfd0d56101d37866691ed455bf50c4144950ace516b99b3f095b0c25ad684"
 			}
+		},
+		{
+			"id": "desktop-0.4.0-rc.1-darwin-arm64",
+			"platform": "darwin",
+			"arch": "arm64",
+			"asarHeaderSha256": "1a1daedb08f0f9c28f7e12c83f44cefc1ca0a54dd267b3a8b16d42dae367259b",
+			"releaseUrl": "https://download.deepseek.com/dsh-desk/bin/mac-arm64/stable/deepseek-harness-0.4.0-rc.1-mac-arm64.zip",
+			"releaseSha512": "p9yIGtX8RTqhu/aSatb55ZSbPhNqAr4bCnygUV6g9k7envuYIW+6Tl4peMRiC0dUBZYQ2edYFZ3WturyrBILyw==",
+			"vendorTeam": "NAN929V4UM",
+			"vendorIdentifier": "com.deepseek.dsh",
+			"version": "0.4.0-rc.1",
+			"runtimeVersion": "0.4.0-rc.1",
+			"pnpmVersion": "11.28.5",
+			"desktopManifestSha256": "c6a0d6ab864aff6ad3ac123a5f2e019bb7e642e7c09f3d9ed57845106637dbb8",
+			"buildCommit": "ffc697bec91f2534da31a64de8202ae0f2deae60",
+			"buildDirty": false,
+			"files": [],
+			"electronLauncher": {
+				"package": "@deepseek-ai/node-addon-system",
+				"version": "0.1.2",
+				"integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw==",
+				"registryModules": {
+					"lib/flock.js": "e42af00c298d56322c073bf7cc66485096028318ab645a2e69dc2aa7481ba646",
+					"lib/index.js": "a0f04e2990b6fff091d6776c41e56dac8c630a37b944632e743fa8f2ee9c4813",
+					"package.json": "e8aebe0548e3fd3e733b03476a0a6531076ba40678137421ecd7fb191792d50a"
+				},
+				"path": "lib/index.js",
+				"bytes": 5479,
+				"sha256": "557f429d9ffa46d3db13e44d0d4764f9b8adb2380dfef97b45394cfd02faf56a",
+				"installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
+				"sandboxSelectorSha256": "7c1eed169fbe8e6bdf82ed51bc15201d96a4445c1f432fa046d80039c66127fe"
+			}
+		},
+		{
+			"id": "desktop-0.4.0-rc.1-win32-x64",
+			"platform": "win32",
+			"arch": "x64",
+			"asarHeaderSha256": "8ce7d337bdf3a7be439c04f1102f9cccc0599ede973576681cefdc1e186eb646",
+			"releaseUrl": "https://download.deepseek.com/dsh-desk/bin/win-x64/stable/deepseek-harness-0.4.0-rc.1-win-x64.exe",
+			"releaseSha512": "eswAw7EoxHDXS002MVh/NzZAjfIYPGiaDCxJ3ElzQepsGsalbQHPbVnB/dsrl9Q9tGTtXZGaHKFR2yR52FpKVQ==",
+			"vendorPublisher": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd.",
+			"version": "0.4.0-rc.1",
+			"runtimeVersion": "0.4.0-rc.1",
+			"pnpmVersion": "11.28.5",
+			"desktopManifestSha256": "c6a0d6ab864aff6ad3ac123a5f2e019bb7e642e7c09f3d9ed57845106637dbb8",
+			"buildCommit": "ffc697bec91f2534da31a64de8202ae0f2deae60",
+			"buildDirty": false,
+			"files": [],
+			"electronLauncher": {
+				"package": "@deepseek-ai/node-addon-system",
+				"version": "0.1.2",
+				"integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw==",
+				"registryModules": {
+					"lib/flock.js": "e42af00c298d56322c073bf7cc66485096028318ab645a2e69dc2aa7481ba646",
+					"lib/index.js": "a0f04e2990b6fff091d6776c41e56dac8c630a37b944632e743fa8f2ee9c4813",
+					"package.json": "e8aebe0548e3fd3e733b03476a0a6531076ba40678137421ecd7fb191792d50a"
+				},
+				"path": "lib/index.js",
+				"bytes": 5479,
+				"sha256": "557f429d9ffa46d3db13e44d0d4764f9b8adb2380dfef97b45394cfd02faf56a",
+				"installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
+				"sandboxSelectorSha256": "7c1eed169fbe8e6bdf82ed51bc15201d96a4445c1f432fa046d80039c66127fe"
+			}
 		}
 	]
 };
@@ -25955,7 +27977,7 @@ function readDesktopTargetGraph(appAsarPath, profileRoot) {
 * graph is an ambiguity no adapter resolves, so its presence fails closed
 * before any digest is computed.
 */
-function auditDesktopInstalledImplementation(appAsarPath, expectations, session) {
+function auditDesktopInstalledImplementation(appAsarPath, expectations, session, trust) {
 	try {
 		const realArchive = realpathSync$2(appAsarPath);
 		const index$1 = memoizedAsarIndex(session, realArchive);
@@ -25982,8 +28004,24 @@ function auditDesktopInstalledImplementation(appAsarPath, expectations, session)
 		if (Array.isArray(metadata$1.files)) {
 			for (const entry of metadata$1.files) if (entry && typeof entry === "object" && typeof entry.path === "string" && /^[a-f0-9]{64}$/.test(String(entry.sha256))) fileTable.set(`dsh/${entry.path}`, String(entry.sha256));
 		}
-		for (const expected of expectations) {
-			const parts = [...topLevelRoot, ...expected.name.split("/")];
+		const instances = new Map(expectations.map((row$3) => [row$3.name, row$3]));
+		if (trust?.probeGraph) {
+			const { roots, nodes, edges } = trust.probeGraph;
+			const byId = new Map(nodes.map((node) => [node.id, node]));
+			const archives = new Map([...trust.packages, ...trust.probeDependencies ?? []].map((row$3) => [probeArchiveKey(row$3), row$3]));
+			for (const expected of expectations) if (roots[expected.name] !== expected.name) return false;
+			for (const node of nodes) {
+				const row$3 = archives.get(probeArchiveKey(node));
+				if (!row$3 || !desktopInstance(node.id, node.name)) return false;
+				instances.set(node.id, row$3);
+			}
+			for (const edge of edges) {
+				const from = byId.get(edge.from), to = byId.get(edge.to);
+				if (!from || !to || to.name !== edge.dependency || desktopDependencyRoute(index$1, from.id, edge.dependency) !== to.id) return false;
+			}
+		}
+		for (const [location, expected] of instances) {
+			const parts = [...topLevelRoot, ...location.split("/")];
 			const node = asarNode(index$1, parts);
 			if (!node || !node.files) return false;
 			const manifestBytes = memoizedAsarFile(session, realArchive, index$1, [...parts, "package.json"].join("/"));
@@ -26011,17 +28049,17 @@ function auditDesktopInstalledImplementation(appAsarPath, expectations, session)
 				if (bytes$1.length !== supplement.bytes || createHash("sha256").update(bytes$1).digest("hex") !== supplement.sha256) return false;
 			}
 			for (const file of inventory) {
-				const tableEntry = fileTable.get(`${DESKTOP_GRAPH_ROOT}/${expected.name}/${file}`);
+				const tableEntry = fileTable.get(`${DESKTOP_GRAPH_ROOT}/${location}/${file}`);
 				if (tableEntry === void 0) return false;
 				if (tableEntry !== createHash("sha256").update(memoizedAsarFile(session, realArchive, index$1, [...parts, ...file.split("/")].join("/"))).digest("hex")) return false;
 			}
 			for (const file of Object.keys(expected.modules ?? {})) {
 				const actual = createHash("sha256").update(memoizedAsarFile(session, realArchive, index$1, [...parts, ...file.split("/")].join("/"))).digest("hex");
 				if (expected.modules[file] === actual) continue;
-				if (file === "package.json") continue;
+				if (file === "package.json" && expected.loadingDigest && hostManifestLoadingDigest(manifestBytes.toString("utf8")) === expected.loadingDigest) continue;
 				const pin = distribution?.electronLauncher;
 				const selector = DESKTOP_GRAPH_ROOT + "/@deepseek-ai/dsh-sandbox-local/lib/index.js";
-				if (!pin || expected.name !== pin.package || expected.version !== pin.version || expected.integrity !== pin.integrity || file !== pin.path || actual !== pin.sha256 || registryFiles.length !== Object.keys(pin.registryModules).length || !Object.entries(pin.registryModules).every(([path$1, digest$1]) => expected.modules?.[path$1] === digest$1) || asarNode(index$1, [...parts, ...file.split("/")])?.size !== pin.bytes || createHash("sha256").update(manifestBytes).digest("hex") !== pin.installedManifestSha256 || fileTable.get(selector) !== pin.sandboxSelectorSha256 || createHash("sha256").update(memoizedAsarFile(session, realArchive, index$1, selector)).digest("hex") !== pin.sandboxSelectorSha256) return false;
+				if (!pin || location !== pin.package || expected.name !== pin.package || expected.version !== pin.version || expected.integrity !== pin.integrity || file !== pin.path && file !== "package.json" || createHash("sha256").update(memoizedAsarFile(session, realArchive, index$1, [...parts, pin.path].join("/"))).digest("hex") !== pin.sha256 || registryFiles.length !== Object.keys(pin.registryModules).length || !Object.entries(pin.registryModules).every(([path$1, digest$1]) => expected.modules?.[path$1] === digest$1) || asarNode(index$1, [...parts, ...pin.path.split("/")])?.size !== pin.bytes || createHash("sha256").update(manifestBytes).digest("hex") !== pin.installedManifestSha256 || fileTable.get(selector) !== pin.sandboxSelectorSha256 || createHash("sha256").update(memoizedAsarFile(session, realArchive, index$1, selector)).digest("hex") !== pin.sandboxSelectorSha256) return false;
 			}
 		}
 		return true;
@@ -26067,47 +28105,74 @@ const DESKTOP_IDENTITY_FACTS = {
 	runtimePackageName: DESKTOP_RUNTIME_PACKAGE_NAME,
 	carrierEntry: DESKTOP_CARRIER_ENTRY
 };
-/**
-* Resolve one dependency's exact installed identity from the official app
-* graph by its top-level manifest. Used by the host-contract probe's
-* dependency acquisition; a name with no top-level manifest is unbound (the
-* installed-byte audit separately refuses nested critical duplicates, so a
-* nested-only dependency can never be silently resolved here).
-*/
-function readDesktopDependency(appAsarPath, name, session, importer) {
-	const realArchive = realpathSync$2(appAsarPath);
-	const index$1 = memoizedAsarIndex(session, realArchive);
-	if (importer) {
-		const verifyRoute = () => {
-			const owner = asarNode(index$1, `${DESKTOP_GRAPH_ROOT}/${importer}`.split("/"));
-			if (!owner?.files) throw new HostProfileError("host_contract_probe_dependency_unbound", "importer is absent from the app graph");
-			const hasShadow = (node, depth) => {
-				if (depth > 64) throw new HostProfileError("host_contract_probe_dependency_unbound", "importer graph is too deep");
-				for (const [part, child] of Object.entries(node.files ?? {})) if (part === "node_modules") {
-					let target = child;
-					for (const segment$1 of name.split("/")) target = target?.files?.[segment$1];
-					if (target) return true;
-				} else if (child.files && hasShadow(child, depth + 1)) return true;
-				return false;
-			};
-			if (hasShadow(owner, 0)) throw new HostProfileError("host_contract_probe_dependency_unbound", "importer has a nested dependency shadow");
-			if (importer.startsWith("@")) {
-				const scope = importer.split("/")[0];
-				if (asarNode(index$1, `${DESKTOP_GRAPH_ROOT}/${scope}/node_modules/${name}`.split("/"))) throw new HostProfileError("host_contract_probe_dependency_unbound", "importer scope has a dependency shadow");
-			}
-		};
-		if (session) session.memo(`desktop-probe-route:${realArchive}\u0000${importer}\u0000${name}`, verifyRoute);
-		else verifyRoute();
+function desktopInstance(location, name) {
+	const chain = location.split("/node_modules/");
+	return probeInstanceId.test(location) && chain.length <= 32 && chain.at(-1) === name && chain.every((part) => part !== "node_modules" && probePackageName.test(part));
+}
+function unbound(reason) {
+	throw new HostProfileError("host_contract_probe_dependency_unbound", reason);
+}
+/** Resolve the nearest package directory, including a legitimate nested
+* dependency. A lib-level or scope-level shadow is never an installation
+* edge. Reuse the same lookup on offline verification, against a new index. */
+function desktopDependencyRoute(index$1, from, name) {
+	if (!probePackageName.test(name) || name === "node_modules") return unbound("invalid dependency");
+	const chain = from.split("/node_modules/");
+	const owner = asarNode(index$1, (DESKTOP_GRAPH_ROOT + "/" + from).split("/"));
+	if (!owner?.files) return unbound("importer is absent from the app graph");
+	const exists = (location) => asarNode(index$1, (DESKTOP_GRAPH_ROOT + "/" + location).split("/"));
+	const checkShadow = (node, depth) => {
+		if (depth > 64) unbound("importer graph is too deep");
+		for (const [part, child] of Object.entries(node.files ?? {})) if (part === "node_modules") {
+			if (depth === 0) continue;
+			let target = child;
+			for (const segment$1 of name.split("/")) target = target?.files?.[segment$1];
+			if (target) unbound("importer contains a module-level shadow");
+		} else if (child.files) checkShadow(child, depth + 1);
+	};
+	checkShadow(owner, 0);
+	while (chain.length) {
+		const prefix = chain.join("/node_modules/");
+		const nested = prefix + "/node_modules/" + name;
+		if (exists(nested)) return nested;
+		if (chain.pop().startsWith("@") && exists(prefix.slice(0, prefix.lastIndexOf("/")) + "/node_modules/" + name)) return unbound("importer scope has a dependency shadow");
 	}
-	const manifestPath = `${DESKTOP_GRAPH_ROOT}/${name}/package.json`;
-	if (!asarNode(index$1, manifestPath.split("/"))) throw new HostProfileError("host_contract_probe_dependency_unbound", `dependency ${name} has no top-level manifest in the app graph`);
-	const bytes$1 = memoizedAsarFile(session, realArchive, index$1, manifestPath);
+	return name;
+}
+function desktopProbeManifest(path$1, index$1, location, name, session) {
+	if (!desktopInstance(location, name)) return unbound("invalid app package location");
+	const entry = DESKTOP_GRAPH_ROOT + "/" + location + "/package.json";
+	if (!asarNode(index$1, entry.split("/"))) return unbound("package manifest is absent");
+	const bytes$1 = memoizedAsarFile(session, path$1, index$1, entry);
 	const manifest = JSON.parse(bytes$1.toString("utf8"));
-	if (manifest.name !== name || typeof manifest.version !== "string" || !parseHostVersion(manifest.version)) throw new HostProfileError("host_contract_probe_dependency_unbound", `dependency ${name} has an invalid manifest identity`);
+	if (manifest.name !== name || typeof manifest.version !== "string" || !parseHostVersion(manifest.version)) return unbound("installed manifest identity differs");
+	if (location !== name) {
+		const readTable = () => {
+			const metadata$1 = JSON.parse(memoizedAsarFile(session, path$1, index$1, DESKTOP_RUNTIME_METADATA_ENTRY).toString("utf8"));
+			return new Map(metadata$1.files.map((row$3) => [row$3.path, row$3.sha256]));
+		};
+		if ((session ? session.memo("desktop-probe-table:" + path$1, readTable) : readTable()).get(entry.slice(4)) !== createHash("sha256").update(bytes$1).digest("hex")) return unbound("nested manifest not bound to signed inventory");
+	}
 	return {
 		name,
 		version: manifest.version
 	};
+}
+function readDesktopProbeDependency(appAsarPath, name, session, importer, from, version$1) {
+	const path$1 = realpathSync$2(appAsarPath);
+	const index$1 = memoizedAsarIndex(session, path$1);
+	if (!from || desktopProbeManifest(path$1, index$1, from, importer, session).version !== version$1) return unbound("importer identity differs from the app graph");
+	const location = desktopDependencyRoute(index$1, from, name);
+	return {
+		...desktopProbeManifest(path$1, index$1, location, name, session),
+		instanceId: location
+	};
+}
+function readDesktopDependency(appAsarPath, name, session, importer) {
+	const path$1 = realpathSync$2(appAsarPath);
+	const index$1 = memoizedAsarIndex(session, path$1);
+	if (importer && !desktopInstance(importer, importer)) return unbound("invalid importer");
+	return desktopProbeManifest(path$1, index$1, importer ? desktopDependencyRoute(index$1, importer, name) : name, name, session);
 }
 
 //#endregion
@@ -26243,7 +28308,7 @@ function desktopDependencyGraph(archive, expectations, base = createHostAuditSes
 	} };
 	const auxiliary = new Set(probeDependencies);
 	const critical = new Set(HOST_COHORTS.flatMap((cohort) => cohort.packages.map((row$3) => row$3.name)));
-	const packages$12 = /* @__PURE__ */ new Map();
+	const packages$13 = /* @__PURE__ */ new Map();
 	for (const expected of expectations) {
 		const root = join(modules, expected.name);
 		const manifest = session.readJson(join(root, "package.json"));
@@ -26256,7 +28321,7 @@ function desktopDependencyGraph(archive, expectations, base = createHostAuditSes
 			url: "./" + expected.name,
 			dependencies: Object.fromEntries([...new Set([expected.name, ...Object.keys(declared).filter((name) => names.has(name))])].map((name) => [name, name]))
 		};
-		packages$12.set(expected.name, {
+		packages$13.set(expected.name, {
 			root,
 			manifest,
 			files: Object.keys(expected.modules ?? {}),
@@ -26269,7 +28334,7 @@ function desktopDependencyGraph(archive, expectations, base = createHostAuditSes
 			modules,
 			records,
 			reachable: new Set(Object.keys(records)),
-			packages: packages$12
+			packages: packages$13
 		}
 	};
 }
@@ -26380,9 +28445,9 @@ function activeGraphRecords(packageMapText) {
 		throw new HostProfileError("active_graph_invalid", "invalid package map");
 	}
 	if (!document || typeof document !== "object") throw new HostProfileError("active_graph_invalid", "invalid reachable package map");
-	const packages$12 = document.packages;
-	if (!packages$12 || typeof packages$12 !== "object" || Array.isArray(packages$12)) throw new HostProfileError("active_graph_invalid", "invalid reachable package map");
-	const records = packages$12;
+	const packages$13 = document.packages;
+	if (!packages$13 || typeof packages$13 !== "object" || Array.isArray(packages$13)) throw new HostProfileError("active_graph_invalid", "invalid reachable package map");
+	const records = packages$13;
 	if (!records["."] || Object.keys(records).length > 2e4) throw new HostProfileError("active_graph_invalid", "invalid reachable package map");
 	const reachable = /* @__PURE__ */ new Set();
 	const queue = ["."];
@@ -26483,6 +28548,11 @@ function readActiveHostGraph(runtimeRoot, profileRoot, providedSession) {
 	const runtimeKeys = new Set(runtimeRows.map((row$3) => `${row$3.name}\u0000${row$3.version ?? ""}\u0000${row$3.integrity ?? ""}`));
 	return [...runtimeRows, ...profileRows.filter((row$3) => !runtimeKeys.has(`${row$3.name}\u0000${row$3.version ?? ""}\u0000${row$3.integrity ?? ""}`))];
 }
+/** The old receipt layout describes a flat graph. New receipts verify each
+* non-core installed instance independently, never in a name-indexed map. */
+function auditedRoots(trust) {
+	return trust.probeGraph ? trust.packages : [...trust.packages, ...trust.probeDependencies ?? []];
+}
 /** Version/identity evaluation of operator-owned registry expectations. */
 function evaluateConfiguredHostLock(rows, context, trustText, profileRoot) {
 	if (!trustText) return combineHostPolicy(evaluateHostLock(rows, context));
@@ -26504,7 +28574,9 @@ function evaluateActiveHostLock(runtime, profile, context, session = createHostA
 	if (evaluation.status !== "supported") return evaluation;
 	const trust = trustText ? parseHostTrust(trustText, profile) : void 0;
 	const launcherVersion = rows.find((row$3) => row$3.name === "@deepseek-ai/dsh")?.version;
-	if (!auditedHostImplementation(runtime, profile, session, trust ? [...trust.packages, ...trust.probeDependencies ?? []] : auditedManifestFor(launcherVersion).packages, void 0, void 0, Boolean(trust))) return {
+	const expectations = trust ? auditedRoots(trust) : auditedManifestFor(launcherVersion).packages;
+	if (trust?.probeGraph) verifyCliProbeGraph(runtime, profile, trust, session);
+	if (!auditedHostImplementation(runtime, profile, session, expectations, void 0, void 0, Boolean(trust))) return {
 		...evaluation,
 		status: "unsupported",
 		goalAvailable: false,
@@ -26516,7 +28588,7 @@ function evaluateActiveHostLock(runtime, profile, context, session = createHostA
 async function prepareActiveHostTrust(runtime, profile, fetcher = fetch) {
 	return acquireHostTrust(readActiveHostGraph(runtime, profile), fetcher, {
 		profileRoot: profile,
-		dependencyIdentity: probeDependencyResolver(runtime, profile)
+		...createCliProbeResolver(runtime, profile)
 	});
 }
 function probeDependencyResolver(runtime, profile) {
@@ -26687,6 +28759,7 @@ function walkLibFiles(session, root) {
 }
 const AUDITED_FOREGROUND_BYTES = {
 	"@deepseek-ai/dsh-tool-bash": {
+		"0.4.0-rc.1": "fd473e46806db2197f1f13429696b0b5ff6c0b2ddc7289c1f353602cab857fa3",
 		"0.3.0-rc.5": "83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b",
 		"0.3.0-rc.4": "83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b",
 		"0.3.0-rc.2": "2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0",
@@ -26695,6 +28768,7 @@ const AUDITED_FOREGROUND_BYTES = {
 		"0.2.2-rc.3": "8fb836a65eb633f85aa8b1b079fb306866e597fe8f4987c2205b5c4482df57de"
 	},
 	"@deepseek-ai/dsh-tool-pwsh": {
+		"0.4.0-rc.1": "41c4f4fedef156bedf2f24b8b3e4dbedc003c585bd1b86a86d6944bd06445f44",
 		"0.3.0-rc.5": "f993dd07252de4ef348ec9940b826159bcc5bd615a69802766332eb9889f646d",
 		"0.3.0-rc.4": "112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492",
 		"0.3.0-rc.2": "112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492",
@@ -26703,6 +28777,7 @@ const AUDITED_FOREGROUND_BYTES = {
 		"0.2.2-rc.3": "03a29fb9cff987662c14ab925a37ff4ae8b1ec3cce21f8af9c44eec7dd4c66eb"
 	},
 	"@deepseek-ai/dsh-shell": {
+		"0.4.0-rc.1": "258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665",
 		"0.3.0-rc.5": "258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665",
 		"0.3.0-rc.4": "258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665",
 		"0.3.0-rc.2": "258ec42b4392ba14d7af84c6cddd385c22c8a325054e709376748114261af665",
@@ -26713,6 +28788,7 @@ const AUDITED_FOREGROUND_BYTES = {
 };
 const AUDITED_DEFAULT_WORKDIR_BYTES = {
 	"@deepseek-ai/dsh-working-directory": {
+		"0.4.0-rc.1": "e29d27e15745e87987357e67e58f4314ad8fb54a67fdeb6969f9eaf7b0e96c7e",
 		"0.3.0-rc.5": "551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8",
 		"0.3.0-rc.4": "551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8",
 		"0.3.0-rc.2": "50c9cb8c704c3ef5ef6477df660d151ae2b7f08e616e046d59001cef02ea166c",
@@ -26721,6 +28797,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "03cb7ebdaa8b97cfc3170320d04446b99ce939349696289b49549d1e96cea59b"
 	},
 	"@deepseek-ai/dsh-sandbox-policy": {
+		"0.4.0-rc.1": "1038d04da6adadb7bb9e81980ef95d445c32ef1964d09647031b207fb4607df1",
 		"0.3.0-rc.5": "0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5",
 		"0.3.0-rc.4": "0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5",
 		"0.3.0-rc.2": "0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5",
@@ -26729,6 +28806,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "6c229f24f4b9ad67790ab5c8d1695e1ed538c0354955494bedd0dbe836debec4"
 	},
 	"@deepseek-ai/dsh-sandbox": {
+		"0.4.0-rc.1": "69a74b7b64ef37dab1d01aae1f59e5accdfc5fdf0ee5e2bef40c87215b278152",
 		"0.3.0-rc.5": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
 		"0.3.0-rc.4": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
 		"0.3.0-rc.2": "da8bafba768c483322ce8ad62362592093a8851c4f7e35ddbab0500215024161",
@@ -26737,6 +28815,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "dcf74e4cea1a0dbd8bfeaa1b454619b55aab83f3b3b761f0534165f0ac05f138"
 	},
 	"@deepseek-ai/dsh-bash-sandbox": {
+		"0.4.0-rc.1": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
 		"0.3.0-rc.5": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
 		"0.3.0-rc.4": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
 		"0.3.0-rc.2": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d",
@@ -26745,6 +28824,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "0f788f99113ba7411eb33af71cdafabd07b73cf012c1715c819e03f3f77f342d"
 	},
 	"@deepseek-ai/dsh-bash-local": {
+		"0.4.0-rc.1": "b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d",
 		"0.3.0-rc.5": "b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d",
 		"0.3.0-rc.4": "b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d",
 		"0.3.0-rc.2": "b8061d1142d05c5ce94428a315be384c36e2cf7042fd310ef79b98d34d75867d",
@@ -26753,6 +28833,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "6d9b4426b8455198b79de398f57c0f5693e7292411059b66d5ac5eba608b59cb"
 	},
 	"@deepseek-ai/dsh-pwsh-local": {
+		"0.4.0-rc.1": "b43f225ae48aac90a64cab65bd729cd8e3502c57df4f8d5f7adc25c2b769862e",
 		"0.3.0-rc.5": "efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd",
 		"0.3.0-rc.4": "efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd",
 		"0.3.0-rc.2": "efccbd90816c8158a072b82f41bfb39f3e962681b1d61f8a11a5cfe03abe03dd",
@@ -26761,6 +28842,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "8b7b57eb7f6c597caa5ee72e4dfd88cec7b5ac51e450ed3521b6b6b29306b88e"
 	},
 	"@deepseek-ai/dsh-pwsh-sandbox": {
+		"0.4.0-rc.1": "13a73e882f8b56d4766cc6d8bb02e8186100c0e321968a11af0006a65869c386",
 		"0.3.0-rc.5": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783",
 		"0.3.0-rc.4": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783",
 		"0.3.0-rc.2": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783",
@@ -26768,6 +28850,7 @@ const AUDITED_DEFAULT_WORKDIR_BYTES = {
 		"0.2.2-rc.3": "bed19d2cea875b152f9e811116b59c2a45e6711b1c6cf1d8bacc4d20e15c6783"
 	},
 	"@deepseek-ai/dsh-subprocess-local": {
+		"0.4.0-rc.1": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a",
 		"0.3.0-rc.5": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a",
 		"0.3.0-rc.4": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a",
 		"0.3.0-rc.2": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a",
@@ -27008,14 +29091,15 @@ function inspectTargetHostGraph(runtime, profile, trust) {
 		...target.profileGraph.state === "dependency_free_headless" ? { profileKind: "headless" } : {}
 	}, trust ? JSON.stringify(trust) : void 0, profile);
 	const launcherVersion = target.packages.find((row$3) => row$3.name === "@deepseek-ai/dsh")?.version;
-	const expectations = trust ? [...trust.packages, ...trust.probeDependencies ?? []] : auditedManifestFor(launcherVersion).packages;
+	const expectations = trust ? auditedRoots(trust) : auditedManifestFor(launcherVersion).packages;
+	if (trust?.probeGraph) verifyCliProbeGraph(runtime, profile, trust);
 	if (evaluation.status !== "supported" || !auditedHostImplementation(runtime, profile, void 0, expectations, void 0, void 0, Boolean(trust))) throw new HostProfileError("target_runtime_unsupported", "pre-install target fails host qualification or byte/route audit");
 	return target;
 }
 async function prepareTargetHostTrust(runtime, profile, fetcher = fetch) {
 	return acquireHostTrust(readTargetHostGraph(runtime, profile).packages, fetcher, {
 		profileRoot: profile,
-		dependencyIdentity: probeDependencyResolver(runtime, profile)
+		...createCliProbeResolver(runtime, profile)
 	});
 }
 /** Read and validate the actual runtime graph plus the installed profile plugin. */
@@ -27176,15 +29260,15 @@ function reevaluateDesktopCoreLock(appAsarPath, profileRoot, trust) {
 	const installedPlugin = session.readJson(pluginManifestPath);
 	verifyDesktopPluginIdentity(profile, String(installedPlugin.version));
 	const profileRows = desktopProfileRows(profile, runtime.metadata.pnpm, session);
-	const runtimeRows = asarRowsWithIntegrity(runtime, trust ? [...trust.packages, ...trust.probeDependencies ?? []] : cohortIntegrityRows(runtime));
+	const runtimeRows = asarRowsWithIntegrity(runtime, trust ? auditedRoots(trust) : cohortIntegrityRows(runtime));
 	const runtimeKeys = new Set(runtimeRows.map((row$3) => `${row$3.name}\u0000${row$3.version ?? ""}\u0000${row$3.integrity ?? ""}`));
 	const evaluation = evaluateConfiguredHostLock([...runtimeRows, ...profileRows.filter((row$3) => !runtimeKeys.has(`${row$3.name}\u0000${row$3.version ?? ""}\u0000${row$3.integrity ?? ""}`))], {
 		platform: process.platform === "win32" ? "windows" : "posix",
 		profileKind: "desktop"
 	}, trust ? JSON.stringify(trust) : void 0, profile);
 	if (evaluation.status !== "supported") return evaluation;
-	const expectations = trust ? [...trust.packages, ...trust.probeDependencies ?? []] : auditedManifestFor(runtime.runtimeVersion).packages;
-	if (!auditDesktopInstalledImplementation(runtime.asarRealpath, expectations, session)) return {
+	const expectations = trust ? auditedRoots(trust) : auditedManifestFor(runtime.runtimeVersion).packages;
+	if (!auditDesktopInstalledImplementation(runtime.asarRealpath, expectations, session, trust)) return {
 		...evaluation,
 		status: "unsupported",
 		goalAvailable: false,
@@ -27228,13 +29312,13 @@ function cohortIntegrityRows(runtime) {
 function inspectDesktopTargetGraph(appAsarPath, profileRoot, trust) {
 	const target = readDesktopTargetGraph(appAsarPath, profileRoot);
 	verifyDesktopCarrier(target.runtime.asarRealpath, target.runtime.headerSha256);
-	const runtimeRows = asarRowsWithIntegrity(target.runtime, trust ? [...trust.packages, ...trust.probeDependencies ?? []] : cohortIntegrityRows(target.runtime));
+	const runtimeRows = asarRowsWithIntegrity(target.runtime, trust ? auditedRoots(trust) : cohortIntegrityRows(target.runtime));
 	const evaluation = evaluateConfiguredHostLock(runtimeRows, {
 		platform: process.platform === "win32" ? "windows" : "posix",
 		profileKind: "desktop"
 	}, trust ? JSON.stringify(trust) : void 0, profileRoot);
-	const expectations = trust ? [...trust.packages, ...trust.probeDependencies ?? []] : auditedManifestFor(target.runtime.runtimeVersion).packages;
-	if (evaluation.status !== "supported" || !auditDesktopInstalledImplementation(target.runtime.asarRealpath, expectations)) throw new HostProfileError("target_runtime_unsupported", "desktop pre-install target fails host qualification or byte audit");
+	const expectations = trust ? auditedRoots(trust) : auditedManifestFor(target.runtime.runtimeVersion).packages;
+	if (evaluation.status !== "supported" || !auditDesktopInstalledImplementation(target.runtime.asarRealpath, expectations, createHostAuditSession(), trust)) throw new HostProfileError("target_runtime_unsupported", "desktop pre-install target fails host qualification or byte audit");
 	const archiveGraph = desktopDependencyGraph(target.runtime.asarRealpath, expectations, void 0, trust?.probeDependencies);
 	if (!auditedHostImplementation(join(target.runtime.asarRealpath, "dsh"), resolve(profileRoot), archiveGraph.session, expectations, archiveGraph.graph, void 0, Boolean(trust))) throw new HostProfileError("target_runtime_unsupported", "desktop pre-install target fails dependency route audit");
 	return {
@@ -27277,9 +29361,9 @@ async function prepareDesktopHostTrust(appAsarPath, profileRoot, fetcher = fetch
 	}), fetcher, {
 		profileRoot,
 		signal: deadline,
+		rootInstance: (row$3) => row$3.name,
 		dependencyIdentity: async (name, importer, _signal, importerIdentity) => {
-			if (readDesktopDependency(appAsarPath, importer, session).version !== importerIdentity.version) throw new HostTrustError("host_contract_probe_dependency_unbound", "importer identity differs from the app graph");
-			const identity = readDesktopDependency(appAsarPath, name, session, importer);
+			const identity = readDesktopProbeDependency(appAsarPath, name, session, importer, importerIdentity.instanceId, importerIdentity.version);
 			if (!identity.version) throw new HostTrustError("host_trust_identity_invalid");
 			return {
 				...identity,
@@ -31839,12 +33923,12 @@ function requiredEvidenceRoles(p, item) {
 	] : ["effect"];
 }
 function evidenceFacets(p, item) {
-	const present = /* @__PURE__ */ new Set();
+	const present$1 = /* @__PURE__ */ new Set();
 	for (const evidence of p.evidence.values()) {
 		if (!relevantEvidence(p, item, evidence)) continue;
-		if (evidence.evidenceRole) present.add(evidence.evidenceRole);
+		if (evidence.evidenceRole) present$1.add(evidence.evidenceRole);
 	}
-	return requiredEvidenceRoles(p, item).filter((facet) => !present.has(facet));
+	return requiredEvidenceRoles(p, item).filter((facet) => !present$1.has(facet));
 }
 /**
 * An ordinary shell command whose TEXT ANCHORED at command position to this
@@ -41627,17 +43711,17 @@ var observation_schema_default = {
 
 //#endregion
 //#region src/core-v2/schema.ts
-function validate(value, schema$12, path$1) {
-	if (Array.isArray(schema$12.anyOf)) {
-		for (const option of schema$12.anyOf) try {
+function validate(value, schema$13, path$1) {
+	if (Array.isArray(schema$13.anyOf)) {
+		for (const option of schema$13.anyOf) try {
 			validate(value, option, path$1);
 			return;
 		} catch {}
 		throw new Error(`${path$1}: no_matching_schema`);
 	}
-	if ("const" in schema$12 && value !== schema$12.const) throw new Error(`${path$1}: wrong_constant`);
-	if (Array.isArray(schema$12.enum) && !schema$12.enum.includes(value)) throw new Error(`${path$1}: unknown_enum`);
-	const kinds = Array.isArray(schema$12.type) ? schema$12.type : schema$12.type === void 0 ? [] : [schema$12.type];
+	if ("const" in schema$13 && value !== schema$13.const) throw new Error(`${path$1}: wrong_constant`);
+	if (Array.isArray(schema$13.enum) && !schema$13.enum.includes(value)) throw new Error(`${path$1}: unknown_enum`);
+	const kinds = Array.isArray(schema$13.type) ? schema$13.type : schema$13.type === void 0 ? [] : [schema$13.type];
 	const matches = (kind) => {
 		switch (kind) {
 			case "null": return value === null;
@@ -41651,14 +43735,14 @@ function validate(value, schema$12, path$1) {
 	};
 	if (kinds.length && !kinds.some(matches)) throw new Error(`${path$1}: wrong_type`);
 	if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-		const fields = schema$12.properties ?? {};
+		const fields = schema$13.properties ?? {};
 		const row$3 = value;
-		if (schema$12.additionalProperties === false && Object.keys(row$3).some((key) => !(key in fields))) throw new Error(`${path$1}: unknown_fields`);
-		if (Array.isArray(schema$12.required) && schema$12.required.some((key) => !(key in row$3))) throw new Error(`${path$1}: missing_fields`);
+		if (schema$13.additionalProperties === false && Object.keys(row$3).some((key) => !(key in fields))) throw new Error(`${path$1}: unknown_fields`);
+		if (Array.isArray(schema$13.required) && schema$13.required.some((key) => !(key in row$3))) throw new Error(`${path$1}: missing_fields`);
 		for (const [key, child] of Object.entries(row$3)) if (key in fields) validate(child, fields[key], `${path$1}.${key}`);
-	} else if (Array.isArray(value) && schema$12.items) for (const child of value) validate(child, schema$12.items, `${path$1}[]`);
+	} else if (Array.isArray(value) && schema$13.items) for (const child of value) validate(child, schema$13.items, `${path$1}[]`);
 	else if (typeof value === "string") {
-		if (value.length < (schema$12.minLength ?? 0) || typeof schema$12.pattern === "string" && !new RegExp(schema$12.pattern).test(value)) throw new Error(`${path$1}: invalid_string`);
+		if (value.length < (schema$13.minLength ?? 0) || typeof schema$13.pattern === "string" && !new RegExp(schema$13.pattern).test(value)) throw new Error(`${path$1}: invalid_string`);
 		for (let i$1 = 0; i$1 < value.length; i$1++) {
 			const c = value.charCodeAt(i$1);
 			if (c >= 55296 && c <= 56319) {
@@ -41666,12 +43750,12 @@ function validate(value, schema$12, path$1) {
 			} else if (c >= 56320 && c <= 57343) throw new Error(`${path$1}: invalid_string`);
 		}
 	} else if (typeof value === "number") {
-		if (typeof schema$12.minimum === "number" && value < schema$12.minimum || typeof schema$12.maximum === "number" && value > schema$12.maximum) throw new Error(`${path$1}: number_out_of_range`);
+		if (typeof schema$13.minimum === "number" && value < schema$13.minimum || typeof schema$13.maximum === "number" && value > schema$13.maximum) throw new Error(`${path$1}: number_out_of_range`);
 	}
 }
 /** Validate the frozen core observation schema without adding a JSON Schema runtime dependency. */
-function validateCoreSnapshot(value, schema$12) {
-	validate(value, schema$12, "$");
+function validateCoreSnapshot(value, schema$13) {
+	validate(value, schema$13, "$");
 }
 
 //#endregion
@@ -42123,13 +44207,13 @@ function projectSessionObservation(snapshot, history) {
 	}
 	const facts = index(listed(snapshot.facts), watermark);
 	for (const req of requirements.values()) {
-		const present = [
+		const present$1 = [
 			"superseded_at_seq",
 			"supersession_source_id",
 			"superseded_by_requirement_id"
 		].map((key) => key in req);
-		if (present.some(Boolean) && !present.every(Boolean)) throw new Error("supersession_identity_incomplete");
-		if (!present.every(Boolean)) continue;
+		if (present$1.some(Boolean) && !present$1.every(Boolean)) throw new Error("supersession_identity_incomplete");
+		if (!present$1.every(Boolean)) continue;
 		const end = req.superseded_at_seq;
 		if (end <= req.seq || req.status !== "superseded") throw new Error("supersession_interval_invalid");
 		if (end > watermark) continue;
@@ -45935,7 +48019,7 @@ async function inspectActivationInventory(persistence) {
 	return identities.sort((a, b) => a.id.localeCompare(b.id));
 }
 function prepareActivationMigration(inventory, prior, universeIds = inventory.map((i$1) => i$1.id)) {
-	if (!prior || prior.schema !== "dsh-activation-prior-modes/v1" || prior.previousPackage?.name !== "dsh-completion-guard" || !(/^0\.(?:[0-9]|1[012])\.\d+(?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version) || prior.previousPackage.version === "0.14.0" || prior.previousPackage.version === "0.15.0" || /^0\.13\.[01234](?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version)) || !/^[a-f0-9]{64}$/u.test(prior.previousPackage.sha256) || !/^[a-f0-9]{64}$/u.test(prior.sourceSha256) || !Array.isArray(prior.cohorts) || !prior.cohorts.length) throw new Error("activation_prior_modes_invalid");
+	if (!prior || prior.schema !== "dsh-activation-prior-modes/v1" || prior.previousPackage?.name !== "dsh-completion-guard" || !(/^0\.(?:[0-9]|1[012])\.\d+(?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version) || prior.previousPackage.version === "0.14.0" || prior.previousPackage.version === "0.15.0" || prior.previousPackage.version === "0.15.1" || /^0\.13\.[01234](?:[-+][\w.-]+)?$/u.test(prior.previousPackage.version)) || !/^[a-f0-9]{64}$/u.test(prior.previousPackage.sha256) || !/^[a-f0-9]{64}$/u.test(prior.sourceSha256) || !Array.isArray(prior.cohorts) || !prior.cohorts.length) throw new Error("activation_prior_modes_invalid");
 	if (new Set(inventory.map((i$1) => i$1.id)).size !== inventory.length || !inventory.length) throw new Error("activation_inventory_invalid");
 	const universe = new Set(universeIds);
 	if (universe.size !== universeIds.length || inventory.some((i$1) => !universe.has(i$1.id))) throw new Error("activation_inventory_invalid");
@@ -46837,20 +48921,20 @@ function assertActivationCatalogQualification(backendFile, review) {
 	try {
 		if (process.env.NODE_OPTIONS || process.execArgv.some((arg) => /^(?:--conditions(?:=|$)|--experimental-loader(?:=|$)|--loader(?:=|$)|--import(?:=|$)|--require(?:=|$)|-r|--preserve-symlinks(?:-main)?(?:=|$))/u.test(arg))) fail();
 		if (!review || review.schema !== "dsh-activation-catalog-qualification/v1" || !Array.isArray(review.packages) || !Array.isArray(review.modules) || review.packages.length === 0 || review.modules.length === 0) fail();
-		const packages$12 = /* @__PURE__ */ new Map(), modules = /* @__PURE__ */ new Map();
+		const packages$13 = /* @__PURE__ */ new Map(), modules = /* @__PURE__ */ new Map();
 		for (const p of review.packages) {
-			if (!p || typeof p.name !== "string" || !/^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/u.test(p.name) || !HASH.test(p.loaderShapeSha256) || packages$12.has(p.name)) fail();
-			packages$12.set(p.name, p);
+			if (!p || typeof p.name !== "string" || !/^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/u.test(p.name) || !HASH.test(p.loaderShapeSha256) || packages$13.has(p.name)) fail();
+			packages$13.set(p.name, p);
 		}
 		for (const m of review.modules) {
-			if (!m || !packages$12.has(m.package) || !relativeModule(m.path) || m.key !== `${m.package}::${m.path}` || !HASH.test(m.sha256) || !Array.isArray(m.edges) || modules.has(m.key)) fail();
+			if (!m || !packages$13.has(m.package) || !relativeModule(m.path) || m.key !== `${m.package}::${m.path}` || !HASH.test(m.sha256) || !Array.isArray(m.edges) || modules.has(m.key)) fail();
 			modules.set(m.key, m);
 		}
 		const entry = modules.get(review.entry);
 		if (!entry || entry.package !== "@deepseek-ai/dsh-session-format-catalog") fail();
 		const roots = /* @__PURE__ */ new Map(), manifestDigests = /* @__PURE__ */ new Map();
 		const packageRoot = (importer, name) => {
-			const reviewed = packages$12.get(name);
+			const reviewed = packages$13.get(name);
 			if (!reviewed) fail();
 			let ancestor = dirname(realpathSync(importer)), localManifest;
 			for (;;) {
@@ -46932,7 +49016,7 @@ function assertActivationCatalogQualification(backendFile, review) {
 				}
 			}
 		}
-		if (paths.size !== modules.size || roots.size !== packages$12.size) fail();
+		if (paths.size !== modules.size || roots.size !== packages$13.size) fail();
 		const qualificationSha256 = activationDigest({
 			schema: review.schema,
 			modules: [...paths].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, file]) => ({
@@ -46960,4 +49044,4 @@ function assertActivationCatalogQualification(backendFile, review) {
 }
 
 //#endregion
-export { PROTOCOL_V3_NOTICE as $, CERTIFICATE_VERSION as $a, auditDesktopInstalledImplementation as $i, createProjection as $n, digestStrings as $o, isExplanationScope as $r, CLEANUP_CONDITION_RULE_COMPACT as $t, executeRevalidatedGitEffect as A, HOST_COHORTS as Aa, evaluateActiveHostLock as Ai, decideTurnStopping as An, activationDigest as Ao, extractOperation as Ar, PROOF_KINDS_V2 as At, previewFirstStepInjection as B, selectHostCohort as Ba, prepareActiveHostTrust as Bi, goalCompletionDenial as Bn, readPrivateLedger as Bo, clarifiedSpanOf as Br, proofDigest as Bt, RC020_RC2_HOST_PACKAGES as C, ACTIVE_HOST_COHORT_IDS as Ca, HostProfileError as Ci, NO_PROGRESS_RECORD_PREFIX as Cn, readActivationBinding as Co, removalIsPartiallyKnown as Cr, isDirectoryChangeEvent as Ct, commitIndexSnapshotDigest as D, EXPECTED_HOST_PACKAGES as Da, auditedForegroundRenderers as Di, classifyCompletionClaim as Dn, validateActivationMigrationReceipt as Do, environmentDefaultRepositoryTarget as Dr, certifyCheckpoint as Dt, GIT_COMMAND_TEMPLATES as E, DEFAULT_HOST_LOCK as Ea, auditedDefaultWorkdirProvider as Ei, assessmentOutcomePredicate as En, resolveSessionActivation as Eo, classifyClause as Er, bindingIndividuallyAccepted as Et, FIRST_STEP_GUIDANCE as F, evaluateHostCapability as Fa, inspectDesktopTargetGraph as Fi, latestRootInstruction as Fn, applyPrivateLedger as Fo, classifyTaskIntent as Fr, bindProofV2ToProjection as Ft, sourcedNamedTestRoot as G, SUPPORTED_HOST_VERSIONS as Ga, resolveActiveProfileHostLock as Gi, needsReviewObligations as Gn, inFlightReservation as Go, governedClauseRestrictsExecution as Gr, proofV2Rejection as Gt, sessionCoreSnapshot as H, LATEST_TESTED_HOST_VERSION as Ha, prepareTargetHostTrust as Hi, ancestorConstraintForBinding as Hn, RELEASE_OPERATIONS as Ho, clauseIsGoverned as Hr, proofEvidenceConstraints as Ht, claimedBatchHasRealRootInput as I, evaluateHostLock as Ia, inspectProfileHostLockPatch as Ii, observeAssistantOutcome as In, hasPrivateRestartIntent as Io, classifyUserInteraction as Ir, canonicalProjection as It, SessionApiError as J, parseHostVersion as Ja, revalidateDesktopCoreLock as Ji, availableBoundaryQualifications as Jn, releaseContractFor as Jo, hasWorkPredicate as Jr, sessionQuery as Jt, SESSION_API_UNSUPPORTED as K, compareHostVersions as Ka, resolveDesktopProfileHostLock as Ki, unitDescendantIds as Kn, normalizeReleaseContract as Ko, hasOrderedCoordination as Kr, requiredSubjectsOf as Kt, firstStepGuidance as L, evaluateToolSurfaceCapability as La, inspectTargetHostGraph as Li, progressFingerprint as Ln, initializePrivateLedger as Lo, GRANTED_QUALIFICATION as Lr, createProofManifest as Lt, parseGitCommandManifest as M, bindLiveGoalCapability as Ma, hostLockContextFromComposedDump as Mi, isRootPauseRequest as Mn, sessionBirthIdentity as Mo, segmentClauses as Mr, PROOF_PROTOCOL_VERSION as Mt, revalidateGitPrestate as N, evaluateExternalWaitCapability as Na, hostLockRowsFromComposedDump as Ni, isWholeTaskCompletionClaim as Nn, validateActivationBinding as No, canonicalRegistryBase as Nr, PROOF_PROTOCOL_VERSION_V2 as Nt, commitTreeSnapshotDigest as O, GOAL_HOST_PACKAGES as Oa, auditedHostImplementation as Oi, currentActionBases as On, writeActivationBinding as Oo, extractArtifactPaths as Or, PROOF_CAPABILITY_MATRIX as Ot, verifiedLinearCommitReadback as P, evaluateGraphDerivedHostLock as Pa, injectActiveProfileHostLock as Pi, latestAssistantText as Pn, appendPrivateLedger as Po, npmEscapedPackageName as Pr, bindProofToProjection as Pt, DEFAULT_DELEGATION_TOOL_NAMES as Q, BOUNDED_ARTIFACT_TYPES as Qa, DESKTOP_RUNTIME_PACKAGE_NAME as Qi, currentContractDigest as Qn, canonicalizePath as Qo, isExecutableItem as Qr, CLEANUP_CONDITION_RULE as Qt, firstStepGuidanceV6 as R, evaluateToolSurfaceStatus as Ra, packageRowsFromActiveGraph as Ri, testOutcomePredicate as Rn, privateLedgerContractDigest as Ro, LEGACY_QUALIFICATION as Rr, createProofManifestV2 as Rt, RC021_RC2_HOST_PACKAGES as S, ACTIVE_HOST_COHORT_ID as Sa, validateManifest as Si, CONTROL_RECORD_PREFIX as Sn, createActivationMigrationReceipt as So, removalIsComplete as Sr, effectiveCwdStateAt as St, GIT_COMMAND_MANIFEST_IDS as T, BASE_HOST_PACKAGES as Ta, auditedDefaultWorkdirHost as Ti, assessmentAction as Tn, resolveActivationBindingsRoot as To, captureItem as Tr, segmentAuthorityBlocks as Tt, HOST_WORKDIR_PREFIX as U, MIN_SUPPORTED_HOST_VERSION as Ua, probeDependencyResolver as Ui, certifiableOpenItems as Un, RELEASE_OPERATION_SURFACES as Uo, clauseIsProtected as Ur, proofHostSurfacesOf as Ut, projectSessionCoreV2 as V, HOST_VALIDATED_VERSIONS as Va, prepareDesktopHostTrust as Vi, hasCurrentCertificate as Vn, resolvePrivateLedgerRoot as Vo, clauseAsksOwnQuestion as Vr, proofDigestV2 as Vt, captureHostWorkdir as W, SUPPORTED_HOST_RANGE as Wa, readActiveHostGraph as Wi, certificateClosure as Wn, contractById as Wo, explanationHasActionResidue as Wr, proofOperationMatches as Wt, projectCoreV2 as X, ACTION_MANIFEST as Xa, DESKTOP_IDENTITY_FACTS as Xi, isCurrentAcceptedBoundary as Xn, releasePreEffectDecision as Xo, interpretMessage as Xr, validateProofManifest as Xt, snapshotSessionEvents as Y, satisfiesSupportedHostRange as Ya, verifyComposedHostLockDump as Yi, effectuateBoundary as Yn, releaseCoverage as Yo, interpretClause as Yr, sessionQueryV2 as Yt, CAPTURE_V042_NOTICE as Z, ACTION_MANIFEST_VERSION as Za, DESKTOP_PROFILE_PACKAGE_NAME as Zi, qualifyBoundary as Zn, reservationFor as Zo, introducesActionClause as Zr, validateProofManifestV2 as Zt, validateActivationSelection as _, qualifyHostTrust as _a, semanticActionOfScope as _i, sourceItemForCoreRequirement as _n, RC021_RC3_HOST_PACKAGES as _o, actionHasCertificationPath as _r, canonicalArgvFromCommand as _t, captureActivationPhysicalInventory as a, readDesktopAppRuntime as aa, kindOfScope as ai, V6_ORDINARY_COMPLETION_RULE_SHORT as an, SUPPORTED_EVIDENCE_ADAPTERS as ao, rebindResponse as ar, privateStorageToolDenial as as, legacyRecordsNeedingReview as at, prepareActivationMigration as b, registryArchiveModules as ba, verbIsNegated as bi, evidenceMatchesItem as bn, activationBindingPath as bo, capabilityFactOf as br, parseShellCommand as bt, verifyActivationPhysicalInventory as c, writeDesktopRuntimeReceipt as ca, maskQuotedSpans as ci, closingHint as cn, isStatefulAction as co, isFrozenV042RebindResponse as cr, NATIVE_GIT_ROOT_PARENT_OID as ct, createActivationSelection as d, acquireHostTrust as da, opensWithDirective as di, recoveryTitle as dn, requestedTargetMatchesResolved as do, deriveItemDiagnosis as dr, extractToolSubject as dt, hasDesktopImporterState as ea, isInformationalFragment as ei, CLEANUP_CONDITION_RULE_SHORT as en, CERTIFICATE_VERSION_V2 as eo, confirmRebind as er, normalizeClause as es, PROTOCOL_V4_NOTICE as et, isSelectedActivationReceipt as f, awaitSignal as fa, presentExplanationHead as fi, renderRecoveryPacket as fn, semanticActionFromCommand as fo, evidenceAvailabilityReason as fr, isDeterministicCheck as ft, validateActivationInventorySnapshot as g, parseRegistryMetadata as ga, restatedContentOf as gi, isV6PendingRootWait as gn, RC021_RC5_HOST_PACKAGES as go, DEPENDENCY_FREE_ONLY_CONDITION as gr, withDurability as gt, selectedActivationInventory as h, parseHostTrust as ha, reportingHeadGoverns as hi, currentV6Feedback as hn, validateActionTarget as ho, relevantEvidence as hr, shellReadbackOutcome as ht, assertActivationPhysicalRows as i, readAsarIndex as ia, itemHoldsExecutionAuthority as ii, V6_ORDINARY_COMPLETION_RULE_COMPACT as in, STOP_PROTOCOL_VERSION_V2 as io, rebindAttemptKey as ir, stripUrlCredentials as is, deriveProjection as it, gitCommandMatchesTarget as j, bindExecutableIdentity as ja, evaluateConfiguredHostLock as ji, decisionBoundaryKey as jn, activationJson as jo, isInformationalMessage as jr, PROOF_MANIFEST_DOMAIN_V2 as jt, createGitPrestateEnvelope as k, HOST_CAPABILITY_PACKAGE_GROUPS as ka, combineHostPolicy as ki, decideTurnBoundary as kn, activationCanonical as ko, extractMethod as kr, PROOF_KINDS as kt, activationSelectionPending as l, HOST_TRUST_DURATION_MS as la, namedActions as li, openItems as ln, requestedIdentityKey as lo, parseConfirmationMessage as lr, evidenceFromPersistedToolResult as lt, scanActivationInventory as m, mapRegistryRows as ma, questionHeadsClause as mi, confirmedV6CoreDiagnostic as mn, validateActionManifest as mo, nativeFileTwoRole as mr, persistedToolResultStatus as mt, verifyActivationGenerations as n, memoizedAsarIndex as na, isQuestionScopeNeedingReview as ni, MIN_RECOVERY_CHAR_BUDGET as nn, STATEFUL_ACTIONS as no, proposeRebindOutcome as nr, sanitizeUrl as ns, PROTOCOL_V6_NOTICE as nt, guardActivationInventory as o, readDesktopDependency as oa, legacyQuestionReadingIsInformational as oi, carriesCleanupCondition as on, actionCompatible as oo, replayRebindResult as or, ownedJobLifecycle as os, rootLocatorFlavor as ot, prepareSelectedActivationMigration as p, hostTrustDigest as pa, qualificationOfClause as pi, v6CurrentRootBoundaries as pn, semanticActionFromText as po, itemDiagnosis as pr, nativeGitParentOidVerified as pt, SESSION_EVENT_ENVELOPE_INVALID as q, evaluateMinimumHostVersion as qa, resolveInstalledHostLock as qi, BOUNDARY_RECORD_PREFIX as qn, readbackSettlesContract as qo, hasQuestionScope as qr, scopeCoverageDigest as qt, assertActivationBackendIdentity as r, readAsarFile as ra, isRestatement as ri, V6_ORDINARY_COMPLETION_RULE as rn, STOP_PROTOCOL_VERSION as ro, proposeRebindV042 as rr, sha256 as rs, applyUpgradeEligibility as rt, resolveActivationPersistencePlugin as s, readDesktopTargetGraph as sa, maskCodeSpans as si, cleanupConditionFor as sn, boundedArtifactChoiceMatches as so, CONFIRM_LINE_PATTERN as sr, supersedeItem as st, assertActivationCatalogQualification as t, memoizedAsarFile as ta, isOpenObligation as ti, DEFAULT_RECOVERY_CHAR_BUDGET as tn, SEMANTIC_ACTIONS as to, proposeRebind as tr, sanitizeClauseText as ts, PROTOCOL_V5_NOTICE as tt, bindActivationInventoryPhysical as u, HostTrustError as ua, opensConditionLead as ui, recoveryDigest as un, requestedTargetAuthorizesMutation as uo, capabilityRemedyPhrase as ur, extractTextContent as ut, verifySelectedMigrationInventory as v, readBoundedResponse as va, splitTextFragments as vi, bindingSatisfies as vn, createHostAuditSession as vo, admissibleForRemoval as vr, isRunExecutable as vt, RC020_RC1_HOST_PACKAGES as w, ACTIVE_HOST_LAUNCHER_VERSION as wa, activeRendererModule as wi, NO_PROGRESS_TURNS_BEFORE_STOP as wn, readActivationMigrationReceipt as wo, captureClause as wr, authorityCaptureCounts as wt, verifyMigrationInventory as x, registryRequest as xa, COMMAND_SURFACE_MANIFEST as xi, isVerifyingCapability as xn, adoptActivationReceipt as xo, partialFailureOf as xr, cwdEpochsFromEvents as xt, inspectActivationInventory as y, registryArchiveFiles as ya, statefulActionsOfScope as yi, evidenceCoverage as yn, __activationBindingInternals as yo, capabilityConsequence as yr, parsePwshCommand as yt, lifecyclePhase as z, hostVersionFromPackages as za, packageRowsFromPnpmLock as zi, v6TestPredicate as zn, privateLedgerTargetDigest as zo, actionVerbMatches as zr, proofCapabilityReport as zt };
+export { PROTOCOL_V3_NOTICE as $, ACTION_MANIFEST as $a, DESKTOP_PROFILE_PACKAGE_NAME as $i, createProjection as $n, releasePreEffectDecision as $o, isExplanationScope as $r, CLEANUP_CONDITION_RULE_COMPACT as $t, executeRevalidatedGitEffect as A, EXPECTED_HOST_PACKAGES as Aa, combineHostPolicy as Ai, decideTurnStopping as An, validateActivationMigrationReceipt as Ao, extractOperation as Ar, PROOF_KINDS_V2 as At, previewFirstStepInjection as B, evaluateToolSurfaceCapability as Ba, packageRowsFromPnpmLock as Bi, goalCompletionDenial as Bn, initializePrivateLedger as Bo, clarifiedSpanOf as Br, proofDigest as Bt, RC020_RC2_HOST_PACKAGES as C, registryArchiveModules as Ca, HostProfileError as Ci, NO_PROGRESS_RECORD_PREFIX as Cn, activationBindingPath as Co, removalIsPartiallyKnown as Cr, isDirectoryChangeEvent as Ct, commitIndexSnapshotDigest as D, ACTIVE_HOST_LAUNCHER_VERSION as Da, auditedDefaultWorkdirProvider as Di, classifyCompletionClaim as Dn, readActivationMigrationReceipt as Do, environmentDefaultRepositoryTarget as Dr, certifyCheckpoint as Dt, GIT_COMMAND_TEMPLATES as E, ACTIVE_HOST_COHORT_IDS as Ea, auditedDefaultWorkdirHost as Ei, assessmentOutcomePredicate as En, readActivationBinding as Eo, classifyClause as Er, bindingIndividuallyAccepted as Et, FIRST_STEP_GUIDANCE as F, bindLiveGoalCapability as Fa, injectActiveProfileHostLock as Fi, latestRootInstruction as Fn, sessionBirthIdentity as Fo, classifyTaskIntent as Fr, bindProofV2ToProjection as Ft, sourcedNamedTestRoot as G, LATEST_TESTED_HOST_VERSION as Ga, qualifiedModuleFiles as Gi, needsReviewObligations as Gn, RELEASE_OPERATIONS as Go, governedClauseRestrictsExecution as Gr, proofV2Rejection as Gt, sessionCoreSnapshot as H, hostVersionFromPackages as Ha, prepareDesktopHostTrust as Hi, ancestorConstraintForBinding as Hn, privateLedgerTargetDigest as Ho, clauseIsGoverned as Hr, proofEvidenceConstraints as Ht, claimedBatchHasRealRootInput as I, evaluateExternalWaitCapability as Ia, inspectDesktopTargetGraph as Ii, observeAssistantOutcome as In, validateActivationBinding as Io, classifyUserInteraction as Ir, canonicalProjection as It, SessionApiError as J, SUPPORTED_HOST_VERSIONS as Ja, resolveDesktopProfileHostLock as Ji, availableBoundaryQualifications as Jn, inFlightReservation as Jo, hasWorkPredicate as Jr, sessionQuery as Jt, SESSION_API_UNSUPPORTED as K, MIN_SUPPORTED_HOST_VERSION as Ka, readActiveHostGraph as Ki, unitDescendantIds as Kn, RELEASE_OPERATION_SURFACES as Ko, hasOrderedCoordination as Kr, requiredSubjectsOf as Kt, firstStepGuidance as L, evaluateGraphDerivedHostLock as La, inspectProfileHostLockPatch as Li, progressFingerprint as Ln, appendPrivateLedger as Lo, GRANTED_QUALIFICATION as Lr, createProofManifest as Lt, parseGitCommandManifest as M, HOST_CAPABILITY_PACKAGE_GROUPS as Ma, evaluateConfiguredHostLock as Mi, isRootPauseRequest as Mn, activationCanonical as Mo, segmentClauses as Mr, PROOF_PROTOCOL_VERSION as Mt, revalidateGitPrestate as N, HOST_COHORTS as Na, hostLockContextFromComposedDump as Ni, isWholeTaskCompletionClaim as Nn, activationDigest as No, canonicalRegistryBase as Nr, PROOF_PROTOCOL_VERSION_V2 as Nt, commitTreeSnapshotDigest as O, BASE_HOST_PACKAGES as Oa, auditedForegroundRenderers as Oi, currentActionBases as On, resolveActivationBindingsRoot as Oo, extractArtifactPaths as Or, PROOF_CAPABILITY_MATRIX as Ot, verifiedLinearCommitReadback as P, bindExecutableIdentity as Pa, hostLockRowsFromComposedDump as Pi, latestAssistantText as Pn, activationJson as Po, npmEscapedPackageName as Pr, bindProofToProjection as Pt, DEFAULT_DELEGATION_TOOL_NAMES as Q, satisfiesSupportedHostRange as Qa, DESKTOP_IDENTITY_FACTS as Qi, currentContractDigest as Qn, releaseCoverage as Qo, isExecutableItem as Qr, CLEANUP_CONDITION_RULE as Qt, firstStepGuidanceV6 as R, evaluateHostCapability as Ra, inspectTargetHostGraph as Ri, testOutcomePredicate as Rn, applyPrivateLedger as Ro, LEGACY_QUALIFICATION as Rr, createProofManifestV2 as Rt, RC021_RC2_HOST_PACKAGES as S, registryArchiveFiles as Sa, validateManifest as Si, CONTROL_RECORD_PREFIX as Sn, __activationBindingInternals as So, removalIsComplete as Sr, effectiveCwdStateAt as St, GIT_COMMAND_MANIFEST_IDS as T, ACTIVE_HOST_COHORT_ID as Ta, activeRendererModule as Ti, assessmentAction as Tn, createActivationMigrationReceipt as To, captureItem as Tr, segmentAuthorityBlocks as Tt, HOST_WORKDIR_PREFIX as U, selectHostCohort as Ua, prepareTargetHostTrust as Ui, certifiableOpenItems as Un, readPrivateLedger as Uo, clauseIsProtected as Ur, proofHostSurfacesOf as Ut, projectSessionCoreV2 as V, evaluateToolSurfaceStatus as Va, prepareActiveHostTrust as Vi, hasCurrentCertificate as Vn, privateLedgerContractDigest as Vo, clauseAsksOwnQuestion as Vr, proofDigestV2 as Vt, captureHostWorkdir as W, HOST_VALIDATED_VERSIONS as Wa, probeDependencyResolver as Wi, certificateClosure as Wn, resolvePrivateLedgerRoot as Wo, explanationHasActionResidue as Wr, proofOperationMatches as Wt, projectCoreV2 as X, evaluateMinimumHostVersion as Xa, revalidateDesktopCoreLock as Xi, isCurrentAcceptedBoundary as Xn, readbackSettlesContract as Xo, interpretMessage as Xr, validateProofManifest as Xt, snapshotSessionEvents as Y, compareHostVersions as Ya, resolveInstalledHostLock as Yi, effectuateBoundary as Yn, normalizeReleaseContract as Yo, interpretClause as Yr, sessionQueryV2 as Yt, CAPTURE_V042_NOTICE as Z, parseHostVersion as Za, verifyComposedHostLockDump as Zi, qualifyBoundary as Zn, releaseContractFor as Zo, introducesActionClause as Zr, validateProofManifestV2 as Zt, validateActivationSelection as _, mapRegistryRows as _a, semanticActionOfScope as _i, sourceItemForCoreRequirement as _n, validateActionManifest as _o, actionHasCertificationPath as _r, canonicalArgvFromCommand as _t, captureActivationPhysicalInventory as a, readAsarFile as aa, kindOfScope as ai, V6_ORDINARY_COMPLETION_RULE_SHORT as an, STATEFUL_ACTIONS as ao, rebindResponse as ar, sanitizeUrl as as, legacyRecordsNeedingReview as at, prepareActivationMigration as b, qualifyHostTrust as ba, verbIsNegated as bi, evidenceMatchesItem as bn, RC021_RC3_HOST_PACKAGES as bo, capabilityFactOf as br, parseShellCommand as bt, verifyActivationPhysicalInventory as c, readDesktopDependency as ca, maskQuotedSpans as ci, closingHint as cn, SUPPORTED_EVIDENCE_ADAPTERS as co, isFrozenV042RebindResponse as cr, privateStorageToolDenial as cs, NATIVE_GIT_ROOT_PARENT_OID as ct, createActivationSelection as d, writeDesktopRuntimeReceipt as da, opensWithDirective as di, recoveryTitle as dn, isStatefulAction as do, deriveItemDiagnosis as dr, extractToolSubject as dt, DESKTOP_RUNTIME_PACKAGE_NAME as ea, isInformationalFragment as ei, CLEANUP_CONDITION_RULE_SHORT as en, ACTION_MANIFEST_VERSION as eo, confirmRebind as er, reservationFor as es, PROTOCOL_V4_NOTICE as et, isSelectedActivationReceipt as f, HOST_TRUST_DURATION_MS as fa, presentExplanationHead as fi, renderRecoveryPacket as fn, requestedIdentityKey as fo, evidenceAvailabilityReason as fr, isDeterministicCheck as ft, validateActivationInventorySnapshot as g, hostTrustDigest as ga, restatedContentOf as gi, isV6PendingRootWait as gn, semanticActionFromText as go, DEPENDENCY_FREE_ONLY_CONDITION as gr, withDurability as gt, selectedActivationInventory as h, awaitSignal as ha, reportingHeadGoverns as hi, currentV6Feedback as hn, semanticActionFromCommand as ho, relevantEvidence as hr, shellReadbackOutcome as ht, assertActivationPhysicalRows as i, memoizedAsarIndex as ia, itemHoldsExecutionAuthority as ii, V6_ORDINARY_COMPLETION_RULE_COMPACT as in, SEMANTIC_ACTIONS as io, rebindAttemptKey as ir, sanitizeClauseText as is, deriveProjection as it, gitCommandMatchesTarget as j, GOAL_HOST_PACKAGES as ja, evaluateActiveHostLock as ji, decisionBoundaryKey as jn, writeActivationBinding as jo, isInformationalMessage as jr, PROOF_MANIFEST_DOMAIN_V2 as jt, createGitPrestateEnvelope as k, DEFAULT_HOST_LOCK as ka, auditedHostImplementation as ki, decideTurnBoundary as kn, resolveSessionActivation as ko, extractMethod as kr, PROOF_KINDS as kt, activationSelectionPending as l, readDesktopProbeDependency as la, namedActions as li, openItems as ln, actionCompatible as lo, parseConfirmationMessage as lr, ownedJobLifecycle as ls, evidenceFromPersistedToolResult as lt, scanActivationInventory as m, acquireHostTrust as ma, questionHeadsClause as mi, confirmedV6CoreDiagnostic as mn, requestedTargetMatchesResolved as mo, nativeFileTwoRole as mr, persistedToolResultStatus as mt, verifyActivationGenerations as n, hasDesktopImporterState as na, isQuestionScopeNeedingReview as ni, MIN_RECOVERY_CHAR_BUDGET as nn, CERTIFICATE_VERSION as no, proposeRebindOutcome as nr, digestStrings as ns, PROTOCOL_V6_NOTICE as nt, guardActivationInventory as o, readAsarIndex as oa, legacyQuestionReadingIsInformational as oi, carriesCleanupCondition as on, STOP_PROTOCOL_VERSION as oo, replayRebindResult as or, sha256 as os, rootLocatorFlavor as ot, prepareSelectedActivationMigration as p, HostTrustError as pa, qualificationOfClause as pi, v6CurrentRootBoundaries as pn, requestedTargetAuthorizesMutation as po, itemDiagnosis as pr, nativeGitParentOidVerified as pt, SESSION_EVENT_ENVELOPE_INVALID as q, SUPPORTED_HOST_RANGE as qa, resolveActiveProfileHostLock as qi, BOUNDARY_RECORD_PREFIX as qn, contractById as qo, hasQuestionScope as qr, scopeCoverageDigest as qt, assertActivationBackendIdentity as r, memoizedAsarFile as ra, isRestatement as ri, V6_ORDINARY_COMPLETION_RULE as rn, CERTIFICATE_VERSION_V2 as ro, proposeRebindV042 as rr, normalizeClause as rs, applyUpgradeEligibility as rt, resolveActivationPersistencePlugin as s, readDesktopAppRuntime as sa, maskCodeSpans as si, cleanupConditionFor as sn, STOP_PROTOCOL_VERSION_V2 as so, CONFIRM_LINE_PATTERN as sr, stripUrlCredentials as ss, supersedeItem as st, assertActivationCatalogQualification as t, auditDesktopInstalledImplementation as ta, isOpenObligation as ti, DEFAULT_RECOVERY_CHAR_BUDGET as tn, BOUNDED_ARTIFACT_TYPES as to, proposeRebind as tr, canonicalizePath as ts, PROTOCOL_V5_NOTICE as tt, bindActivationInventoryPhysical as u, readDesktopTargetGraph as ua, opensConditionLead as ui, recoveryDigest as un, boundedArtifactChoiceMatches as uo, capabilityRemedyPhrase as ur, extractTextContent as ut, verifySelectedMigrationInventory as v, parseHostTrust as va, splitTextFragments as vi, bindingSatisfies as vn, validateActionTarget as vo, admissibleForRemoval as vr, isRunExecutable as vt, RC020_RC1_HOST_PACKAGES as w, registryRequest as wa, activeGraphRecords as wi, NO_PROGRESS_TURNS_BEFORE_STOP as wn, adoptActivationReceipt as wo, captureClause as wr, authorityCaptureCounts as wt, verifyMigrationInventory as x, readBoundedResponse as xa, COMMAND_SURFACE_MANIFEST as xi, isVerifyingCapability as xn, createHostAuditSession as xo, partialFailureOf as xr, cwdEpochsFromEvents as xt, inspectActivationInventory as y, parseRegistryMetadata as ya, statefulActionsOfScope as yi, evidenceCoverage as yn, RC021_RC5_HOST_PACKAGES as yo, capabilityConsequence as yr, parsePwshCommand as yt, lifecyclePhase as z, evaluateHostLock as za, packageRowsFromActiveGraph as zi, v6TestPredicate as zn, hasPrivateRestartIntent as zo, actionVerbMatches as zr, proofCapabilityReport as zt };

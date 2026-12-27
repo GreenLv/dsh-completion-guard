@@ -737,15 +737,15 @@ class HostBoundEntrypointTests(unittest.TestCase):
         manifest = json.loads(
             (Path(__file__).parents[1] / "manifests" / "supported-host.v1.json").read_text(encoding="utf-8"))
         cohorts = manifest["cohorts"]
-        self.assertEqual([cohort["id"] for cohort in cohorts], ["dsh-0.3.0-rc.5-core-v1"])
-        retired = "dsh-0.3.0-rc.4-core-v1"
+        self.assertEqual([cohort["id"] for cohort in cohorts], ["dsh-0.4.0-rc.1-core-v1"])
+        retired = "dsh-0.3.0-rc.5-core-v1"
         self.assertEqual(manifest["historicalCohorts"][0]["id"], retired)
         with self.assertRaisesRegex(RuntimeError, "unknown or ambiguous"):
-            self.host.select_target_cohorts(cohorts, "0.3.0-rc.4", {"web": retired, "headless": retired})
+            self.host.select_target_cohorts(cohorts, "0.3.0-rc.5", {"web": retired, "headless": retired})
         active = cohorts[0]
         launcher = [row for row in active["packages"] if row["name"] == "@deepseek-ai/dsh"]
         self.assertEqual(len(launcher), 1, "the launcher row must be unique for version lookup")
-        self.assertEqual(launcher[0]["version"], "0.3.0-rc.5")
+        self.assertEqual(launcher[0]["version"], "0.4.0-rc.1")
 
         targets = {"web": active["id"], "headless": active["id"]}
         chosen = self.host.select_target_cohorts(cohorts, launcher[0]["version"], targets)
@@ -762,7 +762,7 @@ class HostBoundEntrypointTests(unittest.TestCase):
         manifest = json.loads((Path(__file__).parents[1] / "manifests" / "supported-host.v1.json").read_text(encoding="utf-8"))
         # Historical rows retain their identities without reopening admission.
         self.assertEqual([row["id"] for row in manifest["historicalCohorts"]],
-                         ["dsh-0.3.0-rc.4-core-v1", "dsh-0.3.0-rc.2-core-v1", "dsh-0.2.2-rc.5-core-v1", "dsh-0.2.2-rc.3-core-v1", "dsh-0.2.2-rc.2-core-v1", "dsh-0.2.2-rc.1-core-v1", "dsh-0.2.1-rc.5-core-v1", "dsh-0.2.1-rc.3-core-v1", "dsh-0.2.1-rc.2-core-v1"])
+                         ["dsh-0.3.0-rc.5-core-v1", "dsh-0.3.0-rc.4-core-v1", "dsh-0.3.0-rc.2-core-v1", "dsh-0.2.2-rc.5-core-v1", "dsh-0.2.2-rc.3-core-v1", "dsh-0.2.2-rc.2-core-v1", "dsh-0.2.2-rc.1-core-v1", "dsh-0.2.1-rc.5-core-v1", "dsh-0.2.1-rc.3-core-v1", "dsh-0.2.1-rc.2-core-v1"])
         for historical in manifest["historicalCohorts"]:
             targets = {"web": historical["id"], "headless": historical["id"]}
             version = next(row["version"] for row in historical["packages"] if row["name"] == "@deepseek-ai/dsh")

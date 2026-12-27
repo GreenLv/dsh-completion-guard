@@ -22,7 +22,7 @@ import * as observerDomain from '../src/domain/index.js'
 import { EXPECTED_HOST_PACKAGES } from '../src/domain/host-lock.js'
 
 
-import { createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
+import { announceTestAgent, createTestSession, createTestSystemPrompt } from './helpers/session-factory.js'
 
 
 import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
@@ -236,7 +236,7 @@ describe('RC3-M01: official adapter and Guard share one real Cordis request pipe
       expect(readLiveProtectionSessions(ctx, observedRows, observerDomain, root)).toEqual(observedRows.map(row => ({ ...row, live: false })))
       const observerBindings = observerDomain.resolveActivationBindingsRoot(root, homedir())
       expect(observerDomain.writeActivationBinding(observerBindings, observerDomain.sessionBirthIdentity(session.header, session.inheritedEventCount), 'always', 'legacy_adoption', '0'.repeat(64)).status).toBe('bound')
-      const detach = await registry.register(agent)
+      const detach = await announceTestAgent(registry, agent)
       expect(registry.get(session.id)).toBe(agent)
       // RC3-UI-LOOKUP01: the native observer must query this exact scope.
       expect(agent.ctx.tools.get('context_guard_checkpoint')).toBeUndefined()

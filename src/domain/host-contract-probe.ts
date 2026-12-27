@@ -1,12 +1,13 @@
 import { hostNodeConditions } from './host-node-conditions.js'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync, symlinkSync, linkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { MAX_PROBE_EDGES, MAX_PROBE_PACKAGES, probeArchiveKey, probeInstanceId, probePackageName, type HostProbeGraph } from './host-probe-graph.js'
 
 export const HOST_CONTRACT_SCHEMA: 'guard-host-contract/v2' = 'guard-host-contract/v2'
 export const HOST_CONTRACT_CONSUMERS = ['@deepseek-ai/cordis', '@deepseek-ai/dsh-session', '@deepseek-ai/dsh-session-data', '@deepseek-ai/dsh-session-data-persisted', '@deepseek-ai/dsh-session-store', '@deepseek-ai/dsh-agent', '@deepseek-ai/dsh-agent-loop', '@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-tool-registry-native', '@deepseek-ai/dsh-commands', '@deepseek-ai/dsh-llm', '@deepseek-ai/dsh-session-persistence', '@deepseek-ai/dsh-session-persistence-jsonl', '@deepseek-ai/dsh-session-projection', '@deepseek-ai/dsh-goal', '@deepseek-ai/dsh-tool-goal'] as const
-export interface ProbeArchive { name: string; files: Record<string, Buffer> }
+export interface ProbeArchive { name: string; version?: string; integrity?: string; files: Record<string, Buffer> }
 export interface HostContractProbeResult { schema: typeof HOST_CONTRACT_SCHEMA; checks: string[]; failures: string[] }
 /** The trusted driver is isolated from downloaded code. No host app, provider,
  * install script, user profile or credential is present in this process. */
@@ -32,6 +33,11 @@ for(const name of spec.targets){try{const required=realpathSync(require.resolve(
 if(spec.lane==='resolve')checks.push('loading.require.behavior_unavailable');else checks.push('loading.'+spec.lane+'.behavior');
 
 const sessionPackages=['@deepseek-ai/dsh-session','@deepseek-ai/dsh-session-data','@deepseek-ai/dsh-session-data-persisted','@deepseek-ai/dsh-session-store'];
+const setupToolPrompt=async ctx=>{
+ const {SystemPrompt}=await load('@deepseek-ai/dsh-system-prompt');
+ // The SDK config schema builds its own live values on both host generations.
+ new SystemPrompt(ctx,SystemPrompt.Config({includeHarnessIdentity:false,includeRuntimeContext:false}));
+};
 const exerciseSession=async()=>{
  const session=await load('@deepseek-ai/dsh-session');
  const cordis=await load('@deepseek-ai/cordis');
@@ -164,7 +170,7 @@ for(const name of spec.lane==='resolve'?[]:spec.targets){let behavior=false;try{
   '@deepseek-ai/dsh-session-data':{SessionDataService:['create','register','getState','getStates'],ArraySessionData:['append','snapshotEvents','eventAt','readEvents']},
   '@deepseek-ai/dsh-session-data-persisted':{PersistedSessionDataService:['create','open','getStatesFromCache']},
   '@deepseek-ai/dsh-session-store':{Session:['append','snapshotEvents','eventAt','readEvents','ownEvents','readonlyView'],SessionStore:['prepare','enter','announce','flush','get','list']},
-  '@deepseek-ai/dsh-agent':{AgentRegistry:['create','resume','createFromData','register','enter','announce','setFactory','get','list']},
+  '@deepseek-ai/dsh-agent':{AgentRegistry:['create','resume','createFromData','enter','announce','setFactory','get','list']},
   '@deepseek-ai/dsh-tools':{ToolRuntime:['register','guard','setRoot','execute','checkGuards']},
   '@deepseek-ai/dsh-tool-registry-native':{NativeToolRegistry:['register','include','get','getAll']},
   '@deepseek-ai/dsh-commands':{CommandRuntime:['register']},
@@ -227,11 +233,26 @@ for(const name of spec.lane==='resolve'?[]:spec.targets){let behavior=false;try{
    const fork=await forkCtx.agents.createFromData(forkData,{mode:'create',agentOptions:{provider:'fixture',model:'fixture-model'}});check('loop.fork_unknown',unknown(fork?.agent.session.snapshotEvents()??[],'forked')&&effects===1);await fork.dispose();
   }
   if(name==='@deepseek-ai/dsh-agent'){
-   const cordis=await load('@deepseek-ai/cordis'),sessions=await load('@deepseek-ai/dsh-session'),scope=await load('@deepseek-ai/dsh-scope');const ctx=new cordis.Context();const registry=new m.AgentRegistry(ctx);const session={id:sessions.SessionId('contract-agent')};const agent={id:session.id,session,ctx,status:'idle',steer:()=>{}};agent.ctx=scope.createScope(ctx,agent).ctx;let initialized=false;ctx.on('agent/created',async()=>{await new Promise(resolve=>setTimeout(resolve,10));initialized=true});const dispose=await registry.register(agent);check('agent.awaited_created',initialized&&registry.get(agent.id)===agent);await dispose();check('agent.disposal',registry.get(agent.id)===undefined);
+   const cordis=await load('@deepseek-ai/cordis'),sessions=await load('@deepseek-ai/dsh-session'),scope=await load('@deepseek-ai/dsh-scope');
+   const ctx=new cordis.Context();
+   const registry=new m.AgentRegistry(ctx);
+   const session={id:sessions.SessionId('contract-agent')};
+   const agent={id:session.id,session,ctx,status:'idle',steer:()=>{}};
+   agent.ctx=scope.createScope(ctx,agent).ctx;
+   let initialized=false;
+   ctx.on('agent/created',async()=>{await new Promise(resolve=>setTimeout(resolve,10));initialized=true});
+   const detach=registry.enter(agent);
+   try {
+    await registry.announce(agent,'startup');
+    check('agent.awaited_created',initialized&&registry.get(agent.id)===agent);
+   } finally {
+    detach();
+   }
+   check('agent.disposal',registry.get(agent.id)===undefined);
   }
   if(name==='@deepseek-ai/dsh-tools'){
-   const cordis=await load('@deepseek-ai/cordis'),prompt=await load('@deepseek-ai/dsh-system-prompt'),nativeReg=await load('@deepseek-ai/dsh-tool-registry-native');
-   const ctx=new cordis.Context();new prompt.SystemPrompt(ctx,{includeHarnessIdentity:false,includeRuntimeContext:false,personaPrefix:'',personaSuffix:''});const runtime=new m.ToolRuntime(ctx);
+   const cordis=await load('@deepseek-ai/cordis'),nativeReg=await load('@deepseek-ai/dsh-tool-registry-native');
+   const ctx=new cordis.Context();await setupToolPrompt(ctx);const runtime=new m.ToolRuntime(ctx);
    runtime.setRoot(new nativeReg.NativeToolRegistry());
    const agent={id:'contract-tools',ctx};let effects=0;const unregister=runtime.register(m.defineTool({name:'contract_effect',description:'confined effect counter',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{effects++;return {status:'ok'}}}));
    const sole=(batch)=>{if(batch.results.length!==1)throw new Error('probe_batch_shape');return batch.results[0].result};
@@ -247,13 +268,13 @@ for(const name of spec.lane==='resolve'?[]:spec.targets){let behavior=false;try{
    check('tools.valid_schema_value',m.validateJsonSchemaValue({type:'string'},'probe').length===0);check('tools.invalid_schema_value',m.validateJsonSchemaValue({type:'string'},12).length>0);
   }
   if(name==='@deepseek-ai/dsh-tool-registry-native'){
-   const cordis=await load('@deepseek-ai/cordis'),prompt=await load('@deepseek-ai/dsh-system-prompt'),tools=await load('@deepseek-ai/dsh-tools');
-   const ctx=new cordis.Context();new prompt.SystemPrompt(ctx,{includeHarnessIdentity:false,includeRuntimeContext:false,personaPrefix:'',personaSuffix:''});const runtime=new tools.ToolRuntime(ctx);
+   const cordis=await load('@deepseek-ai/cordis'),tools=await load('@deepseek-ai/dsh-tools');
+   const ctx=new cordis.Context();await setupToolPrompt(ctx);const runtime=new tools.ToolRuntime(ctx);
    const registry=new m.NativeToolRegistry();runtime.setRoot(registry);
    let effects=0;const unregister=runtime.register(tools.defineTool({name:'registry_effect',description:'confined registry effect',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{effects++;return {status:'ok'}}}));
    const batch=await runtime.execute({agent:{id:'contract-registry',ctx},calls:[{type:'tool-call',id:'native',name:'registry_effect',arguments:'{}'}],signal:new AbortController().signal});
    check('tool_registry.dispatch',batch.results.length===1&&batch.results[0].result.isError===false&&effects===1);unregister();
-   const ctx2=new cordis.Context();new prompt.SystemPrompt(ctx2,{includeHarnessIdentity:false,includeRuntimeContext:false,personaPrefix:'',personaSuffix:''});const runtime2=new tools.ToolRuntime(ctx2);
+   const ctx2=new cordis.Context();await setupToolPrompt(ctx2);const runtime2=new tools.ToolRuntime(ctx2);
    await m.apply(ctx2);
    let applied=0;runtime2.register(tools.defineTool({name:'registry_apply_effect',description:'confined applied registry effect',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{applied++;return {status:'ok'}}}));
    const batch2=await runtime2.execute({agent:{id:'contract-registry-apply',ctx:ctx2},calls:[{type:'tool-call',id:'applied',name:'registry_apply_effect',arguments:'{}'}],signal:new AbortController().signal});
@@ -272,25 +293,96 @@ for(const name of spec.lane==='resolve'?[]:spec.targets){let behavior=false;try{
 console.log('DSH_CONTRACT_RESULT='+JSON.stringify({schema:'guard-host-contract/v2',checks:checks.sort(),failures:failures.sort()}));
 `
 
-export function runHostContractProbe(archives: readonly ProbeArchive[], targets: readonly string[]): HostContractProbeResult {
+function validateArchiveMember(archive: ProbeArchive, file: string): void {
+  if (!probePackageName.test(archive.name) || file.startsWith('/') || file.includes('\\')
+    || file.split('/').some(part => !part || part === '.' || part === '..' || part.toLowerCase() === 'node_modules')) {
+    throw new Error('host_contract_probe_archive_invalid')
+  }
+}
+
+function stageProbeGraph(root: string, driver: string, archives: readonly ProbeArchive[], graph: HostProbeGraph,
+  targets: readonly string[]): void {
+  if (graph.nodes.length > MAX_PROBE_PACKAGES || graph.edges.length > MAX_PROBE_EDGES) throw new Error('host_contract_probe_graph_too_large')
+  const identities = new Map(archives.map(archive => [probeArchiveKey(archive), archive]))
+  const instances = new Map<string, { name: string; root: string }>()
+  const staged = new Map<string, string>()
+  for (const { id, ...identity } of graph.nodes) {
+    const key = probeArchiveKey(identity), archive = identities.get(key)
+    if (!archive || !probeInstanceId.test(id) || instances.has(id) || !probePackageName.test(identity.name)) throw new Error('host_contract_probe_graph_invalid')
+    // Keep each instance physically distinct for Node's realpath-based caches.
+    // Instances sharing a verified archive may reuse file contents via hard links.
+    const destination = join(root, 'instances', String(instances.size), identity.name)
+    instances.set(id, { name: identity.name, root: destination })
+    const previous = staged.get(key)
+    for (const [file, content] of Object.entries(archive.files)) {
+      validateArchiveMember(archive, file)
+      const path = join(destination, file)
+      mkdirSync(dirname(path), { recursive: true })
+      if (previous) linkSync(join(previous, file), path)
+      else writeFileSync(path, content, { flag: 'wx' })
+    }
+    staged.set(key, destination)
+  }
+  function link(parent: string, name: string, id: string): void {
+    const resolved = instances.get(id)
+    if (!resolved || resolved.name !== name || !probePackageName.test(name)) throw new Error('host_contract_probe_graph_invalid')
+    const route = join(parent, 'node_modules', name)
+    mkdirSync(dirname(route), { recursive: true })
+    symlinkSync(resolved.root, route, process.platform === 'win32' ? 'junction' : 'dir')
+  }
+  const driverRoutes = new Map(Object.entries(graph.roots))
+  for (const target of new Set(targets)) {
+    if (driverRoutes.has(target)) continue
+    // A transitive consumer may itself be selected for behavior checks.
+    const candidates = graph.nodes.filter(node => node.name === target)
+    if (candidates.length !== 1) throw new Error('host_contract_probe_graph_invalid')
+    driverRoutes.set(target, candidates[0].id)
+  }
+  const agentName = '@deepseek-ai/dsh-agent'
+  const scopeName = '@deepseek-ai/dsh-scope'
+  if (targets.includes(agentName)) {
+    // Use the same scope instance as the AgentRegistry under test. There
+    // may be other reachable scope implementations for different callers.
+    const agent = driverRoutes.get(agentName)
+    const bindings = graph.edges.filter(edge => edge.from === agent && edge.dependency === scopeName)
+    const alreadySelected = driverRoutes.get(scopeName)
+    if (bindings.length !== 1 || (alreadySelected && alreadySelected !== bindings[0].to)) {
+      throw new Error('host_contract_probe_graph_invalid')
+    }
+    driverRoutes.set(scopeName, bindings[0].to)
+  }
+  for (const [name, id] of driverRoutes) link(driver, name, id)
+  for (const edge of graph.edges) {
+    const source = instances.get(edge.from)
+    if (!source) throw new Error('host_contract_probe_graph_invalid')
+    link(source.root, edge.dependency, edge.to)
+  }
+}
+
+export function runHostContractProbe(archives: readonly ProbeArchive[], targets: readonly string[], graph?: HostProbeGraph): HostContractProbeResult {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'guard-host-contract-')))
   try {
-    for (const archive of archives) for (const [file, content] of Object.entries(archive.files)) {
-      if (!/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(archive.name)
-        || file.startsWith('/') || file.includes('\\') || file.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('host_contract_probe_archive_invalid')
-      const path = join(root, 'node_modules', archive.name, file)
-      mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, content)
+    // Driver-only roots must not act as a Node fallback for an unbound
+    // transitive import. Its top-level links live beside the instance store.
+    const driver = join(root, 'driver')
+    mkdirSync(driver)
+    if (graph) stageProbeGraph(root, driver, archives, graph, targets)
+    else for (const archive of archives) for (const [file, content] of Object.entries(archive.files)) {
+      validateArchiveMember(archive, file)
+      const path = join(driver, 'node_modules', archive.name, file)
+      mkdirSync(dirname(path), { recursive: true })
+      writeFileSync(path, content, { flag: 'wx' })
     }
-    writeFileSync(join(root, 'probe.mjs'), DRIVER)
+    writeFileSync(join(driver, 'probe.mjs'), DRIVER)
     const env: Record<string, string> = {}
     if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot
     const conditions = hostNodeConditions()
     const combined: HostContractProbeResult = { schema: HOST_CONTRACT_SCHEMA, checks: [], failures: [] }
     // Separate processes avoid cross-lane module-cache or prototype mutations.
     for (const lane of ['import', conditions.requireModule ? 'require' : 'resolve']) {
-      writeFileSync(join(root, 'probe.json'), JSON.stringify({ targets, lane }))
-      const child = spawnSync(process.execPath, [...conditions.childArgs, process.allowedNodeEnvironmentFlags.has('--permission') ? '--permission' : '--experimental-permission', `--allow-fs-read=${root}`, join(root, 'probe.mjs')], {
-        cwd: root, env, encoding: 'utf8', timeout: 20_000, maxBuffer: 128 * 1024, windowsHide: true,
+      writeFileSync(join(driver, 'probe.json'), JSON.stringify({ targets, lane }))
+      const child = spawnSync(process.execPath, [...conditions.childArgs, process.allowedNodeEnvironmentFlags.has('--permission') ? '--permission' : '--experimental-permission', `--allow-fs-read=${root}`, join(driver, 'probe.mjs')], {
+        cwd: driver, env, encoding: 'utf8', timeout: 20_000, maxBuffer: 128 * 1024, windowsHide: true,
       })
       const line = child.stdout?.trim().split('\n').at(-1)
       if (child.status !== 0 || child.error || !line?.startsWith('DSH_CONTRACT_RESULT=')) throw new Error('host_contract_probe_isolation_unavailable')

@@ -24,7 +24,7 @@ afterEach(async () => { await yieldToEventLoop() })
 
 /** Copies fixture SDK dependencies into the probe stage, never loads SDK code
  * in the oracle process. Registry provenance is tested at acquisition separately. */
-const SDK_VERSION = '0.3.0-rc.5'
+const SDK_VERSION = '0.4.0-rc.1'
 function sdkArchives(targets: string[] = ['@deepseek-ai/dsh-session']): ProbeArchive[] {
   const archives: ProbeArchive[] = [], seen = new Set<string>()
   const rootAnchor = join(process.cwd(), 'package.json')
@@ -214,10 +214,13 @@ it('qualifies actual AgentLoop creation, resume and fork after a harmless progra
   expect(result.failures).toEqual([])
   expect(result.checks).toEqual(expect.arrayContaining(['loop.created', 'loop.resume_unknown', 'loop.fork_unknown']))
 })
-it.each(['resume', 'createAgent', 'createFromData'])('rejects broken AgentLoop %s behavior', method => {
+it.each(['resume', 'create', 'data'])('rejects broken AgentLoop %s behavior', kind => {
   const target = '@deepseek-ai/dsh-agent-loop', archives = sdkArchives([target, TARGET])
   const archive = archives.find(row => row.name === target)!
-  archive.files['lib/index.js'] = Buffer.from(archive.files['lib/index.js'].toString() + `\nAgentLoop.prototype.${method} = async () => undefined;\n`)
+  archive.files['lib/index.js'] = Buffer.from(archive.files['lib/index.js'].toString() + `\nconst start = AgentLoop.prototype.startAgent;
+AgentLoop.prototype.startAgent = function (ctx, request) {
+  return request.kind === ${JSON.stringify(kind)} ? Promise.resolve(undefined) : start.call(this, ctx, request);
+};\n`)
   expect(runHostContractProbe(archives, [target]).failures).not.toEqual([])
 })
 
@@ -273,7 +276,7 @@ function toolsEntryOracle(archives: ProbeArchive[], root: string) {
   const names = new Set(archives.map(a => a.name)), records: Record<string, unknown> = { '.': { url: '..', dependencies: Object.fromEntries([...names].map(name => [name, name])) } }
   for (const a of archives) { const m = JSON.parse(a.files['package.json'].toString()); records[a.name] = { url: './' + a.name, dependencies: Object.fromEntries(Object.keys({ ...m.dependencies, ...m.peerDependencies, ...m.optionalDependencies }).filter(n => names.has(n)).map(n => [n, n])) } }
   writeFileSync(join(root, 'package.json'), '{}'); writeFileSync(join(root, 'node_modules/.package-map.json'), JSON.stringify({ packages: records }))
-  writeFileSync(join(root, 'oracle.mjs'), `import{Context}from '@deepseek-ai/cordis';import{SystemPrompt}from '@deepseek-ai/dsh-system-prompt';import{ToolRuntime,defineTool}from '@deepseek-ai/dsh-tools';import{NativeToolRegistry}from '@deepseek-ai/dsh-tool-registry-native';const c=new Context();new SystemPrompt(c,{includeHarnessIdentity:false,includeRuntimeContext:false,personaPrefix:'',personaSuffix:''});const rt=new ToolRuntime(c);rt.setRoot(new NativeToolRegistry());let effects=0;rt.register(defineTool({name:'effect_probe',description:'fixture',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{effects++;return{status:'ok'}}}));rt.guard(()=> 'deny');const batch=await rt.execute({agent:{id:'fixture',ctx:c},calls:[{type:'tool-call',id:'fixture',name:'effect_probe',arguments:'{}'}],signal:new AbortController().signal});const result=batch.results[0].result;console.log(JSON.stringify({isError:result.isError,effects}));`)
+  writeFileSync(join(root, 'oracle.mjs'), `import{Context}from '@deepseek-ai/cordis';import{SystemPrompt}from '@deepseek-ai/dsh-system-prompt';import{ToolRuntime,defineTool}from '@deepseek-ai/dsh-tools';import{NativeToolRegistry}from '@deepseek-ai/dsh-tool-registry-native';const c=new Context();new SystemPrompt(c,SystemPrompt.Config({includeHarnessIdentity:false,includeRuntimeContext:false}));const rt=new ToolRuntime(c);rt.setRoot(new NativeToolRegistry());let effects=0;rt.register(defineTool({name:'effect_probe',description:'fixture',parameters:{},output:{schema:{type:'object',properties:{status:{type:'string',required:true}},additionalProperties:false},render:()=>[{type:'text',text:'ok'}]},execute:async()=>{effects++;return{status:'ok'}}}));rt.guard(()=> 'deny');const batch=await rt.execute({agent:{id:'fixture',ctx:c},calls:[{type:'tool-call',id:'fixture',name:'effect_probe',arguments:'{}'}],signal:new AbortController().signal});const result=batch.results[0].result;console.log(JSON.stringify({isError:result.isError,effects}));`)
   return JSON.parse(execFileSync(process.execPath, [join(root, 'oracle.mjs')], { cwd: root, encoding: 'utf8', env: process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}, timeout: 20_000 }))
 }
 describe('qualification of the actual active package entry', () => {
@@ -342,7 +345,7 @@ it('records resolution-only CJS coverage when this Node cannot require ESM', () 
     const archives = sdkArchives(['@deepseek-ai/dsh-tools', TARGET])
     toolsEntryOracle(archives, root)
     writeFileSync(join(root, 'package.json'), '{"type":"module"}')
-    for (const module of ['host-contract-probe', 'host-node-conditions']) writeFileSync(join(root, module + '.js'), ts.transpileModule(readFileSync(join(process.cwd(), 'src/domain', module + '.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText)
+    for (const module of ['host-contract-probe', 'host-node-conditions', 'host-probe-graph']) writeFileSync(join(root, module + '.js'), ts.transpileModule(readFileSync(join(process.cwd(), 'src/domain', module + '.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText)
     writeFileSync(join(root, 'coverage.mjs'), "import{runHostContractProbe}from './host-contract-probe.js';import{readFileSync}from'node:fs';const a=JSON.parse(readFileSync('archives.json'));for(const p of a)for(const [f,b]of Object.entries(p.files))p.files[f]=Buffer.from(b,'base64');console.log(JSON.stringify(runHostContractProbe(a,['@deepseek-ai/dsh-tools'])));")
     writeFileSync(join(root, 'archives.json'), JSON.stringify(archives.map(a => ({ name: a.name, files: Object.fromEntries(Object.entries(a.files).map(([f,b]) => [f,b.toString('base64')])) }))))
     const result = JSON.parse(execFileSync(process.execPath, ['--no-experimental-require-module', join(root, 'coverage.mjs')], { cwd: root, encoding: 'utf8', env: process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}, timeout: 20_000 }))
