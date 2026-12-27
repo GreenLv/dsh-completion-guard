@@ -180,7 +180,7 @@ Retained from v0.3.0:
 
 This is not a full product-parity claim. It does not copy the Codex private ledger, Hook lifecycle, cache, or installer, and it cannot prevent all trusted in-process Goal/session bypasses.
 
-Main CI run `33540907051` passed the implementation baseline. The exact 0.4.0 package later passed same-byte native macOS and Windows acceptance and was published from annotated tag `v0.4.0`; exact release and public-readback identities are recorded in [`LOCAL_ACCEPTANCE.md`](LOCAL_ACCEPTANCE.md). Historical candidate results remain bound to their recorded SHA-256 values and never transfer to changed bytes.
+Main CI run `33540907051` passed the implementation baseline. The exact 0.4.0 package later passed same-byte native macOS and Windows acceptance and was published from annotated tag `v0.4.0`; exact release and public-readback identities are recorded in [`LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#v040-release-gates-2026-09-02-passed). Historical candidate results remain bound to their recorded SHA-256 values and never transfer to changed bytes.
 
 ## Follow-up identified against Codex 0.11.0
 

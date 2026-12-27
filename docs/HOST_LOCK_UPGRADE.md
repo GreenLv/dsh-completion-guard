@@ -90,8 +90,7 @@ the new runtime no longer has, and it will fail at the next mount or the next
 protected entry. Order: stop the host, upgrade DSH if below the floor and install Guard, inspect/inject/verify each profile, then start it when needed.
 
 `inject` **writes to `<profile>/cordis.patch.yml`** — it replaces or adds Guard's
-managed block in that file. Back the file up first. The same file is the one
-`docs/LOCAL_ACCEPTANCE.md` tells you to preserve.
+managed block in that file. Back the file up first.
 
 The patch must be one YAML array of mapping entries. `inject` preserves user entries in ordinary block YAML (including inline flow values) and JSON-shaped flow sequences. For a JSON sequence, the managed entry is inserted inside the closing bracket with YAML comment markers; the result remains a `.yml` flow sequence, not a strict JSON document. User entries are not reserialized. The reserved begin/end markers must each occupy their own line and occur only once.
 
@@ -208,10 +207,6 @@ inputs. The driver creates its own isolated profiles, with no market in
 Headless. Real market HTTP lifecycle checks and protocol unit fixtures are
 separate from Guard adapter certification. Each native annex belongs to one
 exact artifact and platform; publication is recorded on its GitHub Release.
-
-## Historical 0.5.1 evidence
-
-Version 0.5.1 registered DSH `0.1.5-rc.1` and `0.1.5-rc.2` with 33 critical packages. Its macOS and Windows results belong only to that artifact and those hosts; see the [0.5.1 release annexes](https://github.com/GreenLv/dsh-completion-guard/releases/tag/v0.5.1). These are historical records, not installation targets for 0.10.0.
 
 ## Rebinding compatible package versions
 

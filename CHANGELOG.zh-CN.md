@@ -140,7 +140,7 @@
 
 替换任何一个包之前，请先停止会话写入，保存旧包，记录已有会话实际使用的启用模式。按需升级 DSH 后，再安装 Guard。Guard 会保留 0.13.3 的有效绑定。重启前逐个核验各配置的宿主锁和会话模式。
 
-详见[安装指南](docs/GETTING_STARTED.md)、[宿主锁升级步骤](docs/HOST_LOCK_UPGRADE.md)和[会话迁移指南](docs/ACTIVATION_MIGRATION.md)。DSH 中的[已知上游依赖风险](docs/DEPENDENCY_SCAN.md)仍然存在。
+详见[安装指南](docs/GETTING_STARTED.md)、[宿主锁升级步骤](docs/HOST_LOCK_UPGRADE.md)和[会话迁移指南](docs/ACTIVATION_MIGRATION.md)。DSH 中的[已知上游依赖风险](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0134--2026-12-12)仍然存在。
 
 ## 0.13.3
 
@@ -156,7 +156,7 @@
 
 Guard 要求 DSH `>=0.2.2-rc.3`、Node.js `>=24.9.0` 和已核验的 Cordis `>=4.1.0`。替换任一安装包前，保存旧包和已核验的模式来源，再为每个配置重建并核验宿主锁。具体步骤见[安装指南](docs/GETTING_STARTED.md)、[宿主锁指南](docs/HOST_LOCK_UPGRADE.md)和[迁移指南](docs/ACTIVATION_MIGRATION.md)。
 
-签名 DSH rc.5 宿主仍携带 Undici 8.11.2。0.13.3 沿用既有三项[依赖例外](docs/DEPENDENCY_SCAN.md)，期限截至 **2026-11-30（含）**。历史案 `archive-045` 按本版单案例外保留为未验证，详见[验收记录](docs/LOCAL_ACCEPTANCE.md)。
+签名 DSH rc.5 宿主仍携带 Undici 8.11.2。0.13.3 沿用既有三项[依赖例外](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0133-candidate--0133-候选)，期限截至 **2026-11-30（含）**。历史案 `archive-045` 按本版单案例外保留为未验证，详见[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#0133--dsh-022-rc5-candidate-contract)。
 
 ## 0.13.2
 
@@ -166,13 +166,13 @@ Guard 要求 DSH `>=0.2.2-rc.3`、Node.js `>=24.9.0` 和已核验的 Cordis `>=4
 
 - **修复部分官方安装包无法核验的问题。** Guard 现在能读取长路径、pax 文件头、含 `.` 的路径和发布者指定的单一根目录。它仍会核对摘要，拒绝越界路径、内容冲突的同名文件和不支持的条目。安全时，报错会指出相关的包和文件。
 - **核对 Desktop 实际加载的依赖。** Guard 先按包名和版本向可信 npm 仓库查询摘要，再比对归档、安装内容和加载路径。检查 JSONL 插件时也改用实际发布的入口。
-- **核对新版 DSH 的 51 个包。** 默认组合为 `dsh-0.2.2-rc.3-core-v1`，Cordis 仍为 4.1.0。与 rc.2 相比，`dsh-official-bundles` 调整了从聊天导出文件导入会话的方式，其余 50 个包的清单有变化，库文件保持不变。macOS arm64 和 Windows x64 的 Desktop 签名及安装内容已分别核对，Guard 的原生验收另计。见[兼容性说明](docs/COMPATIBILITY.md#0132-dsh-022-rc3)。
+- **核对新版 DSH 的 51 个包。** 默认组合为 `dsh-0.2.2-rc.3-core-v1`，Cordis 仍为 4.1.0。与 rc.2 相比，`dsh-official-bundles` 调整了从聊天导出文件导入会话的方式，其余 50 个包的清单有变化，库文件保持不变。macOS arm64 和 Windows x64 的 Desktop 签名及安装内容已分别核对，Guard 的原生验收另计。见[兼容性说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0132-dsh-022-rc3)。
 
 ### 升级步骤与兼容性
 
 先升级 DSH：本版最低要求 DSH `0.2.2-rc.3`、Node.js `24.9.0` 和 Cordis `4.1.0`。rc.2 及更早宿主无法通过最低版本检查，后续版本仍须通过宿主核验。替换任何包前先停止会话写入，保存旧包及模式来源，并按需准备清单和收据；然后升级 DSH、安装 Guard，为每个配置重建并核验宿主锁，对所选且需要迁移的会话应用并核验迁移结果后再启动。有效的旧会话模式绑定按原字节保留，缺失、损坏或待确认的绑定不会自动修复；持久化协议、完成证书和旧会话模式不变。见[安装指南](docs/GETTING_STARTED.md)、[宿主锁指南](docs/HOST_LOCK_UPGRADE.md)和[迁移指南](docs/ACTIVATION_MIGRATION.md)。
 
-rc.3 宿主包包含 Zod 4.6.x。签名宿主仍受 Undici 8.11.2 的三项已披露风险影响：缓存投毒或跨用户数据泄露、TLS 校验选项丢失，以及 TLS 1.2 导致进程崩溃；本版仅沿用既有例外，有效至 **2026-11-30（含）**，不接受其他风险。历史项 `archive-045` 仍未验证，不计为通过。Windows Git 事故检查使用独立的夹具本地 Git 接收端，宿主沙箱的本地路径传输限制并未修复。详见[依赖风险说明](docs/DEPENDENCY_SCAN.md)和[验收记录](docs/LOCAL_ACCEPTANCE.md)。
+rc.3 宿主包包含 Zod 4.6.x。签名宿主仍受 Undici 8.11.2 的三项已披露风险影响：缓存投毒或跨用户数据泄露、TLS 校验选项丢失，以及 TLS 1.2 导致进程崩溃；本版仅沿用既有例外，有效至 **2026-11-30（含）**，不接受其他风险。历史项 `archive-045` 仍未验证，不计为通过。Windows Git 事故检查使用独立的夹具本地 Git 接收端，宿主沙箱的本地路径传输限制并未修复。详见[依赖风险说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0132-development-candidate--0132-开发候选)和[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#0132--dsh-022-rc3-candidate-contract)。
 
 ## 0.13.1
 
@@ -182,23 +182,23 @@ rc.3 宿主包包含 Zod 4.6.x。签名宿主仍受 Undici 8.11.2 的三项已�
 
 - **逐项检查同一批结果。** Guard 会读取这批结果中的每个事件。回归测试使用实际安装的 SDK。
 - **区分失败结果和被替代的要求。** 工具拒绝、工作目录访问失败和后台任务错误码不能证明操作成功。重复要求取代旧要求后，旧要求不会占用新的测试结果或文件观察；旧要求及其有效证据仍保留在历史中，中断的调用也不能算作成功。
-- **分别核验宿主和 Desktop。** rc.2 的默认审查图为 `dsh-0.2.2-rc.2-core-v1`，包含 51 个经 npm 包仓库核对的包，Cordis 保持 4.1.0。macOS arm64 Desktop 已对照官方更新源核验厂商签名与 ASAR 头；Windows x64 身份按实际取得的官方安装器和签名载体登记，采集时官方 feed 仍为上一版本。发行身份和精确安装包的原生验收分别进行，见[宿主兼容性说明](docs/COMPATIBILITY.md#0131-dsh-022-rc2)。
+- **分别核验宿主和 Desktop。** rc.2 的默认审查图为 `dsh-0.2.2-rc.2-core-v1`，包含 51 个经 npm 包仓库核对的包，Cordis 保持 4.1.0。macOS arm64 Desktop 已对照官方更新源核验厂商签名与 ASAR 头；Windows x64 身份按实际取得的官方安装器和签名载体登记，采集时官方 feed 仍为上一版本。发行身份和精确安装包的原生验收分别进行，见[宿主兼容性说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0131-dsh-022-rc2)。
 
 ### 升级步骤与兼容性
 
 先升级 DSH：本版最低要求 DSH `0.2.2-rc.2`、Node.js `24.9.0` 和 Cordis `4.1.0`。更早宿主无法通过最低版本检查，后续版本仍须通过宿主核验。替换任何包前先停止会话写入，保存旧包及模式来源，并按需准备清单和收据；然后升级 DSH、安装 Guard，为每个配置重建并核验宿主锁，对所选且需要迁移的会话应用并核验迁移结果后再启动。有效的旧会话模式绑定予以保留，缺失、损坏或待确认的绑定不会自动修复。见[安装指南](docs/GETTING_STARTED.md)、[宿主锁指南](docs/HOST_LOCK_UPGRADE.md)和[迁移指南](docs/ACTIVATION_MIGRATION.md)。
 
-rc.2 宿主包包含 Zod 4.6.6。签名宿主仍受 Undici 8.11.2 的三项已披露风险影响：缓存投毒或跨用户数据泄露、TLS 校验选项丢失，以及 TLS 1.2 导致进程崩溃；本版既有例外有效至 **2026-11-30（含）**，不接受其他风险。历史项 `archive-045` 仍未验证，不计为通过。Windows Git 事故检查使用独立的夹具本地 Git 接收端，宿主沙箱的本地路径传输限制并未修复。详见[依赖风险说明](docs/DEPENDENCY_SCAN.md)和[验收记录](docs/LOCAL_ACCEPTANCE.md)。
+rc.2 宿主包包含 Zod 4.6.6。签名宿主仍受 Undici 8.11.2 的三项已披露风险影响：缓存投毒或跨用户数据泄露、TLS 校验选项丢失，以及 TLS 1.2 导致进程崩溃；本版既有例外有效至 **2026-11-30（含）**，不接受其他风险。历史项 `archive-045` 仍未验证，不计为通过。Windows Git 事故检查使用独立的夹具本地 Git 接收端，宿主沙箱的本地路径传输限制并未修复。详见[依赖风险说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0131-development-candidate--0131-开发候选)和[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#0131--dsh-022-rc2-candidate-contract)。
 
 ## 0.13.0
 
 **Guard 0.13.0 支持 DSH `0.2.2-rc.1`，并将其作为最低支持版本。**一次调用包含多个工具步骤时，Guard 会逐步检查，并等宿主完整保存结果后再将其用作证据。
 
-- **先升级 DSH 和 Node.js。** 最低版本为 DSH `0.2.2-rc.1`、Node.js `24.9.0` 和 Cordis `4.1.0`。DSH `0.2.1` 及更早版本低于要求。更高版本也要核验实际安装环境。已核对的宿主包和 Desktop 安装包见[兼容性说明](docs/COMPATIBILITY.md#0130-dsh-022-rc1)。
+- **先升级 DSH 和 Node.js。** 最低版本为 DSH `0.2.2-rc.1`、Node.js `24.9.0` 和 Cordis `4.1.0`。DSH `0.2.1` 及更早版本低于要求。更高版本也要核验实际安装环境。已核对的宿主包和 Desktop 安装包见[兼容性说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0130-dsh-022-rc1)。
 - **保留旧会话的启用模式。** 迁移工具支持从已核验的 `0.12.x` 安装迁移。替换 DSH 或 Guard 前，先停止写入会话的进程，保存旧包、模式来源和会话清单。安装后重建并核验宿主锁，恢复并核验旧模式，再启动。见[安装指南](docs/GETTING_STARTED.md)和[迁移指南](docs/ACTIVATION_MIGRATION.md)。
-- **已知依赖风险。** DSH 仍包含 Undici 8.11.2 和 Zod 4.4.3。0.13.0 的三条 Undici 临时例外有效至 **2026-11-30（含）**。受影响的宿主仍存在已披露的风险，包括 TLS 1.2 可能引起进程崩溃。详见[依赖风险说明](docs/DEPENDENCY_SCAN.md)。
+- **已知依赖风险。** DSH 仍包含 Undici 8.11.2 和 Zod 4.4.3。0.13.0 的三条 Undici 临时例外有效至 **2026-11-30（含）**。受影响的宿主仍存在已披露的风险，包括 TLS 1.2 可能引起进程崩溃。详见[依赖风险说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0130-development-candidate--0130-开发候选)。
 
-[验收记录](docs/LOCAL_ACCEPTANCE.md)分别说明宿主包核验、CI 和各平台使用同一份制品的验收范围。
+[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#0130--dsh-022-rc1-candidate-contract)分别说明宿主包核验、CI 和各平台使用同一份制品的验收范围。
 
 [原版详细记录](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.zh-CN.md#0130)。
 
@@ -207,7 +207,7 @@ rc.2 宿主包包含 Zod 4.6.6。签名宿主仍受 Undici 8.11.2 的三项已�
 同一旧会话有多代日志时，迁移会核对保留下来的每一代。即使最新日志能打开，较早的一代损坏也会阻止迁移。
 
 - 迁移工具用 DSH 的只读接口核对会话身份和分叉继承的位置，保留原文件和路径。已审查的后端支持普通 JSONL 和 zstd。
-- **Guard 0.12.1 支持 DSH `0.2.1-rc.5`。** 默认核对的是 `0.2.1-rc.5` 和 Cordis 4.0.5 的组合。DSH 的最低支持版本仍为 `0.2.1-rc.3`。已披露的三条 Undici 风险仍存在，本版临时接受至 **2026-11-30（含）**。见[迁移指南](docs/ACTIVATION_MIGRATION.md)和[依赖风险说明](docs/DEPENDENCY_SCAN.md)。
+- **Guard 0.12.1 支持 DSH `0.2.1-rc.5`。** 默认核对的是 `0.2.1-rc.5` 和 Cordis 4.0.5 的组合。DSH 的最低支持版本仍为 `0.2.1-rc.3`。已披露的三条 Undici 风险仍存在，本版临时接受至 **2026-11-30（含）**。见[迁移指南](docs/ACTIVATION_MIGRATION.md)和[依赖风险说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0121-patch-release--0121-修复版)。
 
 [原版详细记录](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.zh-CN.md#0121)。
 
@@ -216,8 +216,8 @@ rc.2 宿主包包含 Zod 4.6.6。签名宿主仍受 Undici 8.11.2 的三项已�
 `verify.pdf` 这样的文件名本身不会再变成一项验证任务。文件名、路径和链接目标旁边的真实指令仍会保留。
 
 - **迁移时同时核对磁盘日志。** 工具将官方会话列表与所选目录中的原始日志逐一对照，发现漏列的会话或无法读取的布局时停止迁移。请确认所选目录就是 DSH 实际使用的目录。缺少清单完整性证明的旧收据要重新生成。工具支持从已核验的 `0.11.x` 安装迁移。见[迁移指南](docs/ACTIVATION_MIGRATION.md)。
-- **Guard 0.12.0 支持 DSH `0.2.1-rc.5`，默认按此版本核对宿主。** 最低支持版本仍为 `0.2.1-rc.3`，须通过宿主核验。从 rc.3 升到 rc.5 时，Guard 使用的 47 个包的可执行内容未变。macOS arm64 和 Windows x64 的官方 Desktop 安装包分别核对。详见[兼容性说明](docs/COMPATIBILITY.md#0120-dsh-021-rc3)。
-- **已知依赖风险。** 审查过的 DSH 宿主仍包含受影响的 Undici 和 Zod。本版的三条 Undici 临时例外有效至 **2026-11-30（含）**。详见[依赖风险说明](docs/DEPENDENCY_SCAN.md)。
+- **Guard 0.12.0 支持 DSH `0.2.1-rc.5`，默认按此版本核对宿主。** 最低支持版本仍为 `0.2.1-rc.3`，须通过宿主核验。从 rc.3 升到 rc.5 时，Guard 使用的 47 个包的可执行内容未变。macOS arm64 和 Windows x64 的官方 Desktop 安装包分别核对。详见[兼容性说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0120-dsh-021-rc3)。
+- **已知依赖风险。** 审查过的 DSH 宿主仍包含受影响的 Undici 和 Zod。本版的三条 Undici 临时例外有效至 **2026-11-30（含）**。详见[依赖风险说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0120-release-history--0120-发布历史)。
 
 维护者可用已保存的结果补发缺失的验收回执。初始化失败或中断时，保留测试环境供清理排查。CI 按改动范围选择测试深度，Web 和 Headless 原生验收也能在宿主已运行时检查调用路径变化。
 
@@ -230,8 +230,8 @@ rc.2 宿主包包含 Zod 4.6.6。签名宿主仍受 Undici 8.11.2 的三项已�
 - **发包前后核对同一个包。** Guard 会拒绝有歧义的包清单和不支持的 tar 条目，并在授权前读取完整制品。发布后查询 npm 时也设有时间和读取量上限。查不到确定结果时，保留原尝试，等待对账。
 - **相对路径按调用时的目录解析。** 即使 Bash 或 PowerShell 指定工作目录，Guard 也会保护自己的私有存储。后来切换目录，先前的结果仍对应原文件。URL 内嵌凭据和已列明格式的 GitHub 令牌会在保存前脱敏。
 - **修复会话与配置。** “请分别执行”不再被误读为禁止。普通分叉会话按独立会话处理。某个会话索引条目写到一半中断时，其他已完整写入的条目仍能读取。注入宿主锁会保留 JSON 形式配置中的已有条目，较长的配置也能完整输出到管道。
-- **Guard 0.11.0 支持 DSH `0.2.1-rc.3`，并将其作为最低支持版本。** 更高版本仍须通过宿主核验。 迁移工具兼容 rc.3 的会话存储接口，支持从已核验的 `0.10.x` 安装迁移。见[兼容性说明](docs/COMPATIBILITY.md#0110-dsh-021-rc3-historical-for-this-release)和[迁移指南](docs/ACTIVATION_MIGRATION.md)。
-- **依赖风险扫描成为必需的 CI 检查。** 未被接受的高危或严重公告会阻止通过，扫描失败也会阻止通过。本版三条 Undici 临时例外有效至 **2026-11-05（含）**。详见[依赖风险说明](docs/DEPENDENCY_SCAN.md)。
+- **Guard 0.11.0 支持 DSH `0.2.1-rc.3`，并将其作为最低支持版本。** 更高版本仍须通过宿主核验。 迁移工具兼容 rc.3 的会话存储接口，支持从已核验的 `0.10.x` 安装迁移。见[兼容性说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0110-dsh-021-rc3-historical-for-this-release)和[迁移指南](docs/ACTIVATION_MIGRATION.md)。
+- **依赖风险扫描成为必需的 CI 检查。** 未被接受的高危或严重公告会阻止通过，扫描失败也会阻止通过。本版三条 Undici 临时例外有效至 **2026-11-05（含）**。详见[依赖风险说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#historical-temporary-risk-acceptance-for-0110--0110-历史临时风险接受)。
 
 [原版详细记录](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.zh-CN.md#0110)。
 
@@ -241,7 +241,7 @@ rc.2 宿主包包含 Zod 4.6.6。签名宿主仍受 Undici 8.11.2 的三项已�
 
 - DSH 可以记录后台作业完成、失败或被停止。Guard 用属于本会话的匹配记录结束等待。作业状态本身无法证明清理成功，也无法证明用户要求的结果已经得到核验。
 - DSH 的实验性 `plugin:` 记录会保留，但不会用于跟踪任务。收到 Team Inbox 消息或子智能体结果后，父任务仍需核对自己的要求。
-- **Guard 0.10.0 支持 DSH `0.2.1-rc.2`，并将其作为最低支持版本。** 更高版本仍须通过宿主核验。 保留旧模式和设置，重建并核验各配置的宿主锁，核对迁移结果后再启动。本版支持从已核验的 `0.9.x` 安装迁移。Desktop 随包文件的核对范围见[兼容性说明](docs/COMPATIBILITY.md#0100-dsh-021-rc2)。
+- **Guard 0.10.0 支持 DSH `0.2.1-rc.2`，并将其作为最低支持版本。** 更高版本仍须通过宿主核验。 保留旧模式和设置，重建并核验各配置的宿主锁，核对迁移结果后再启动。本版支持从已核验的 `0.9.x` 安装迁移。Desktop 随包文件的核对范围见[兼容性说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0100-dsh-021-rc2)。
 
 [原版详细记录](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.zh-CN.md#0100)。
 
@@ -270,7 +270,7 @@ rc.2 宿主包包含 Zod 4.6.6。签名宿主仍受 Undici 8.11.2 的三项已�
 - 处理长会话时减少重复解析和宿主检查。确认宿主的事件记录未变时，可复用之前生成的会话视图。载入耗时仍取决于历史和宿主。
 - 测试须在用户指定的目录运行，在其上一级目录通过不能算数。Git 命令失败、转入后台或输出被截断时，也无法确认提交或推送成功。
 - Guard 私有记录写入中断后更容易恢复。降级时仍须按[写入锁说明](docs/WRITER_LOCK_PROTOCOL.md)执行维护步骤。
-- Desktop 重复安装分两步验收。单独重复安装 Guard 时文件须逐字节一致。多包装在一起时，只允许 `.modules.yaml` 的 JSON 对象键顺序变化。详见[验收记录](docs/LOCAL_ACCEPTANCE.md)。
+- Desktop 重复安装分两步验收。单独重复安装 Guard 时文件须逐字节一致。多包装在一起时，只允许 `.modules.yaml` 的 JSON 对象键顺序变化。详见[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.8.3/docs/LOCAL_ACCEPTANCE.md#083-rc2-and-desktop-acceptance)。
 
 [原版详细记录](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.zh-CN.md#083)。
 
@@ -278,7 +278,7 @@ rc.2 宿主包包含 Zod 4.6.6。签名宿主仍受 Undici 8.11.2 的三项已�
 
 官方 Desktop 有了自己的宿主锁。Guard 核对签名应用归档和实际加载的配置。启动前可用 `dump-desktop` 检查组合后的配置。Web 和 Headless 继续走各自的安装流程。
 
-- **Guard 0.8.2 支持 DSH `0.2.0-rc.2`，并将其作为最低支持版本。** 更高版本仍须通过宿主核验。 升级后为各配置重建并核验宿主锁。见[兼容性说明](docs/COMPATIBILITY.md#082090-dsh-020-rc2-and-official-desktop)。
+- **Guard 0.8.2 支持 DSH `0.2.0-rc.2`，并将其作为最低支持版本。** 更高版本仍须通过宿主核验。 升级后为各配置重建并核验宿主锁。见[兼容性说明](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#082090-dsh-020-rc2-and-official-desktop)。
 - 退出标记被后续输出遮挡或格式损坏时，Guard 会将 shell 结果留待确认。
 
 [原版详细记录](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.zh-CN.md#082)。
@@ -312,7 +312,7 @@ Guard 减少了打开会话和重放历史时重复执行的宿主检查。认�
 
 ### 升级与限制
 
-Guard 0.7.1 继续支持 DSH `0.1.5-rc.1` 和 `0.1.5-rc.2`。更新插件后请重启 DSH。已有历史记录保留，显式 proof、已采用的 Goal 和 release 检查仍分别生效。部分复合自然语言等待句仍无法识别；本补丁也不证明模型在压缩前回答插问后一定会正确续接主任务。源码检查及精确制品证据边界见[验收记录](docs/LOCAL_ACCEPTANCE.md)。
+Guard 0.7.1 继续支持 DSH `0.1.5-rc.1` 和 `0.1.5-rc.2`。更新插件后请重启 DSH。已有历史记录保留，显式 proof、已采用的 Goal 和 release 检查仍分别生效。部分复合自然语言等待句仍无法识别；本补丁也不证明模型在压缩前回答插问后一定会正确续接主任务。源码检查及精确制品证据边界见[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#071-recovery-feedback-patch-2026-09-22-source-evidence)。
 
 ## 0.7.0（2026-09-21）
 
@@ -338,11 +338,11 @@ Guard 0.7.1 继续支持 DSH `0.1.5-rc.1` 和 `0.1.5-rc.2`。更新插件后请�
 
 ### 验证
 
-候选 `583035bd90b8ee589d01b12487a057b655d43e41` 通过完整本地确定性矩阵、候选 CI，以及同一干净源码 tgz 的 macOS 原生 34 项门禁和清理。该原生运行跳过真实模型请求；该 tgz 字节没有执行 Windows 同一制品及完整模型验收。若打包文档或源码改变，这些结果只属于原字节。正式发布以最终精确 tgz 通过其自身的确定性、CI、原生平台和模型验收为前提。tag、npm 包与 GitHub Release 在验收后发布；公开读回和日常安装属于随后分别核验的步骤；详见[验收记录](docs/LOCAL_ACCEPTANCE.md)。
+候选 `583035bd90b8ee589d01b12487a057b655d43e41` 通过完整本地确定性矩阵、候选 CI，以及同一干净源码 tgz 的 macOS 原生 34 项门禁和清理。该原生运行跳过真实模型请求；该 tgz 字节没有执行 Windows 同一制品及完整模型验收。若打包文档或源码改变，这些结果只属于原字节。正式发布以最终精确 tgz 通过其自身的确定性、CI、原生平台和模型验收为前提。tag、npm 包与 GitHub Release 在验收后发布；公开读回和日常安装属于随后分别核验的步骤；详见[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#070-historical-source-candidates-2026-09-21)。
 
 ## 0.6.3（2026-09-18）
 
-Guard 核对用户授权的操作及其对象。准备和执行两步对所需输入、哪些旧记录还可以使用，采用同样的规则。发布状态及同一制品的原生验收证据见[对应 Release](https://github.com/GreenLv/dsh-completion-guard/releases/tag/v0.6.3)；[本地验收记录](docs/LOCAL_ACCEPTANCE.md) 保留源码检查。
+Guard 核对用户授权的操作及其对象。准备和执行两步对所需输入、哪些旧记录还可以使用，采用同样的规则。发布状态及同一制品的原生验收证据见[对应 Release](https://github.com/GreenLv/dsh-completion-guard/releases/tag/v0.6.3)；[本地验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#063-core-alignment-batch-2026-09-16) 保留源码检查。
 
 ### 变更
 
@@ -357,7 +357,7 @@ Guard 核对用户授权的操作及其对象。准备和执行两步对所需�
 
 动作仍处于疑问或解释范围时，请将要执行的动作写成独立指令。缺少执行资格的旧记录需要复核，不重放历史动作。Guard 0.6.3 继续支持 DSH `0.1.5-rc.1` 和 `0.1.5-rc.2`。
 
-最终源码测试为 2140 项通过、1 项跳过。历轮修复、合同调整与证据边界保留在[本地验收记录](docs/LOCAL_ACCEPTANCE.md)；源码检查不能代替对应 Release 附带的精确制品原生验收附件。
+最终源码测试为 2140 项通过、1 项跳过。历轮修复、合同调整与证据边界保留在[本地验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#063-core-alignment-batch-2026-09-16)；源码检查不能代替对应 Release 附带的精确制品原生验收附件。
 
 ## 0.6.2（2026-09-16）
 
@@ -371,7 +371,7 @@ Guard 核对用户授权的操作及其对象。准备和执行两步对所需�
 
 ### 验证范围
 
-准备时，本条目记录的是源码发布候选。本地结果与当时尚缺的 CI、T06 原生、精确制品和发布门槛见[验收记录](docs/LOCAL_ACCEPTANCE.md)及[发版计划](https://github.com/GreenLv/dsh-completion-guard/blob/784b5452b0da366a351dff6490fa46eeed2839a9/docs/RELEASE_PLAN_0_6_2.md)。
+准备时，本条目记录的是源码发布候选。本地结果与当时尚缺的 CI、T06 原生、精确制品和发布门槛见[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#062-lifecycle-and-documentation-consolidation-2026-09-16)及[发版计划](https://github.com/GreenLv/dsh-completion-guard/blob/784b5452b0da366a351dff6490fa46eeed2839a9/docs/RELEASE_PLAN_0_6_2.md)。
 
 ## 0.6.1（2026-09-15）
 
@@ -385,7 +385,7 @@ Guard 核对用户授权的操作及其对象。准备和执行两步对所需�
 
 ### 兼容与验证范围
 
-解释记录和原因码为增量。附件捕获文本保持 0.6.0 字节；旧日志没有解释记录时，附件继续 pending。源码检查、CI、冻结制品和原生 Web/Headless 验收分别记录在[验收记录](docs/LOCAL_ACCEPTANCE.md)。测试宿主清理现在显式释放持久化宿主，避免 FileHandle 被垃圾回收时报错。本节不代表任何平台验收或发布已经完成。
+解释记录和原因码为增量。附件捕获文本保持 0.6.0 字节；旧日志没有解释记录时，附件继续 pending。源码检查、CI、冻结制品和原生 Web/Headless 验收分别记录在[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#061-source-candidate-2026-09-15)。测试宿主清理现在显式释放持久化宿主，避免 FileHandle 被垃圾回收时报错。本节不代表任何平台验收或发布已经完成。
 
 ## 0.6.0 - 2026-09-14
 
@@ -445,7 +445,7 @@ Guard 改用 DSH 第三版会话格式。从 DSH `0.1.2-rc.1` 升级时，请新
 - 新增 `context_guard_rebind`：提出完整的旧要求拆分方案，可关联用户随后明确给出的澄清要求；只有用户精确确认后才替代旧项。保留旧来源、未支持部分和一对多关系，提案本身不授予执行权限。
 - checkpoint 每页不超过 12 KiB，默认只列当前动作和对象相关的证据。要求、证据和历史分别分页，但认证仍检查完整合同。
 - 恢复时为当前限制、拒绝原因、下一步和完成规则预留空间。无关证据不会重复触发同一提示，compact 与 resume 仍恢复当前状态。
-- 增加隔离的宿主原生验收入口，包含非空工具调用和生命周期检查。验收绑定精确候选和包，详见[验收范围](docs/LOCAL_ACCEPTANCE.md)。
+- 增加隔离的宿主原生验收入口，包含非空工具调用和生命周期检查。验收绑定精确候选和包，详见[验收范围](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#historical-042-release)。
 
 - 修正 npm 图表日期标签：统一居中与固定天数间隔，保留首日真实下载数，并区分已复查区间和 API 可用日期。
 
@@ -458,7 +458,7 @@ Guard 改用 DSH 第三版会话格式。从 DSH `0.1.2-rc.1` 升级时，请新
 
 Guard 会核对证据是否来自你要求完成且尚未完成的工作。另一个会话、操作或对象的结果无法关闭这一项。文件变化或记录损坏时，已经提交的证据也可能失效。
 
-Guard 0.4.0 支持 DSH `0.1.2-alpha.3`、dshmarket `1.39.0` 和 Cordis `4.0.2` 的组合。macOS 与 Windows 原生验收和 npm 发布使用同一份冻结包。详见[验收记录](docs/LOCAL_ACCEPTANCE.md)。
+Guard 0.4.0 支持 DSH `0.1.2-alpha.3`、dshmarket `1.39.0` 和 Cordis `4.0.2` 的组合。macOS 与 Windows 原生验收和 npm 发布使用同一份冻结包。详见[验收记录](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#v040-release-gates-2026-09-02-passed)。
 
 [原版详细记录](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.zh-CN.md#040---2026-09-02)。
 
@@ -480,7 +480,7 @@ Guard 0.4.0 支持 DSH `0.1.2-alpha.3`、dshmarket `1.39.0` 和 Cordis `4.0.2` �
 ### 验证
 
 - 候选提交 `22cde610` 已通过 Ubuntu、macOS、Windows 和 Node.js 22/24 的六项 CI 矩阵。20 个测试文件全量通过 359 项，macOS 跳过 1 项仅适用于 Windows 的测试；Windows 原生核对 alpha.2 的 34 行包清单全部匹配，没有缺失、额外或重复项。
-- 冻结的 26 文件包（181157 字节，SHA-256 `feb7fc29799820e08dfe6d2bdb94823e745df9b5aa7c34d46262e5df30dabac4`）已用同一份字节在原生 macOS 和 Windows 完成隔离 Web 与 Headless 生命周期验收。annotated tag、npm 包、GitHub Release 和重新下载的公开文件均指向同一提交与工件；详见 [`docs/LOCAL_ACCEPTANCE.md`](docs/LOCAL_ACCEPTANCE.md)。
+- 冻结的 26 文件包（181157 字节，SHA-256 `feb7fc29799820e08dfe6d2bdb94823e745df9b5aa7c34d46262e5df30dabac4`）已用同一份字节在原生 macOS 和 Windows 完成隔离 Web 与 Headless 生命周期验收。annotated tag、npm 包、GitHub Release 和重新下载的公开文件均指向同一提交与工件；详见 [`docs/LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#v032-release-gates-2026-09-01-passed)。
 
 ## 0.3.1 - 2026-08-31
 
@@ -491,7 +491,7 @@ Guard 0.4.0 支持 DSH `0.1.2-alpha.3`、dshmarket `1.39.0` 和 Cordis `4.0.2` �
 
 ### 验证
 
-- 冻结的 0.3.1 包已通过 macOS 和 Windows 原生生命周期检查，并已发布到 npm 和对应 GitHub Release。精确工件与公开读回证据见 [`docs/LOCAL_ACCEPTANCE.md`](docs/LOCAL_ACCEPTANCE.md)。
+- 冻结的 0.3.1 包已通过 macOS 和 Windows 原生生命周期检查，并已发布到 npm 和对应 GitHub Release。精确工件与公开读回证据见 [`docs/LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#v031-release-repair-gates)。
 
 ## 0.3.0 - 2026-08-31
 
@@ -537,7 +537,7 @@ Guard 0.4.0 支持 DSH `0.1.2-alpha.3`、dshmarket `1.39.0` 和 Cordis `4.0.2` �
 
 - Goal 完成门禁语义不变（无当前证书不放行），并补充文档化的三条善后路线：用户确认完成后 `/context-guard off`、`/context-guard clear`、如实记录 `update_goal(action=blocked)`。
 
-支持语法见 [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)，发布证据和平台边界见 [`docs/LOCAL_ACCEPTANCE.md`](docs/LOCAL_ACCEPTANCE.md)。
+支持语法见 [`docs/COMPATIBILITY.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#legacy-v02-command-parsing-subset)，发布证据和平台边界见 [`docs/LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#macos-v021-acceptance-2026-08-28)。
 
 ## 0.2.0 - 2026-08-28
 
@@ -552,7 +552,7 @@ Guard 0.4.0 支持 DSH `0.1.2-alpha.3`、dshmarket `1.39.0` 和 Cordis `4.0.2` �
 
 - 命令面集中由一个随包发布的 manifest 定义并自校验，并针对真实复合 shell 工作流保留回归测试。解析继续 fail-closed：无法支持或只能部分理解的语法不会产生可认证的 executable 或 operation。
 
-支持语法见 [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)，发布证据和平台边界见 [`docs/LOCAL_ACCEPTANCE.md`](docs/LOCAL_ACCEPTANCE.md)。
+支持语法见 [`docs/COMPATIBILITY.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#legacy-v02-command-parsing-subset)，发布证据和平台边界见 [`docs/LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#macos-v020-acceptance-2026-08-28)。
 
 ## 0.1.2 - 2026-08-27
 

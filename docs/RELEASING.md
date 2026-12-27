@@ -43,7 +43,7 @@ links are refused, including references defined outside the selected entry, so
 the two languages cannot accidentally share a label. Use inline links instead,
 and use fenced code for examples of link syntax.
 
-For a correction to an existing Release, select its entry explicitly:
+For a correction to an existing Release, select its entry explicitly. The generator accepts the bilingual format used since Guard 0.13.1. For earlier versions, consult the [original release](https://github.com/GreenLv/dsh-completion-guard/releases) and the changelog at its tag.
 
 ```sh
 pnpm run release:notes --version 0.13.1 --output-dir <another-unused-directory>
@@ -51,7 +51,7 @@ pnpm run release:notes --version 0.13.1 --output-dir <another-unused-directory>
 
 Read both generated language blocks before publishing. The generator prepares
 text; source, artifact, native acceptance and publication follow the separate
-requirements in [AGENTS.md](../AGENTS.md). Its regression tests run through
+requirements in the repository’s [AGENTS.md](https://github.com/GreenLv/dsh-completion-guard/blob/main/AGENTS.md). Its regression tests run through
 `pnpm run test:release-pack`, including the existing CI static-contract job.
 
 ## Correct an existing display title or body

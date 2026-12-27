@@ -1,6 +1,6 @@
 # Public image assets
 
-Public-facing images for the repository and DSH marketplace. The walkthrough images use only synthetic scenario text and values already recorded in [`docs/LOCAL_ACCEPTANCE.md`](../docs/LOCAL_ACCEPTANCE.md); they contain no private prompt, raw transcript, file content, credential, or session identifier.
+Public-facing images for the repository and DSH marketplace. The walkthrough images use only synthetic scenario text and values already recorded in [`docs/LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#macos-v021-acceptance-2026-08-28); they contain no private prompt, raw transcript, file content, credential, or session identifier.
 
 | Asset | Role and provenance | SHA-256 |
 | --- | --- | --- |

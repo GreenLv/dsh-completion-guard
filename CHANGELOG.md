@@ -140,7 +140,7 @@ For later DSH versions, use `--rebind-registry` to check the installed files and
 
 Before replacing either package, stop session writers, save the previous package and record the effective modes of existing sessions. Upgrade DSH first if needed, then install Guard. Guard retains verified 0.13.3 bindings. Check the host lock and session modes in each profile before restarting.
 
-See the [setup guide](docs/GETTING_STARTED.md), [host lock steps](docs/HOST_LOCK_UPGRADE.md) and [session migration guide](docs/ACTIVATION_MIGRATION.md). The [known upstream dependency risks](docs/DEPENDENCY_SCAN.md) remain in DSH.
+See the [setup guide](docs/GETTING_STARTED.md), [host lock steps](docs/HOST_LOCK_UPGRADE.md) and [session migration guide](docs/ACTIVATION_MIGRATION.md). The [known upstream dependency risks](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0134--2026-12-12) remain in DSH.
 
 ## 0.13.3
 
@@ -156,7 +156,7 @@ See the [setup guide](docs/GETTING_STARTED.md), [host lock steps](docs/HOST_LOCK
 
 Guard requires DSH `>=0.2.2-rc.3`, Node.js `>=24.9.0`, and qualified Cordis `>=4.1.0`. Preserve old packages and verified mode sources before replacing either package, then rebuild and verify the host lock for each profile. Follow the [installation](docs/GETTING_STARTED.md), [host-lock](docs/HOST_LOCK_UPGRADE.md) and [migration](docs/ACTIVATION_MIGRATION.md) guides.
 
-The signed DSH rc.5 host still carries Undici 8.11.2. The existing three [dependency exceptions](docs/DEPENDENCY_SCAN.md) apply to 0.13.3 through **2026-11-30 inclusive**. Historical case `archive-045` remains unverified under a 0.13.3-only exception. See the [acceptance record](docs/LOCAL_ACCEPTANCE.md).
+The signed DSH rc.5 host still carries Undici 8.11.2. The existing three [dependency exceptions](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0133-candidate--0133-候选) apply to 0.13.3 through **2026-11-30 inclusive**. Historical case `archive-045` remains unverified under a 0.13.3-only exception. See the [acceptance record](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#0133--dsh-022-rc5-candidate-contract).
 
 ## 0.13.2
 
@@ -166,13 +166,13 @@ The signed DSH rc.5 host still carries Undici 8.11.2. The existing three [depend
 
 - **Verify previously rejected official archives.** Guard handles split long names, pax headers, `.` path segments and a single root chosen by the publisher. It still checks digests and rejects path escapes, conflicting duplicates and unsupported entries. Errors identify the package and file when safe.
 - **Check the dependencies Desktop actually loads.** Guard looks up each package name and version in the trusted npm registry, then verifies the archive, installed files and dependency paths. The JSONL check now uses the published plugin entry.
-- **Verify all 51 packages in the new DSH release.** The default set is `dsh-0.2.2-rc.3-core-v1`, with Cordis 4.1.0. Since rc.2, `dsh-official-bundles` changed how it imports sessions from chat exports. The other 50 packages changed manifests but kept identical library files. The macOS arm64 and Windows x64 Desktop checks cover signatures and installed builds. Guard’s native tests are separate. See [compatibility](docs/COMPATIBILITY.md#0132-dsh-022-rc3).
+- **Verify all 51 packages in the new DSH release.** The default set is `dsh-0.2.2-rc.3-core-v1`, with Cordis 4.1.0. Since rc.2, `dsh-official-bundles` changed how it imports sessions from chat exports. The other 50 packages changed manifests but kept identical library files. The macOS arm64 and Windows x64 Desktop checks cover signatures and installed builds. Guard’s native tests are separate. See [compatibility](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0132-dsh-022-rc3).
 
 ### Upgrading
 
 Upgrade DSH first: this release requires at least DSH `0.2.2-rc.3`, Node.js `24.9.0` and Cordis `4.1.0`. rc.2 and earlier hosts fail the version gate; later versions still need to pass host qualification. Before replacing either package, stop session writers, preserve the old package and session-mode sources, and prepare the required inventory and receipt. Then upgrade DSH, install Guard, rebuild and verify each profile's host lock, and adopt and verify selected sessions that require migration before restarting. Valid existing session-mode bindings are preserved byte for byte; missing, damaged or pending bindings are not repaired automatically. The persisted protocols, completion certificate and old session modes are unchanged. See the [installation guide](docs/GETTING_STARTED.md), [host-lock guide](docs/HOST_LOCK_UPGRADE.md) and [migration guide](docs/ACTIVATION_MIGRATION.md).
 
-The rc.3 host packages include Zod 4.6.x. The signed host still carries three disclosed Undici 8.11.2 risks: cache poisoning or cross-user data disclosure, dropped TLS verification options, and a TLS 1.2 process crash. Only the existing exceptions apply to this version through **2026-11-30 inclusive**; no other risk is accepted. Historical case `archive-045` remains unverified and is not counted as a pass. Windows Git incident checks used a separate fixture-local Git receiver; the host sandbox's local-path transport restriction was not fixed. See [dependency advisories](docs/DEPENDENCY_SCAN.md) and the [acceptance record](docs/LOCAL_ACCEPTANCE.md).
+The rc.3 host packages include Zod 4.6.x. The signed host still carries three disclosed Undici 8.11.2 risks: cache poisoning or cross-user data disclosure, dropped TLS verification options, and a TLS 1.2 process crash. Only the existing exceptions apply to this version through **2026-11-30 inclusive**; no other risk is accepted. Historical case `archive-045` remains unverified and is not counted as a pass. Windows Git incident checks used a separate fixture-local Git receiver; the host sandbox's local-path transport restriction was not fixed. See [dependency advisories](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0132-development-candidate--0132-开发候选) and the [acceptance record](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#0132--dsh-022-rc3-candidate-contract).
 
 ## 0.13.1
 
@@ -182,23 +182,23 @@ The rc.3 host packages include Zod 4.6.x. The signed host still carries three di
 
 - **Wait for the whole tool batch.** Guard reads every event in a committed batch and waits for the host to confirm that the full batch was saved before accepting evidence. The installed SDK exercises the production paths in regression tests.
 - **Keep failed and superseded results separate.** Tool denials, working-directory access failures and background-job error codes cannot prove success. When a repeated request supersedes an older one, the old request cannot consume the newer test result or file observation. Earlier requirements and their valid evidence stay in history; interrupted calls do not count as successful.
-- **Review the host and Desktop separately.** The default reviewed cohort is `dsh-0.2.2-rc.2-core-v1`: 51 registry-verified packages, with Cordis staying at 4.1.0. macOS arm64 Desktop was checked against the official update feed, including the vendor signature and ASAR header. The Windows x64 identity was registered from the acquired official installer and signed carrier; its feed still served the preceding build when acquired. Distribution identity and exact-package native acceptance are separate checks. See [host compatibility](docs/COMPATIBILITY.md#0131-dsh-022-rc2).
+- **Review the host and Desktop separately.** The default reviewed cohort is `dsh-0.2.2-rc.2-core-v1`: 51 registry-verified packages, with Cordis staying at 4.1.0. macOS arm64 Desktop was checked against the official update feed, including the vendor signature and ASAR header. The Windows x64 identity was registered from the acquired official installer and signed carrier; its feed still served the preceding build when acquired. Distribution identity and exact-package native acceptance are separate checks. See [host compatibility](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0131-dsh-022-rc2).
 
 ### Upgrading
 
 Upgrade DSH first: this release requires at least DSH `0.2.2-rc.2`, Node.js `24.9.0` and Cordis `4.1.0`. Earlier hosts fail the version gate; later versions still need to pass host qualification. Before replacing either package, stop session writers, preserve the old package and session-mode sources, and prepare the required inventory and receipt. Then upgrade DSH, install Guard, rebuild and verify each profile's host lock, and adopt and verify selected sessions that require migration before restarting. Valid existing session-mode bindings remain; missing, damaged or pending bindings are not repaired automatically. See the [installation guide](docs/GETTING_STARTED.md), [host-lock guide](docs/HOST_LOCK_UPGRADE.md) and [migration guide](docs/ACTIVATION_MIGRATION.md).
 
-The rc.2 host packages include Zod 4.6.6. The signed host still carries three disclosed Undici 8.11.2 risks: cache poisoning or cross-user data disclosure, dropped TLS verification options, and a TLS 1.2 process crash. The existing exceptions apply to this version through **2026-11-30 inclusive**; no other risk is accepted. Historical case `archive-045` remains unverified and is not counted as a pass. Windows Git incident checks used a separate fixture-local Git receiver; the host sandbox's local-path transport restriction was not fixed. See [dependency advisories](docs/DEPENDENCY_SCAN.md) and the [acceptance record](docs/LOCAL_ACCEPTANCE.md).
+The rc.2 host packages include Zod 4.6.6. The signed host still carries three disclosed Undici 8.11.2 risks: cache poisoning or cross-user data disclosure, dropped TLS verification options, and a TLS 1.2 process crash. The existing exceptions apply to this version through **2026-11-30 inclusive**; no other risk is accepted. Historical case `archive-045` remains unverified and is not counted as a pass. Windows Git incident checks used a separate fixture-local Git receiver; the host sandbox's local-path transport restriction was not fixed. See [dependency advisories](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0131-development-candidate--0131-开发候选) and the [acceptance record](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#0131--dsh-022-rc2-candidate-contract).
 
 ## 0.13.0
 
 **Guard 0.13.0 supports DSH `0.2.2-rc.1` and makes it the minimum version.** It checks each tool step in a batch and waits for the host to finish recording the results before using them as evidence.
 
-- **Upgrade DSH and Node.js first.** The minimum versions are DSH `0.2.2-rc.1`, Node.js `24.9.0` and Cordis `4.1.0`. Earlier DSH versions, including `0.2.1`, are below the minimum. Later versions still need to pass the host checks. [Compatibility](docs/COMPATIBILITY.md#0130-dsh-022-rc1) explains which host and Desktop packages were reviewed.
+- **Upgrade DSH and Node.js first.** The minimum versions are DSH `0.2.2-rc.1`, Node.js `24.9.0` and Cordis `4.1.0`. Earlier DSH versions, including `0.2.1`, are below the minimum. Later versions still need to pass the host checks. [Compatibility](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0130-dsh-022-rc1) explains which host and Desktop packages were reviewed.
 - **Keep existing session modes.** The migration tool now accepts verified `0.12.x` installations as a source. Stop the processes writing session data and save the old package, mode sources and session inventory before replacing DSH or Guard. Rebuild and verify the host lock, then adopt and verify the old modes before restarting. Follow the [installation guide](docs/GETTING_STARTED.md) and [migration guide](docs/ACTIVATION_MIGRATION.md).
-- **Known dependency risks.** DSH still ships Undici 8.11.2 and Zod 4.4.3. The three temporary Undici exceptions for 0.13.0 expire after **2026-11-30**. The affected host code still carries the disclosed risks, including a possible TLS 1.2 process crash. See the [dependency advisories](docs/DEPENDENCY_SCAN.md).
+- **Known dependency risks.** DSH still ships Undici 8.11.2 and Zod 4.4.3. The three temporary Undici exceptions for 0.13.0 expire after **2026-11-30**. The affected host code still carries the disclosed risks, including a possible TLS 1.2 process crash. See the [dependency advisories](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0130-development-candidate--0130-开发候选).
 
-The [acceptance record](docs/LOCAL_ACCEPTANCE.md) separates the reviewed host identities and CI from platform runs on the exact package.
+The [acceptance record](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#0130--dsh-022-rc1-candidate-contract) separates the reviewed host identities and CI from platform runs on the exact package.
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#0130).
 
@@ -207,7 +207,7 @@ The [acceptance record](docs/LOCAL_ACCEPTANCE.md) separates the reviewed host id
 When an old session has several saved log files, migration now verifies every retained generation. A damaged older log blocks migration even if the newest one opens.
 
 - The migration tool uses DSH's read-only reader to check session identity and where a fork inherits its history. It preserves the original paths and files. The reviewed backends support both plain JSONL and zstd.
-- **Guard 0.12.1 supports DSH `0.2.1-rc.5`.** The reviewed defaults are DSH `0.2.1-rc.5` and Cordis 4.0.5. The DSH minimum remains `0.2.1-rc.3`. The three disclosed Undici risks stayed present and were accepted for this release through **2026-11-30**. See the [migration guide](docs/ACTIVATION_MIGRATION.md) and [dependency advisories](docs/DEPENDENCY_SCAN.md).
+- **Guard 0.12.1 supports DSH `0.2.1-rc.5`.** The reviewed defaults are DSH `0.2.1-rc.5` and Cordis 4.0.5. The DSH minimum remains `0.2.1-rc.3`. The three disclosed Undici risks stayed present and were accepted for this release through **2026-11-30**. See the [migration guide](docs/ACTIVATION_MIGRATION.md) and [dependency advisories](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0121-patch-release--0121-修复版).
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#0121).
 
@@ -216,8 +216,8 @@ When an old session has several saved log files, migration now verifies every re
 A filename such as `verify.pdf` no longer creates a verification task on its own. Guard still reads instructions next to complete filenames, paths and link destinations.
 
 - **Migration checks the files on disk.** The tool compares the official session list with the physical logs in the supplied directory, so hidden sessions and unreadable layouts can stop the upgrade. Check that this is the directory DSH actually uses. Regenerate older receipts that lack the inventory proof. The tool now accepts verified `0.11.x` installations. See the [migration guide](docs/ACTIVATION_MIGRATION.md).
-- **Guard 0.12.0 supports DSH `0.2.1-rc.5` as the reviewed default.** The minimum remains `0.2.1-rc.3` with host qualification. The rc.5 audit found the same executable bytes across the 47 packages Guard uses. The official Desktop distributions were checked separately on macOS arm64 and Windows x64. [Compatibility](docs/COMPATIBILITY.md#0120-dsh-021-rc3) describes the scope of those checks.
-- **Known dependency risks.** The reviewed DSH hosts still ship the affected Undici and Zod versions. The three temporary Undici exceptions for this release ran through **2026-11-30**. See the [dependency advisories](docs/DEPENDENCY_SCAN.md).
+- **Guard 0.12.0 supports DSH `0.2.1-rc.5` as the reviewed default.** The minimum remains `0.2.1-rc.3` with host qualification. The rc.5 audit found the same executable bytes across the 47 packages Guard uses. The official Desktop distributions were checked separately on macOS arm64 and Windows x64. [Compatibility](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0120-dsh-021-rc3) describes the scope of those checks.
+- **Known dependency risks.** The reviewed DSH hosts still ship the affected Undici and Zod versions. The three temporary Undici exceptions for this release ran through **2026-11-30**. See the [dependency advisories](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#0120-release-history--0120-发布历史).
 
 Maintainers can recover a missing transfer receipt from a saved run. Failed or interrupted setup preserves the test environment for cleanup diagnosis. CI selects platform test depth from the files changed, and the native Web and Headless checks can exercise a route change while the host is running.
 
@@ -230,8 +230,8 @@ Guard tightened checks around package publication and file access. It also fixed
 - **Publication checks use the same package identity throughout.** Guard rejects tarballs with ambiguous manifests or unsupported entries and checks the complete file before authorizing publication. It also limits how long it will wait and how much it will read when checking npm afterward. An uncertain readback leaves the original attempt open for reconciliation.
 - **Relative paths use the directory of the original call.** Guard protects its private storage even when Bash or PowerShell uses an explicit working directory. Later directory changes cannot move an earlier file check to a different file. URL credentials and documented GitHub token formats are redacted before storage.
 - **Session and configuration fixes.** “请分别执行” no longer becomes a false prohibition. Ordinary forks are treated as independent sessions. An interrupted write to one session's index entry leaves completed entries readable. Host-lock injection preserves existing entries in JSON-shaped patch files, and long configuration dumps reach pipes in full.
-- **Guard 0.11.0 supports DSH `0.2.1-rc.3` and makes it the minimum version.** Later versions still need to pass host qualification. The migration tool understands rc.3's persistence interface and accepts verified `0.10.x` installations. See [host compatibility](docs/COMPATIBILITY.md#0110-dsh-021-rc3-historical-for-this-release) and the [migration guide](docs/ACTIVATION_MIGRATION.md).
-- **Dependency advisory checks became required in CI.** Unaccepted high or critical advisories block the gate. A scan failure also blocks it. This release had three temporary Undici exceptions through **2026-11-05**. See the [dependency advisories](docs/DEPENDENCY_SCAN.md).
+- **Guard 0.11.0 supports DSH `0.2.1-rc.3` and makes it the minimum version.** Later versions still need to pass host qualification. The migration tool understands rc.3's persistence interface and accepts verified `0.10.x` installations. See [host compatibility](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0110-dsh-021-rc3-historical-for-this-release) and the [migration guide](docs/ACTIVATION_MIGRATION.md).
+- **Dependency advisory checks became required in CI.** Unaccepted high or critical advisories block the gate. A scan failure also blocks it. This release had three temporary Undici exceptions through **2026-11-05**. See the [dependency advisories](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/DEPENDENCY_SCAN.md#historical-temporary-risk-acceptance-for-0110--0110-历史临时风险接受).
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#0110).
 
@@ -241,7 +241,7 @@ Switching working directories no longer changes which file or test an earlier re
 
 - DSH can signal that a background job is done, failed or was stopped. Guard uses matching records for jobs owned by this session to resolve a wait. A job's status alone cannot verify cleanup or the result the user requested.
 - Guard preserves experimental DSH `plugin:` records while ignoring them for task tracking. Receiving a Team inbox message or a subagent result does not complete the parent's task.
-- **Guard 0.10.0 supports DSH `0.2.1-rc.2` and makes it the minimum version.** Later versions still need to pass host qualification. Preserve the old modes and settings, rebuild and verify each profile's host lock, and verify migrated modes before restarting. Migration now accepts verified `0.9.x` installations. The [compatibility record](docs/COMPATIBILITY.md#0100-dsh-021-rc2) also covers separate checks for files bundled with Desktop.
+- **Guard 0.10.0 supports DSH `0.2.1-rc.2` and makes it the minimum version.** Later versions still need to pass host qualification. Preserve the old modes and settings, rebuild and verify each profile's host lock, and verify migrated modes before restarting. Migration now accepts verified `0.9.x` installations. The [compatibility record](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#0100-dsh-021-rc2) also covers separate checks for files bundled with Desktop.
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#0100).
 
@@ -270,7 +270,7 @@ When a completion check has enough evidence for one item but the task still has 
 - Guard reduces repeated parsing and host checks when processing a long session. It can reuse the saved view when the host's event history is provably unchanged. Loading time still depends on the history and host.
 - A test must run in the directory the user asked for. A pass in its parent directory does not count. Failed, backgrounded or truncated Git results also leave commit or push unconfirmed.
 - An interrupted private record write is easier to recover from. [Writer-lock instructions](docs/WRITER_LOCK_PROTOCOL.md) describe the controlled downgrade procedure.
-- Desktop acceptance checks repeated installation in two steps. Installing Guard again by itself must leave the files byte-identical. With the multi-package test, only JSON object-key order may change in `.modules.yaml`. See the [acceptance record](docs/LOCAL_ACCEPTANCE.md).
+- Desktop acceptance checks repeated installation in two steps. Installing Guard again by itself must leave the files byte-identical. With the multi-package test, only JSON object-key order may change in `.modules.yaml`. See the [acceptance record](https://github.com/GreenLv/dsh-completion-guard/blob/v0.8.3/docs/LOCAL_ACCEPTANCE.md#083-rc2-and-desktop-acceptance).
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#083).
 
@@ -278,7 +278,7 @@ When a completion check has enough evidence for one item but the task still has 
 
 The official Desktop app gets its own host lock. Guard verifies the signed app archive and the profile it actually loads. Desktop setup adds `dump-desktop` to check the composed configuration before booting. Web and Headless keep their own setup paths.
 
-- **Guard 0.8.2 supports DSH `0.2.0-rc.2` and makes it the minimum version.** Later versions still need to pass host qualification. Rebuild and verify each profile's lock after upgrading. See [compatibility](docs/COMPATIBILITY.md#082090-dsh-020-rc2-and-official-desktop).
+- **Guard 0.8.2 supports DSH `0.2.0-rc.2` and makes it the minimum version.** Later versions still need to pass host qualification. Rebuild and verify each profile's lock after upgrading. See [compatibility](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#082090-dsh-020-rc2-and-official-desktop).
 - If later output obscures a shell exit marker, or the marker is malformed, Guard leaves the result unconfirmed.
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#082).
@@ -312,7 +312,7 @@ Guard reduces repeat host audits during session startup and replay. Checks that 
 
 ### Upgrade and limits
 
-Guard 0.7.1 continues to support DSH `0.1.5-rc.1` and `0.1.5-rc.2`. Restart DSH after updating the plugin. Existing history is retained; explicit proof, adopted Goal and release checks remain separate. Some combined natural-language wait clauses remain unrecognized, and this patch does not establish that a model will continue correctly after answering a side question during compaction. See the [acceptance record](docs/LOCAL_ACCEPTANCE.md) for source checks and exact-artifact evidence boundaries.
+Guard 0.7.1 continues to support DSH `0.1.5-rc.1` and `0.1.5-rc.2`. Restart DSH after updating the plugin. Existing history is retained; explicit proof, adopted Goal and release checks remain separate. Some combined natural-language wait clauses remain unrecognized, and this patch does not establish that a model will continue correctly after answering a side question during compaction. See the [acceptance record](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#071-recovery-feedback-patch-2026-09-22-source-evidence) for source checks and exact-artifact evidence boundaries.
 
 ## 0.7.0 - 2026-09-21
 
@@ -338,11 +338,11 @@ Guard 0.7.1 continues to support DSH `0.1.5-rc.1` and `0.1.5-rc.2`. Restart DSH 
 
 ### Validation
 
-Candidate `583035bd90b8ee589d01b12487a057b655d43e41` passed the complete local deterministic matrix, candidate CI and 34 macOS native gates with cleanup on its exact clean-source tgz. That native run skipped real-model requests; Windows exact-artifact and complete model acceptance were not performed for those tgz bytes. These are historical results for those bytes once packaged documentation or source changes. Publication requires deterministic, CI, native-platform and model acceptance for the final exact tgz. Tag, npm package and GitHub Release publication follow that acceptance; public readback and daily installation are separate later steps; see the [acceptance record](docs/LOCAL_ACCEPTANCE.md).
+Candidate `583035bd90b8ee589d01b12487a057b655d43e41` passed the complete local deterministic matrix, candidate CI and 34 macOS native gates with cleanup on its exact clean-source tgz. That native run skipped real-model requests; Windows exact-artifact and complete model acceptance were not performed for those tgz bytes. These are historical results for those bytes once packaged documentation or source changes. Publication requires deterministic, CI, native-platform and model acceptance for the final exact tgz. Tag, npm package and GitHub Release publication follow that acceptance; public readback and daily installation are separate later steps; see the [acceptance record](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#070-historical-source-candidates-2026-09-21).
 
 ## 0.6.3 - 2026-09-18
 
-Guard checks which operation the user authorized and which target it applies to. Preparation and execution now agree on the required inputs and on which older records can still be used. See the [release and native reports](https://github.com/GreenLv/dsh-completion-guard/releases/tag/v0.6.3) and the [source checks](docs/LOCAL_ACCEPTANCE.md).
+Guard checks which operation the user authorized and which target it applies to. Preparation and execution now agree on the required inputs and on which older records can still be used. See the [release and native reports](https://github.com/GreenLv/dsh-completion-guard/releases/tag/v0.6.3) and the [source checks](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#063-core-alignment-batch-2026-09-16).
 
 ### Changes
 
@@ -399,7 +399,7 @@ review; no historical action is replayed. Guard 0.6.3 continues to support DSH
 
 The final source suite passed 2140 tests with one skip. Historical repair rounds,
 contract changes and evidence limits are retained in
-[local acceptance](docs/LOCAL_ACCEPTANCE.md). These checks do not replace the
+[local acceptance](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#063-core-alignment-batch-2026-09-16). These checks do not replace the
 exact-artifact native annexes attached to the versioned Release.
 
 ## 0.6.2 - 2026-09-16
@@ -427,7 +427,7 @@ exact-artifact native annexes attached to the versioned Release.
 ### Validation
 
 At preparation, this entry recorded a source release candidate. Its local checks and then-pending CI, native T06, exact-artifact and publication gates are recorded in
-[local acceptance](docs/LOCAL_ACCEPTANCE.md) and the
+[local acceptance](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#062-lifecycle-and-documentation-consolidation-2026-09-16) and the
 [release plan](https://github.com/GreenLv/dsh-completion-guard/blob/784b5452b0da366a351dff6490fa46eeed2839a9/docs/RELEASE_PLAN_0_6_2.md).
 
 ## 0.6.1 (2026-09-15)
@@ -442,7 +442,7 @@ Repairs attachment handling, conservative request interpretation, discovery pagi
 
 ### Compatibility and validation scope
 
-The new interpretation records and reasons are additive. Attachment capture text retains its 0.6.0 bytes; an old log without interpretation records keeps pending attachments. Source checks, CI, frozen-artifact acceptance and native Web/Headless acceptance are separate results recorded in [LOCAL_ACCEPTANCE](docs/LOCAL_ACCEPTANCE.md). The local test-host cleanup now disposes persistence hosts explicitly to prevent FileHandle garbage-collection errors. No platform or publication result is implied by this changelog.
+The new interpretation records and reasons are additive. Attachment capture text retains its 0.6.0 bytes; an old log without interpretation records keeps pending attachments. Source checks, CI, frozen-artifact acceptance and native Web/Headless acceptance are separate results recorded in [LOCAL_ACCEPTANCE](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#061-source-candidate-2026-09-15). The local test-host cleanup now disposes persistence hosts explicitly to prevent FileHandle garbage-collection errors. No platform or publication result is implied by this changelog.
 
 ## 0.6.0 - 2026-09-14
 
@@ -502,7 +502,7 @@ In `always` mode, Guard starts with the first real message or attachment. You ca
 - Add `context_guard_rebind`: propose a complete split of an old requirement, optionally link a later explicit root-user clarification, then replace it only after the user's exact confirmation. Old sources, unsupported remainders, and one-to-many relationships remain visible; the proposal grants no execution permission.
 - Bound checkpoint pages to 12 KiB and focus default evidence on the current action and target. Item, evidence, and history queries have independent continuation cursors; the full contract is still checked.
 - Reserve recovery space for current constraints, refusal reasons, next steps, and completion rules. Unrelated evidence no longer repeats the same guidance; compact and resume still recover the current state.
-- Add an isolated host-bound native entrypoint with nonempty tool calls and lifecycle checks. Acceptance is bound to the exact candidate and package; see [acceptance scope](docs/LOCAL_ACCEPTANCE.md).
+- Add an isolated host-bound native entrypoint with nonempty tool calls and lifecycle checks. Acceptance is bound to the exact candidate and package; see [acceptance scope](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#historical-042-release).
 
 - Align npm chart date labels with centered anchors and a fixed day interval, preserve real first-day downloads, and distinguish repeat-checked coverage from API availability.
 
@@ -515,7 +515,7 @@ In `always` mode, Guard starts with the first real message or attachment. You ca
 
 Guard checks that proof belongs to the unfinished work you actually requested. Results from another session, action or target leave the item open. A changed file or damaged record can invalidate proof you already supplied.
 
-Guard 0.4.0 supports DSH `0.1.2-alpha.3` with dshmarket `1.39.0` and Cordis `4.0.2`. The release used the same frozen package for native macOS and Windows checks and npm publication. See the [acceptance records](docs/LOCAL_ACCEPTANCE.md).
+Guard 0.4.0 supports DSH `0.1.2-alpha.3` with dshmarket `1.39.0` and Cordis `4.0.2`. The release used the same frozen package for native macOS and Windows checks and npm publication. See the [acceptance records](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#v040-release-gates-2026-09-02-passed).
 
 [Original detailed entry](https://github.com/GreenLv/dsh-completion-guard/blob/650a952a7d44d4be2b9019dadc2f11e5104ff06e/CHANGELOG.md#040---2026-09-02).
 
@@ -537,7 +537,7 @@ Guard 0.4.0 supports DSH `0.1.2-alpha.3` with dshmarket `1.39.0` and Cordis `4.0
 ### Validation
 
 - Candidate commit `22cde610` passed the six-job Ubuntu, macOS, and Windows CI matrix on Node.js 22 and 24. The complete 20-file suite passes 359 tests with one Windows-only skip on macOS, and native Windows matched all 34 alpha.2 package rows with no missing, extra, or duplicate entries.
-- The frozen 26-file package (181157 bytes, SHA-256 `feb7fc29799820e08dfe6d2bdb94823e745df9b5aa7c34d46262e5df30dabac4`) passed the same-byte isolated Web and Headless lifecycle on native macOS and Windows. The annotated tag, npm package, GitHub Release, and downloaded public bytes all resolve to the same commit and artifact; see [`docs/LOCAL_ACCEPTANCE.md`](docs/LOCAL_ACCEPTANCE.md).
+- The frozen 26-file package (181157 bytes, SHA-256 `feb7fc29799820e08dfe6d2bdb94823e745df9b5aa7c34d46262e5df30dabac4`) passed the same-byte isolated Web and Headless lifecycle on native macOS and Windows. The annotated tag, npm package, GitHub Release, and downloaded public bytes all resolve to the same commit and artifact; see [`docs/LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#v032-release-gates-2026-09-01-passed).
 
 ## 0.3.1 - 2026-08-31
 
@@ -548,7 +548,7 @@ Guard 0.4.0 supports DSH `0.1.2-alpha.3` with dshmarket `1.39.0` and Cordis `4.0
 
 ### Validation
 
-- The frozen 0.3.1 package passed native macOS and Windows lifecycle checks, was published to npm, and has a matching GitHub Release. Exact artifact and public readback evidence is recorded in [`docs/LOCAL_ACCEPTANCE.md`](docs/LOCAL_ACCEPTANCE.md).
+- The frozen 0.3.1 package passed native macOS and Windows lifecycle checks, was published to npm, and has a matching GitHub Release. Exact artifact and public readback evidence is recorded in [`docs/LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#v031-release-repair-gates).
 
 ## 0.3.0 - 2026-08-31
 
@@ -594,7 +594,7 @@ Guard 0.4.0 supports DSH `0.1.2-alpha.3` with dshmarket `1.39.0` and Cordis `4.0
 
 - The Goal-completion gate is unchanged (no current certificate, no completion) and is now documented with its explicit remediation routes: `/context-guard off` after the user confirms completion, `/context-guard clear`, or a truthful `update_goal(action=blocked)`.
 
-See [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) for the supported grammar and [`docs/LOCAL_ACCEPTANCE.md`](docs/LOCAL_ACCEPTANCE.md) for release evidence and platform limits.
+See [`docs/COMPATIBILITY.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#legacy-v02-command-parsing-subset) for the supported grammar and [`docs/LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#macos-v021-acceptance-2026-08-28) for release evidence and platform limits.
 
 ## 0.2.0 - 2026-08-28
 
@@ -609,7 +609,7 @@ See [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) for the supported grammar a
 
 - The command surface is defined and validated from one shipped manifest, with regression coverage for real compound shell workflows. Parsing remains fail-closed: unsupported or partially understood syntax produces no certifiable executable or operation.
 
-See [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) for the supported grammar and [`docs/LOCAL_ACCEPTANCE.md`](docs/LOCAL_ACCEPTANCE.md) for release evidence and platform limits.
+See [`docs/COMPATIBILITY.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#legacy-v02-command-parsing-subset) for the supported grammar and [`docs/LOCAL_ACCEPTANCE.md`](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/LOCAL_ACCEPTANCE.md#macos-v020-acceptance-2026-08-28) for release evidence and platform limits.
 
 ## 0.1.2 - 2026-08-27
 
