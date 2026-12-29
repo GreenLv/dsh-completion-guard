@@ -18,9 +18,9 @@ describe('rc.2 (0.2.1) published identity and executable-byte audit', () => {
     // keeps its exact audited identities.
     expect(manifest.cohorts).toHaveLength(1)
     expect(manifest.cohorts[0].id).toBe('dsh-0.4.0-rc.2-core-v1')
-    expect(manifest.historicalCohorts[0].id).toBe('dsh-0.3.0-rc.5-core-v1')
+    expect(manifest.historicalCohorts[0].id).toBe('dsh-0.4.0-rc.1-core-v1')
     expect(manifest.historicalCohorts.map((cohort: { id: string }) => cohort.id))
-      .toEqual(['dsh-0.3.0-rc.5-core-v1', 'dsh-0.3.0-rc.4-core-v1', 'dsh-0.3.0-rc.2-core-v1', 'dsh-0.2.2-rc.5-core-v1', 'dsh-0.2.2-rc.3-core-v1', 'dsh-0.2.2-rc.2-core-v1', 'dsh-0.2.2-rc.1-core-v1', 'dsh-0.2.1-rc.5-core-v1', 'dsh-0.2.1-rc.3-core-v1', 'dsh-0.2.1-rc.2-core-v1'])
+      .toEqual(['dsh-0.4.0-rc.1-core-v1', 'dsh-0.3.0-rc.5-core-v1', 'dsh-0.3.0-rc.4-core-v1', 'dsh-0.3.0-rc.2-core-v1', 'dsh-0.2.2-rc.5-core-v1', 'dsh-0.2.2-rc.3-core-v1', 'dsh-0.2.2-rc.2-core-v1', 'dsh-0.2.2-rc.1-core-v1', 'dsh-0.2.1-rc.5-core-v1', 'dsh-0.2.1-rc.3-core-v1', 'dsh-0.2.1-rc.2-core-v1'])
     const rc2Historical = manifest.historicalCohorts.find((cohort: { id: string }) => cohort.id === 'dsh-0.2.1-rc.2-core-v1')!
     expect(rc2Historical.packages).toEqual(RC021_RC2_HOST_PACKAGES)
     expect(rc2Historical.auditedPlatforms).toEqual([])
