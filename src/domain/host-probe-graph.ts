@@ -18,7 +18,14 @@ export interface HostProbeEdge {
   to: string
 }
 
+export interface DesktopLockstep {
+  headerSha256: string
+  version: string
+  routes: Array<{ importer: string; dependency: string; version: string }>
+}
+
 export interface HostProbeGraph {
+  desktopLockstep?: DesktopLockstep
   roots: Record<string, string>
   nodes: HostProbeNode[]
   edges: HostProbeEdge[]

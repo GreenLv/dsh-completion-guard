@@ -8,7 +8,7 @@ import {createToolResultMessage,createUserMessage} from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import {projectSessionCoreV2} from '../src/core-v2/session.js'
 import {createCheckpointTool} from '../src/tools/checkpoint.js'
-import audit from '../manifests/rc040-rc1-byte-audit.json' with {type:'json'}
+import audit from '../manifests/rc040-rc2-byte-audit.json' with {type:'json'}
 // Read the current digest directly from the audited rc.1 registry bytes.
 // The 0.2.1 rc.2 row remains a distinct historical drift control.
 import historical from '../manifests/rc021-rc2-byte-audit.json' with {type:'json'}
@@ -30,7 +30,7 @@ async function checkpoint(name,text,attested){const id=SessionId('renderer-proof
 function registeredTool(plugin, shell = {}){let tool;const ctx={shell,shellEnv:{collect:()=>({})},get:()=>undefined,logger:{warn:()=>{}},systemPrompt:{section:()=>{},getSectionOrder:()=>0},tools:{register:value=>{tool=value;return()=>{}}},inject:(names,cb)=>names.includes("execHosts")?undefined:cb({effect:()=>{}})};plugin.apply(ctx,{enableRunInBackground:false});return tool}
 function renderer(plugin){const tool=registeredTool(plugin);return value=>tool.output.render({},value)[0].text}
 
-describe('0.4.0-rc.1 renderer and workdir attestation',()=>{
+describe('0.4.0-rc.2 renderer and workdir attestation',()=>{
  it.each([['bash',bash],['pwsh',pwsh]])('accepts an omitted %s description only at execution and still checks the terminal result', async (name,plugin) => {
   const requests = []
   const tool = registeredTool(plugin, {
@@ -68,7 +68,7 @@ describe('0.4.0-rc.1 renderer and workdir attestation',()=>{
   const pwshInputs=['dsh-tool-pwsh','dsh-shell','dsh-working-directory','dsh-pwsh-local']
   for(const name of names){if(bashInputs.includes(name))expect(auditedDefaultWorkdirHost(root,root,'bash',audited(name)),name).toBe(false);if(pwshInputs.includes(name))expect(auditedDefaultWorkdirHost(root,root,'pwsh',audited(name)),name).toBe(false)}
   // Historical bytes remain archival evidence and cannot impersonate the
-  // different bytes audited for the active 0.4.0-rc.1 package identity.
+  // different bytes audited for the active 0.4.0-rc.2 package identity.
   for(const name of ['dsh-tool-bash','dsh-tool-pwsh','dsh-working-directory','dsh-sandbox-policy','dsh-sandbox']){
    const old=historical.packages.find(p=>p.name===`@deepseek-ai/${name}`).modules['lib/index.js'];expect(old).not.toBe(digest[name])
    if(bashInputs.includes(name))expect(auditedDefaultWorkdirHost(root,root,'bash',audited(name,old)),name).toBe(false)

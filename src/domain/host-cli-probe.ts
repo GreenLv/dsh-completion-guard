@@ -216,6 +216,7 @@ export function verifyCliProbeGraph(runtime: string, profile: string, trust: Hos
   session: HostAuditSession = createHostAuditSession()): void {
   const graph = trust.probeGraph
   if (!graph) return unbound('instance graph receipt is required')
+  if (graph.desktopLockstep !== undefined) return conflict('a signed Desktop qualification cannot apply to a CLI profile')
   const resolver = buildResolver(runtime, profile, session)
   const archives = new Map([...trust.packages, ...(trust.probeDependencies ?? [])].map(row => [probeArchiveKey(row), row]))
   const state = new Map<string, { instance: Instance; directories: string[]; declared: Set<string> }>()

@@ -28,7 +28,7 @@ export interface HostRebindTrust {
   packages: HostTrustedPackage[]
   probeDependencies?: HostTrustedPackage[]
   probeGraph?: HostProbeGraph
-  binding?: 'instance-graph/v1'
+  binding?: 'instance-graph/v1' | 'desktop-lockstep/v1'
   contract: { schema: typeof HOST_CONTRACT_SCHEMA; receiptDigest: string; bindingDigest: string; conditionsDigest: string }
   /** Recomputed qualification, not caller-reported compatibility. */
   unqualifiedOptionalPackages?: string[]
@@ -77,7 +77,7 @@ function readReceipt(profileRoot: string | undefined, trust: HostRebindTrust): C
   try {
     const stat = lstatSync(path)
     if (!stat.isFile() || stat.isSymbolicLink() || realpathSync(path) !== path || !path.startsWith(root + sep)) return fail('host_trust_contract_receipt_invalid')
-    const limit = trust.binding === 'instance-graph/v1' ? MAX_GRAPH_RECEIPT_BYTES : 256 * 1024
+    const limit = trust.binding !== undefined ? MAX_GRAPH_RECEIPT_BYTES : 256 * 1024
     if (stat.size > limit) return fail('host_trust_contract_receipt_invalid')
     const bytes = readFileSync(path)
     if (bytes.length > limit) return fail('host_trust_contract_receipt_invalid')
@@ -148,9 +148,9 @@ function baselineFor(rows: readonly { name?: string; version?: string }[]): Byte
 export function qualifyHostTrust(value: unknown, profileRoot?: string): HostRebindTrust {
   const trust = value as HostRebindTrust | undefined
   if (trust?.schema !== 'dsh-host-registry-trust/v1' || trust.source !== 'https://registry.npmjs.org/'
-    || trust.qualification !== HOST_CONTRACT_SCHEMA || (trust.binding !== undefined && trust.binding !== 'instance-graph/v1')) return fail('host_trust_source_untrusted')
+    || trust.qualification !== HOST_CONTRACT_SCHEMA || (trust.binding !== undefined && trust.binding !== 'instance-graph/v1' && trust.binding !== 'desktop-lockstep/v1')) return fail('host_trust_source_untrusted')
   const receipt = readReceipt(profileRoot, trust)
-  const graphMode = trust.binding === 'instance-graph/v1'
+  const graphMode = trust.binding !== undefined
   if (graphMode !== Boolean(receipt.graphAuthority)) return fail('host_trust_contract_binding_mismatch')
   const packages = receipt.graphAuthority?.packages ?? trust.packages
   const dependencies = receipt.graphAuthority?.probeDependencies ?? trust.probeDependencies
@@ -173,7 +173,8 @@ export function qualifyHostTrust(value: unknown, profileRoot?: string): HostRebi
     names.add(row.name)
   }
   if (graphMode) {
-    if (!graph || (trust.probeGraph && hash(trust.probeGraph) !== hash(graph))
+    if (!graph || (trust.binding === 'desktop-lockstep/v1') !== (graph.desktopLockstep !== undefined)
+      || (trust.probeGraph && hash(trust.probeGraph) !== hash(graph))
       || (trust.packages && hash(trust.packages) !== hash(packages))
       || (trust.probeDependencies && hash(trust.probeDependencies) !== hash(dependencies))) {
       return fail('host_trust_contract_binding_mismatch')
@@ -355,6 +356,8 @@ export interface HostTrustAcquisitionOptions {
   /** Select the verified installation instance for each unique critical root.
    * When present, every dependency resolver result must also carry an instance ID. */
   rootInstance?: (row: PackageRow) => string
+  /** Desktop only. Revalidate the signed importer paths before issuing a receipt. */
+  signedDesktop?: (routes: NormalizedEdge[]) => string
 }
 
 const MAX_PROBE_ARCHIVE_BYTES = 512 * 1024 * 1024
@@ -550,6 +553,35 @@ async function acquireProbeGraph(packages: readonly HostTrustedPackage[], target
   }
 }
 
+/** Exact packaging-only update. The comparison is stricter than program
+ * equivalence: the entire registry inventory, including JSON and all JS,
+ * must reproduce the baseline after reversing literal internal version pins. */
+export function identicalReleaseFiles(row: HostTrustedPackage, manifest: Buffer, baseline: ByteAuditManifest, version: string): boolean {
+  const reference = baseline.packages.find(item => item.name === row.name)
+  if (!reference || Object.keys(row.modules).length !== Object.keys(reference.modules).length) return false
+  if (row.modules['package.json'] !== createHash('sha256').update(manifest).digest('hex')) return false
+  if (row.integrity === reference.integrity && row.version === reference.version) {
+    return Object.entries(reference.modules).every(([path, digest]) => row.modules[path] === digest)
+  }
+  if (row.version !== version || reference.version !== baseline.hostVersion
+    || !/^@deepseek-ai\/dsh(?:-|$)/.test(row.name) || !parseHostVersion(version)) return false
+  for (const [path, digest] of Object.entries(reference.modules)) {
+    if (path !== 'package.json' && row.modules[path] !== digest) return false
+  }
+  const text = manifest.toString('utf8')
+  const restored = text.replaceAll(JSON.stringify(version), JSON.stringify(baseline.hostVersion))
+  if (createHash('sha256').update(restored).digest('hex') !== reference.modules['package.json']) return false
+  const published = JSON.parse(text)
+  if (published.version !== version || published.name !== row.name) return false
+  published.version = baseline.hostVersion
+  for (const key of ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies']) {
+    for (const [name, value] of Object.entries(published[key] ?? {})) {
+      if (value === version && /^@deepseek-ai\/dsh(?:-|$)/.test(name)) published[key][name] = baseline.hostVersion
+    }
+  }
+  return JSON.stringify(published) === JSON.stringify(JSON.parse(restored))
+}
+
 export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typeof fetch = fetch,
   options?: HostTrustAcquisitionOptions): Promise<HostRebindTrust> {
   const packages: HostTrustedPackage[] = [], dependencies: HostTrustedPackage[] = [], archives: ProbeArchive[] = []
@@ -663,9 +695,19 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
   }
   let graph: HostProbeGraph | undefined
   if (options.rootInstance) {
-    const closure = await acquireProbeGraph(packages, new Set(targets), normalizedEdges, options.rootInstance,
+    // A version-only publication does not make every reverse-referenced
+    // UI package a consumer of Guard's host contract. Check the signed
+    // lockstep routes separately. The full transitive closure of every real
+    // consumer remains mandatory, including all probe-only dependencies.
+    const version = packages.find(row => row.name === '@deepseek-ai/dsh')?.version
+    const lockstep = options.signedDesktop && version && normalizedEdges.length > 0
+      && packages.length === baseline.packages.length && equivalent.size === packages.length
+      && packages.every(row => identicalReleaseFiles(row, acquired.get(probeArchiveKey(row))!.files['package.json'], baseline, version))
+      ? { headerSha256: options.signedDesktop(normalizedEdges), version, routes: normalizedEdges } : undefined
+    const closure = await acquireProbeGraph(packages, new Set(targets), lockstep ? [] : normalizedEdges, options.rootInstance,
       options.dependencyIdentity, deadline, acquire, acquired)
     graph = closure.graph
+    if (lockstep) graph.desktopLockstep = lockstep
     dependencies.push(...closure.dependencies)
     // Deduplicate registry bytes, but retain all caller instances separately.
     for (const row of dependencies) {
@@ -794,7 +836,7 @@ export async function acquireHostTrust(rows: readonly PackageRow[], fetcher: typ
   if (!existsSync(path)) writeFileSync(path, receiptText, { flag: 'wx', mode: 0o600 })
   const trust: HostRebindTrust = { schema: 'dsh-host-registry-trust/v1', source: 'https://registry.npmjs.org/',
     qualification: HOST_CONTRACT_SCHEMA, packages, probeDependencies: dependencies,
-    ...(graph ? { binding: 'instance-graph/v1', probeGraph: graph } : {}),
+    ...(graph ? { binding: graph.desktopLockstep ? 'desktop-lockstep/v1' : 'instance-graph/v1', probeGraph: graph } : {}),
     contract: { schema: HOST_CONTRACT_SCHEMA, bindingDigest: receipt.bindingDigest, receiptDigest, conditionsDigest: receipt.conditionsDigest } }
   return qualifyHostTrust(trust, options.profileRoot)
 }

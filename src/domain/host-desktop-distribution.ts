@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { satisfiesSupportedHostRange } from './host-version.js'
 import qualification from './desktop-distribution-manifest.js'
 
 export interface DesktopDistributionIdentity {
@@ -46,4 +47,25 @@ export function desktopDistributionSupplement(identity: DesktopDistributionIdent
   return { digest: createHash('sha256').update('dsh.desktop-distribution/v1\0')
     .update(JSON.stringify({ provenance: qualification.provenance, files, distribution: row })).digest('hex'),
   files, ...(row.electronLauncher ? { electronLauncher: row.electronLauncher } : {}) }
+}
+
+/** Candidate for a signed Desktop build with no release-specific entry.
+ * Only the previously reviewed Electron transformation can transfer. The
+ * resolver authenticates the actual header before using this qualification. */
+export function reusableDesktopLauncher(identity: DesktopDistributionIdentity): DesktopDistributionSupplement | undefined {
+  const { platform, arch, hostVersion, runtimeVersion, desktopVersion, manifest } = identity
+  if (!((platform === 'darwin' && arch === 'arm64') || (platform === 'win32' && arch === 'x64'))
+    || !satisfiesSupportedHostRange(hostVersion) || hostVersion !== runtimeVersion || hostVersion !== desktopVersion
+    || manifest.name !== '@deepseek-ai/dsh-desktop' || manifest.version !== hostVersion
+    || manifest.dshBuildDirty !== false || typeof manifest.dshBuildCommit !== 'string'
+    || !/^[a-f0-9]{40}$/.test(manifest.dshBuildCommit) || /^0+$/.test(manifest.dshBuildCommit)
+    || !/^[a-f0-9]{64}$/.test(identity.headerSha256) || !/^[a-f0-9]{64}$/.test(identity.desktopManifestSha256)
+    || !/^11[.]\d+[.]\d+$/.test(identity.pnpmVersion)
+    || qualification.distributions.some(row => row.asarHeaderSha256 === identity.headerSha256)) return undefined
+  const electronLauncher = qualification.reviewedElectronLauncher
+  if (!electronLauncher) return undefined
+  const digest = createHash('sha256').update('dsh.desktop-electron-launcher/v1\0')
+    .update(JSON.stringify([platform, arch, hostVersion, identity.headerSha256, identity.desktopManifestSha256,
+      identity.pnpmVersion, manifest.dshBuildCommit, electronLauncher])).digest('hex')
+  return { digest, files: [], electronLauncher }
 }

@@ -4,15 +4,19 @@ This page lists the checks to run. Check CI against the exact source commit. For
 
 本文列出验收要求。先核对源码提交对应的 CI 结果。核对已发布版本时，请查看[对应版本的发布记录](https://github.com/GreenLv/dsh-completion-guard/releases)，确认各平台实机报告中的源码提交和安装包 SHA-256 与该版本一致。
 
-## 0.16.0 / DSH 0.4.0-rc.1 candidate contract
+## 0.16.1 / DSH 0.4.0-rc.2 candidate contract
 
-Check refusal below the new minimum. Verify that dependency checks follow the actual importing package and can distinguish resolved instances of the same package name. Exercise nested imports, CJS and ESM routes, tampered or missing packages and stale lock receipts. Check that Guard's notices carry their own source and cannot act as user authorization. Re-run all applicable historical cases against the candidate.
+Verify that Guard refuses hosts below the new minimum. On each platform, test Web and Headless against their actual dependencies, including warm-process redirect, denial and recovery. Repeat all applicable historical cases, including the checks that keep Guard's own notices from authorizing work.
 
-Use the same frozen package on macOS arm64 and Windows x64. Check Web and Headless independent installation, repeated installation without writes, lock rebuild and offline readback, startup, protected actions and cleanup. Exercise the warm-process redirect, deny and recovery controls on both CLI profiles. Verify the signed Desktop separately, including both no-op checks and lock changes when the market plugin is installed, removed and reinstalled. Record the loaded instance and real commands independently of the card's compatibility label.
+Check signed Desktop separately. Verify the reviewed Electron launcher rewrite for an unregistered clean vendor build. Refuse invalid signatures, incorrect platform or architecture, a changed launcher or platform-selection program and unauthorized executable differences. Check actual import paths and offline lock readback. Controlled fixtures can exercise the unregistered-build rule. Native results apply to the signed builds used in the run.
 
-检查新下限以下的宿主会被拒绝。核对依赖时，按发起加载的包区分实际解析到的同名依赖。覆盖嵌套加载、CJS 和 ESM 路径、被改动或缺失的包及旧锁收据。检查 Guard 提示保留自己的来源，不能当作用户授权。用本候选重跑适用的历史案例。
+Use the same frozen package on macOS arm64 and Windows x64. Verify install and repeated install, lock inspection and rebuilding, startup, the loaded Guard instance, command registration, protected actions and cleanup. Include both Desktop repeat-install checks and check the Desktop lock after adding, removing and reinstalling the market plugin.
 
-macOS arm64 和 Windows x64 必须使用同一份冻结包。Web 与 Headless 独立验证安装、再次安装无写入、重绑后离线核验、启动、受保护操作和清理，并分别检查暖进程中的依赖重定向、拒绝及恢复。签名 Desktop 另测两层重复安装检查，核对市场插件安装、移除和重装时的锁变化。实际加载的实例与命令单独记录。
+检查低于新下限的宿主会被拒绝。在两个平台上，分别核对 Web 与 Headless 实际加载的依赖，并检查暖进程中的路径变化、拒绝与恢复。重跑适用的历史案例，包括 Guard 自己的提示不能充当用户授权的检查。
+
+签名 Desktop 单独验收。验证尚未登记的官方签名版能够复用已审核的 Electron 启动器改写，并拒绝无效签名、错误的平台或架构、改动的启动器或平台选择程序，以及未核验的可执行文件差异。核对实际加载路径和离线回读。用受控样例测未登记构建的规则，实机结果只适用于当次使用的签名构建。
+
+macOS arm64 和 Windows x64 使用同一份冻结包。检查安装、重复安装、宿主锁检查与重绑、启动、实际加载的 Guard 实例、命令注册、受保护操作和清理。Desktop 须通过两层重复安装检查，并确认市场插件添加、移除和重新安装后的宿主锁状态。
 
 ## Native checks / 实机检查
 

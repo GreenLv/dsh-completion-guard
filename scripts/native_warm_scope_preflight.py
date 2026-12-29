@@ -17,7 +17,7 @@ from pathlib import Path
 import native_acceptance as native
 import native_host_acceptance as host
 
-WARM_HOST_VERSION = "0.4.0-rc.1"
+WARM_HOST_VERSION = "0.4.0-rc.2"
 WARM_HOST_COHORT = f"dsh-{WARM_HOST_VERSION}-core-v1"
 
 FILES = ("native_acceptance.py", "native_host_acceptance.py", "native_host_probe.mjs",

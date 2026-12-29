@@ -2,19 +2,19 @@
 
 Start with the requirements for your Guard version. The host lock then checks the packages and code the profile actually loads. A version number can meet the minimum while the installation still fails these checks. Follow the [setup guide](GETTING_STARTED.md) for the current install steps.
 
-## 0.16.0 supports DSH 0.4.0-rc.1
+## 0.16.1 supports DSH 0.4.0-rc.2
 
-Use DSH `>=0.4.0-rc.1`, Cordis `>=4.3.0`, Node.js `^24.22.3 || >=26.13.1` and pnpm `>=11`. For a verified DSH `0.3.0-rc.5` installation, keep Guard 0.15.1 until the host can be upgraded. [Guard 0.15.1 installation guide](https://github.com/GreenLv/dsh-completion-guard/blob/v0.15.1/docs/GETTING_STARTED.md)
+Use DSH `>=0.4.0-rc.2`, Cordis `>=4.3.0`, Node.js `^24.22.3 || >=26.13.1` and pnpm `>=11`. For a verified DSH `0.4.0-rc.1` installation, keep Guard 0.16.0 until the host can be upgraded. [Guard 0.16.0 installation guide](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/GETTING_STARTED.md)
 
 Web and Headless each check the packages loaded by their own profile. Desktop also checks the vendor signature and files inside the installed app. If two packages load different versions of the same dependency, Guard verifies the version and files resolved by each one. An unexpected file or import still fails the check.
 
-The minimum version has no upper bound. Each later installation needs its own host-lock check. When prompted, verify the installed packages against the official registry and check the interfaces Guard uses. A change to the signed Desktop distribution may need separate review. [Host lock guide](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)
+Guard sets no upper version limit for DSH. Each later installation needs its own host-lock check. When prompted, verify the installed packages against the official registry and check the interfaces Guard uses. A later signed Desktop build can pass without a new Guard release if the package, runtime and interface checks succeed. A change outside the reviewed launcher rule still needs review. [Host lock guide](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)
 
-Guard 0.16.0 的运行环境需要 DSH `>=0.4.0-rc.1`、Cordis `>=4.3.0`、Node.js `^24.22.3 || >=26.13.1` 和 pnpm `>=11`。正在使用已核验的 DSH `0.3.0-rc.5` 时，可继续使用 Guard 0.15.1，等能升级宿主时再更新。[Guard 0.15.1 安装指南](https://github.com/GreenLv/dsh-completion-guard/blob/v0.15.1/docs/GETTING_STARTED.md)
+Guard 0.16.1 的运行环境需要 DSH `>=0.4.0-rc.2`、Cordis `>=4.3.0`、Node.js `^24.22.3 || >=26.13.1` 和 pnpm `>=11`。正在使用已核验的 DSH `0.4.0-rc.1` 时，可继续使用 Guard 0.16.0，等能升级宿主时再更新。[Guard 0.16.0 安装指南](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/GETTING_STARTED.md)
 
 Web 与 Headless 分别核对各自配置实际加载的包。Desktop 还核验本机应用的厂商签名和归档内容。如果两个包加载的是同名依赖的不同版本，Guard 会分别核对它们实际加载的版本和文件。遇到未经核验的文件或加载路径，检查仍会失败。
 
-最低版本要求没有上限。更高版本仍要按实际安装复核各入口的锁。收到联网核验提示时，对照官方归档核对安装文件，并检查 Guard 使用的接口。签名 Desktop 的发行内容有变化时，可能需要单独审查。[宿主锁指南](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)
+Guard 不设 DSH 版本上限。更高版本仍要按实际安装复核各入口的锁。收到联网核验提示时，对照官方归档核对安装文件，并检查 Guard 使用的接口。后续签名 Desktop 如果通过包、运行时和接口核验，可继续使用当前 Guard。超出已审核启动器规则的变更仍需审查。[宿主锁指南](HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions)
 
 [Earlier Guard versions and host requirements / 旧版 Guard 与宿主要求](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md)
 
@@ -94,3 +94,11 @@ certifying capability, and has unknown outcome.
 
 - [Release acceptance](LOCAL_ACCEPTANCE.md) and [shared Codex and DSH behavior](SEMANTIC_COMPATIBILITY.md)
 - [Reading v0.2 command records](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#legacy-v02-command-parsing-subset) and [v0.3 action bindings](https://github.com/GreenLv/dsh-completion-guard/blob/v0.16.0/docs/COMPATIBILITY.md#v03-semantic-action-and-binding-contract)
+
+### Does every DSH update need a new Guard release?
+
+No. Check the existing lock first. When only the release numbers in the reviewed core packages change together, Guard can check the corresponding imports against the signed Desktop file list. It still verifies the executable files and follows dependencies of the interfaces it uses. A different launcher, an unexpected import path or a changed interface can require a new review. A Desktop lock cannot be used for Web or Headless.
+
+### DSH 每次升级都要更新 Guard 吗？
+
+不一定。先检查原有宿主锁。如果已审核的核心包只同步更新了版本号，Guard 可以对照 Desktop 的签名文件清单，逐项确认依赖的加载路径。它仍会核对可执行文件，并逐层检查所用接口的依赖。启动器、加载路径或接口发生变化时，可能需要重新审核。Desktop 的锁不能用于 Web 或 Headless。

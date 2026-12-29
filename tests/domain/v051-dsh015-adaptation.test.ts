@@ -85,12 +85,12 @@ describe('DSH host version policy (T09)', () => {
     expect(compareHostVersions('0.1.5-rc.1', 'v0.1.5')).toBeUndefined()
   })
 
-  it('decides the documented prerelease categories at the 0.4.0-rc.1 floor', () => {
+  it('decides the documented prerelease categories at the 0.4.0-rc.2 floor', () => {
     // The previous DSH line and earlier 0.4.0 prereleases sit below the floor.
-    for (const version of ['0.4.0-rc.1', '0.4.0-rc.1+build.7', '0.4.0-rc.2', '0.4.0-rc.10', '0.4.0', '0.4.1-rc.1', '0.4.1', '0.5.0-rc.1', '0.5.0', '1.0.0']) {
+    for (const version of ['0.4.0-rc.2', '0.4.0-rc.2+build.7', '0.4.0-rc.3', '0.4.0-rc.10', '0.4.0', '0.4.1-rc.1', '0.4.1', '0.5.0-rc.1', '0.5.0', '1.0.0']) {
       expect(evaluateMinimumHostVersion(version)).toMatchObject({ status: 'supported', reasonCode: 'host_version_supported' })
     }
-    for (const version of ['0.1.4', '0.1.4-rc.9', '0.1.7-alpha.9', '0.1.7-rc.2', '0.1.8-rc.1', '0.2.0-alpha.9', '0.2.0-rc.0', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.4', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.0', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2-rc.10', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.2.2-alpha.3', '0.2.2-beta.1', '0.3.0-alpha.3', '0.3.0-beta.1', '0.3.0-rc.0', '0.3.0-rc.1', '0.3.0-rc.5', '0.3.0-rc.5+build.7', '0.3.0-rc.6', '0.3.0-rc.10', '0.3.0', '0.3.1-rc.1', '0.3.1', '0.4.0-alpha.1', '0.4.0-beta.1', '0.4.0-rc.0']) {
+    for (const version of ['0.1.4', '0.1.4-rc.9', '0.1.7-alpha.9', '0.1.7-rc.2', '0.1.8-rc.1', '0.2.0-alpha.9', '0.2.0-rc.0', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.4', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.0', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2-rc.10', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.2.2-alpha.3', '0.2.2-beta.1', '0.3.0-alpha.3', '0.3.0-beta.1', '0.3.0-rc.0', '0.3.0-rc.1', '0.3.0-rc.5', '0.3.0-rc.5+build.7', '0.3.0-rc.6', '0.3.0-rc.10', '0.3.0', '0.3.1-rc.1', '0.3.1', '0.4.0-alpha.1', '0.4.0-beta.1', '0.4.0-rc.0', '0.4.0-rc.1']) {
       expect(evaluateMinimumHostVersion(version)).toMatchObject({ status: 'below_minimum', reasonCode: 'host_version_below_minimum' })
     }
     expect(evaluateMinimumHostVersion('nonsense')).toMatchObject({ status: 'unparseable', reasonCode: 'host_version_unparseable' })
@@ -98,16 +98,16 @@ describe('DSH host version policy (T09)', () => {
   })
 
   it('admits every version at or above the floor; the floor itself refuses older lines', () => {
-    for (const version of ['0.4.0-rc.1', '0.4.0-rc.1+build.7', '0.4.0-rc.2', '0.4.0-rc.10', '0.4.0', '0.4.1-rc.1', '0.4.1', '0.5.0-rc.1', '0.5.0', '1.0.0']) {
+    for (const version of ['0.4.0-rc.2', '0.4.0-rc.2+build.7', '0.4.0-rc.3', '0.4.0-rc.10', '0.4.0', '0.4.1-rc.1', '0.4.1', '0.5.0-rc.1', '0.5.0', '1.0.0']) {
       expect(satisfiesSupportedHostRange(version)).toBe(true)
     }
-    for (const version of ['0.1.4', '0.1.7-alpha.9', '0.1.7', '0.1.8', '0.1.8-rc.1', '0.2.0-alpha.9', '0.2.0-rc.0', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.3.0-rc.0', '0.3.0-rc.1', '0.3.0-rc.5', '0.3.0-rc.5+build.7', '0.3.0-rc.6', '0.3.0-rc.10', '0.3.0', '0.3.1-rc.1', '0.3.1', '0.4.0-alpha.1', '0.4.0-beta.1', '0.4.0-rc.0']) {
+    for (const version of ['0.1.4', '0.1.7-alpha.9', '0.1.7', '0.1.8', '0.1.8-rc.1', '0.2.0-alpha.9', '0.2.0-rc.0', '0.2.0-rc.2', '0.2.0', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.3+build.7', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2', '0.2.3-rc.1', '0.2.3', '0.3.0-rc.0', '0.3.0-rc.1', '0.3.0-rc.5', '0.3.0-rc.5+build.7', '0.3.0-rc.6', '0.3.0-rc.10', '0.3.0', '0.3.1-rc.1', '0.3.1', '0.4.0-alpha.1', '0.4.0-beta.1', '0.4.0-rc.0', '0.4.0-rc.1']) {
       expect(satisfiesSupportedHostRange(version)).toBe(false)
     }
     // Version admission above the floor is unconditional at this gate; a
     // not-yet-tested host is a recorded-evidence fact (HOST_VALIDATED_VERSIONS),
     // never a refusal reason. Future same-tuple RCs admit like later RCs.
-    expect(evaluateMinimumHostVersion('0.4.0-rc.1').status).toBe('supported')
+    expect(evaluateMinimumHostVersion('0.4.0-rc.2').status).toBe('supported')
   })
 
   it('never lets the version range alone admit an unregistered host graph', () => {

@@ -7,6 +7,7 @@ See the [current installation guide](docs/GETTING_STARTED.md) and [acceptance re
 <details>
 <summary>Highlights by version</summary>
 
+- [0.16.1](#0161) · Support DSH `0.4.0-rc.2` and qualify the reviewed Desktop launcher on later signed builds
 - [0.16.0](#0160) · Support DSH `0.4.0-rc.1` and verify each package where the host actually loads it
 - [0.15.1](#0151) · Support DSH `0.3.0-rc.5` and check PowerShell calls without a description
 - [0.15.0](#0150) · Support DSH `0.3.0-rc.4` and preserve session modes when upgrading from Guard 0.14.0
@@ -50,6 +51,23 @@ See the [current installation guide](docs/GETTING_STARTED.md) and [acceptance re
 - [0.1.0](#010---2026-08-27) · Track user requirements and check evidence before completing a Goal
 
 </details>
+
+## 0.16.1
+
+### Changes
+
+**Guard 0.16.1 supports DSH `0.4.0-rc.2` and makes it the minimum version.** Keep Guard 0.16.0 if you still use DSH `0.4.0-rc.1`.
+
+- A later signed Desktop build can pass verification without waiting for a Guard release that lists it. Guard recognizes previously reviewed changes to the startup code and still checks the vendor signature, official npm packages, manifests and actual import paths. Other executable differences still require review.
+- When the only changes in the core DSH packages are synchronized version numbers, Guard verifies the corresponding import paths in signed Desktop builds. Repackaging unrelated UI files no longer blocks that check. Guard still checks the full dependency tree of the interfaces it uses.
+
+### Upgrading
+
+Use Node.js `^24.22.3 || >=26.13.1`, Cordis `>=4.3.0` and pnpm `>=11`.
+
+1. Inspect the existing profiles and back up the old installation, settings and session-mode records. Stop session writers before replacing the host or Guard. [Upgrade steps](docs/HOST_LOCK_UPGRADE.md)
+2. Install in a stopped, isolated copy first. Restore any Guard selection paused for this maintenance before checking Web, Headless and signed Desktop separately. The host lock records the packages and paths DSH loads. Keep a passing lock. If prompted, follow the [registry verification steps](docs/HOST_LOCK_UPGRADE.md#rebinding-compatible-package-versions).
+3. Once the copy passes, repeat those steps on the stopped live installation. Verify the lock and a fresh configuration dump at the final paths before restarting. Confirm that Guard loads. [Check compatibility](docs/COMPATIBILITY.md) again after later DSH upgrades.
 
 ## 0.16.0
 

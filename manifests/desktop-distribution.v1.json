@@ -80,6 +80,10 @@
     "rc040Rc1Acquisition": {
       "observedDate": "2026-12-27",
       "method": "Official stable feeds. Both installed ASAR headers matched the signed carriers. macOS codesign and Windows Authenticode checks passed. The Windows installer matched the published SHA-512. Desktop build and DSH source tag are separate identities."
+    },
+    "rc040Rc2Acquisition": {
+      "observedDate": "2026-12-29",
+      "method": "Stable feeds and installed, vendor-signed carriers on macOS arm64 and Windows x64. Both ASAR headers matched signed metadata. The exact Electron launcher, manifest and selector match the previously reviewed transformation on both platforms."
     }
   },
   "files": [
@@ -571,6 +575,84 @@
         "installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
         "sandboxSelectorSha256": "7c1eed169fbe8e6bdf82ed51bc15201d96a4445c1f432fa046d80039c66127fe"
       }
+    },
+    {
+      "id": "desktop-0.4.0-rc.2-darwin-arm64",
+      "platform": "darwin",
+      "arch": "arm64",
+      "asarHeaderSha256": "faf5e4b431904d1259e413a731dfc103eca16901b85448b92ebff1ad3a084d83",
+      "releaseUrl": "https://download.deepseek.com/dsh-desk/bin/mac-arm64/stable/deepseek-harness-0.4.0-rc.2-mac-arm64.zip",
+      "releaseSha512": "vhixFul9dJwume91+qVjCuwTPwIOwG9G9Bovyvgkmw05fFsemAiXM4/cHZAkOWDSlFcAO/Ovi9sCrjSQcyf/lg==",
+      "vendorTeam": "NAN929V4UM",
+      "vendorIdentifier": "com.deepseek.dsh",
+      "version": "0.4.0-rc.2",
+      "runtimeVersion": "0.4.0-rc.2",
+      "pnpmVersion": "11.28.5",
+      "desktopManifestSha256": "14f8b6e36d8bd433e8b6538fd6533a33a9ca5f52d5ea1d9c18b95d0d6c7c146c",
+      "buildCommit": "327753d5d26552086d3a6d962d16abc45eea6434",
+      "buildDirty": false,
+      "files": [],
+      "electronLauncher": {
+        "package": "@deepseek-ai/node-addon-system",
+        "version": "0.1.2",
+        "integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw==",
+        "registryModules": {
+          "lib/flock.js": "e42af00c298d56322c073bf7cc66485096028318ab645a2e69dc2aa7481ba646",
+          "lib/index.js": "a0f04e2990b6fff091d6776c41e56dac8c630a37b944632e743fa8f2ee9c4813",
+          "package.json": "e8aebe0548e3fd3e733b03476a0a6531076ba40678137421ecd7fb191792d50a"
+        },
+        "path": "lib/index.js",
+        "bytes": 5479,
+        "sha256": "557f429d9ffa46d3db13e44d0d4764f9b8adb2380dfef97b45394cfd02faf56a",
+        "installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
+        "sandboxSelectorSha256": "7c1eed169fbe8e6bdf82ed51bc15201d96a4445c1f432fa046d80039c66127fe"
+      }
+    },
+    {
+      "id": "desktop-0.4.0-rc.2-win32-x64",
+      "platform": "win32",
+      "arch": "x64",
+      "asarHeaderSha256": "4a5cb8f0e77b1783b567a69495cb7d4df5fb994fb69db7fdc2aaffd39d2e2d7f",
+      "releaseUrl": "https://download.deepseek.com/dsh-desk/bin/win-x64/stable/deepseek-harness-0.4.0-rc.2-win-x64.exe",
+      "releaseSha512": "UrTaI7TfAHenK88covf2IoxVvFjFnkfbeoSuFQjeGm+0EDhT75WalmYPaPDjt78afMMyEG87qJ/MZHF+5zbRVA==",
+      "vendorPublisher": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd.",
+      "version": "0.4.0-rc.2",
+      "runtimeVersion": "0.4.0-rc.2",
+      "pnpmVersion": "11.28.5",
+      "desktopManifestSha256": "14f8b6e36d8bd433e8b6538fd6533a33a9ca5f52d5ea1d9c18b95d0d6c7c146c",
+      "buildCommit": "327753d5d26552086d3a6d962d16abc45eea6434",
+      "buildDirty": false,
+      "files": [],
+      "electronLauncher": {
+        "package": "@deepseek-ai/node-addon-system",
+        "version": "0.1.2",
+        "integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw==",
+        "registryModules": {
+          "lib/flock.js": "e42af00c298d56322c073bf7cc66485096028318ab645a2e69dc2aa7481ba646",
+          "lib/index.js": "a0f04e2990b6fff091d6776c41e56dac8c630a37b944632e743fa8f2ee9c4813",
+          "package.json": "e8aebe0548e3fd3e733b03476a0a6531076ba40678137421ecd7fb191792d50a"
+        },
+        "path": "lib/index.js",
+        "bytes": 5479,
+        "sha256": "557f429d9ffa46d3db13e44d0d4764f9b8adb2380dfef97b45394cfd02faf56a",
+        "installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
+        "sandboxSelectorSha256": "7c1eed169fbe8e6bdf82ed51bc15201d96a4445c1f432fa046d80039c66127fe"
+      }
     }
-  ]
+  ],
+  "reviewedElectronLauncher": {
+    "package": "@deepseek-ai/node-addon-system",
+    "version": "0.1.2",
+    "integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw==",
+    "registryModules": {
+      "lib/flock.js": "e42af00c298d56322c073bf7cc66485096028318ab645a2e69dc2aa7481ba646",
+      "lib/index.js": "a0f04e2990b6fff091d6776c41e56dac8c630a37b944632e743fa8f2ee9c4813",
+      "package.json": "e8aebe0548e3fd3e733b03476a0a6531076ba40678137421ecd7fb191792d50a"
+    },
+    "path": "lib/index.js",
+    "bytes": 5479,
+    "sha256": "557f429d9ffa46d3db13e44d0d4764f9b8adb2380dfef97b45394cfd02faf56a",
+    "installedManifestSha256": "12a4767dad0bb66f803a20b968eae0d28f9f64510b69e7139d74aa66a090cb7f",
+    "sandboxSelectorSha256": "7c1eed169fbe8e6bdf82ed51bc15201d96a4445c1f432fa046d80039c66127fe"
+  }
 }

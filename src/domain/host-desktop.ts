@@ -1,16 +1,18 @@
+import { verifyDesktopCarrier } from './host-desktop-identity.js'
+import qualification from './desktop-distribution-manifest.js'
 import { hostManifestLoadingDigest } from './host-contract-program.js'
 import { physicalFs } from './host-physical-fs.js'
 const { closeSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, writeFileSync } = physicalFs
 import { createHash } from 'node:crypto'
 import { isAbsolute, join, resolve, sep } from 'node:path'
-import { probeArchiveKey, probeInstanceId, probePackageName } from './host-probe-graph.js'
+import { MAX_PROBE_EDGES, type DesktopLockstep, probeArchiveKey, probeInstanceId, probePackageName } from './host-probe-graph.js'
 import type { HostRebindTrust } from './host-trust.js'
 import type { PackageRow } from './digest.js'
 import { HostProfileError } from './host-resolver.js'
 import { parseHostVersion, satisfiesSupportedHostRange } from './host-version.js'
 import type { HostAuditSession } from './host-audit-session.js'
 import type { AuditedPackageExpectation } from './host-resolver.js'
-import { desktopDistributionSupplement, hasDesktopDistributionHeader, type DesktopDistributionSupplement } from './host-desktop-distribution.js'
+import { desktopDistributionSupplement, reusableDesktopLauncher, hasDesktopDistributionHeader, type DesktopDistributionSupplement } from './host-desktop-distribution.js'
 
 /**
  * Official Desktop adapter (CG-RC2-002).
@@ -301,15 +303,34 @@ export function readDesktopAppRuntime(appAsarPath: string, session?: HostAuditSe
   }
 }
 
+function hasSignedHash(index: AsarIndex, path: string): boolean {
+  const integrity = asarNode(index, path.split('/'))?.integrity
+  return isRecord(integrity) && integrity.algorithm === 'SHA256'
+    && typeof integrity.hash === 'string' && /^[a-f0-9]{64}$/.test(integrity.hash)
+}
+
 function distributionSupplement(archive: string, index: AsarIndex, session?: HostAuditSession): DesktopDistributionSupplement | undefined {
-  if (!hasDesktopDistributionHeader(index.headerSha256, process.platform)) return undefined
+  const known = hasDesktopDistributionHeader(index.headerSha256, process.platform)
+  const pin = qualification.reviewedElectronLauncher
+  if (!known) {
+    if (!pin) return undefined
+    // Every input to the exception needs a cryptographic binding through
+    // the signed ASAR index. A file table supplied by a package is insufficient.
+    const prefix = DESKTOP_GRAPH_ROOT + '/' + pin.package + '/'
+    for (const path of ['package.json', DESKTOP_RUNTIME_MANIFEST_ENTRY, DESKTOP_RUNTIME_METADATA_ENTRY,
+      prefix + 'package.json', prefix + pin.path, DESKTOP_GRAPH_ROOT + '/@deepseek-ai/dsh-sandbox-local/lib/index.js']) {
+      if (!hasSignedHash(index, path)) return undefined
+    }
+  }
   const json = (path: string): Record<string, unknown> => JSON.parse(memoizedAsarFile(session, archive, index, path).toString('utf8')) as Record<string, unknown>
   const manifestBytes = memoizedAsarFile(session, archive, index, 'package.json')
   const manifest = JSON.parse(manifestBytes.toString('utf8')) as Record<string, unknown>
   const runtime = json(DESKTOP_RUNTIME_MANIFEST_ENTRY), metadata = json(DESKTOP_RUNTIME_METADATA_ENTRY)
   const release = isRecord(metadata.release) ? metadata.release : {}
   if (metadata.platform !== process.platform || runtime.name !== DESKTOP_RUNTIME_PACKAGE_NAME || !isRecord(runtime.dependencies)) return undefined
-  return desktopDistributionSupplement({ headerSha256: index.headerSha256, platform: String(metadata.platform),
+  if (!known && metadata.arch !== process.arch) return undefined
+  const select = known ? desktopDistributionSupplement : reusableDesktopLauncher
+  return select({ headerSha256: index.headerSha256, platform: String(metadata.platform),
     arch: String(metadata.arch), hostVersion: String(runtime.dependencies['@deepseek-ai/dsh']), runtimeVersion: String(runtime.version),
     desktopVersion: String(release.version), pnpmVersion: String(release.pnpmVersion),
     desktopManifestSha256: createHash('sha256').update(manifestBytes).digest('hex'), manifest })
@@ -401,11 +422,24 @@ export function readDesktopTargetGraph(appAsarPath: string, profileRoot: string)
  * before any digest is computed.
  */
 export function auditDesktopInstalledImplementation(appAsarPath: string,
-  expectations: readonly AuditedPackageExpectation[], session?: HostAuditSession, trust?: HostRebindTrust): boolean {
+  expectations: readonly AuditedPackageExpectation[], session?: HostAuditSession, trust?: HostRebindTrust, verifiedHeader?: string): boolean {
   try {
     const realArchive = realpathSync(appAsarPath)
     const index = memoizedAsarIndex(session, realArchive)
-    const distribution = distributionSupplement(realArchive, index, session)
+    if (verifiedHeader !== undefined && verifiedHeader !== index.headerSha256) return false
+    // A caller-supplied digest is only an expected identity. An unlisted
+    // distribution always needs a vendor check in this audit session.
+    if (verifiedHeader && !hasDesktopDistributionHeader(index.headerSha256, process.platform)) {
+      const verify = () => verifyDesktopCarrier(realArchive, index.headerSha256)
+      if (session) session.memo('carrier:' + realArchive + ':' + index.headerSha256, verify)
+      else verify()
+    }
+    const distribution = verifiedHeader === index.headerSha256 || hasDesktopDistributionHeader(index.headerSha256, process.platform)
+      ? distributionSupplement(realArchive, index, session) : undefined
+    if (trust?.probeGraph?.desktopLockstep !== undefined) {
+      if (!distribution?.electronLauncher || verifiedHeader !== index.headerSha256) return false
+      verifyDesktopLockstep(realArchive, trust.probeGraph.desktopLockstep, session)
+    }
     const { CRITICAL_NAME_SET } = criticalNames()
     // Ambiguity scan over the header only: any second (nested) occurrence of
     // a critical package name inside the app graph makes resolution
@@ -440,6 +474,7 @@ export function auditDesktopInstalledImplementation(appAsarPath: string,
       for (const entry of metadata.files) {
         if (entry && typeof entry === 'object' && typeof (entry as Record<string, unknown>).path === 'string'
           && /^[a-f0-9]{64}$/.test(String((entry as Record<string, unknown>).sha256))) {
+          if (fileTable.has('dsh/' + (entry as Record<string, unknown>).path)) return false
           fileTable.set(`dsh/${(entry as Record<string, unknown>).path as string}`, String((entry as Record<string, unknown>).sha256))
         }
       }
@@ -505,8 +540,7 @@ export function auditDesktopInstalledImplementation(appAsarPath: string,
         if (tableEntry !== attested) return false
       }
       // Most package manifests are rewritten by the packager. Executable
-      // replacements require a separate review in the exact signed release
-      // row. Extra-file supplements cannot authorize same-path changes.
+      // replacements require an exact release or reviewed launcher pin. Extra-file supplements cannot authorize same-path changes.
       for (const file of Object.keys(expected.modules ?? {})) {
         const actual = createHash('sha256').update(memoizedAsarFile(session, realArchive, index, [...parts, ...file.split('/')].join('/'))).digest('hex')
         if (expected.modules![file] === actual) continue
@@ -616,6 +650,29 @@ function desktopDependencyRoute(index: AsarIndex, from: string, name: string): s
     }
   }
   return name
+}
+
+/** A declaration-only edge must still resolve from its actual importer to
+ * the exact version in the vendor-signed inventory. No local shadow, nested
+ * alternative or profile-supplied package can satisfy a lockstep rewrite. */
+export function verifyDesktopLockstep(archive: string, proof: DesktopLockstep, session?: HostAuditSession): void {
+  const index = memoizedAsarIndex(session, archive)
+  if (proof.headerSha256 !== index.headerSha256 || !Array.isArray(proof.routes)
+    || !proof.routes.length || proof.routes.length > MAX_PROBE_EDGES
+    || !hasSignedHash(index, DESKTOP_RUNTIME_METADATA_ENTRY)) return unbound('invalid signed lockstep receipt')
+  const metadata = JSON.parse(memoizedAsarFile(session, archive, index, DESKTOP_RUNTIME_METADATA_ENTRY).toString('utf8'))
+  const table = new Map<string, string>(metadata.files.map((row: { path: string; sha256: string }) => [row.path, row.sha256]))
+  if (table.size !== metadata.files.length || metadata.release.version !== proof.version) return unbound('invalid signed version')
+  for (const edge of proof.routes) {
+    if (edge.version !== proof.version || !probePackageName.test(edge.importer)
+      || !/^@deepseek-ai\/dsh(?:-|$)/.test(edge.dependency)
+      || desktopDependencyRoute(index, edge.importer, edge.dependency) !== edge.dependency) return unbound('signed dependency route changed')
+    const path = DESKTOP_GRAPH_ROOT + '/' + edge.dependency + '/package.json'
+    const bytes = memoizedAsarFile(session, archive, index, path)
+    const manifest = JSON.parse(bytes.toString('utf8'))
+    if (!hasSignedHash(index, path) || manifest.name !== edge.dependency || manifest.version !== edge.version
+      || table.get(path.slice('dsh/'.length)) !== createHash('sha256').update(bytes).digest('hex')) return unbound('signed dependency differs')
+  }
 }
 
 function desktopProbeManifest(path: string, index: AsarIndex, location: string, name: string,
