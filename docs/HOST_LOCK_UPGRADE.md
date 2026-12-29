@@ -72,9 +72,9 @@ GUARD_HOST_LOCK="$DSH_PROFILE_ROOT/node_modules/.bin/dsh-completion-guard-host-l
 "$GUARD_HOST_LOCK" inspect --runtime-root "$DSH_RUNTIME_ROOT" --profile-root "$DSH_PROFILE_ROOT"
 ```
 
-After `inspect` returns `supported`, run the verification command below first if a lock exists. Keep a passing lock. Use `inject` only for a missing or stale lock, then verify a fresh dump. If it reports `inspect_with_rebind_registry`, use the [registry procedure](#rebinding-compatible-package-versions). Stop on any other failure.
+After `inspect` returns `supported`, verify a fresh dump with `verify-dump` if a lock exists. Keep a passing lock. Use `inject` only for a missing or stale lock, then verify a fresh dump. If it reports `inspect_with_rebind_registry`, use the [registry procedure](#rebinding-compatible-package-versions). Stop on any other failure.
 
-`inspect` 返回 `supported` 后，如果已有锁，先运行下面的第二条命令核验。通过就保留原锁。仅在缺锁或锁已失效时执行第一条命令写锁，然后重新导出并核验。若提示 `inspect_with_rebind_registry`，请改按[联网核验步骤](#rebinding-compatible-package-versions)操作。其余失败须先排查。
+`inspect` 返回 `supported` 后，如果已有锁，先用 `verify-dump` 核验新导出的配置。通过就保留原锁。仅在缺锁或锁已失效时执行 `inject` 写锁，然后重新导出并核验。若提示 `inspect_with_rebind_registry`，请改按[联网核验步骤](#rebinding-compatible-package-versions)操作。其余失败须先排查。
 
 ```sh
 "$GUARD_HOST_LOCK" inject --runtime-root "$DSH_RUNTIME_ROOT" --profile-root "$DSH_PROFILE_ROOT"
@@ -161,9 +161,9 @@ GUARD_DESKTOP_LOCK="$DSH_DESKTOP_PROFILE/node_modules/.bin/dsh-completion-guard-
 "$GUARD_DESKTOP_LOCK" inspect --profile desktop --runtime-root "$DSH_DESKTOP_ASAR" --profile-root "$DSH_DESKTOP_PROFILE"
 ```
 
-After `inspect` returns `supported`, run the verification command below first if a lock exists. Keep a passing lock. Use `inject` only for a missing or stale lock, then verify a fresh dump. If it reports `inspect_with_rebind_registry`, use the [registry procedure](#rebinding-compatible-package-versions). Stop on any other failure.
+After `inspect` returns `supported`, run `dump-desktop` followed by `verify-dump` if a lock exists. Keep a passing lock. Use `inject` only for a missing or stale lock, then verify a fresh dump. If it reports `inspect_with_rebind_registry`, use the [registry procedure](#rebinding-compatible-package-versions). Stop on any other failure.
 
-`inspect` 返回 `supported` 后，如果已有锁，先运行下面的第二条命令核验。通过就保留原锁。仅在缺锁或锁已失效时执行第一条命令写锁，然后重新导出并核验。若提示 `inspect_with_rebind_registry`，请改按[联网核验步骤](#rebinding-compatible-package-versions)操作。其余失败须先排查。
+`inspect` 返回 `supported` 后，如果已有锁，先运行 `dump-desktop` 导出新配置，再运行 `verify-dump` 核验。通过就保留原锁。仅在缺锁或锁已失效时执行 `inject` 写锁，然后重新导出并核验。若提示 `inspect_with_rebind_registry`，请改按[联网核验步骤](#rebinding-compatible-package-versions)操作。其余失败须先排查。
 
 ```sh
 "$GUARD_DESKTOP_LOCK" inject --profile desktop --runtime-root "$DSH_DESKTOP_ASAR" --profile-root "$DSH_DESKTOP_PROFILE"
@@ -175,7 +175,7 @@ On Windows use the `.cmd` host-lock launcher and the installation's `resources\a
 
 `verify-dump` checks the injected Guard host-lock fields against the active graph (`verification_scope: guard_host_lock_fields`); it does not parse or validate every other entry in the composed configuration (`configuration_syntax: not_checked`). A supported lock readback cannot certify that the entire YAML is complete or that the host can load it. Keep the composed output private and require the official complete configuration parser and actual host loading as subsequent checks.
 
-Check `supported` on inspect, inject and verify-dump. Keep Desktop stopped until all checks pass, then open the app when needed. Guard never edits the app archive or restarts the graphical app.
+Require `supported` from `inspect` and `verify-dump`, and from `inject` when used. Keep Desktop stopped until all checks pass, then open the app when needed. Guard never edits the app archive or restarts the graphical app.
 
 The official plugin market (`dshmarket`) can be installed into the same Desktop profile through the official management entry; its package name neither conflicts with the Desktop bundle tuple nor grants any trust. Installing or removing the market changes the profile's importer, so the previous Desktop lock stops matching (`host_lock_installed_graph_drift`) and must be rebuilt with the full four-step flow: `inspect`, then `inject`, then generate a NEW composed dump with `dump-desktop`, then verify that new dump with `verify-dump --dump-config <new file>`. `dump-desktop` only composes a configuration for readback; it never substitutes for `verify-dump`. Verify the dump generated after this rebuild — a dump captured before the market change no longer matches and must be discarded. Rebuild the lock on this machine; a lock or digest copied from another profile or machine is not valid evidence. You can quit and reopen Desktop manually. Guard cannot certify a Desktop restart requested by the market.
 
